@@ -725,6 +725,8 @@
       "researchHow": "R, or the research counter in the top bar",
       "selectSeveral": "Select several fleets",
       "selectSeveralHow": "Shift-click them, or drag a box around them with Shift held. On a touch screen, tick them in the fleet list (L). Orders to move then go to all of them",
+      "cycle": "Step through your colonies or fleets",
+      "cycleHow": "Page Down / Page Up: the next or previous fleet with a fleet selected, else the next or previous colony (in its planet view, if one is open), centred on the map",
       "mute": "Sound on or off",
       "muteHow": "M, or the speaker button in the top bar; volumes are in Options",
       "menu": "Menu (options, main menu)",

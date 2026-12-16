@@ -1187,7 +1187,10 @@ inline in logic.
   sends the selected fleet to the system under the mouse pointer (or else the open system
   panel's; `sendSelectedFleet`, fed by the map's `onHover`), P opens or closes the planet of
   the selected system or fleet (`togglePlanet`), E opens or closes the event log, M mutes or
-  unmutes. Esc opens and closes the menu (Options) on every screen, the start screen and 2D
+  unmutes, Page Down / Page Up step to the next or previous of the player's colonies, or fleets with
+  one selected (`cycleSelection`, `store/cycle.ts`: colonies homeworld first, fleets in the fleet
+  list's order; an open planet view moves to the next colony; centred on the map; not under the
+  research, diplomacy and other panels). Esc opens and closes the menu (Options) on every screen, the start screen and 2D
   battles included (`App`); a 2D battle stands still while it is open. Side panels (system,
   fleet, fleet list) close with their ✕. Keys are ignored while typing or with Ctrl / Alt / Cmd held,
   and speed keys do nothing once the game is over.
@@ -1293,6 +1296,7 @@ src/
   store/gameStore.ts       // zustand: game, speed, options, UI selection, issue(command), notice,
                            // auto-pause, autosave scheduling
   store/selection.ts       // which fleets are selected: one, or a group
+  store/cycle.ts           // Page Up / Down: the next colony or fleet to select
   game/                    // PURE LOGIC: no React, no Pixi, no DOM. The core at the top, domains in folders
     types.ts               // ids, GameState, Empire, StarSystem, Planet, Fleet, Ship, Command, GameMessage
     state.ts               // immutable-update helpers: withPlanet/withFleet, logEvent, ids, fleetsAt

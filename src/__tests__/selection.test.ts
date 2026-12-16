@@ -119,3 +119,43 @@ describe('a group', () => {
     expect(refreshSelection(store(), { ...game(), fleets })).toEqual({ selectedFleetId: B, fleetGroup: [B, C] })
   })
 })
+
+describe('Page Up / Page Down', () => {
+  it('steps through the player’s fleets with one selected, wrapping round', () => {
+    store().selectFleet(B)
+    store().cycleSelection(1)
+    expect(store()).toMatchObject({ selectedFleetId: C, focusRequest: { systemId: home } })
+    store().cycleSelection(1)
+    expect(store().selectedFleetId).toBe(A)
+    store().cycleSelection(-1)
+    expect(store().selectedFleetId).toBe(C)
+    // From a rival's fleet or a group: the player's own, from the first.
+    store().selectFleet(FOE)
+    store().cycleSelection(1)
+    expect(store().selectedFleetId).toBe(A)
+    store().addFleets([B, C])
+    store().cycleSelection(1)
+    expect(store()).toMatchObject({ selectedFleetId: B, fleetGroup: [] })
+  })
+
+  it('steps through the player’s colonies, the homeworld first, keeping a planet view open', () => {
+    const g = structuredClone(game())
+    const second = g.systems[next].planetIds[0]
+    g.planets[second] = { ...g.planets[second], colony: { ...g.planets[g.systems[home].planetIds[0]].colony! } }
+    useGameStore.setState({ game: g })
+    const homeworld = g.systems[home].planetIds[0]
+    // From a system that isn't a colony's (or none): the homeworld.
+    store().selectSystem(null)
+    store().cycleSelection(1)
+    expect(store()).toMatchObject({ selectedSystemId: home, selectedPlanetId: null, focusRequest: { systemId: home } })
+    store().cycleSelection(1)
+    expect(store()).toMatchObject({ selectedSystemId: next, selectedPlanetId: null })
+    store().cycleSelection(1)
+    expect(store().selectedSystemId).toBe(home)
+    // With a planet open, the next one opens in its place, even with a fleet selected.
+    store().openPlanet(homeworld)
+    store().selectFleet(A)
+    store().cycleSelection(-1)
+    expect(store()).toMatchObject({ selectedSystemId: next, selectedPlanetId: second, selectedFleetId: null })
+  })
+})

@@ -11,6 +11,7 @@ import { arrivalMerges, newShipMerges } from '../game/fleets/autoMerge'
 import { hopDistances } from '../game/galaxy/graph'
 import { coloniesOf, fleetsAt } from '../game/state'
 import { ownSelected, refreshSelection, selectionOf, type FleetSelection } from './selection'
+import { cycleTarget } from './cycle'
 import { knowledgeOf } from '../game/galaxy/visibility'
 import { AUTO_PAUSE_EVENTS, AUTO_PAUSE_OPTIONS, type Settings } from '../settings'
 import { playOrderSounds } from '../audio/orders'
@@ -97,6 +98,8 @@ export interface GameStore extends FleetSelection {
   sendSelectedFleet: () => void
   /** The P key: closes the open planet, or opens the planet of the selected system (or fleet). */
   togglePlanet: () => void
+  /** Page Down (1) / Page Up (−1): the next or previous of the player's colonies (or fleets, with one selected; see cycle.ts), centred on the map. */
+  cycleSelection: (step: 1 | -1) => void
   openPlanet: (id: PlanetId | null) => void
   focusSystem: (id: SystemId) => void
   toggleRevealMap: () => void
@@ -478,6 +481,22 @@ export const useGameStore = create<GameStore>()((set, get) => ({
     if (!revealMap && knowledgeOf(game.empires[game.playerId], systemId) === 'unknown') return
     const planetId = game.systems[systemId].planetIds[0]
     if (planetId) set({ selectedPlanetId: planetId })
+  },
+
+  cycleSelection: (step) => {
+    const { game, focusSystem } = get()
+    const target = game && cycleTarget(game, get(), step)
+    if (!target) return
+    if (target.kind === 'fleet') {
+      const { fleet } = target
+      set(selectionOf([fleet.id]))
+      // The nearer end of the lane it is on, as in the fleet list.
+      focusSystem(fleet.path.length > 0 && fleet.progress >= 0.5 ? fleet.path[0] : fleet.systemId)
+    } else {
+      const { planet, openPlanet } = target
+      set({ selectedSystemId: planet.systemId, selectedPlanetId: openPlanet ? planet.id : null, ...selectionOf([]) })
+      focusSystem(planet.systemId)
+    }
   },
 
   focusSystem: (id) => set({ focusRequest: { systemId: id, nonce: (get().focusRequest?.nonce ?? 0) + 1 } }),

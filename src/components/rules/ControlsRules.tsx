@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next'
  * Keep it complete: a new key binding or gesture belongs here (and in the README's table).
  */
 const SECTIONS = {
-  galaxy: ['pan', 'select', 'selectSeveral', 'move', 'home', 'rename'],
+  galaxy: ['pan', 'select', 'selectSeveral', 'cycle', 'move', 'home', 'rename'],
   time: ['pause', 'speed'],
   panels: ['planet', 'research', 'diplomacy', 'fleets', 'events', 'close', 'menu', 'mute'],
   planets: ['build', 'ships'],

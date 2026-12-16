@@ -3,7 +3,7 @@ import { startGameLoop } from '../loop'
 import { saveWhenLeaving } from '../persistence'
 import { keepScreenOn } from '../wakeLock'
 import type { GameSpeed } from '../game/types'
-import { useGameStore } from '../store/gameStore'
+import { useGameStore, type GameStore } from '../store/gameStore'
 import BattleReportView from './BattleReportView'
 import EndScreen from './EndScreen'
 import DiplomacyPanel from './DiplomacyPanel'
@@ -39,6 +39,11 @@ const isTyping = (e: KeyboardEvent) =>
 
 /** Number keys (top row or numpad) that set the game speed. */
 const SPEED_KEYS: Record<string, GameSpeed> = { '0': 0, '1': 1, '2': 2, '3': 4 }
+
+/** A panel or dialog over the map and planet view (Page Up / Down then scroll it as usual). */
+const overPlanetView = (s: GameStore) =>
+  s.researchOpen || s.diplomacyOpen || s.optionsOpen || s.bombTargetingOpen || s.openReportId !== null ||
+  s.randomEventId !== null || s.proposalId !== null || s.warWarningId !== null || s.buildModeQueue.length > 0
 
 /** The main screen: the galaxy map with the HTML panels over it. */
 export default function GameScreen() {
@@ -111,6 +116,10 @@ export default function GameScreen() {
         store.toggleEventLog()
       } else if (e.key === 'm' || e.key === 'M') {
         store.updateSettings({ muted: !store.settings.muted })
+      } else if ((e.key === 'PageDown' || e.key === 'PageUp') && !overPlanetView(store)) {
+        // Steps through colonies or fleets instead of scrolling.
+        e.preventDefault()
+        store.cycleSelection(e.key === 'PageDown' ? 1 : -1)
       }
     }
     window.addEventListener('keydown', onKeyDown)

@@ -61,6 +61,7 @@ yet.*
 | Move / zoom the map | Drag or W A S D / wheel | Drag / pinch |
 | Select a system or fleet | Click | Tap |
 | Select several fleets | Shift-click, or Shift-drag a box | Tick them in the fleet list |
+| Next / previous colony or fleet | Page Down / Page Up | — |
 | Send the selected fleets | Right-click a system, or point at it and press F | Hold a finger on a system |
 | Pause / resume | Space (with no panel open) | Top bar |
 | Speed 1× / 2× / 4× | 1 / 2 / 3 | Top bar |
