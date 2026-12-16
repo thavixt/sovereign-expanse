@@ -190,7 +190,6 @@ and that the same seed gives the same notes.
 
 ## Scripts and tools
 
-- **The sound gallery** (built): `npm run dev:sounds` writes `sound-gallery.html`, a page that
-  plays every sound and piece of music with the game's own code, with the volumes and battle
-  demos that fire many sounds at once to hear the limits. Change a recipe, run it again and
-  reload.
+- **The sound gallery** (built): `npm run dev:sounds` serves a page, live, that plays every sound
+  and piece of music with the game's own code, with the volumes and battle demos that fire many
+  sounds at once to hear the limits. Save a recipe and the page reloads by itself.

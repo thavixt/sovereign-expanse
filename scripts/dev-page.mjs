@@ -1,27 +1,95 @@
-// Builds sound-gallery.html: a standalone page that plays every sound effect and piece of music
-// with the game's own audio code (src/audio/), for tuning by ear. Run with `npm run dev:sounds`,
-// then open the file in a browser.
-import { devPage } from './standalone-page.mjs'
+// The dev galleries (npm run dev:ships, npm run dev:sounds): pages that use the game's own code
+// without the game. By default a page is served live by a small Vite dev server and opens in the
+// default browser; it reloads by itself whenever a file it uses changes (Ctrl+C stops it). With
+// `--file` (e.g. `npm run dev:sounds -- --file`) it is bundled into a standalone HTML file instead.
+import { spawn } from 'node:child_process'
+import { writeFileSync } from 'node:fs'
+import { dirname, resolve } from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { build, createServer } from 'vite'
 
-await devPage({
-  entry: 'scripts/sound-gallery/main.ts',
-  name: 'SoundGallery',
-  out: 'sound-gallery.html',
-  title: 'Sovereign Expanse – sounds',
-  style: `  body { margin: 0; padding: 24px; background: #0f172a; color: #e2e8f0; font: 14px system-ui, sans-serif; }
-  h1 { margin: 0 0 4px; font-size: 22px; }
-  h2 { font-size: 16px; color: #94a3b8; margin: 24px 0 10px; }
-  p { margin: 2px 0; color: #94a3b8; font-size: 12px; }
-  #controls { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; position: sticky; top: 0; padding: 10px 0; background: #0f172a; z-index: 1; }
-  #controls label { display: flex; gap: 8px; align-items: center; }
-  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 10px; }
-  button.sound { text-align: left; background: #1e293b; color: inherit; border: 1px solid #334155; border-radius: 8px; padding: 8px 10px; cursor: pointer; font: inherit; }
-  button.sound:hover { border-color: #38bdf8; }
-  button.sound.on { border-color: #fbbf24; background: #422006; }
-  button.sound b { display: block; font-size: 14px; }
-  button.sound span { display: block; color: #94a3b8; font-size: 11px; margin-top: 2px; }`,
-  body: `<h1>Sounds and music</h1>
-<p>Every sound is made in code (src/audio/sounds.ts, compose.ts, music.ts). Change a recipe, run the script again and reload.</p>
-<div id="controls"></div>
-<div id="gallery"></div>`,
-})
+const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
+
+/**
+ * @param {{ entry: string, name: string, out: string, title: string, style: string, body: string }} page
+ *   `entry` and `out` relative to the repo root; `body` is the HTML before the script; `name` is
+ *   the global of the standalone bundle.
+ */
+export async function devPage(page) {
+  if (process.argv.includes('--file')) await writeFile(page)
+  else await serveLive(page)
+}
+
+/** The page's HTML around a script tag. */
+const html = ({ title, style, body }, script) => `<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="/icon.svg" sizes="any" type="image/svg+xml">
+<title>${title}</title>
+<style>
+${style}
+</style>
+</head>
+<body>
+${body}
+${script}
+</body>
+</html>
+`
+
+/** Serves the page with Vite's dev server: a change to any file it imports reloads it (or hot-swaps the module). */
+async function serveLive(page) {
+  const server = await createServer({
+    root,
+    configFile: false,
+    // Its own cache, so it never trips over the game's dev server.
+    cacheDir: resolve(root, 'node_modules/.vite-dev-pages'),
+    appType: 'custom',
+    server: { port: 5180, strictPort: false },
+    plugins: [
+      {
+        name: 'dev-page',
+        configureServer(vite) {
+          vite.middlewares.use(async (req, res, next) => {
+            if (req.url !== '/' && req.url !== '/index.html') return next()
+            const text = await vite.transformIndexHtml(req.url, html(page, `<script type="module" src="/${page.entry}"></script>`))
+            res.setHeader('Content-Type', 'text/html')
+            res.end(text)
+          })
+        },
+      },
+    ],
+  })
+  await server.listen()
+  const url = server.resolvedUrls?.local[0]
+  console.log(`${page.title}: ${url} (reloads when its files change; Ctrl+C to stop)`)
+  if (url && !process.env.CI) openInBrowser(url)
+}
+
+/** Bundles the page into one HTML file that works without a server. */
+async function writeFile(page) {
+  const result = await build({
+    root,
+    configFile: false,
+    logLevel: 'warn',
+    build: { write: false, minify: false, lib: { entry: resolve(root, page.entry), formats: ['iife'], name: page.name } },
+  })
+  const outputs = (Array.isArray(result) ? result : [result]).flatMap((r) => r.output)
+  const chunk = outputs.find((o) => o.type === 'chunk')
+  if (!chunk) throw new Error(`${page.entry} produced no code.`)
+  const file = resolve(root, page.out)
+  writeFileSync(file, html(page, `<script>\n${chunk.code}\n</script>`))
+  console.log(`Wrote ${file}`)
+  if (!process.env.CI) openInBrowser(file)
+}
+
+/** Opens a file or address in the default browser, without waiting for it. */
+function openInBrowser(target) {
+  const [command, args] =
+    process.platform === 'win32' ? ['cmd', ['/c', 'start', '""', `"${target}"`]] : process.platform === 'darwin' ? ['open', [target]] : ['xdg-open', [target]]
+  // On Windows the arguments go to cmd as written (start's first quoted argument is a window title).
+  const child = spawn(command, args, { detached: true, stdio: 'ignore', windowsHide: true, windowsVerbatimArguments: true })
+  child.on('error', () => console.log('Open it in a browser.'))
+  child.unref()
+}

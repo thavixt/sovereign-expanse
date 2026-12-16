@@ -1,9 +1,9 @@
-// Builds ship-gallery.html: a standalone page showing every ship type as the 2D battles draw it
-// (src/tactical/shipShapes.ts), to look at without playing. Run with `npm run dev:ships`, then open
-// the file in a browser.
-import { writeStandalonePage } from './standalone-page.mjs'
+// The ship gallery: a page showing every ship type as the 2D battles draw it
+// (src/tactical/shipShapes.ts), to look at without playing. `npm run dev:ships` serves it live (see
+// dev-page.mjs).
+import { devPage } from './dev-page.mjs'
 
-await writeStandalonePage({
+await devPage({
   entry: 'scripts/ship-gallery/main.ts',
   name: 'ShipGallery',
   out: 'ship-gallery.html',

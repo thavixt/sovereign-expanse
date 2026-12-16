@@ -345,8 +345,9 @@ default, so 2D is the default):
     ships without orders engage the nearest enemy.
   - **Ship looks** (`shipShapes.ts`): each type has its own silhouette (`drawShip`) and size
     (`SHIP_SIZE`, from 8 for a Scout to 28 for a Battleship), solid if armed, outlined if not.
-    `npm run dev:ships` writes `ship-gallery.html` (git-ignored), a standalone page drawing every
-    ship with the same code (`scripts/ship-gallery.mjs`, page code in `scripts/ship-gallery/`).
+    `npm run dev:ships` serves a page drawing every ship with the same code, live (see the
+    galleries under Tech stack → Commands; `scripts/ship-gallery.mjs`, page code in
+    `scripts/ship-gallery/`).
   - **Controls:** click or drag selects, right-click moves or attacks (touch: see Touch
     screens); Space pauses; 1× / 2×; Auto-resolve fights it out with every ship on its own.
   - **Result:** sent back as `resolveBattle` with each ship's final hull.
@@ -812,10 +813,10 @@ audio files). Code in `src/audio/`; `src/game/` knows nothing of it.
   Changing pieces crossfades over 2.5 s. It plays on while the game is paused.
 - **Options:** Volume, Music and Sound effects (0–100 in steps of 5; 70 / 50 / 70) and Mute,
   also the speaker button (`MuteButton`) in the top bar and on the start screen, and M in a game.
-- **Sound gallery:** `npm run dev:sounds` writes `sound-gallery.html` (git-ignored), a standalone
-  page with a button for every sound and piece of music, the volumes, and battle demos that fire
-  many sounds at once to hear the limits (`scripts/sound-gallery.mjs`, page code in
-  `scripts/sound-gallery/`). Change a recipe, run it again and reload.
+- **Sound gallery:** `npm run dev:sounds` serves a page with a button for every sound and piece of
+  music, the volumes, and battle demos that fire many sounds at once to hear the limits
+  (`scripts/sound-gallery.mjs`, page code in `scripts/sound-gallery/`). It reloads when a recipe
+  is saved.
 
 ### Interface
 
@@ -891,8 +892,8 @@ Same base as the sibling project `../birdhouse`, plus PixiJS for the map:
 | `npm run lint`       | oxlint                                                            |
 | `npm run preview`    | Serve the production build (HTTPS)                                |
 | `npm run test`       | vitest: every `__tests__/*.test.ts` under `src/`                  |
-| `npm run dev:ships`  | Writes `ship-gallery.html`: every ship as 2D battles draw it      |
-| `npm run dev:sounds` | Writes `sound-gallery.html`: plays every sound and piece of music |
+| `npm run dev:ships`  | Live page: every ship as 2D battles draw it                       |
+| `npm run dev:sounds` | Live page: plays every sound and piece of music                   |
 | `npm run simulate`   | Plays AI-vs-AI games and prints balance statistics                |
 
 Requires Node.js v26.
@@ -906,6 +907,11 @@ CI (`.github/workflows/test.yml`) runs `npm test` on every push to any branch.
 ## Architecture
 
 ### The simulation is pure and UI-free
+
+The galleries (`dev-page.mjs`) run a small Vite dev server of their own (from port 5180) and open
+the page in the default browser; it reloads by itself when a file it uses changes. With `--file`
+(`npm run dev:sounds -- --file`) they write a standalone HTML file instead (`sound-gallery.html`,
+`ship-gallery.html`, git-ignored).
 
 - Everything in `src/game/` is plain TypeScript: no React, no Pixi, no DOM, no
   `Math.random()`, no `Date.now()`. Randomness goes through a seeded RNG stored in the
@@ -1315,7 +1321,7 @@ src/
                            // useAudio.ts (hooks it all up)
   __tests__/               // store, persistence and wake lock tests
 scripts/                   // ship-gallery.mjs (npm run dev:ships), sound-gallery.mjs (npm run dev:sounds)
-                           // and their page code, standalone-page.mjs (bundles such a page),
+                           // and their page code, dev-page.mjs (serves such a page live, or writes it),
                            // simulate.mjs (npm run simulate: batches of AI-vs-AI games)
 public/                    // icon.svg: app icon source (PWA icons are generated from it)
 ```
