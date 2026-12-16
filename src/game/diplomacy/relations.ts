@@ -21,6 +21,16 @@ export function atWar(state: Pick<GameState, 'options' | 'relations' | 'empires'
   return relationOf(state, a, b)?.status === 'war'
 }
 
+/**
+ * Whether an empire is in a war (for its people's mood): with diplomacy, a declared war with another
+ * empire (the pirates don't count); without it, where everyone is always at war, a battle it is
+ * fighting now.
+ */
+export function inAWar(state: Pick<GameState, 'options' | 'relations' | 'battles'>, empireId: EmpireId): boolean {
+  if (!diplomacyOn(state)) return Object.values(state.battles).some((battle) => battle.sides.some((side) => side.empireId === empireId))
+  return Object.entries(state.relations).some(([key, relation]) => relation.status === 'war' && key.split('|').includes(empireId))
+}
+
 /** Records a battle between empires at war (for war-weariness): `lastBattle` of every pair among them that has met. */
 export function noteBattle(state: GameState, empires: readonly EmpireId[]): GameState {
   let relations = state.relations

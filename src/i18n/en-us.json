@@ -67,7 +67,8 @@
     "enemyFleet": "Enemy warships in orbit",
     "besieged": "Under siege",
     "sprawl": "Empire too large to govern well",
-    "agitators": "Foreign agents are stirring up the people"
+    "agitators": "Foreign agents are stirring up the people",
+    "wartime": "The people hate this war"
   },
   "credits": {
     "title": "Credits per day",
@@ -180,7 +181,7 @@
       "choir": "At home on every world, morale never below {{floor}}, and no epidemics"
     },
     "drawback": {
-      "concord": "Warships cost {{warships}}% more",
+      "concord": "Its people hate war: every colony loses {{warMorale}} morale while at war",
       "brood": "No trade agreements, and spy networks grow at {{spies}}% speed",
       "lithari": "Population grows {{slowGrowth}}% slower, and ships are {{slow}}% slower",
       "tidebound": "Dry worlds barely hold them, and each Troop Transport lands only {{troops}} troops",

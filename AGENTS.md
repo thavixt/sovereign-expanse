@@ -569,8 +569,9 @@ Stages 1–3 of `docs/SPECIES.md`. Numbers in `data/species.ts` (`SPECIES`).
   plus Xenoterraforming. Homeworlds are medium and of the species' type (`homeworld`), generated
   after the galaxy. Rivals' temperaments are drawn with the species' weights.
 - **Traits** (`Trait`, read only through `modifiersOf`): Aurel Concord (Silver Tongues: Trade Hubs
-  +1, trade agreements ×1.5, +10 attitude from rivals (the `species` factor), warships ×1.1 in
-  `priceFor`); Thorn Brood (Hive: growth ×1.5, no crowded morale, 8 troops a transport, no trade
+  +1, trade agreements ×1.5, +10 attitude from rivals (the `species` factor), but −10 morale at
+  every colony while in a war: the `wartime` reason, `inAWar` in `relations.ts`, a declared war
+  with diplomacy on (not the pirates), a battle it is fighting without it); Thorn Brood (Hive: growth ×1.5, no crowded morale, 8 troops a transport, no trade
   agreements (`error.noTradeSpecies`, either side), spy networks grow ×0.5); Lithari (Stone
   Patience: Mines ×1.5, hull ×1.2, defense ×1.25, growth ×0.6, speed ×0.9); Tidebound (Deep Minds:
   research ×1.25, +1 sensor lane, 4 troops a transport, ocean 1.2 but barren 0.1); Ashen Choir (No

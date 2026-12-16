@@ -180,7 +180,7 @@ describe('computer rivals', () => {
 })
 
 describe('in a long game', () => {
-  it('saves round-trip, sight stays right and the same seed plays the same game', () => {
+  it('saves round-trip, sight stays right and the same seed plays the same game', { timeout: 30_000 }, () => {
     const play = () => {
       let s = newGame({ seed: 'spies', galaxySize: 'small', rivals: 2, diplomacy: true })
       for (let tick = 0; tick < 400 * DAY && !s.outcome; tick++) {

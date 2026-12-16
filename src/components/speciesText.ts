@@ -14,7 +14,6 @@ export function traitParams(trait: Trait) {
     hub: trait.tradeHubBonus ?? 0,
     trade: percent(trait.tradeIncome),
     attitude: trait.attitude ?? 0,
-    warships: percent(trait.warshipCost),
     growth: percent(trait.growth),
     slowGrowth: percent(trait.growth),
     troops: trait.troopsPerTransport ?? TROOPS_PER_TRANSPORT,
@@ -28,6 +27,7 @@ export function traitParams(trait: Trait) {
     floor: trait.moraleFloor ?? 0,
     minGrowth: trait.assembly ?? MIN_GROWTH,
     dome: trait.domePeople ?? 0,
+    warMorale: Math.abs(trait.warMorale ?? 0),
   }
 }
 

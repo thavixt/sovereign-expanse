@@ -67,14 +67,26 @@ describe('species in a new game', () => {
 })
 
 describe('traits', () => {
-  it('Silver Tongues: richer Trade Hubs and trade, liked by all, dearer warships', () => {
+  it('Silver Tongues: richer Trade Hubs and trade, liked by all', () => {
     const s = newGame()
     const concord = as(s, 'concord')
     expect(colonyReport(concord, homeworld(concord)).credits).toBeGreaterThan(colonyReport(s, homeworld(s)).credits)
-    expect(priceFor(concord.empires[s.playerId], SHIPS.frigate).credits).toBe(Math.ceil(SHIPS.frigate.credits * 1.1))
-    expect(priceFor(concord.empires[s.playerId], SHIPS.scout)).toEqual({ credits: SHIPS.scout.credits, alloys: SHIPS.scout.alloys })
     const rival = s.empireOrder[1]
     expect(attitudeOf(concord, rival, s.playerId).factors).toContainEqual({ reason: 'species', points: 10 })
+  })
+
+  it('Silver Tongues: its people hate war, at every colony', () => {
+    const s = newGame({ diplomacy: true })
+    const rival = s.empireOrder[1]
+    const relation = (status: 'war' | 'peace') => ({ status, since: 0, truceUntil: null, lastBattle: null, captured: {}, treaty: false, declaredBy: null, warEndedAt: null, broken: [], lastProposal: null, trade: false, tradeCancelled: null, gifts: [], incidents: [] })
+    const at = (state: GameState, status: 'war' | 'peace') => edit(state, (d) => void (d.relations[[d.playerId, rival].sort().join('|')] = relation(status)))
+    const reasons = (state: GameState) => colonyReport(state, homeworld(state)).moraleFactors
+    expect(reasons(at(as(s, 'concord'), 'peace')).map((f) => f.reason)).not.toContain('wartime')
+    expect(reasons(at(as(s, 'concord'), 'war'))).toContainEqual({ reason: 'wartime', points: -10 })
+    expect(reasons(at(as(s, 'lithari'), 'war')).map((f) => f.reason)).not.toContain('wartime')
+    // Without diplomacy everyone is always at war: only a battle it fights counts.
+    const plain = as(newGame(), 'concord')
+    expect(reasons(plain).map((f) => f.reason)).not.toContain('wartime')
   })
 
   it('Hive: faster growth, no crowding blues, more troops, no trade, slow spies', () => {

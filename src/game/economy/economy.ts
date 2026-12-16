@@ -13,6 +13,7 @@ import { countLimitedShip, shipLimitReached } from '../combat/superweapons'
 import { Rng } from '../rng'
 import { routeTo } from '../fleets/movement'
 import { addFleet, coloniesOf, hostileArmedFleetAt, isBesieged, logEvent, newShips, withFleet, withPlanet } from '../state'
+import { inAWar } from '../diplomacy/relations'
 import { cantPay, charge, funds, fundsChange, paysInAlloys, priceFor } from './money'
 import { modifiersOf, shipUpkeep, type Modifiers } from './modifiers'
 import { addResearch } from './research'
@@ -47,7 +48,7 @@ export interface MoraleFactor {
   reason: MoraleReason
   points: number
 }
-export type MoraleReason = 'capital' | 'roomy' | 'crowded' | 'unemployment' | 'defended' | 'enemyFleet' | 'besieged' | 'agitators' | 'sprawl'
+export type MoraleReason = 'capital' | 'roomy' | 'crowded' | 'unemployment' | 'defended' | 'enemyFleet' | 'besieged' | 'agitators' | 'sprawl' | 'wartime'
 
 export interface EmpireReport {
   population: number
@@ -129,6 +130,8 @@ function moraleOf(
   if (agitatedUntil !== null && state.tick < agitatedUntil) add('agitators', MORALE.agitators)
   const excess = coloniesOf(state, owner).length - ADMINISTRATION.freeColonies
   if (excess > 0) add('sprawl', Math.max(MORALE.sprawlMin, MORALE.sprawlPerColony * excess))
+  // Some species hate war (the Aurel Concord).
+  if (mods.warMorale !== 0 && inAWar(state, owner)) add('wartime', mods.warMorale)
   const morale = Math.max(mods.moraleFloor, Math.min(100, BASE_MORALE + factors.reduce((sum, f) => sum + f.points, 0)))
   return { morale, factors }
 }

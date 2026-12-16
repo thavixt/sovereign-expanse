@@ -22,8 +22,6 @@ export interface Trait {
   noTrade?: boolean
   /** Added to every rival's attitude toward it. */
   attitude?: number
-  /** Multiplies the price of its warships (armed ships). */
-  warshipCost?: number
   /** Multiplies its population growth rate. */
   growth?: number
   /** Its population doesn't grow by a share of itself: a flat number a day instead (`assembly`), plus `domePeople` per Habitat Dome finished. */
@@ -54,6 +52,8 @@ export interface Trait {
   moraleFloor?: number
   /** Epidemics never strike it. */
   noEpidemics?: boolean
+  /** Morale at every colony while it is in a war (inAWar). */
+  warMorale?: number
 }
 
 export interface Species {
@@ -71,7 +71,7 @@ export const SPECIES: Record<SpeciesId, Species> = {
   concord: {
     habitability: HABITABILITY,
     homeworld: 'terran',
-    trait: { tradeHubBonus: 1, tradeIncome: 1.5, attitude: 10, warshipCost: 1.1 },
+    trait: { tradeHubBonus: 1, tradeIncome: 1.5, attitude: 10, warMorale: -10 },
     temperaments: { aggressive: 1, balanced: 2, peaceful: 2 },
   },
   // Hive: breeds fast and swarms; no use for trade or subtlety.

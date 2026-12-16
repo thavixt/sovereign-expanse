@@ -44,8 +44,6 @@ export interface Modifiers {
   trades: boolean
   /** Added to every rival's attitude toward it. */
   attitudeBonus: number
-  /** Multiplies the price of its warships. */
-  warshipCostMultiplier: number
   /** Grows by a flat number a day (`minGrowth`), plus `domePeople` when a Habitat Dome is finished. */
   assembled: boolean
   /** The least a colony grows (or shrinks back to its cap) in a day. */
@@ -63,6 +61,8 @@ export interface Modifiers {
   moraleFloor: number
   /** Epidemics can strike it. */
   epidemics: boolean
+  /** Morale at every colony while it is in a war (0: none). */
+  warMorale: number
   // The species' own techs (SPECIES_TECHS):
   /** Multiplies the chance of a merchant event, and the price of a merchant's ships. */
   merchantChance: number
@@ -117,7 +117,6 @@ export function modifiersOf(empire: HasTechs): Modifiers {
     tradeIncomeMultiplier: trait.tradeIncome ?? 1,
     trades: !trait.noTrade,
     attitudeBonus: trait.attitude ?? 0,
-    warshipCostMultiplier: trait.warshipCost ?? 1,
     assembled: trait.assembled ?? false,
     minGrowth: trait.assembled ? (trait.assembly ?? MIN_GROWTH) : MIN_GROWTH,
     domePeople: trait.domePeople ?? 0,
@@ -128,6 +127,7 @@ export function modifiersOf(empire: HasTechs): Modifiers {
     researchMultiplier: trait.researchOutput ?? 1,
     moraleFloor: trait.moraleFloor ?? 0,
     epidemics: !trait.noEpidemics,
+    warMorale: trait.warMorale ?? 0,
     merchantChance: has('freePorts') ? e.merchantChance : 1,
     merchantShipPrice: has('freePorts') ? e.merchantShipPrice : 1,
     embassyAttitude: has('grandEmbassy') ? e.embassyAttitude : 0,

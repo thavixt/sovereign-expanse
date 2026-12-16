@@ -22,7 +22,7 @@ All species, names, traits and looks are **original to this project** (see AGENT
 
 | Species | In short | Thrives on | Trait | Bonus | Drawback |
 | --- | --- | --- | --- | --- | --- |
-| **Aurel Concord** | Humanoid traders and talkers | Terran, ocean | **Silver Tongues** | Trade Hubs +1 credit, trade agreements +50%, +10 attitude from every rival | Warships cost 10% more |
+| **Aurel Concord** | Humanoid traders and talkers | Terran, ocean | **Silver Tongues** | Trade Hubs +1 credit, trade agreements +50%, +10 attitude from every rival | Its people hate war: −10 morale at every colony while at war (was: warships cost 10% more) |
 | **Thorn Brood** | An insect hive that breeds and swarms | Desert, barren | **Hive** | Population grows ×1.5, no unrest from crowding, Troop Transports land 8 troops | No trade agreements; spies at half strength |
 | **Lithari** | Slow, long-lived crystal minds | Barren, ice | **Stone Patience** | Mines +50%, ship hull +20%, colonies' defense +25% | Population grows ×0.6; ships 10% slower |
 | **Tidebound** | Amphibious scholars of the deep | Ocean (1.2), terran | **Deep Minds** | Research +25%, +1 lane of sensor range | Desert 0.3 and barren 0.1 habitability; Troop Transports land 4 troops |
@@ -136,6 +136,11 @@ As planned, with these differences:
   0.05), gets 3 per dome (was 2), and lost its attitude penalty. In the last round of 20 games every
   species survived 82–92% of the time. The Tidebound land 4 troops a transport, and
   their sensor bonus is +1 lane on top of Long-Range Sensors.
+- **The Aurel Concord's drawback, since:** warships costing 10% more barely mattered, so its people
+  now hate war: −10 morale at every colony while it is at war (with diplomacy on, a declared war,
+  not the pirates; without diplomacy, where everyone is always at war, while it fights a battle).
+  With both drawbacks it fell to the fewest colonies in two rounds of 20 AI games, so the warship
+  price went; with the morale alone it was back among the others (6.4 colonies against 6.9–7.9).
 - **The AI** doesn't lean on its trait in its building choices yet: the trait works for it
   without that. It does colonise by its own habitability, draws its temperament by species, and
   never offers trade it can't sign.
