@@ -94,7 +94,8 @@ export default function GroundBattleView({ invasion }: { invasion: PendingInvasi
     const loop = (now: number) => {
       const dt = Math.min((now - last) / 1000, 0.1)
       last = now
-      if (!pausedRef.current && !battle.ended) {
+      // The battle also stands still while the menu is open over it.
+      if (!pausedRef.current && !useGameStore.getState().optionsOpen && !battle.ended) {
         let left = dt * speedRef.current
         while (left > 0) {
           updateGroundBattle(battle, Math.min(left, 0.05))
@@ -166,7 +167,8 @@ export default function GroundBattleView({ invasion }: { invasion: PendingInvasi
     }
     const onContextMenu = (e: Event) => e.preventDefault()
     const onKey = (e: KeyboardEvent) => {
-      if (e.code === 'Space') {
+      // Not when the game's own keys used it (closing the menu over the battle).
+      if (e.code === 'Space' && !e.defaultPrevented) {
         e.preventDefault()
         setPaused((p) => !p)
       }
@@ -204,7 +206,7 @@ export default function GroundBattleView({ invasion }: { invasion: PendingInvasi
   const button = 'rounded-md border border-slate-600 px-3 py-1.5 text-sm text-slate-200 hover:border-sky-400 hover:text-white disabled:opacity-40'
 
   return (
-    <div className="pointer-events-auto fixed inset-0 z-30 flex flex-col bg-slate-950 pad-safe-0 text-slate-200" role="dialog" aria-modal="true" aria-labelledby="ground-title">
+    <div className="pointer-events-auto fixed inset-x-0 bottom-0 top-(--top-bar-h) z-30 flex flex-col bg-slate-950 pad-safe-0 text-slate-200" role="dialog" aria-modal="true" aria-labelledby="ground-title">
       <header className="flex flex-wrap items-center gap-x-5 gap-y-2 border-b border-slate-700/70 bg-slate-900/30 px-4 py-2">
         <h2 id="ground-title" className="text-lg font-semibold text-amber-300">
           🪖 {t('ground.title', { planet: planetName(game, planet) })}

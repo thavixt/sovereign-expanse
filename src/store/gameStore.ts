@@ -118,6 +118,11 @@ export interface GameStore extends FleetSelection {
   /** A system clicked while picking a patrol: the first end, or the second (which gives the order). */
   pickPatrolSystem: (systemId: SystemId) => void
   cancelPatrolPick: () => void
+  /**
+   * The Space key with a panel open: closes the topmost of the menu, the event and offer dialogs
+   * (letting time run again), patrol picking and the full-screen panels. False if none was open.
+   */
+  closeTopPanel: () => boolean
   /** Changes some options and keeps them (in the browser, not in the game). */
   updateSettings: (change: Partial<Settings>) => void
 }
@@ -480,6 +485,21 @@ export const useGameStore = create<GameStore>()((set, get) => ({
   },
 
   cancelPatrolPick: () => set({ patrolPick: null }),
+
+  closeTopPanel: () => {
+    const s = get()
+    if (s.optionsOpen) s.setOptionsOpen(false)
+    else if (s.randomEventId !== null) s.closeRandomEvent(true)
+    else if (s.proposalId !== null) s.closeProposal(true)
+    else if (s.patrolPick) s.cancelPatrolPick()
+    else if (s.bombTargetingOpen) s.setBombTargetingOpen(false)
+    else if (s.researchOpen) s.setResearchOpen(false)
+    else if (s.diplomacyOpen) s.setDiplomacyOpen(false)
+    else if (s.openReportId !== null) s.openReport(null)
+    else if (s.selectedPlanetId) s.openPlanet(null)
+    else return false
+    return true
+  },
 
   updateSettings: (change) => {
     const settings = { ...get().settings, ...change }

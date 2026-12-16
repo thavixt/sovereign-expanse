@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { useGameStore } from '../../store/gameStore'
 import ColonyRules from './ColonyRules'
 import CombatRules from './CombatRules'
 import DiplomacyRules from './DiplomacyRules'
@@ -30,7 +31,10 @@ export default function RulesModal({ onClose }: { onClose: () => void }) {
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose()
+      // Space closes it, as it does every panel (Esc opens the menu over it).
+      if (e.code !== 'Space' || useGameStore.getState().optionsOpen) return
+      e.preventDefault()
+      onClose()
     }
     window.addEventListener('keydown', onKeyDown)
     return () => window.removeEventListener('keydown', onKeyDown)

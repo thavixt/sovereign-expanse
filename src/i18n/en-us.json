@@ -706,9 +706,9 @@
       "planet": "Open a planet",
       "planetHow": "Click it in the system panel, or press P with its system (or a fleet there) selected",
       "pause": "Pause or resume",
-      "pauseHow": "Space: pause, or resume at the last speed you used",
+      "pauseHow": "Space, when no panel is open: pause, or resume at the last speed you used",
       "close": "Close a panel",
-      "closeHow": "Esc",
+      "closeHow": "Space (or ✕, or a click outside it)",
       "events": "Event log",
       "eventsHow": "E, or the Events button, bottom left; click an event to go there",
       "fleets": "Fleet list",
@@ -720,7 +720,9 @@
       "selectSeveral": "Select several fleets",
       "selectSeveralHow": "Shift-click them, or drag a box around them with Shift held. On a touch screen, tick them in the fleet list (L). Orders to move then go to all of them",
       "mute": "Sound on or off",
-      "muteHow": "M, or the speaker button in the top bar; volumes are in Options"
+      "muteHow": "M, or the speaker button in the top bar; volumes are in Options",
+      "menu": "Menu (options, main menu)",
+      "menuHow": "Esc, on any screen, or Menu in the top bar; Esc again closes it"
     },
     "research": {
       "intro": "Open the Research panel from the research counter in the top bar and pick one technology to work on. Your labs’ daily points go into it until it is done; then pick the next one. Economy and Expansion have four tiers each and Military six, and a tier can only be researched after the one before it. You can also queue techs: when the current one is done, the next in the queue starts on its own, and queueing a tech that needs others queues those first. Points already put into a tech are kept if you switch to another, but points made while no project is selected are lost. The game pauses when a project is done.",

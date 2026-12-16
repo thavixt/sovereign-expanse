@@ -1,4 +1,4 @@
-import { useEffect, type ReactNode } from 'react'
+import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useGameStore } from '../store/gameStore'
 import { AUTO_PAUSE_OPTIONS, AUTOSAVE_INTERVALS, VOLUME_STEP } from '../settings'
@@ -37,17 +37,9 @@ export default function OptionsDialog() {
   const { setOptionsOpen, updateSettings, quitToMenu } = useGameStore.getState()
   const close = () => setOptionsOpen(false)
 
-  // Esc closes it, on the start screen as in a game.
-  useEffect(() => {
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') useGameStore.getState().setOptionsOpen(false)
-    }
-    window.addEventListener('keydown', onKeyDown)
-    return () => window.removeEventListener('keydown', onKeyDown)
-  }, [])
 
   return (
-    <div className="pointer-events-auto fixed inset-0 z-30 flex items-center justify-center bg-slate-950/70 pad-safe-4" onClick={close}>
+    <div className="pointer-events-auto fixed inset-x-0 bottom-0 top-(--top-bar-h) z-45 flex items-center justify-center bg-slate-950/70 pad-safe-4" onClick={close}>
       <div
         role="dialog"
         aria-modal="true"

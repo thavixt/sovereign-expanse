@@ -1,9 +1,10 @@
+import { useEffect, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import { TECHS } from '../game/data/techs'
 import { empireReport } from '../game/economy/economy'
 import { activeSite, siteShare } from '../game/megaprojects/sites'
 import { researchProgress } from '../game/economy/research'
-import { dayOf } from '../game/step'
+import { dayOf, isWaiting } from '../game/step'
 import type { GameSpeed } from '../game/types'
 import { cssColor, empireName, formatRate } from '../i18n/message'
 import { useShallow } from 'zustand/react/shallow'
@@ -33,13 +34,34 @@ export default function TopBar() {
   const revealMap = useGameStore((s) => s.revealMap)
   const diplomacy = useGameStore((s) => s.game?.options.diplomacy === true)
   const fleetListOpen = useGameStore((s) => s.fleetListOpen)
+  // During a 2D battle the panels would open behind it.
+  const inBattle = useGameStore((s) => (s.game ? isWaiting(s.game) : false))
+  const barRef = useRef<HTMLDivElement>(null)
+  const shown = player !== null
+
+  // Panels and dialogs start under the bar (--top-bar-h, see index.css), which stays on top.
+  useEffect(() => {
+    const bar = barRef.current
+    if (!bar) return
+    const root = document.documentElement
+    const measure = () => root.style.setProperty('--top-bar-h', `${Math.ceil(bar.getBoundingClientRect().bottom)}px`)
+    measure()
+    const observer = new ResizeObserver(measure)
+    observer.observe(bar)
+    window.addEventListener('resize', measure)
+    return () => {
+      observer.disconnect()
+      window.removeEventListener('resize', measure)
+      root.style.setProperty('--top-bar-h', '0px')
+    }
+  }, [shown])
   const { setSpeed, togglePause, focusSystem, toggleRevealMap, setEndScreenOpen, setResearchOpen, setDiplomacyOpen, setFleetListOpen, setOptionsOpen } = useGameStore.getState()
   if (!player) return null
 
   const button = 'rounded-md px-2.5 py-1 text-sm transition'
 
   return (
-    <div className="pointer-events-auto flex flex-wrap items-center gap-x-5 gap-y-2 border-b border-slate-700/70 bg-slate-900/85 px-3 py-2 sm:px-4 text-slate-200">
+    <div ref={barRef} className="pointer-events-auto relative z-50 flex flex-wrap items-center gap-x-5 gap-y-2 border-b border-slate-700/70 bg-slate-900/85 px-3 py-2 sm:px-4 text-slate-200">
       <button
         type="button"
         onClick={() => focusSystem(player.homeSystemId)}
@@ -56,9 +78,10 @@ export default function TopBar() {
         <button
           type="button"
           onClick={() => setResearchOpen(true)}
+          disabled={inBattle}
           title={t('research.open')}
           aria-keyshortcuts="R"
-          className="-my-1 flex items-center gap-1.5 rounded-md px-1.5 py-1 hover:bg-slate-800"
+          className="-my-1 flex items-center gap-1.5 rounded-md px-1.5 py-1 enabled:hover:bg-slate-800 disabled:opacity-40"
         >
           <span className="text-violet-300" role="img" aria-label={t('topBar.research')}>
             {RESEARCH_ICON}
@@ -88,10 +111,11 @@ export default function TopBar() {
         <button
           type="button"
           onClick={() => setFleetListOpen(!fleetListOpen)}
+          disabled={inBattle}
           title={t('fleetList.open')}
           aria-keyshortcuts="L"
           aria-pressed={fleetListOpen}
-          className={`-my-1 flex items-center gap-1.5 rounded-md px-1.5 py-1 hover:bg-slate-800 ${fleetListOpen ? 'bg-slate-800' : ''}`}
+          className={`-my-1 flex items-center gap-1.5 rounded-md px-1.5 py-1 enabled:hover:bg-slate-800 disabled:opacity-40 ${fleetListOpen ? 'bg-slate-800' : ''}`}
         >
           <span aria-hidden="true">{SHIP_ICON.frigate}</span>
           {t('fleetList.title')}
@@ -100,9 +124,10 @@ export default function TopBar() {
           <button
             type="button"
             onClick={() => setDiplomacyOpen(true)}
+          disabled={inBattle}
             title={t('diplomacy.open')}
             aria-keyshortcuts="T"
-            className="-my-1 flex items-center gap-1.5 rounded-md px-1.5 py-1 hover:bg-slate-800"
+            className="-my-1 flex items-center gap-1.5 rounded-md px-1.5 py-1 enabled:hover:bg-slate-800 disabled:opacity-40"
           >
             <span aria-hidden="true">🤝</span>
             {t('diplomacy.title')}

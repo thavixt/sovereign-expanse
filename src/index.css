@@ -1,5 +1,11 @@
 @import "tailwindcss";
 
+/* The height of the game's top bar (set by TopBar; 0 without one). Panels and dialogs start
+   under it, so the bar and its Menu button stay usable on every screen. */
+:root {
+  --top-bar-h: 0px;
+}
+
 /* Padding that also keeps clear of a phone's camera cutout and rounded corners
    (`viewport-fit=cover` in index.html lets the page draw under them).
    pad-safe-4 = at least p-4 on every side, more where the screen needs it. */

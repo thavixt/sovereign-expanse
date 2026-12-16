@@ -74,17 +74,24 @@ export default function GameScreen() {
       // Leave browser and system shortcuts (Ctrl+R, Cmd+1, …) alone.
       if (isTyping(e) || e.ctrlKey || e.metaKey || e.altKey) return
       const store = useGameStore.getState()
-      // The end screen and a 2D battle (which has its own keys) take over the keyboard.
-      if (store.endScreenOpen || (store.game && isWaiting(store.game))) return
-      const gameOver = Boolean(store.game?.outcome)
+      // (Esc opens and closes the menu on every screen: see App.)
+      const battle = store.game !== null && isWaiting(store.game)
       if (e.code === 'Space') {
-        // Pause, or resume at the last speed used.
+        // Closes the topmost panel; with none open, pauses or resumes at the last speed used.
+        if (store.closeTopPanel()) {
+          e.preventDefault()
+          return
+        }
+        // A 2D battle has its own Space (pause), the end screen none.
+        if (battle || store.endScreenOpen) return
         e.preventDefault()
-        // With a random event shown, Space closes it and resumes.
-        if (store.randomEventId !== null) store.closeRandomEvent(true)
-        else if (store.proposalId !== null) store.closeProposal(true)
-        else if (!gameOver) store.togglePause()
-      } else if (e.key in SPEED_KEYS) {
+        if (!store.game?.outcome) store.togglePause()
+        return
+      }
+      // The end screen and a 2D battle (which has its own keys) take over the keyboard.
+      if (store.endScreenOpen || battle) return
+      const gameOver = Boolean(store.game?.outcome)
+      if (e.key in SPEED_KEYS) {
         if (!gameOver) store.setSpeed(SPEED_KEYS[e.key])
       } else if (e.key === 'r' || e.key === 'R') {
         store.setResearchOpen(!store.researchOpen)
@@ -100,19 +107,6 @@ export default function GameScreen() {
         store.toggleEventLog()
       } else if (e.key === 'm' || e.key === 'M') {
         store.updateSettings({ muted: !store.settings.muted })
-      } else if (e.key === 'Escape') {
-        if (store.randomEventId !== null) store.closeRandomEvent(false)
-        else if (store.proposalId !== null) store.closeProposal(false)
-        else if (store.patrolPick) store.cancelPatrolPick()
-        else if (store.optionsOpen) store.setOptionsOpen(false)
-        else if (store.bombTargetingOpen) store.setBombTargetingOpen(false)
-        else if (store.researchOpen) store.setResearchOpen(false)
-        else if (store.diplomacyOpen) store.setDiplomacyOpen(false)
-        else if (store.openReportId !== null) store.openReport(null)
-        else if (store.selectedPlanetId) store.openPlanet(null)
-        else if (store.selectedFleetId) store.selectFleet(null)
-        else if (store.fleetListOpen && !store.selectedSystemId) store.setFleetListOpen(false)
-        else store.selectSystem(null)
       }
     }
     window.addEventListener('keydown', onKeyDown)

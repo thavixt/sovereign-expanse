@@ -60,12 +60,13 @@ yet.*
 | Select a system or fleet | Click | Tap |
 | Select several fleets | Shift-click, or Shift-drag a box | Tick them in the fleet list |
 | Send the selected fleets | Right-click a system, or point at it and press F | Hold a finger on a system |
-| Pause / resume | Space | Top bar |
+| Pause / resume | Space (with no panel open) | Top bar |
 | Speed 1× / 2× / 4× | 1 / 2 / 3 | Top bar |
 | Build on a planet | Drag a building onto a tile | Hold, then drag |
 | In a 2D battle: select | Click, or drag a box | Tap, or drag a box |
 | In a 2D battle: move or attack | Right-click | Tap the ground or an enemy |
-| Close a panel | Esc | ✕ |
+| Close a panel | Space | ✕ |
+| Menu (options, main menu) | Esc, or Menu in the top bar | Menu in the top bar |
 
 More keys: **R** research, **T** diplomacy and spies, **L** fleet list, **P** planet, **E** events, **M** sound on or off.
 

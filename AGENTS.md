@@ -141,7 +141,7 @@ what they can spend.
   (`randomEventId` in the store, set by `newRandomEvent` in `advance`): its title, the log
   text, and a button to what it touched: the planet (opens the planet view), the found ship
   (selects its fleet), the fleet a ship deserted (mutiny), the system (solar flare) or the research panel (breakthrough). Credit and alloy events have
-  none. Continue (or Space) closes it and resumes; ✕, Esc or a click outside closes it
+  none. Continue (or Space) closes it and resumes; ✕ or a click outside closes it
   and stays paused.
 - **Merchants** (`merchants.ts`, numbers in `data/events.ts`): the `merchant` event docks
   a trader at one of the empire's colonies with one `TradeOffer` in `GameState.offers` (at
@@ -898,6 +898,11 @@ Same base as the sibling project `../birdhouse`, plus PixiJS for the map:
 
 Requires Node.js v26.
 
+The galleries (`dev-page.mjs`) run a small Vite dev server of their own (from port 5180) and open
+the page in the default browser; it reloads by itself when a file it uses changes. With `--file`
+(`npm run dev:sounds -- --file`) they write a standalone HTML file instead (`sound-gallery.html`,
+`ship-gallery.html`, git-ignored).
+
 CI (`.github/workflows/test.yml`) runs `npm test` on every push to any branch.
 
 > Windows note: run vitest from a path with an upper-case drive letter (`C:\...`).
@@ -907,11 +912,6 @@ CI (`.github/workflows/test.yml`) runs `npm test` on every push to any branch.
 ## Architecture
 
 ### The simulation is pure and UI-free
-
-The galleries (`dev-page.mjs`) run a small Vite dev server of their own (from port 5180) and open
-the page in the default browser; it reloads by itself when a file it uses changes. With `--file`
-(`npm run dev:sounds -- --file`) they write a standalone HTML file instead (`sound-gallery.html`,
-`ship-gallery.html`, git-ignored).
 
 - Everything in `src/game/` is plain TypeScript: no React, no Pixi, no DOM, no
   `Math.random()`, no `Date.now()`. Randomness goes through a seeded RNG stored in the
@@ -1134,17 +1134,23 @@ inline in logic.
   with movement lines (fleets of empires not at war with the player are faded,
   `NEUTRAL_FLEET_ALPHA`), and fog of war: unexplored systems one lane from charted space get a
   dashed ring, and lanes into unexplored space are dashed.
-- **Top bar:** empire name (centres on the homeworld), the day, credits (tap for where the
+- **Top bar:** always on top: panels, dialogs, 2D battles and the end screen start under it
+  (`--top-bar-h`, measured by `TopBar`), so its Menu button works on every screen (its research,
+  fleet and diplomacy buttons are off during a 2D battle). Empire name (centres on the homeworld), the day, credits (tap for where the
   day's credits come from and go: `CreditsBreakdown`), alloys, research
   per day and the current project, speed controls (pause, 1×, 2×, 4×), Options, Main menu
-  (and Results after the game ends), and a mute button. Keys (in `GameScreen`): Space pauses or resumes at the
-  last speed used, 0 pauses and 1 / 2 / 3 set the speed (1×, 2×, 4×), R opens or closes the research panel, T the diplomacy panel (with diplomacy on), L the
+  (and Results after the game ends), and a mute button. Keys (in `GameScreen`): Space closes the topmost panel
+  (`closeTopPanel`: the menu, the event and offer dialogs, which then let time run, patrol
+  picking, the atomic bomb dialog, research, diplomacy, a battle report, the planet view; a
+  dialog over a panel, such as the megaproject site dialog or How to play, closes itself first),
+  or with none open pauses or resumes at the last speed used, 0 pauses and 1 / 2 / 3 set the speed (1×, 2×, 4×), R opens or closes the research panel, T the diplomacy panel (with diplomacy on), L the
   fleet list, F
   sends the selected fleet to the system under the mouse pointer (or else the open system
   panel's; `sendSelectedFleet`, fed by the map's `onHover`), P opens or closes the planet of
   the selected system or fleet (`togglePlanet`), E opens or closes the event log, M mutes or
-  unmutes, Esc
-  closes the topmost panel. Keys are ignored while typing or with Ctrl / Alt / Cmd held,
+  unmutes. Esc opens and closes the menu (Options) on every screen, the start screen and 2D
+  battles included (`App`); a 2D battle stands still while it is open. Side panels (system,
+  fleet, fleet list) close with their ✕. Keys are ignored while typing or with Ctrl / Alt / Cmd held,
   and speed keys do nothing once the game is over.
 - **System panel** (side): the selected system's planets (click one to open it) and the
   fleets there.

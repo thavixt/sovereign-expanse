@@ -151,3 +151,21 @@ describe('keyboard actions', () => {
     expect(useGameStore.getState().selectedPlanetId).toBeNull()
   })
 })
+
+describe('the Space key', () => {
+  it('closes the topmost panel, the menu first, and says when none was open', () => {
+    useGameStore.getState().newGame(options)
+    const game = useGameStore.getState().game!
+    const home = Object.values(game.planets).find((p) => p.colony?.owner === game.playerId)!
+    useGameStore.setState({ optionsOpen: true, researchOpen: true, selectedPlanetId: home.id })
+    const close = () => useGameStore.getState().closeTopPanel()
+    expect(close()).toBe(true)
+    expect(useGameStore.getState()).toMatchObject({ optionsOpen: false, researchOpen: true })
+    expect(close()).toBe(true)
+    expect(useGameStore.getState()).toMatchObject({ researchOpen: false, selectedPlanetId: home.id })
+    expect(close()).toBe(true)
+    expect(useGameStore.getState().selectedPlanetId).toBeNull()
+    // Nothing left: Space pauses instead.
+    expect(close()).toBe(false)
+  })
+})

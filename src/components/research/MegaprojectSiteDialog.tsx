@@ -35,10 +35,11 @@ export default function MegaprojectSiteDialog({ game, project, onClose }: { game
   const [chosen, setChosen] = useState<PlanetId | null>(planets[0]?.id ?? null)
   const selected = chosen ? game.planets[chosen] : null
 
-  // Esc closes this dialog only, not the research panel under it.
+  // Space closes this dialog only, not the research panel under it (unless the menu is open over it).
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.key !== 'Escape') return
+      if (e.code !== 'Space' || useGameStore.getState().optionsOpen) return
+      e.preventDefault()
       e.stopImmediatePropagation()
       onClose()
     }
@@ -58,7 +59,7 @@ export default function MegaprojectSiteDialog({ game, project, onClose }: { game
   }
 
   return (
-    <div className="pointer-events-auto fixed inset-0 z-30 flex items-center justify-center bg-slate-950/70 pad-safe-0 sm:pad-safe-4" onClick={onClose}>
+    <div className="pointer-events-auto fixed inset-x-0 bottom-0 top-(--top-bar-h) z-30 flex items-center justify-center bg-slate-950/70 pad-safe-0 sm:pad-safe-4" onClick={onClose}>
       <div
         role="dialog"
         aria-modal="true"
