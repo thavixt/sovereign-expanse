@@ -4,6 +4,7 @@ import { Rng } from '../game/rng'
 import type { EmpireId, ShipId } from '../game/types'
 import { ARENA, type TacticalBattle } from './engine'
 import { drawShip, SHIP_SIZE } from './shipShapes'
+import type { SpeciesId } from '../game/data/species'
 
 export interface View {
   /** Screen px per battlefield unit, and where the battlefield starts on screen. */
@@ -35,6 +36,7 @@ export function drawBattle(
   height: number,
   battle: TacticalBattle,
   colors: ReadonlyMap<EmpireId, number>,
+  species: ReadonlyMap<EmpireId, SpeciesId>,
   selected: ReadonlySet<ShipId>,
   box: { x1: number; y1: number; x2: number; y2: number } | null,
 ): View {
@@ -102,7 +104,7 @@ export function drawBattle(
       ctx.stroke()
     }
     ctx.rotate(u.heading)
-    drawShip(ctx, u.type, size, color, u.damage > 0)
+    drawShip(ctx, u.type, size, color, u.damage > 0, species.get(u.owner))
     ctx.restore()
     // Hull bar.
     const share = Math.max(0, u.hull / u.maxHull)

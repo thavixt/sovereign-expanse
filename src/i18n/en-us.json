@@ -189,7 +189,8 @@
     "thrives": "Thrives on {{types}}",
     "everywhere": "Lives anywhere ({{value}}% everywhere)",
     "label": "Species",
-    "habitability": "Habitability"
+    "habitability": "Habitability",
+    "preview": "Warships of the {{species}}"
   },
   "terrain": {
     "plain": "Plain",

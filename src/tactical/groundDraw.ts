@@ -1,10 +1,12 @@
 // Drawing the 2D ground battle on a canvas: the planet's surface (terrain and buildings),
-// tanks, militia, hit bars, selection, orders, shots and explosions.
+// tanks, militia (drawn per species by groundUnits.ts), hit bars, selection, orders, shots and explosions.
 import { BUILDING_ICON } from '../components/icons'
 import type { EmpireId, Terrain } from '../game/types'
 import { fitView, type View } from './draw'
 import { ARENA } from './engine'
 import { GROUND_UNITS, tileCentre, type GroundBattle } from './ground'
+import type { SpeciesId } from '../game/data/species'
+import { drawGroundUnit } from './groundUnits'
 
 const TERRAIN_FILL: Record<Terrain, string> = { plain: '#14352a', ore: '#3d2c12', rough: '#292524' }
 const TERRAIN_LINE: Record<Terrain, string> = { plain: '#1f4d3c', ore: '#6b4d1c', rough: '#44403c' }
@@ -59,6 +61,7 @@ export function drawGroundBattle(
   height: number,
   battle: GroundBattle,
   colors: ReadonlyMap<EmpireId, number>,
+  species: ReadonlyMap<EmpireId, SpeciesId>,
   selected: ReadonlySet<string>,
   box: { x1: number; y1: number; x2: number; y2: number } | null,
 ): View {
@@ -111,32 +114,7 @@ export function drawGroundBattle(
       ctx.stroke()
     }
     ctx.rotate(u.heading)
-    if (u.kind === 'tank') {
-      // Hull with tracks, then the turret and its barrel.
-      ctx.fillStyle = '#0f172a'
-      ctx.fillRect(-size, -size * 0.75, size * 2, size * 1.5)
-      ctx.fillStyle = css(color)
-      ctx.fillRect(-size * 0.85, -size * 0.55, size * 1.7, size * 1.1)
-      ctx.fillStyle = css(color, 0.6)
-      ctx.beginPath()
-      ctx.arc(0, 0, size * 0.45, 0, Math.PI * 2)
-      ctx.fill()
-      ctx.strokeStyle = '#0f172a'
-      ctx.lineWidth = 1.2
-      ctx.stroke()
-      ctx.fillStyle = '#e2e8f0'
-      ctx.fillRect(size * 0.3, -1.5, size * 1.1, 3)
-    } else {
-      ctx.fillStyle = css(color)
-      ctx.beginPath()
-      ctx.arc(0, 0, size, 0, Math.PI * 2)
-      ctx.fill()
-      ctx.strokeStyle = '#0f172a'
-      ctx.lineWidth = 1.5
-      ctx.stroke()
-      ctx.fillStyle = '#e2e8f0'
-      ctx.fillRect(size * 0.4, -1, size, 2)
-    }
+    drawGroundUnit(ctx, u.kind, size, color, species.get(u.owner))
     ctx.restore()
     const share = Math.max(0, u.hp / u.maxHp)
     const barWidth = size * 2.2

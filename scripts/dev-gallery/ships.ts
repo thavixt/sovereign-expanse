@@ -1,6 +1,10 @@
-// The Ships tab of the dev gallery (scripts/dev-gallery.mjs): every ship type drawn by the same
-// code as the 2D battles, large and at battle scale, in a few empire colours.
+// The Ships tab of the dev gallery (scripts/dev-gallery.mjs): every ship type of a species drawn by
+// the same code as the 2D battles, large and at battle scale, in a few empire colours, and every
+// species' ground units.
 import { SHIPS } from '../../src/game/data/ships'
+import { SPECIES_IDS, type SpeciesId } from '../../src/game/data/species'
+import { GROUND_UNITS } from '../../src/tactical/ground'
+import { drawGroundUnit } from '../../src/tactical/groundUnits'
 import { SHIP_TYPES, type ShipType } from '../../src/game/types'
 import en from '../../src/i18n/en-us.json'
 import { drawShip, SHIP_SIZE } from '../../src/tactical/shipShapes'
@@ -10,6 +14,7 @@ const BACKGROUND = '#020617'
 
 let color = COLORS[0]
 let heading = 0
+let species: SpeciesId = 'concord'
 let gallery: HTMLElement
 
 const byMass = [...SHIP_TYPES].sort((a, b) => SHIP_SIZE[a] - SHIP_SIZE[b])
@@ -45,7 +50,7 @@ function cards(): HTMLElement {
     ctx.translate(110, 80)
     ctx.rotate(heading)
     // Same zoom for every card, so the sizes compare.
-    drawShip(ctx, type, SHIP_SIZE[type] * (70 / largest), color, armed(type))
+    drawShip(ctx, type, SHIP_SIZE[type] * (70 / largest), color, armed(type), species)
     const def = SHIPS[type]
     const bonus = Object.entries(def.damageVs)
       .filter(([, v]) => v !== 1)
@@ -77,7 +82,7 @@ function lineup(zoom: number): HTMLElement {
     ctx.translate(x + r, height / 2)
     ctx.rotate(heading)
     ctx.scale(zoom, zoom)
-    drawShip(ctx, type, SHIP_SIZE[type], color, armed(type))
+    drawShip(ctx, type, SHIP_SIZE[type], color, armed(type), species)
     ctx.restore()
     x += r * 2 + gap
   }
@@ -93,20 +98,50 @@ function skirmish(): HTMLElement {
   const enemy = COLORS.find((c) => c !== color)!
   const fleet: ShipType[] = ['battleship', 'cruiser', 'cruiser', 'monitor', 'destroyer', 'destroyer', 'frigate', 'frigate', 'frigate', 'suicideBomber']
   const support: ShipType[] = ['troopTransport', 'troopTransport', 'colonyShip', 'scout', 'planetCracker']
-  const place = (ships: ShipType[], x: number, facing: number, c: number) =>
+  // The enemy is the next species, so two sets can be compared.
+  const enemySpecies = SPECIES_IDS[(SPECIES_IDS.indexOf(species) + 1) % SPECIES_IDS.length]
+  const place = (ships: ShipType[], x: number, facing: number, c: number, kind: SpeciesId) =>
     ships.forEach((type, i) => {
       const y = 30 + ((height - 60) / ships.length) * (i + 0.5)
       ctx.save()
       ctx.translate(x, y)
       ctx.rotate(facing)
-      drawShip(ctx, type, SHIP_SIZE[type], c, armed(type))
+      drawShip(ctx, type, SHIP_SIZE[type], c, armed(type), kind)
       ctx.restore()
     })
-  place(fleet, 260, 0, color)
-  place(support, 170, 0, color)
-  place(fleet, width - 260, Math.PI, enemy)
-  place(support, width - 170, Math.PI, enemy)
+  place(fleet, 260, 0, color, species)
+  place(support, 170, 0, color, species)
+  place(fleet, width - 260, Math.PI, enemy, enemySpecies)
+  place(support, width - 170, Math.PI, enemy, enemySpecies)
   return el
+}
+
+/** Each species' tank and militia, enlarged and at battle scale. */
+function groundUnits(): HTMLElement {
+  const grid = document.createElement('div')
+  grid.className = 'grid'
+  for (const id of SPECIES_IDS) {
+    const card = document.createElement('div')
+    card.className = 'card'
+    const [el, ctx] = canvas(220, 110)
+    clear(ctx, 220, 110)
+    const draw = (kind: 'tank' | 'militia', x: number, y: number, zoom: number) => {
+      ctx.save()
+      ctx.translate(x, y)
+      ctx.rotate(heading)
+      ctx.scale(zoom, zoom)
+      drawGroundUnit(ctx, kind, GROUND_UNITS[kind].size, color, id)
+      ctx.restore()
+    }
+    draw('tank', 55, 50, 3)
+    draw('militia', 135, 50, 3)
+    draw('tank', 175, 85, 1)
+    draw('militia', 200, 85, 1)
+    card.append(el)
+    card.insertAdjacentHTML('beforeend', `<h3>${en.species.name[id]}</h3>`)
+    grid.append(card)
+  }
+  return grid
 }
 
 function section(title: string, body: HTMLElement): HTMLElement {
@@ -121,11 +156,23 @@ function render() {
     section('Ship types (same zoom, smallest to largest)', cards()),
     section('At battle scale ×1', lineup(1)),
     section('At battle scale ×2', lineup(2)),
-    section('Skirmish (battle scale)', skirmish()),
+    section(`Skirmish against the ${en.species.name[SPECIES_IDS[(SPECIES_IDS.indexOf(species) + 1) % SPECIES_IDS.length]]} (battle scale)`, skirmish()),
+    section('Ground units of every species (tank, militia; ×3 and battle scale)', groundUnits()),
   )
 }
 
 function controls(bar: HTMLElement) {
+  const picker = document.createElement('select')
+  for (const id of SPECIES_IDS) picker.append(new Option(en.species.name[id], id))
+  picker.onchange = () => {
+    species = picker.value as SpeciesId
+    render()
+  }
+  const pick = document.createElement('label')
+  pick.append('Species ', picker)
+  pick.style.marginLeft = '0'
+  pick.style.marginRight = '16px'
+  bar.append(pick)
   for (const c of COLORS) {
     const b = document.createElement('button')
     b.style.background = `#${c.toString(16).padStart(6, '0')}`

@@ -134,7 +134,7 @@ export function createGame(rawOptions: GameOptions): GameState {
     const isPlayer = i === 0
     const own = species[i]
     let name = isPlayer ? options.empireName : ''
-    while (!name || (!isPlayer && usedNames.has(name))) name = generateName(rng)
+    while (!name || (!isPlayer && usedNames.has(name))) name = generateName(rng, own)
     usedNames.add(name)
     empires[id] = {
       id,

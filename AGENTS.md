@@ -370,7 +370,7 @@ default, so 2D is the default):
     of 230 (frigate) to 300 (battleship) battlefield units,
     and moves at speed × 400 units/s. Unarmed ships keep away from armed enemies, and
     ships without orders engage the nearest enemy.
-  - **Ship looks** (`shipShapes.ts`): each type has its own silhouette (`drawShip`) and size
+  - **Ship looks** (`shipShapes.ts`, shapes by species in `shapes/`): each type has its own silhouette (`drawShip`) and size
     (`SHIP_SIZE`, from 8 for a Scout to 28 for a Battleship), solid if armed, outlined if not.
     The dev gallery's Ships tab (`npm run dev:utils`, see Tech stack → Commands; page code in
     `scripts/dev-gallery/ships.ts`) draws every ship with the same code, live.
@@ -581,6 +581,11 @@ Stage 1 of `docs/SPECIES.md`. Numbers in `data/species.ts` (`SPECIES`).
 - **UI:** a species picker with a card (`SpeciesCard`, words in `speciesText.ts`) on the start
   screen, remembered with the start options; the species in the Diplomacy panel's cards and on
   the end screen; How to play → Species (`SpeciesRules`: each card and the habitability table).
+- **Looks** (stage 2): ship silhouettes per species in `tactical/shapes/` (`drawShip(…, species)`,
+  with a glow colour each), ground units per species in `tactical/groundUnits.ts`, empire names
+  from `SPECIES_NAMES` (`generateName(rng, species)`), and `SpeciesPreview` (four warships) on
+  the start screen's card and in How to play. The battle views pass each empire's species to
+  `drawBattle` / `drawGroundBattle`.
 - **Balance:** `npm run simulate` gives the first empire each species in turn and prints a table
   per species. After tuning, 20 games of 1,200 days had every species surviving at similar rates.
 
@@ -1389,7 +1394,8 @@ src/
     __tests__/             // every domain's tests side by side, and helpers.ts
   render/                  // Pixi: galaxyRenderer.ts (layers, render-on-change), camera.ts (pan/zoom),
                            // input.ts (mouse, touch, keys), resolution.ts (Sharp graphics)
-  tactical/                // 2D battles: engine.ts + draw.ts + shipShapes.ts (ships), ground.ts + groundDraw.ts (invasions)
+  tactical/                // 2D battles: engine.ts + draw.ts + shipShapes.ts + shapes/ (ships by species),
+                           // ground.ts + groundDraw.ts + groundUnits.ts (invasions)
   components/              // React UI: GameScreen, GalaxyCanvas, TopBar, SystemPanel, FleetPanel, FleetGroupPanel,
                            // PlanetView (SurfaceGrid + SurfaceTile, BuildPalette + DraggableTool, ShipyardPanel,
                            // ShipQueue, RallyPointPicker; CompactQueue for both queues, under the grid;
@@ -1427,8 +1433,8 @@ Commented out lines are reserved for later consideration, skip for now.
 
 <!-- 2. **Sound and music**, especially cues for the events that pause the game. -->
 
-1. **Species and traits** (`docs/SPECIES.md`): stage 1 (species, traits, habitability) is
-   built; looks and special research are next.
+1. **Species and traits** (`docs/SPECIES.md`): stages 1 and 2 (species, traits, habitability,
+   looks) are built; special research is next.
 2. **Diplomacy:** peace, war, trade agreements, alliances with AI empires (in progress:
 `docs/DIPLOMACY.md`; all three stages are built; alliances and more are
 later ideas there). Espionage (`docs/ESPIONAGE.md`) is built.

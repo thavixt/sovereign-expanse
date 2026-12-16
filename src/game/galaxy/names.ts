@@ -1,10 +1,12 @@
-import { NAME_ENDS, NAME_MIDDLE_CHANCE, NAME_MIDDLES, NAME_STARTS } from '../data/names'
+import { NAME_ENDS, NAME_MIDDLE_CHANCE, NAME_MIDDLES, NAME_STARTS, SPECIES_NAMES } from '../data/names'
+import type { SpeciesId } from '../data/species'
 import type { Rng } from '../rng'
 
-/** A random name from the syllable tables, e.g. "Velorax". */
-export function generateName(rng: Rng): string {
-  const middle = rng.chance(NAME_MIDDLE_CHANCE) ? rng.pick(NAME_MIDDLES) : ''
-  return rng.pick(NAME_STARTS) + middle + rng.pick(NAME_ENDS)
+/** A random name from the syllable tables, e.g. "Velorax": a species' own, if given (empire names). */
+export function generateName(rng: Rng, species?: SpeciesId): string {
+  const table = species && species !== 'concord' ? SPECIES_NAMES[species] : { starts: NAME_STARTS, middles: NAME_MIDDLES, ends: NAME_ENDS }
+  const middle = rng.chance(NAME_MIDDLE_CHANCE) ? rng.pick(table.middles) : ''
+  return rng.pick(table.starts) + middle + rng.pick(table.ends)
 }
 
 /** `count` distinct names, none of them in `taken` (which is not modified). */

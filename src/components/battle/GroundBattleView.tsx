@@ -73,6 +73,7 @@ export default function GroundBattleView({ invasion }: { invasion: PendingInvasi
     battleRef.current = battle
     selectedRef.current = new Set(battle.units.filter((u) => u.side === battle.playerSide).map((u) => u.id))
     const colors = new Map(Object.values(state.empires).map((e) => [e.id, e.color]))
+    const species = new Map(Object.values(state.empires).flatMap((e) => (e.species ? [[e.id, e.species] as const] : [])))
     const canvas = canvasRef.current!
     const ctx = canvas.getContext('2d')!
     let view: View = fitView(1, 1)
@@ -105,7 +106,7 @@ export default function GroundBattleView({ invasion }: { invasion: PendingInvasi
       }
       sounds.update({ shots: battle.shots, destroyed: battle.destroyed.map((u) => ({ x: u.x, size: GROUND_UNITS[u.kind].size })), ended: battle.ended })
       for (const id of [...selectedRef.current]) if (!battle.units.some((u) => u.id === id)) selectedRef.current.delete(id)
-      view = drawGroundBattle(ctx, canvas.clientWidth, canvas.clientHeight, battle, colors, selectedRef.current, box)
+      view = drawGroundBattle(ctx, canvas.clientWidth, canvas.clientHeight, battle, colors, species, selectedRef.current, box)
       sinceRefresh += dt * 1000
       if (sinceRefresh > PANEL_REFRESH || battle.ended) {
         sinceRefresh = 0

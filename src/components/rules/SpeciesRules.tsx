@@ -2,8 +2,12 @@ import { useTranslation } from 'react-i18next'
 import { SPECIES, SPECIES_IDS } from '../../game/data/species'
 import { PLANET_TYPES } from '../../game/types'
 import SpeciesCard from '../SpeciesCard'
+import SpeciesPreview from '../SpeciesPreview'
+import { DEFAULT_EMPIRE_COLOR } from '../../game/data/empires'
 import RulesSection from './RulesSection'
 
+/** The ships are shown in the start screen's first colour. */
+const PREVIEW_COLOR = DEFAULT_EMPIRE_COLOR
 const LIVABLE = PLANET_TYPES.filter((type) => type !== 'gas')
 
 /** How to play → Species: each species with its trait, and their habitability side by side (from the data). */
@@ -17,8 +21,11 @@ export default function SpeciesRules() {
       <RulesSection title={t('rules.species.listTitle')}>
         <ul className="space-y-3">
           {SPECIES_IDS.map((id) => (
-            <li key={id}>
-              <SpeciesCard species={id} />
+            <li key={id} className="flex flex-wrap items-center gap-x-3 gap-y-1">
+              <div className="min-w-60 flex-1">
+                <SpeciesCard species={id} />
+              </div>
+              <SpeciesPreview species={id} color={PREVIEW_COLOR} />
             </li>
           ))}
         </ul>

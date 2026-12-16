@@ -156,10 +156,23 @@ The plan was:
 - **Tests:** each trait's effect, the default species for older saves, the same galaxy with and
   without species, a save round trip.
 
-## Stage 2: Looks
+## Stage 2: Looks (built)
 
 The ship silhouettes and ground units per species, the dev gallery's species switch, the species'
 name syllables. No rules change.
+
+As built:
+- **Ships:** `src/tactical/shapes/`, one file per species (`concord.ts` holds the original shapes)
+  and `kit.ts` (outlines, rings, arcs, mirrored pairs). `drawShip(…, species)` picks the set, and
+  the engine glow is the species' own colour (blue, green, violet, teal, orange).
+- **Ground units:** `src/tactical/groundUnits.ts` (`drawGroundUnit`): tanks and militia, as
+  planned.
+- **Names:** `SPECIES_NAMES` in `data/names.ts`; a rival's generated empire name (and the
+  player's, when left empty) uses its species' syllables, the Aurel Concord the old ones.
+- **Also:** the start screen's species card and How to play → Species show four of the species'
+  warships (`SpeciesPreview`).
+- **The dev gallery's Ships tab** has a species picker, fights its skirmish against the next
+  species, and shows every species' ground units.
 
 ## Stage 3: Special research
 

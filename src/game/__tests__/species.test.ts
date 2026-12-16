@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { TROOPS_PER_TRANSPORT } from '../data/combat'
 import { GROWTH_RATE } from '../data/economy'
+import { NAME_STARTS, SPECIES_NAMES } from '../data/names'
 import { SHIPS } from '../data/ships'
 import { SPECIES, SPECIES_IDS, type SpeciesId } from '../data/species'
 import { TICKS_PER_DAY } from '../data/time'
@@ -42,6 +43,15 @@ describe('species in a new game', () => {
     expect(s.lanes).toEqual(plain.lanes)
     expect(s.empireOrder.map((id) => s.empires[id].homeSystemId)).toEqual(plain.empireOrder.map((id) => plain.empires[id].homeSystemId))
     expect(deserializeGame(serializeGame(s))).toEqual(s)
+  })
+
+  it('names rivals in their species’ own style', () => {
+    const s = newGame({ rivals: 4, species: 'concord', empireName: '' })
+    for (const id of s.empireOrder.slice(1)) {
+      const species = s.empires[id].species!
+      const starts: readonly string[] = species === 'concord' ? NAME_STARTS : SPECIES_NAMES[species].starts
+      expect(starts.some((start) => s.empires[id].name.startsWith(start))).toBe(true)
+    }
   })
 
   it('ignores an unknown species, and a save with one doesn’t load', () => {
