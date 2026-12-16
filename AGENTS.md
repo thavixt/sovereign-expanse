@@ -80,6 +80,11 @@ what they can spend.
   (`advanceQueues` in `economy.ts`), so it isn't merged at the Shipyard; "Merge fleets that
   meet" merges it on arrival. A rally point to a colony lost since stays until changed. A
   captured colony starts without one (unless retaken: see below). The AI doesn't use it.
+  **Rally ships here…** (in the planet view of any colony of the player's, and the system panel;
+  `RallyHereDialog`) sets it for several shipyards at once: it lists the player's other colonies
+  with a Shipyard, nearest first, with their current rally point; those within 6 lanes start
+  ticked (all, if none is), and it gives each ticked one an ordinary `setRallyPoint` (to this
+  colony, or none with "Keep them home").
 - **Retaken colonies** (`colonyOrders.ts`): when an empire loses a colony (captured or
   seceded), its ship queue (the ship types), continuous production and rally point are kept
   for it in `GameState.rememberedOrders` (by planet, then former owner; `rememberOrders` in

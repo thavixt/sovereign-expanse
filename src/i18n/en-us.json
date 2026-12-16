@@ -651,7 +651,7 @@
       "exploreTitle": "Exploring",
       "explore": "Systems are uncharted until one of your colonies or ships sees them. Colonies see {{colony}} lane away, Scouts {{scout}} lanes, other ships 1. Systems you have seen stay charted, but you only see enemy fleets while a system is in sensor range.",
       "moveTitle": "Moving",
-      "move": "Select a fleet (the small arrows on the map), then right-click a system to send it there. Fleets follow the route with the fewest hyperlanes, at the speed of their slowest ship. New ships form a fleet of their own; you can merge and split fleets while they are stopped. A colony with a Shipyard can have a rally point (“Send new ships to” in its planet view): every ship finished there then sets off for that colony on its own. “Patrol” in the fleet panel sends a fleet back and forth between two systems you pick on the map, until you give it another order; it stays to fight armed enemies it meets, and fleets that meet don’t merge with it.",
+      "move": "Select a fleet (the small arrows on the map), then right-click a system to send it there. Fleets follow the route with the fewest hyperlanes, at the speed of their slowest ship. New ships form a fleet of their own; you can merge and split fleets while they are stopped. A colony with a Shipyard can have a rally point (“Send new ships to” in its planet view): every ship finished there then sets off for that colony on its own. “Rally ships here…” in a colony’s planet view (or its system panel) sets this for several shipyards at once. “Patrol” in the fleet panel sends a fleet back and forth between two systems you pick on the map, until you give it another order; it stays to fight armed enemies it meets, and fleets that meet don’t merge with it.",
       "coloniseTitle": "Founding colonies",
       "colonise": "Take a Colony Ship to a system with a free planet that isn’t a gas giant and choose Colonise in the fleet panel. The ship is used up, and the new colony starts with {{population}} million people. No enemy warships may be in the system.",
       "tableShip": "Ship",
@@ -1109,5 +1109,22 @@
   "sound": {
     "mute": "Mute sound (M)",
     "unmute": "Turn sound on (M)"
+  },
+  "rally": {
+    "button": "Rally ships here…",
+    "buttonHint": "Send the new ships of several of your shipyards to this colony",
+    "title": "New ships to {{planet}}",
+    "hint": "Ships finished at the shipyards ticked here will set off for this colony on their own. The nearest start ticked.",
+    "all": "All shipyards",
+    "now": "Now sends them to {{planet}}",
+    "already": "Already sends them here",
+    "stays": "Keeps them where they are built",
+    "lanes_one": "{{count}} lane",
+    "lanes_other": "{{count}} lanes",
+    "set_one": "Send here from {{count}} shipyard",
+    "set_other": "Send here from {{count}} shipyards",
+    "clear": "Keep them home",
+    "noShipyards": "None of your other colonies has a Shipyard yet.",
+    "close": "Close"
   }
 }

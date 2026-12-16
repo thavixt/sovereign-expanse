@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { STAR_COLORS } from '../game/data/galaxy'
 import { PLANET_COLORS } from '../game/data/planets'
@@ -7,6 +8,7 @@ import type { SystemId } from '../game/types'
 import { knowledgeOf } from '../game/galaxy/visibility'
 import { cssColor, empireName, fleetLabel, planetName } from '../i18n/message'
 import MegaprojectLabel from './MegaprojectLabel'
+import RallyHereDialog from './RallyHereDialog'
 import RelationBadge from './RelationBadge'
 import { useGameStore } from '../store/gameStore'
 import { ownSelected, selectedIds } from '../store/selection'
@@ -20,6 +22,8 @@ export default function SystemPanel({ systemId }: { systemId: SystemId }) {
   const selectedFleetId = useGameStore((s) => s.selectedFleetId)
   const fleetGroup = useGameStore((s) => s.fleetGroup)
   const { selectSystem, selectFleet, toggleFleet, openPlanet, sendFleets } = useGameStore.getState()
+  // The "Rally ships here" dialog is open.
+  const [rallying, setRallying] = useState(false)
   if (!game) return null
 
   const system = game.systems[systemId]
@@ -30,6 +34,8 @@ export default function SystemPanel({ systemId }: { systemId: SystemId }) {
   const fleets = fleetsAt(game, systemId).filter((f) => f.owner === game.playerId || knowledge === 'visible')
   const selected = new Set(selectedIds({ selectedFleetId, fleetGroup }))
   // The player's selected fleets that aren't already here or on their way.
+  // The player's colony here (where "Rally ships here" sends new ships).
+  const ownColony = system.planetIds.map((pid) => game.planets[pid]).find((p) => p.colony?.owner === game.playerId)
   const sendable = ownSelected(game, { selectedFleetId, fleetGroup }).filter((f) => (f.path.at(-1) ?? f.systemId) !== systemId)
 
   return (
@@ -120,6 +126,18 @@ export default function SystemPanel({ systemId }: { systemId: SystemId }) {
               )
             })}
           </ul>
+          {ownColony && !game.outcome && (
+            <button
+              type="button"
+              onClick={() => setRallying(true)}
+              title={t('rally.buttonHint')}
+              aria-haspopup="dialog"
+              className="mx-2 mt-1 rounded-lg border border-slate-600 px-3 py-1 text-xs text-slate-300 hover:border-sky-400 hover:text-white"
+            >
+              {t('rally.button')}
+            </button>
+          )}
+          {rallying && ownColony && <RallyHereDialog planetId={ownColony.id} onClose={() => setRallying(false)} />}
           {fleets.length > 0 && (
             <>
               <h3 className="px-2 pt-3 pb-1.5 text-xs font-semibold tracking-wider text-slate-500 uppercase">{t('system.fleets')}</h3>

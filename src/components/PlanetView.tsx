@@ -21,6 +21,7 @@ import { followPointer } from './dragPointer'
 import { ALLOYS_ICON, BUILDING_ICON, CREDITS_ICON, RESEARCH_ICON } from './icons'
 import { rushControl } from './rush'
 import ShipQueue from './ShipQueue'
+import RallyHereDialog from './RallyHereDialog'
 import ShipyardPanel from './ShipyardPanel'
 import SurfaceGrid from './SurfaceGrid'
 
@@ -32,6 +33,8 @@ export default function PlanetView({ planetId }: { planetId: PlanetId }) {
   const [tool, setTool] = useState<SurfaceTool>(null)
   // The tool being dragged from the palette (shown under the pointer), if any.
   const [dragging, setDragging] = useState<SurfaceTool>(null)
+  // The "Rally ships here" dialog is open.
+  const [rallying, setRallying] = useState(false)
   // The last press started on the backdrop. A drag dropped outside the dialog ends with a click
   // on the backdrop too, which must not close the view.
   const pressedBackdrop = useRef(false)
@@ -109,6 +112,17 @@ export default function PlanetView({ planetId }: { planetId: PlanetId }) {
               </p>
             )}
           </div>
+          {mine && !game.outcome && (
+            <button
+              type="button"
+              onClick={() => setRallying(true)}
+              title={t('rally.buttonHint')}
+              aria-haspopup="dialog"
+              className="shrink-0 rounded-lg border border-slate-600 px-3 py-1.5 text-xs text-slate-300 hover:border-sky-400 hover:text-white"
+            >
+              {t('rally.button')}
+            </button>
+          )}
           <button type="button" onClick={() => openPlanet(null)} aria-label={t('system.close')} className="text-slate-500 hover:text-white">
             ✕
           </button>
@@ -251,6 +265,7 @@ export default function PlanetView({ planetId }: { planetId: PlanetId }) {
           </DragOverlay>
         </DndContext>
       </div>
+      {rallying && <RallyHereDialog planetId={planetId} onClose={() => setRallying(false)} />}
     </div>
   )
 }
