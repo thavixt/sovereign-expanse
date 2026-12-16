@@ -1077,7 +1077,9 @@ inline in logic.
   then the minimum angle between lanes. Small maps need the latter.
 - Each system has a star and one planet (`PLANETS_PER_SYSTEM`; the data model still allows
   several, as `StarSystem.planetIds`). About 1 system in 10 holds a gas giant and can't be
-  settled. Planet types: `terran`, `ocean`, `desert`,
+  settled; the five livable types are equally likely (18% each; the middle orbit zone of
+  `PLANET_TYPE_WEIGHTS`, the only one a lone planet uses), so every species finds about as many
+  of its best worlds (about 4 per empire in the presets). Planet types: `terran`, `ocean`, `desert`,
   `ice`, `barren`, `gas` (gas giants can't be colonised).
   Sizes: small (4×4 grid), medium (5×5), large (6×6).
 - Habitability by type (max population per buildable tile): terran 1.0, ocean 0.8,

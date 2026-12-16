@@ -141,6 +141,11 @@ As planned, with these differences:
   not the pirates; without diplomacy, where everyone is always at war, while it fights a battle).
   With both drawbacks it fell to the fewest colonies in two rounds of 20 AI games, so the warship
   price went; with the morale alone it was back among the others (6.4 colonies against 6.9–7.9).
+- **Even planet types, since:** a lone planet's type used to be 25% terran, 20% ocean and desert,
+  15% barren and 10% ice, so the Lithari found about 2.7 of their best worlds per empire and the
+  Aurel Concord and Tidebound 5.1. All five livable types are now 18% each (gas giants 10%): about
+  4 best worlds per empire for each species. On the same 20 AI games the Lithari went from 7.2 to
+  7.7 colonies and the Concord from 6.4 to 6.0; every species survived 85–100% of the time.
 - **The AI** doesn't lean on its trait in its building choices yet: the trait works for it
   without that. It does colonise by its own habitability, draws its temperament by species, and
   never offers trade it can't sign.

@@ -26,11 +26,13 @@ export const COLONISABLE: Record<PlanetType, boolean> = {
 
 /**
  * Planet type odds by orbit zone: hot inner orbits, a temperate middle and cold outer
- * orbits. A system's orbits are spread over the three zones by position.
+ * orbits. A system's orbits are spread over the three zones by position. With one planet per
+ * system (PLANETS_PER_SYSTEM) every planet is in the middle zone, whose odds are even (18% each
+ * livable type, 10% gas giants) so every species finds about as many of its best worlds.
  */
 export const PLANET_TYPE_WEIGHTS: Record<'inner' | 'middle' | 'outer', Record<PlanetType, number>> = {
   inner: { terran: 0.5, ocean: 0.3, desert: 4, ice: 0, barren: 4, gas: 0.5 },
-  middle: { terran: 2.5, ocean: 2, desert: 2, ice: 1, barren: 1.5, gas: 1 },
+  middle: { terran: 9, ocean: 9, desert: 9, ice: 9, barren: 9, gas: 5 },
   outer: { terran: 0.2, ocean: 0.5, desert: 0.3, ice: 3.5, barren: 2, gas: 4 },
 }
 
