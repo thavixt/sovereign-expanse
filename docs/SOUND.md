@@ -62,7 +62,7 @@ Small random pitch changes (±3%) stop repeated sounds from sounding mechanical.
 | Sound            | When                                                                                                                          |
 | ---------------- | ----------------------------------------------------------------------------------------------------------------------------- |
 | `click`          | Any enabled button (one listener on the document, not one per button; `data-sound` on a button picks another sound or `none`) |
-| `toggle`         | Toggles and segmented controls, up for on and down for off                                                                    |
+| `toggle`         | Toggles and segmented controls, down for on and up for off                                                                    |
 | `open` / `close` | Panels and dialogs opening and closing                                                                                        |
 | `place`          | A building dropped on a tile (a soft thunk)                                                                                   |
 | `refused`        | A rejected order, together with its notice (a low double buzz)                                                                |

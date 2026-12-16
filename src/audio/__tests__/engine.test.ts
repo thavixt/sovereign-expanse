@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { SOUNDS, type Sound } from '../sounds'
 
 /** Just enough of Web Audio for the engine: nodes that accept every call and do nothing. */
 class FakeParam {
@@ -80,14 +81,17 @@ describe('the audio engine', () => {
   })
 
   it('plays only so many of one sound at once', () => {
-    // laserHeavy: at most 3 at once, 0.07 s apart, each about 0.25 s long.
+    // laserHeavy allows 3 at once: a fourth, just past the cooldown, waits until the first is over.
+    const sound: Sound = SOUNDS.laserHeavy
+    const gap = sound.cooldown! + 0.001
+    const length = Math.max(...sound.voices.map((v) => (v.delay ?? 0) + (v.attack ?? 0.005) + v.decay))
+    expect(gap * 3).toBeLessThan(length)
     const played = Array.from({ length: 4 }, (_, i) => {
-      ctx().currentTime = i * 0.075
+      ctx().currentTime = i * gap
       return engine.playSound('laserHeavy')
     })
     expect(played).toEqual([true, true, true, false])
-    // The first has ended.
-    ctx().currentTime = 0.3
+    ctx().currentTime = length + 0.01
     expect(engine.playSound('laserHeavy')).toBe(true)
   })
 

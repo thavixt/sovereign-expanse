@@ -39,8 +39,8 @@ const arpeggio = (freqs: number[], step: number, voice: Omit<Voice, 'freq' | 'de
 export const SOUNDS = {
   // Interface.
   click: { voices: [{ wave: 'square', freq: 1800, decay: 0.025, gain: 0.5, filter: { type: 'lowpass', freq: 3500 } }], volume: 0.35, cooldown: 0.03 },
-  toggleOn: { voices: [{ wave: 'sine', freq: 620, to: 990, decay: 0.09, gain: 0.8 }], volume: 0.4 },
-  toggleOff: { voices: [{ wave: 'sine', freq: 990, to: 620, decay: 0.09, gain: 0.8 }], volume: 0.4 },
+  toggleOn: { voices: [{ wave: 'sine', freq: 990, to: 620, decay: 0.09, gain: 0.8 }], volume: 0.4 },
+  toggleOff: { voices: [{ wave: 'sine', freq: 620, to: 990, decay: 0.09, gain: 0.8 }], volume: 0.4 },
   open: {
     voices: [
       { wave: 'sine', freq: 420, to: 840, decay: 0.16, gain: 0.7 },
@@ -57,12 +57,17 @@ export const SOUNDS = {
     volume: 0.28,
     cooldown: 0.08,
   },
+  // A heavy weight set down on the ground: a deep thump, the dull knock of the impact, and a
+  // little dirt settling after it.
   place: {
     voices: [
-      { wave: 'sine', freq: 170, to: 70, decay: 0.2, gain: 1 },
-      { wave: 'noise', decay: 0.06, gain: 0.5, filter: { type: 'lowpass', freq: 700 } },
+      { wave: 'sine', freq: 130, to: 38, sweep: 0.18, attack: 0.003, decay: 0.32, gain: 1 },
+      { wave: 'noise', attack: 0.002, decay: 0.09, gain: 0.7, filter: { type: 'lowpass', freq: 520, to: 120 } },
+      { wave: 'triangle', freq: 210, to: 90, attack: 0.002, decay: 0.05, gain: 0.35 },
+      { wave: 'noise', delay: 0.06, attack: 0.02, decay: 0.16, gain: 0.12, filter: { type: 'bandpass', freq: 1100, q: 1.2 } },
     ],
-    volume: 0.6,
+    volume: 0.7,
+    cooldown: 0.08,
   },
   refused: {
     voices: [
@@ -198,15 +203,19 @@ export const SOUNDS = {
     maxVoices: 4,
     jitter: 0.08,
   },
+  // A big gun: two detuned beams sweeping down, a deep body under them, and a crackle of
+  // discharge, longer and lower than the light laser.
   laserHeavy: {
     voices: [
-      { wave: 'sawtooth', freq: 720, to: 140, decay: 0.24, gain: 0.5, filter: { type: 'lowpass', freq: 2400 } },
-      { wave: 'sine', freq: 300, to: 110, decay: 0.24, gain: 0.5 },
+      { wave: 'sawtooth', freq: 480, to: 70, sweep: 0.3, decay: 0.42, gain: 0.45, filter: { type: 'lowpass', freq: 1800, to: 300, q: 3 } },
+      { wave: 'sawtooth', freq: 480, to: 70, sweep: 0.3, detune: 18, decay: 0.42, gain: 0.35, filter: { type: 'lowpass', freq: 1800, to: 300, q: 3 } },
+      { wave: 'sine', freq: 140, to: 36, sweep: 0.35, attack: 0.004, decay: 0.45, gain: 0.9 },
+      { wave: 'noise', attack: 0.003, decay: 0.18, gain: 0.3, filter: { type: 'lowpass', freq: 1400, to: 200 } },
     ],
-    volume: 0.2,
-    cooldown: 0.07,
+    volume: 0.24,
+    cooldown: 0.09,
     maxVoices: 3,
-    jitter: 0.06,
+    jitter: 0.05,
   },
   cannon: {
     voices: [
