@@ -1,22 +1,19 @@
 import { useTranslation } from 'react-i18next'
 
+/**
+ * Every control, by screen: `rules.controls.<id>` names the action, `<id>How` says how.
+ * Keep it complete: a new key binding or gesture belongs here (and in the README's table).
+ */
+const SECTIONS = {
+  galaxy: ['pan', 'select', 'selectSeveral', 'move', 'home', 'rename'],
+  time: ['pause', 'speed'],
+  panels: ['planet', 'research', 'diplomacy', 'fleets', 'events', 'close', 'menu', 'mute'],
+  planets: ['build', 'ships'],
+  battles: ['battleSelect', 'battleOrders', 'battlePause', 'battleAutoResolve', 'battleWithdraw'],
+} as const
+
 export default function ControlsRules() {
   const { t } = useTranslation()
-  const rows: [string, string][] = [
-    [t('rules.controls.pan'), t('rules.controls.panHow')],
-    [t('rules.controls.select'), t('rules.controls.selectHow')],
-    [t('rules.controls.selectSeveral'), t('rules.controls.selectSeveralHow')],
-    [t('rules.controls.move'), t('rules.controls.moveHow')],
-    [t('rules.controls.planet'), t('rules.controls.planetHow')],
-    [t('rules.controls.pause'), t('rules.controls.pauseHow')],
-    [t('rules.controls.speed'), t('rules.controls.speedHow')],
-    [t('rules.controls.research'), t('rules.controls.researchHow')],
-    [t('rules.controls.close'), t('rules.controls.closeHow')],
-    [t('rules.controls.menu'), t('rules.controls.menuHow')],
-    [t('rules.controls.events'), t('rules.controls.eventsHow')],
-    [t('rules.controls.fleets'), t('rules.controls.fleetsHow')],
-    [t('rules.controls.mute'), t('rules.controls.muteHow')],
-  ]
   return (
     <table className="w-full text-left text-sm">
       <thead className="text-xs text-slate-500">
@@ -25,14 +22,21 @@ export default function ControlsRules() {
           <th className="py-1 font-medium">{t('rules.controls.how')}</th>
         </tr>
       </thead>
-      <tbody>
-        {rows.map(([action, how]) => (
-          <tr key={action} className="border-t border-slate-800 align-top">
-            <td className="py-1.5 pr-3 text-slate-200">{action}</td>
-            <td className="py-1.5 text-slate-400">{how}</td>
+      {Object.entries(SECTIONS).map(([section, ids]) => (
+        <tbody key={section}>
+          <tr>
+            <th colSpan={2} scope="colgroup" className="pt-4 pb-1 text-xs font-semibold tracking-wider text-slate-500 uppercase">
+              {t(`rules.controls.section.${section}`)}
+            </th>
           </tr>
-        ))}
-      </tbody>
+          {ids.map((id) => (
+            <tr key={id} className="border-t border-slate-800 align-top">
+              <td className="py-1.5 pr-3 text-slate-200">{t(`rules.controls.${id}`)}</td>
+              <td className="py-1.5 text-slate-400">{t(`rules.controls.${id}How`)}</td>
+            </tr>
+          ))}
+        </tbody>
+      ))}
     </table>
   )
 }

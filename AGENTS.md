@@ -1231,6 +1231,9 @@ on both. A dedicated phone layout is a later goal.
 - **Same look on every device.** No per-device visual or quality modes; a visual trade-off
   is either applied everywhere or offered as an option with one default for all. Input
   handling (mouse vs touch) may differ.
+- **Controls are documented where players look.** Every key binding, click modifier and gesture
+  is listed in How to play → Controls (`ControlsRules`, by screen) and in the README's controls
+  table. Adding or changing one means updating both.
 - **No hardcoded user-facing text.** Every string comes from `src/i18n/en-us.json`
   through `t()` (a test checks that every key used in components exists). English is the
   only language for now; a later language (e.g. Hungarian, `hu-hu.json`) must have

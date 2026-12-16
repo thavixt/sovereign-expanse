@@ -65,6 +65,7 @@ yet.*
 | Build on a planet | Drag a building onto a tile | Hold, then drag |
 | In a 2D battle: select | Click, or drag a box | Tap, or drag a box |
 | In a 2D battle: move or attack | Right-click | Tap the ground or an enemy |
+| In a 2D battle: pause / auto-resolve / withdraw | Space / A / W | Buttons at the top |
 | Close a panel | Space | ✕ |
 | Menu (options, main menu) | Esc, or Menu in the top bar | Menu in the top bar |
 
