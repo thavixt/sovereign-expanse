@@ -30,3 +30,5 @@ dev-dist
 
 # Ship gallery (npm run ships)
 ship-gallery.html
+# Sound gallery (npm run dev:sounds)
+sound-gallery.html

@@ -14,6 +14,7 @@ export default function ControlsRules() {
     [t('rules.controls.close'), t('rules.controls.closeHow')],
     [t('rules.controls.events'), t('rules.controls.eventsHow')],
     [t('rules.controls.fleets'), t('rules.controls.fleetsHow')],
+    [t('rules.controls.mute'), t('rules.controls.muteHow')],
   ]
   return (
     <table className="w-full text-left text-sm">

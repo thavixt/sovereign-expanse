@@ -1,0 +1,66 @@
+// The sounds of a 2D battle: each frame, the views hand over the battle, and what is new since
+// the last frame (shots fired, units destroyed, the end) is played, panned by where it
+// happened. The engine's cooldowns and voice limits keep a big battle from turning into noise.
+import { playSound } from './engine'
+import type { SoundId } from './sounds'
+import { ARENA, type BattleEnd } from '../tactical/engine'
+
+/** Ships at least this big (SHIP_SIZE) fire heavy lasers and explode loudly. */
+const HEAVY_SIZE = 16
+
+interface Shooting {
+  x1: number
+  /** Ship battles: the shooter's size. */
+  size?: number
+  /** Ground battles: tank or militia. */
+  kind?: 'tank' | 'militia'
+}
+
+interface Wreck {
+  x: number
+  /** Ship size or ground unit size. */
+  size: number
+}
+
+export interface BattleSoundInput {
+  shots: readonly Shooting[]
+  /** Wrecks so far, in the order they fell (only new ones are played). */
+  destroyed: readonly Wreck[]
+  ended: BattleEnd | null
+}
+
+/** −1 at the battlefield's left edge, 1 at its right, kept off the extremes. */
+const panOf = (x: number) => Math.max(-0.8, Math.min(0.8, (x / ARENA.width) * 2 - 1))
+
+const shotSound = (shot: Shooting): SoundId => {
+  if (shot.kind) return shot.kind === 'tank' ? 'cannon' : 'rifle'
+  return (shot.size ?? 0) >= HEAVY_SIZE ? 'laserHeavy' : 'laserLight'
+}
+
+/** Within each sound, smaller ships sound higher. */
+const shotPitch = (shot: Shooting) =>
+  shot.size ? Math.max(0.7, Math.min(1.3, (shot.size >= HEAVY_SIZE ? 20 : 12) / shot.size)) : 1
+
+/** Follows one battle: `update` plays what happened since its last call. */
+export function battleSounds() {
+  const heard = new WeakSet<object>()
+  let wrecks = 0
+  let ended = false
+  return {
+    update(battle: BattleSoundInput): void {
+      for (const shot of battle.shots) {
+        if (heard.has(shot)) continue
+        heard.add(shot)
+        playSound(shotSound(shot), { pan: panOf(shot.x1), pitch: shotPitch(shot) })
+      }
+      for (const wreck of battle.destroyed.slice(wrecks)) {
+        playSound(wreck.size >= HEAVY_SIZE ? 'explosionBig' : 'explosion', { pan: panOf(wreck.x) })
+      }
+      wrecks = battle.destroyed.length
+      if (battle.ended && !ended) {
+        ended = true
+        playSound(battle.ended === 'defeat' ? 'defeat' : battle.ended === 'victory' ? 'victory' : 'news')
+      }
+    },
+  }
+}

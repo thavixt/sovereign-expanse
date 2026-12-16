@@ -8,6 +8,7 @@ import { loadSavedGame, loadStartOptions, saveStartOptions, type StartOptions } 
 import { useGameStore } from '../store/gameStore'
 import ContinueCard from './ContinueCard'
 import FullscreenButton from './FullscreenButton'
+import MuteButton from './MuteButton'
 import OptionsDialog from './OptionsDialog'
 import RulesModal from './rules/RulesModal'
 import StarfieldBackground from './StarfieldBackground'
@@ -56,7 +57,8 @@ export default function StartScreen() {
       >
         {t('start.version', { version: __APP_VERSION__ })}
       </p>
-      <div className="fixed right-0 top-0 z-10 pad-safe-2">
+      <div className="fixed right-0 top-0 z-10 flex gap-2 pad-safe-2">
+        <MuteButton className="rounded-lg border border-slate-600 bg-slate-900/70 p-2 text-slate-300 hover:border-slate-400 hover:text-white" />
         <FullscreenButton />
       </div>
       <form onSubmit={start} className="relative w-full max-w-md space-y-5 rounded-2xl md:max-w-4xl md:space-y-4 border border-slate-700/70 bg-slate-900/85 p-7 md:p-5 shadow-2xl">

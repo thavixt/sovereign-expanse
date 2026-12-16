@@ -31,7 +31,12 @@ Each stage is playable on its own.
 - **Browsers block sound until the first click or tap,** so the audio starts on the first one.
   Until then nothing plays and nothing breaks.
 
-## Stage 1: the engine, the options and interface sounds
+## Stage 1: the engine, the options and interface sounds (built)
+
+Built as planned (all three stages together), with these differences:
+- **Up to 12 effects** at once (`MAX_VOICES`), not 8: battles used them all.
+- **A click gives way** when the same click already made a sound (an order, a panel opening).
+- **The volume sample** is the `news` chime.
 
 ### The engine (`src/audio/engine.ts`)
 
@@ -81,7 +86,10 @@ plays a short sample at the new level.
 **Tests:** `parseSettings` with the new fields; the engine does nothing without an
 `AudioContext`; cooldowns and the voice limit (with a fake context).
 
-## Stage 2: game and battle sounds
+## Stage 2: game and battle sounds (built)
+
+Built as planned. Each shot sound has its own limit (3 or 4 at once, 35–70 ms apart), and at
+most two event sounds play per update.
 
 ### Events (`src/audio/gameSounds.ts`)
 
@@ -136,7 +144,10 @@ on the battlefield. Pausing the battle stops new sounds.
 **Tests:** `soundsFor` (which entries make which sound, one per kind, only the player's), and
 the shot throttle.
 
-## Stage 3: music
+## Stage 3: music (built)
+
+Built as planned, except the optional **mood**: Expanse doesn't change with wars or sieges. The
+compositions are in `compose.ts` (pure, tested), the instruments and the scheduler in `music.ts`.
 
 ### Generative music (`src/audio/music.ts`)
 
@@ -174,10 +185,12 @@ and that the same seed gives the same notes.
 | `App.tsx`                                                                                                        | 1, 3  | The click listener, and the music      |
 | `src/audio/gameSounds.ts` (new), `store/gameStore.ts`                                                            | 2     | Event and order sounds                 |
 | `battle/TacticalBattleView.tsx`, `battle/GroundBattleView.tsx`                                                   | 2     | Battle sounds                          |
-| `src/audio/music.ts`, `useMusic.ts` (new)                                                                        | 3     | The music                              |
+| `src/audio/compose.ts`, `music.ts`, `useAudio.ts` (new)                                                          | 3     | The music                              |
 | `AGENTS.md`, `en-us.json`, How to play (Controls)                                                                | 1–3   | The rules, the option texts, the M key |
 
 ## Scripts and tools
 
-- **A sound gallery,** like the ship gallery: `npm run dev:sounds` writing a page that plays every
-  sound and piece, for tuning by ear.
+- **The sound gallery** (built): `npm run dev:sounds` writes `sound-gallery.html`, a page that
+  plays every sound and piece of music with the game's own code, with the volumes and battle
+  demos that fire many sounds at once to hear the limits. Change a recipe, run it again and
+  reload.

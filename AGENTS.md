@@ -31,8 +31,9 @@ text from any published game.
   reports), invasion, research (tech tree, effects, queue), superweapons, victory and
   defeat, and computer rivals (AI).
 - **Playing it:** saving and continuing, options (auto-merge, autosave, auto-pause,
-  sharp graphics, simulated or 2D battles), auto-pause, 2D fleet battles and 2D ground
-  battles you command yourself, touch controls, and the screen kept on on tablets.
+  sharp graphics, simulated or 2D battles, volumes), auto-pause, 2D fleet battles and 2D ground
+  battles you command yourself, touch controls, the screen kept on on tablets, and sound
+  effects and music made in code.
 - **Espionage** (part of diplomacy): spy networks that reveal other empires' finances, colonies and
   fleets, missions (stealing research, sabotage, inciting unrest) and counter-intelligence.
 - **Megaprojects:** game-changing projects, each worked on at a planet every empire sees and can
@@ -734,7 +735,8 @@ A fifth research branch; rules in `superweapons.ts`, limits in `data/ships.ts`.
 
 ### Options
 
-⚙ in the top bar, and next to Launch on the start screen (`OptionsDialog`). Player
+⚙ in the top bar, and next to Launch on the start screen (`OptionsDialog`; two columns from the
+`md` breakpoint, like the start screen). Player
 settings live in `src/settings.ts`, kept in localStorage (`sovereign-expanse.settings`,
 via `persistence.ts`), not in the saved game. Unknown or invalid stored values fall back to
 the defaults. Defaults are the same on every device.
@@ -760,6 +762,7 @@ the defaults. Defaults are the same on every device.
   high-density screens such as tablets.
 - **Simulated fleet battles** and **Simulated ground battles** (both default off): see
   2D battles.
+- **Sound:** Volume, Music, Sound effects and Mute (see Sound).
 - **Pause the game when** (all on by default): one toggle per event in `settings.autoPause`
   (`AUTO_PAUSE_OPTIONS`, and the log entries behind each in `AUTO_PAUSE_EVENTS`): an enemy
   fleet reaches a colony (`log.enemyFleetArrived`), a battle starts (`log.battleStarted`,
@@ -768,6 +771,48 @@ the defaults. Defaults are the same on every device.
   `log.spiesCaught`), a rival offers peace or trade (`log.peaceProposed`,
   `log.tradeProposed`, which also open its dialog), a random event happens (`log.event.*`, which also opens its dialog: see Random events).
   The store's `shouldAutoPause` pauses when the player gets one of them.
+
+### Sound
+
+All of `docs/SOUND.md`: sound effects and music, all made in code with the Web Audio API (no
+audio files). Code in `src/audio/`; `src/game/` knows nothing of it.
+
+- **Engine** (`engine.ts`): one `AudioContext`, created and resumed on the first `pointerdown`
+  or `keydown` (`unlockAudio`; browsers allow nothing earlier), suspended while the page is
+  hidden. Master → music and effects gains (squared, so sliders feel even), and a compressor.
+  `playSound(id, { pan, pitch, volume })` skips a sound within its `cooldown` or past its
+  `maxVoices`, cuts the oldest beyond `MAX_VOICES` (12), and varies the pitch by `jitter`.
+  Without Web Audio (tests) every call does nothing. In dev builds `__sound('click')` plays one
+  from the console.
+- **Sounds** (`sounds.ts`, `SOUNDS`): recipes of oscillator or noise voices with a pitch
+  sweep, envelope and filter. Tune them there.
+- **What plays** (`useAudio.ts`, used once in `App`):
+  - Buttons click (one listener on the document); switches go up or down; `data-sound` on a
+    button picks another sound or `none`. The click gives way when the same click already made
+    a sound (`soundJustPlayed`).
+  - Panels opening and closing (`open` / `close`), a refused order (`refused`, with its notice).
+  - The player's new log entries (`eventSounds` in `gameSounds.ts`, `EVENT_SOUNDS`: at most two
+    kinds per update, the most important first; frequent ones such as ships built are silent),
+    and their fleets reaching the end of a route (`fleetArrived`; patrolling and defending
+    fleets don't count).
+  - Orders (`commandSound`, played by the store's `issueAll` through `orders.ts`): moving,
+    building, cancelling, rushing, invading, superweapons.
+  - 2D battles (`battleSounds.ts`, fed each frame by the battle views): lasers by ship size
+    (`laserLight`, `laserHeavy` from `SHIP_SIZE` 16), tank cannon, militia rifles, explosions,
+    panned by position, then victory or defeat. Simulated battles have only their log sounds.
+- **Music** (`compose.ts` writes the notes, `music.ts` plays them): pieces made of a chord
+  progression and melodies picked by a seeded generator, played by instruments made in code
+  (pad, drone, bell, pluck, bass, stab, kick, snare, hat) through a reverb made in code. A
+  scheduler queues notes 0.3 s ahead on the audio clock. `pieceFor`: Title (D Lydian, 70 BPM)
+  on the start screen, Expanse (A minor, 55 BPM) in a game, Battle (the same chords, 110 BPM)
+  while a 2D battle waits (`isWaiting`), and a Victory or Defeat cue on the end screen.
+  Changing pieces crossfades over 2.5 s. It plays on while the game is paused.
+- **Options:** Volume, Music and Sound effects (0–100 in steps of 5; 70 / 50 / 70) and Mute,
+  also the speaker button (`MuteButton`) in the top bar and on the start screen, and M in a game.
+- **Sound gallery:** `npm run dev:sounds` writes `sound-gallery.html` (git-ignored), a standalone
+  page with a button for every sound and piece of music, the volumes, and battle demos that fire
+  many sounds at once to hear the limits (`scripts/sound-gallery.mjs`, page code in
+  `scripts/sound-gallery/`). Change a recipe, run it again and reload.
 
 ### Interface
 
@@ -835,15 +880,16 @@ Same base as the sibling project `../birdhouse`, plus PixiJS for the map:
 
 ### Commands
 
-| Command             | Purpose                                                      |
-| ------------------- | ------------------------------------------------------------ |
-| `npm run dev`       | Dev server (HTTPS, `https://localhost:8345`)                 |
-| `npm run build`     | Type-check (`tsc -b`) + build                                |
-| `npm run lint`      | oxlint                                                       |
-| `npm run preview`   | Serve the production build (HTTPS)                           |
-| `npm run test`      | vitest: every `__tests__/*.test.ts` under `src/`             |
-| `npm run dev:ships` | Writes `ship-gallery.html`: every ship as 2D battles draw it |
-| `npm run simulate`  | Plays AI-vs-AI games and prints balance statistics           |
+| Command              | Purpose                                                           |
+| -------------------- | ----------------------------------------------------------------- |
+| `npm run dev`        | Dev server (HTTPS, `https://localhost:8345`)                      |
+| `npm run build`      | Type-check (`tsc -b`) + build                                     |
+| `npm run lint`       | oxlint                                                            |
+| `npm run preview`    | Serve the production build (HTTPS)                                |
+| `npm run test`       | vitest: every `__tests__/*.test.ts` under `src/`                  |
+| `npm run dev:ships`  | Writes `ship-gallery.html`: every ship as 2D battles draw it      |
+| `npm run dev:sounds` | Writes `sound-gallery.html`: plays every sound and piece of music |
+| `npm run simulate`   | Plays AI-vs-AI games and prints balance statistics                |
 
 Requires Node.js v26.
 
@@ -1081,12 +1127,13 @@ inline in logic.
 - **Top bar:** empire name (centres on the homeworld), the day, credits (tap for where the
   day's credits come from and go: `CreditsBreakdown`), alloys, research
   per day and the current project, speed controls (pause, 1×, 2×, 4×), Options, Main menu
-  (and Results after the game ends). Keys (in `GameScreen`): Space pauses or resumes at the
+  (and Results after the game ends), and a mute button. Keys (in `GameScreen`): Space pauses or resumes at the
   last speed used, 0 pauses and 1 / 2 / 3 set the speed (1×, 2×, 4×), R opens or closes the research panel, T the diplomacy panel (with diplomacy on), L the
   fleet list, F
   sends the selected fleet to the system under the mouse pointer (or else the open system
   panel's; `sendSelectedFleet`, fed by the map's `onHover`), P opens or closes the planet of
-  the selected system or fleet (`togglePlanet`), E opens or closes the event log, Esc
+  the selected system or fleet (`togglePlanet`), E opens or closes the event log, M mutes or
+  unmutes, Esc
   closes the topmost panel. Keys are ignored while typing or with Ctrl / Alt / Cmd held,
   and speed keys do nothing once the game is over.
 - **System panel** (side): the selected system's planets (click one to open it) and the
@@ -1256,8 +1303,12 @@ src/
   wakeLock.ts              // keepScreenOn: Screen Wake Lock on touch devices
   fullscreen.ts            // Fullscreen API for the start screen's button; isInstalledApp (PWA display modes)
   debug.ts                 // debug mode (console logging, FPS counter)
+  audio/                   // sound (see Sound): engine.ts, sounds.ts (effects), gameSounds.ts + orders.ts
+                           // (what makes which sound), battleSounds.ts, compose.ts + music.ts (music),
+                           // useAudio.ts (hooks it all up)
   __tests__/               // store, persistence and wake lock tests
-scripts/                   // ship-gallery.mjs (npm run dev:ships) and its page code,
+scripts/                   // ship-gallery.mjs (npm run dev:ships), sound-gallery.mjs (npm run dev:sounds)
+                           // and their page code, standalone-page.mjs (bundles such a page),
                            // simulate.mjs (npm run simulate: batches of AI-vs-AI games)
 public/                    // icon.svg: app icon source (PWA icons are generated from it)
 ```

@@ -9,6 +9,7 @@ import { cssColor, empireName, formatRate } from '../i18n/message'
 import { useShallow } from 'zustand/react/shallow'
 import { useGameStore } from '../store/gameStore'
 import CreditsBreakdown from './CreditsBreakdown'
+import MuteButton from './MuteButton'
 import { ALLOYS_ICON, RESEARCH_ICON, SHIP_ICON } from './icons'
 import Resource from './ui/Resource'
 
@@ -117,6 +118,7 @@ export default function TopBar() {
             {t('dev.revealMap')}
           </label>
         )}
+        <MuteButton className={`${button} text-slate-400 hover:text-white`} />
         <button
           type="button"
           onClick={() => setOptionsOpen(true)}

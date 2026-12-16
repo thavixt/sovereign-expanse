@@ -717,7 +717,9 @@
       "research": "Research panel",
       "researchHow": "R, or the research counter in the top bar",
       "selectSeveral": "Select several fleets",
-      "selectSeveralHow": "Shift-click them, or drag a box around them with Shift held. On a touch screen, tick them in the fleet list (L). Orders to move then go to all of them"
+      "selectSeveralHow": "Shift-click them, or drag a box around them with Shift held. On a touch screen, tick them in the fleet list (L). Orders to move then go to all of them",
+      "mute": "Sound on or off",
+      "muteHow": "M, or the speaker button in the top bar; volumes are in Options"
     },
     "research": {
       "intro": "Open the Research panel from the research counter in the top bar and pick one technology to work on. Your labs’ daily points go into it until it is done; then pick the next one. Economy and Expansion have four tiers each and Military six, and a tier can only be researched after the one before it. You can also queue techs: when the current one is done, the next in the queue starts on its own, and queueing a tech that needs others queues those first. Points already put into a tech are kept if you switch to another, but points made while no project is selected are lost. The game pauses when a project is done.",
@@ -793,7 +795,7 @@
     "autoMerge": "Merge fleets that meet",
     "autoMergeHint": "When one of your fleets arrives where another of yours is stopped, they join into one fleet. Fleets you split up stay split.",
     "autoInvade": "Invade when troops suffice",
-    "autoInvadeHint": "When one of your fleets is at a besieged enemy colony and its troops outnumber the defenders, it invades on its own, in 2D or simulated as set below.",
+    "autoInvadeHint": "When one of your fleets is at a besieged enemy colony and its troops outnumber the defenders, it invades on its own, in 2D or simulated as Simulated ground battles says.",
     "autosave": "Save every",
     "autosaveHint": "How often the game saves itself, in game days. It also saves when you return to the main menu.",
     "autosaveDays_one": "{{count}} day",
@@ -819,7 +821,15 @@
       "agentsStruck": "Foreign agents strike, or are caught",
       "megaproject": "A megaproject is started, nearly done or finished"
     },
-    "simulatedGroundBattlesHint": "On: invasions are decided at once by troop numbers. Off: when you invade, or a rival invades one of your colonies, the game pauses and you command the battle on the planet’s surface in 2D: tanks against militia."
+    "simulatedGroundBattlesHint": "On: invasions are decided at once by troop numbers. Off: when you invade, or a rival invades one of your colonies, the game pauses and you command the battle on the planet’s surface in 2D: tanks against militia.",
+    "sound": "Sound",
+    "soundHint": "Sound effects and music are made by the game as it plays. Browsers let it start only after your first click or key press.",
+    "masterVolume": "Volume",
+    "musicVolume": "Music",
+    "effectsVolume": "Sound effects",
+    "volumeValue": "{{value}}%",
+    "muted": "Mute",
+    "mutedHint": "No sound at all. Also the speaker button in the top bar, or M in a game."
   },
   "pirates": {
     "name": "Pirates"
@@ -1087,5 +1097,9 @@
     "merge": "Merge",
     "mergeHint": "Those stopped in the same system become one fleet",
     "guardHint": "Each looks after everything within {{range}} lanes of where it is (or is heading) on its own"
+  },
+  "sound": {
+    "mute": "Mute sound (M)",
+    "unmute": "Turn sound on (M)"
   }
 }

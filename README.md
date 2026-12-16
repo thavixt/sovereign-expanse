@@ -33,6 +33,8 @@ The game is playable from start to finish, and still under active development.
   the planet takes it.
 - **Fleets that look after themselves.** Order several at once, or tell one to defend an area and
   win back what you lost there.
+- **Sound and music made in code.** Every effect and every note is synthesised as you play:
+  a calm theme for the galaxy, a tense one for battles.
 - **A different galaxy every time.** 6 to 100 star systems and 1 to 10 rivals, generated from a
   seed you can share. Pirates, merchants, epidemics and lucky finds shake things up.
 
@@ -65,7 +67,7 @@ yet.*
 | In a 2D battle: move or attack | Right-click | Tap the ground or an enemy |
 | Close a panel | Esc | ✕ |
 
-More keys: **R** research, **T** diplomacy and spies, **L** fleet list, **P** planet, **E** events.
+More keys: **R** research, **T** diplomacy and spies, **L** fleet list, **P** planet, **E** events, **M** sound on or off.
 
 ## Good to know
 

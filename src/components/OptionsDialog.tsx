@@ -1,9 +1,18 @@
 import { useEffect, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useGameStore } from '../store/gameStore'
-import { AUTO_PAUSE_OPTIONS, AUTOSAVE_INTERVALS } from '../settings'
+import { AUTO_PAUSE_OPTIONS, AUTOSAVE_INTERVALS, VOLUME_STEP } from '../settings'
+import { playSound } from '../audio/engine'
+import Slider from './ui/Slider'
 import SegmentedControl from './ui/SegmentedControl'
 import Toggle from './ui/Toggle'
+
+/** The volume sliders: the setting and the name's key. */
+const VOLUME_OPTIONS = [
+  ['masterVolume', 'options.masterVolume'],
+  ['musicVolume', 'options.musicVolume'],
+  ['effectsVolume', 'options.effectsVolume'],
+] as const
 
 /** One option: its name and explanation, and its control on the right. */
 function OptionRow({ id, title, hint, children }: { id: string; title: string; hint: string; children: ReactNode }) {
@@ -44,7 +53,7 @@ export default function OptionsDialog() {
         aria-modal="true"
         aria-labelledby="options-title"
         onClick={(e) => e.stopPropagation()}
-        className="relative max-h-full w-full max-w-lg overflow-y-auto rounded-2xl border border-slate-700 bg-slate-900 text-slate-200 shadow-2xl"
+        className="relative max-h-full w-full max-w-lg overflow-y-auto md:max-w-4xl rounded-2xl border border-slate-700 bg-slate-900 text-slate-200 shadow-2xl"
       >
         <div>
           <header className="sticky z-10 top-0 bg-slate-950 p-4 flex flex-col gap-2  border-b border-slate-800">
@@ -69,59 +78,96 @@ export default function OptionsDialog() {
               </div>
             )}
           </header>
-          <ul className="divide-y divide-slate-800 p-5">
-            <OptionRow id="opt-autosave" title={t('options.autosave')} hint={t('options.autosaveHint')}>
-              <div className="w-40 shrink-0" role="group" aria-labelledby="opt-autosave">
-                <SegmentedControl
-                  value={settings.autosaveDays}
-                  options={AUTOSAVE_INTERVALS.map((days) => ({ value: days, label: t('options.autosaveDays', { count: days }) }))}
-                  onChange={(days) => updateSettings({ autosaveDays: days })}
-                />
-              </div>
-            </OptionRow>
-            <OptionRow id="opt-focus" title={t('options.saveOnFocusLoss')} hint={t('options.saveOnFocusLossHint')}>
-              <Toggle checked={settings.saveOnFocusLoss} onChange={(v) => updateSettings({ saveOnFocusLoss: v })} label={t('options.saveOnFocusLoss')} />
-            </OptionRow>
-            <OptionRow id="opt-merge" title={t('options.autoMerge')} hint={t('options.autoMergeHint')}>
-              <Toggle checked={settings.autoMergeFleets} onChange={(v) => updateSettings({ autoMergeFleets: v })} label={t('options.autoMerge')} />
-            </OptionRow>
-            <OptionRow id="opt-invade" title={t('options.autoInvade')} hint={t('options.autoInvadeHint')}>
-              <Toggle checked={settings.autoInvade} onChange={(v) => updateSettings({ autoInvade: v })} label={t('options.autoInvade')} />
-            </OptionRow>
-            <OptionRow id="opt-sharp" title={t('options.sharpGraphics')} hint={t('options.sharpGraphicsHint')}>
-              <Toggle checked={settings.sharpGraphics} onChange={(v) => updateSettings({ sharpGraphics: v })} label={t('options.sharpGraphics')} />
-            </OptionRow>
-            <OptionRow id="opt-battles" title={t('options.simulatedFleetBattles')} hint={t('options.simulatedFleetBattlesHint')}>
-              <Toggle
-                checked={settings.simulatedFleetBattles}
-                onChange={(v) => updateSettings({ simulatedFleetBattles: v })}
-                label={t('options.simulatedFleetBattles')}
-              />
-            </OptionRow>
-            <OptionRow id="opt-ground" title={t('options.simulatedGroundBattles')} hint={t('options.simulatedGroundBattlesHint')}>
-              <Toggle
-                checked={settings.simulatedGroundBattles}
-                onChange={(v) => updateSettings({ simulatedGroundBattles: v })}
-                label={t('options.simulatedGroundBattles')}
-              />
-            </OptionRow>
-            <li className="py-3">
-              <p className="text-sm font-medium text-slate-100">{t('options.autoPause')}</p>
-              <p className="text-xs text-slate-400">{t('options.autoPauseHint')}</p>
-              <ul className="mt-2 space-y-2">
-                {AUTO_PAUSE_OPTIONS.map((option) => (
-                  <li key={option} className="flex items-center gap-4">
-                    <span className="min-w-0 flex-1 text-sm text-slate-300">{t(`options.autoPauseEvent.${option}`)}</span>
-                    <Toggle
-                      checked={settings.autoPause[option]}
-                      onChange={(v) => updateSettings({ autoPause: { ...settings.autoPause, [option]: v } })}
-                      label={t(`options.autoPauseEvent.${option}`)}
-                    />
+          {/* Two columns on wide screens, as on the start screen. */}
+          <div className="p-5 md:grid md:grid-cols-2 md:gap-x-8 md:pt-2">
+            <ul className="divide-y divide-slate-800">
+              <li className="py-3">
+                <p className="text-sm font-medium text-slate-100">{t('options.sound')}</p>
+                <p className="text-xs text-slate-400">{t('options.soundHint')}</p>
+                <ul className="mt-2 space-y-2">
+                  {VOLUME_OPTIONS.map(([key, name]) => (
+                    <li key={key} className="flex items-center gap-4">
+                      <span className="min-w-0 flex-1 text-sm text-slate-300">{t(name)}</span>
+                      <Slider
+                        value={settings[key]}
+                        min={0}
+                        max={100}
+                        step={VOLUME_STEP}
+                        label={t(name)}
+                        valueText={t('options.volumeValue', { value: settings[key] })}
+                        disabled={settings.muted}
+                        onChange={(value) => {
+                          updateSettings({ [key]: value })
+                          // A sample at the new level (the music is its own sample).
+                          if (key !== 'musicVolume') playSound('news')
+                        }}
+                      />
+                    </li>
+                  ))}
+                  <li className="flex items-center gap-4">
+                    <span className="min-w-0 flex-1">
+                      <span className="block text-sm text-slate-300">{t('options.muted')}</span>
+                      <span className="block text-xs text-slate-400">{t('options.mutedHint')}</span>
+                    </span>
+                    <Toggle checked={settings.muted} onChange={(v) => updateSettings({ muted: v })} label={t('options.muted')} />
                   </li>
-                ))}
-              </ul>
-            </li>
-          </ul>
+                </ul>
+              </li>
+              <OptionRow id="opt-autosave" title={t('options.autosave')} hint={t('options.autosaveHint')}>
+                <div className="w-40 shrink-0" role="group" aria-labelledby="opt-autosave">
+                  <SegmentedControl
+                    value={settings.autosaveDays}
+                    options={AUTOSAVE_INTERVALS.map((days) => ({ value: days, label: t('options.autosaveDays', { count: days }) }))}
+                    onChange={(days) => updateSettings({ autosaveDays: days })}
+                  />
+                </div>
+              </OptionRow>
+              <OptionRow id="opt-focus" title={t('options.saveOnFocusLoss')} hint={t('options.saveOnFocusLossHint')}>
+                <Toggle checked={settings.saveOnFocusLoss} onChange={(v) => updateSettings({ saveOnFocusLoss: v })} label={t('options.saveOnFocusLoss')} />
+              </OptionRow>
+              <OptionRow id="opt-merge" title={t('options.autoMerge')} hint={t('options.autoMergeHint')}>
+                <Toggle checked={settings.autoMergeFleets} onChange={(v) => updateSettings({ autoMergeFleets: v })} label={t('options.autoMerge')} />
+              </OptionRow>
+              <OptionRow id="opt-invade" title={t('options.autoInvade')} hint={t('options.autoInvadeHint')}>
+                <Toggle checked={settings.autoInvade} onChange={(v) => updateSettings({ autoInvade: v })} label={t('options.autoInvade')} />
+              </OptionRow>
+              <OptionRow id="opt-sharp" title={t('options.sharpGraphics')} hint={t('options.sharpGraphicsHint')}>
+                <Toggle checked={settings.sharpGraphics} onChange={(v) => updateSettings({ sharpGraphics: v })} label={t('options.sharpGraphics')} />
+              </OptionRow>
+            </ul>
+            <ul className="divide-y divide-slate-800 border-t border-slate-800 md:border-t-0">
+              <OptionRow id="opt-battles" title={t('options.simulatedFleetBattles')} hint={t('options.simulatedFleetBattlesHint')}>
+                <Toggle
+                  checked={settings.simulatedFleetBattles}
+                  onChange={(v) => updateSettings({ simulatedFleetBattles: v })}
+                  label={t('options.simulatedFleetBattles')}
+                />
+              </OptionRow>
+              <OptionRow id="opt-ground" title={t('options.simulatedGroundBattles')} hint={t('options.simulatedGroundBattlesHint')}>
+                <Toggle
+                  checked={settings.simulatedGroundBattles}
+                  onChange={(v) => updateSettings({ simulatedGroundBattles: v })}
+                  label={t('options.simulatedGroundBattles')}
+                />
+              </OptionRow>
+              <li className="py-3">
+                <p className="text-sm font-medium text-slate-100">{t('options.autoPause')}</p>
+                <p className="text-xs text-slate-400">{t('options.autoPauseHint')}</p>
+                <ul className="mt-2 space-y-2">
+                  {AUTO_PAUSE_OPTIONS.map((option) => (
+                    <li key={option} className="flex items-center gap-4">
+                      <span className="min-w-0 flex-1 text-sm text-slate-300">{t(`options.autoPauseEvent.${option}`)}</span>
+                      <Toggle
+                        checked={settings.autoPause[option]}
+                        onChange={(v) => updateSettings({ autoPause: { ...settings.autoPause, [option]: v } })}
+                        label={t(`options.autoPauseEvent.${option}`)}
+                      />
+                    </li>
+                  ))}
+                </ul>
+              </li>
+            </ul>
+          </div>
         </div>
       </div>
     </div>

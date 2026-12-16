@@ -44,7 +44,17 @@ export interface Settings {
   autoPause: Record<AutoPauseOption, boolean>
   /** The map and 2D battles draw at the screen's full pixel density; off: 1 canvas pixel per CSS pixel. */
   sharpGraphics: boolean
+  /** Volumes, 0–100 (in steps of VOLUME_STEP). */
+  masterVolume: number
+  musicVolume: number
+  effectsVolume: number
+  /** No sound at all. */
+  muted: boolean
 }
+
+/** The volume sliders move in steps of this. */
+export const VOLUME_STEP = 5
+const VOLUMES = ['masterVolume', 'musicVolume', 'effectsVolume'] as const
 
 export const DEFAULT_SETTINGS: Settings = {
   autosaveDays: 25,
@@ -55,6 +65,10 @@ export const DEFAULT_SETTINGS: Settings = {
   simulatedGroundBattles: false,
   autoPause: { enemyFleetArrived: true, battleStarted: true, colonyBesieged: true, colonyLost: true, techResearched: true, randomEvent: true, warDeclared: true, proposal: true, agentsStruck: true, megaproject: true },
   sharpGraphics: true,
+  masterVolume: 70,
+  musicVolume: 50,
+  effectsVolume: 70,
+  muted: false,
 }
 
 /** Settings from stored JSON: every valid field is kept, anything missing or wrong falls back to its default. */
@@ -71,6 +85,11 @@ export function parseSettings(text: string | null): Settings {
     if (typeof stored.simulatedGroundBattles === 'boolean') settings.simulatedGroundBattles = stored.simulatedGroundBattles
     if (typeof stored.saveOnFocusLoss === 'boolean') settings.saveOnFocusLoss = stored.saveOnFocusLoss
     if (typeof stored.sharpGraphics === 'boolean') settings.sharpGraphics = stored.sharpGraphics
+    if (typeof stored.muted === 'boolean') settings.muted = stored.muted
+    for (const volume of VOLUMES) {
+      const value = stored[volume]
+      if (typeof value === 'number' && Number.isFinite(value)) settings[volume] = Math.max(0, Math.min(100, Math.round(value / VOLUME_STEP) * VOLUME_STEP))
+    }
     if (typeof stored.autoPause === 'object' && stored.autoPause !== null) {
       const pause = stored.autoPause as Record<string, unknown>
       for (const option of AUTO_PAUSE_OPTIONS) if (typeof pause[option] === 'boolean') settings.autoPause[option] = pause[option]

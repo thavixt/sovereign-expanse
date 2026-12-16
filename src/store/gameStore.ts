@@ -13,6 +13,7 @@ import { coloniesOf, fleetsAt } from '../game/state'
 import { ownSelected, refreshSelection, selectionOf, type FleetSelection } from './selection'
 import { knowledgeOf } from '../game/galaxy/visibility'
 import { AUTO_PAUSE_EVENTS, AUTO_PAUSE_OPTIONS, type Settings } from '../settings'
+import { playOrderSounds } from '../audio/orders'
 import type { Command, FleetId, GameMessage, GameOptions, GameSpeed, GameState, PlanetId, ShipId, SystemId } from '../game/types'
 
 export interface GameStore extends FleetSelection {
@@ -336,6 +337,7 @@ export const useGameStore = create<GameStore>()((set, get) => ({
     let next = game
     let refused: GameMessage | null = null
     const merged = new Map<FleetId, FleetId>()
+    const applied: Command[] = []
     for (const command of commands) {
       const error = validateCommand(next, command)
       if (error) {
@@ -344,12 +346,14 @@ export const useGameStore = create<GameStore>()((set, get) => ({
         continue
       }
       next = applyCommand(next, command)
+      applied.push(command)
       if (command.type === 'mergeFleets') merged.set(command.otherFleetId, command.fleetId)
     }
     if (next === game) {
       if (refused) set({ notice: { message: refused, nonce: (get().notice?.nonce ?? 0) + 1 } })
       return refused === null
     }
+    playOrderSounds(applied)
     set({
       game: next,
       ...(gameJustEnded(game, next) ? endGame(next) : {}),

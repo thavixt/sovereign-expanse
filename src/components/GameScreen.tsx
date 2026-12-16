@@ -98,6 +98,8 @@ export default function GameScreen() {
         store.setFleetListOpen(!store.fleetListOpen)
       } else if (e.key === 'e' || e.key === 'E') {
         store.toggleEventLog()
+      } else if (e.key === 'm' || e.key === 'M') {
+        store.updateSettings({ muted: !store.settings.muted })
       } else if (e.key === 'Escape') {
         if (store.randomEventId !== null) store.closeRandomEvent(false)
         else if (store.proposalId !== null) store.closeProposal(false)

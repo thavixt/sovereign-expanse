@@ -47,6 +47,8 @@ export interface Unit {
 }
 
 export interface Shot {
+  /** The shooter's size on screen (SHIP_SIZE): big ships sound heavier. */
+  size: number
   x1: number
   y1: number
   x2: number
@@ -193,7 +195,7 @@ export function updateBattle(battle: TacticalBattle, dt: number): void {
       const inRange = target && dist(unit, target) <= unit.range ? target : nearestInRange(battle, unit)
       if (inRange) {
         inRange.hull -= unit.damage * damageAgainst(unit.type, inRange.type)
-        battle.shots.push({ x1: unit.x, y1: unit.y, x2: inRange.x, y2: inRange.y, owner: unit.owner, age: 0 })
+        battle.shots.push({ size: SHIP_SIZE[unit.type], x1: unit.x, y1: unit.y, x2: inRange.x, y2: inRange.y, owner: unit.owner, age: 0 })
         unit.cooldown = FIRE_INTERVAL
       }
     }

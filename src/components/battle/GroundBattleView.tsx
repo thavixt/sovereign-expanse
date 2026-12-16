@@ -4,12 +4,14 @@ import type { PendingInvasion } from '../../game/types'
 import { cssColor, empireName, planetName } from '../../i18n/message'
 import { useGameStore } from '../../store/gameStore'
 import { renderResolution } from '../../render/resolution'
+import { battleSounds } from '../../audio/battleSounds'
 import { fitView, toArena, type View } from '../../tactical/draw'
 import type { BattleEnd } from '../../tactical/engine'
 import {
   autoResolveGround,
   createGroundBattle,
   groundResult,
+  GROUND_UNITS,
   groundUnitAt,
   orderGroundAttack,
   orderGroundMove,
@@ -88,6 +90,7 @@ export default function GroundBattleView({ invasion }: { invasion: PendingInvasi
     let last = performance.now()
     let sinceRefresh = 0
     let frame = 0
+    const sounds = battleSounds()
     const loop = (now: number) => {
       const dt = Math.min((now - last) / 1000, 0.1)
       last = now
@@ -98,6 +101,7 @@ export default function GroundBattleView({ invasion }: { invasion: PendingInvasi
           left -= 0.05
         }
       }
+      sounds.update({ shots: battle.shots, destroyed: battle.destroyed.map((u) => ({ x: u.x, size: GROUND_UNITS[u.kind].size })), ended: battle.ended })
       for (const id of [...selectedRef.current]) if (!battle.units.some((u) => u.id === id)) selectedRef.current.delete(id)
       view = drawGroundBattle(ctx, canvas.clientWidth, canvas.clientHeight, battle, colors, selectedRef.current, box)
       sinceRefresh += dt * 1000
