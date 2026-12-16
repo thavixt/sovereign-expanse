@@ -583,6 +583,10 @@ Stages 1–3 of `docs/SPECIES.md`. Numbers in `data/species.ts` (`SPECIES`).
 - **UI:** a species picker with a card (`SpeciesCard`, words in `speciesText.ts`) on the start
   screen, remembered with the start options; the species in the Diplomacy panel's cards and on
   the end screen; How to play → Species (`SpeciesRules`: each card and the habitability table).
+  Wherever a species' name is shown, its symbol comes first (`SPECIES_ICON` in `icons.ts`, through
+  `speciesLabel` in `speciesText.ts`): 🕊️ 🪲 💎 🌊 🤖. The dev gallery has a Species tab (every
+  species' numbers side by side, then its trait, habitability, techs, sample names, ships and
+  ground units; `scripts/dev-gallery/species.ts`).
 - **Looks** (stage 2): ship silhouettes per species in `tactical/shapes/` (`drawShip(…, species)`,
   with a glow colour each), ground units per species in `tactical/groundUnits.ts`, empire names
   from `SPECIES_NAMES` (`generateName(rng, species)`), and `SpeciesPreview` (four warships) on
@@ -979,13 +983,13 @@ Same base as the sibling project `../birdhouse`, plus PixiJS for the map:
 | `npm run lint`       | oxlint                                                            |
 | `npm run preview`    | Serve the production build (HTTPS)                                |
 | `npm run test`       | vitest: every `__tests__/*.test.ts` under `src/`                  |
-| `npm run dev:utils`  | Live dev gallery: tabs for every ship and every sound and music   |
+| `npm run dev:utils`  | Live dev gallery: tabs for ships, species, sounds and music       |
 | `npm run simulate`   | Plays AI-vs-AI games and prints balance statistics                |
 
 Requires Node.js v26.
 
-The dev gallery (`scripts/dev-gallery.mjs`, one page with a tab each for ships and sounds, kept in
-the address as `#ships` / `#sounds`; served by `dev-page.mjs`) runs a small Vite dev server of its
+The dev gallery (`scripts/dev-gallery.mjs`, one page with a tab each for ships, species and sounds,
+kept in the address as `#ships` / `#species` / `#sounds`; served by `dev-page.mjs`) runs a small Vite dev server of its
 own (from port 5180) and opens the page in the default browser; it reloads by itself when a file it
 uses changes. With `--file` (`npm run dev:utils -- --file`) it writes a standalone HTML file
 instead (`dev-gallery.html`, git-ignored).
@@ -1426,7 +1430,7 @@ src/
                            // (what makes which sound), battleSounds.ts, compose.ts + music.ts (music),
                            // useAudio.ts (hooks it all up)
   __tests__/               // store, persistence and wake lock tests
-scripts/                   // dev-gallery.mjs (npm run dev:utils: ships and sounds tabs) and its page code
+scripts/                   // dev-gallery.mjs (npm run dev:utils: ships, species and sounds tabs) and its page code
                            // in dev-gallery/, dev-page.mjs (serves such a page live, or writes it),
                            // simulate.mjs (npm run simulate: batches of AI-vs-AI games)
 public/                    // icon.svg: app icon source (PWA icons are generated from it)

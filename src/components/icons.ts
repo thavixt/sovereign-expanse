@@ -1,4 +1,5 @@
 // Icons only: every name comes from the dictionary.
+import type { SpeciesId } from '../game/data/species'
 import type { BuildingType, ShipType, Terrain } from '../game/types'
 
 export const BUILDING_ICON: Record<BuildingType, string> = {
@@ -27,6 +28,15 @@ export const TERRAIN_CLASS: Record<Terrain, string> = {
   plain: 'bg-emerald-900/60 border-emerald-700/50',
   ore: 'bg-amber-900/60 border-amber-600/60',
   rough: 'bg-stone-800/80 border-stone-600/40 bg-[repeating-linear-gradient(45deg,transparent_0_6px,rgb(0_0_0/0.25)_6px_9px)]',
+}
+
+/** Each species' symbol, shown before its name. */
+export const SPECIES_ICON: Record<SpeciesId, string> = {
+  concord: '🕊️',
+  brood: '🪲',
+  lithari: '💎',
+  tidebound: '🌊',
+  choir: '🤖',
 }
 
 export const CREDITS_ICON = '🪙'

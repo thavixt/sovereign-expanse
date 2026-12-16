@@ -15,6 +15,7 @@ import { counterIntelCost } from '../game/espionage/networks'
 import IntelSection from './IntelSection'
 import FundingButtons from './ui/FundingButtons'
 import CloseButton from './ui/CloseButton'
+import { speciesLabel } from './speciesText'
 
 /**
  * Relations with every empire the player has met: war, peace or truce, since when, its
@@ -98,7 +99,7 @@ export default function DiplomacyPanel() {
                   <>
                     <p className="mt-1 text-xs text-slate-400">
                       {t(atWar ? 'diplomacy.atWarFor' : 'diplomacy.atPeaceFor', { count: days(game.tick - relation.since) })} ·{' '}
-                      {t('diplomacy.knownColonies', { count: colonies })} · {empire.species && <>{t(`species.name.${empire.species}`)} · </>}
+                      {t('diplomacy.knownColonies', { count: colonies })} · {empire.species && <>{speciesLabel(t, empire.species)} · </>}
                       {t(`temperament.${empire.temperament}`)}
                     </p>
                     <details className="mt-2 text-sm">

@@ -11,6 +11,7 @@ import { RESEARCH_ICON } from '../icons'
 import MegaprojectSection from './MegaprojectSection'
 import TechCard, { type TechStatus } from './TechCard'
 import CloseButton from '../ui/CloseButton'
+import { speciesLabel } from '../speciesText'
 
 /** The tech tree: the current project and its progress, then the branches. */
 export default function ResearchPanel() {
@@ -28,7 +29,7 @@ export default function ResearchPanel() {
   // The five branches, and the empire's own species' two techs last.
   const columns: { id: string; title: string; techs: readonly TechId[] }[] = [
     ...TECH_BRANCHES.map((branch) => ({ id: branch, title: t(`researchBranch.${branch}`), techs: TECH_TREE[branch] })),
-    ...(empire.species ? [{ id: 'species', title: t('researchBranch.species', { species: t(`species.name.${empire.species}`) }), techs: SPECIES_TECHS[empire.species] }] : []),
+    ...(empire.species ? [{ id: 'species', title: t('researchBranch.species', { species: speciesLabel(t, empire.species) }), techs: SPECIES_TECHS[empire.species] }] : []),
   ]
   const close = () => setResearchOpen(false)
   const choose = (tech: TechId | null) => issue({ type: 'setResearch', empireId: empire.id, tech })

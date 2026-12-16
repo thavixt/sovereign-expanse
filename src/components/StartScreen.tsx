@@ -18,6 +18,7 @@ import Kbd from './ui/Kbd'
 import SpeciesCard from './SpeciesCard'
 import SpeciesPreview from './SpeciesPreview'
 import { SPECIES_IDS } from '../game/data/species'
+import { speciesLabel } from './speciesText'
 
 // The UI may use Math.random(); the simulation only sees the resulting seed string.
 const randomSeed = () => Math.floor(Math.random() * 36 ** 6).toString(36).padStart(6, '0')
@@ -90,7 +91,7 @@ export default function StartScreen() {
 
         <div>
           <span className={label}>{t('start.species')}</span>
-          <SegmentedControl value={species} options={SPECIES_IDS.map((id) => ({ value: id, label: t(`species.name.${id}`) }))} onChange={(id) => change({ species: id })} />
+          <SegmentedControl value={species} options={SPECIES_IDS.map((id) => ({ value: id, label: speciesLabel(t, id) }))} onChange={(id) => change({ species: id })} />
           <div className="mt-2 flex min-h-16 items-center gap-3 rounded-lg border border-slate-700/70 bg-slate-950/50 px-3 py-2">
             <div className="min-w-0 flex-1">
               <SpeciesCard species={species} />

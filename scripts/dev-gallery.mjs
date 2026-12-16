@@ -1,5 +1,6 @@
 // The dev gallery: one page, with a tab for each look at the game's own code without the game.
-// Ships: every ship type as the 2D battles draw it (src/tactical/shipShapes.ts). Sounds: every
+// Ships: every ship type as the 2D battles draw it (src/tactical/shipShapes.ts). Species: every
+// species' numbers, trait, techs, names, ships and ground units (src/game/data/species.ts). Sounds: every
 // sound effect and piece of music, played by the game's audio code (src/audio/), for tuning by
 // ear. `npm run dev:utils` serves it live (see dev-page.mjs).
 import { devPage } from './dev-page.mjs'
@@ -25,6 +26,23 @@ await devPage({
   #ships .grid { grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; }
   #ships .card { background: #1e293b; border-radius: 8px; padding: 10px; }
   #ships canvas { display: block; border-radius: 6px; max-width: 100%; }
+  #species .summary { border-collapse: collapse; font-size: 13px; margin-bottom: 8px; }
+  #species .summary th, #species .summary td { padding: 4px 10px; border-bottom: 1px solid #334155; text-align: right; white-space: nowrap; }
+  #species .summary th:first-child, #species .summary td:first-child { text-align: left; }
+  #species .species-card { background: #1e293b; border-radius: 10px; padding: 12px 16px; margin: 16px 0; }
+  #species .species-card h2 { color: #e2e8f0; margin: 0 0 4px; }
+  #species .species-card small { color: #94a3b8; font-weight: normal; font-size: 13px; }
+  #species .trait { font-size: 13px; color: #cbd5e1; margin: 4px 0 10px; }
+  #species .good { color: #6ee7b7; }
+  #species .bad { color: #fca5a5; }
+  #species .cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin-bottom: 10px; }
+  #species .cols h3 { font-size: 12px; text-transform: uppercase; letter-spacing: 0.05em; color: #94a3b8; margin: 0 0 6px; }
+  #species pre { margin: 0 0 8px; font-size: 12px; color: #cbd5e1; white-space: pre-wrap; }
+  #species ul { margin: 0; padding-left: 18px; font-size: 13px; color: #cbd5e1; }
+  #species .bar { display: grid; grid-template-columns: 70px 1fr 40px; align-items: center; gap: 6px; font-size: 12px; margin: 2px 0; }
+  #species .bar i { display: block; height: 8px; border-radius: 4px; background: #38bdf8; }
+  #species .bar b { text-align: right; font-weight: normal; color: #cbd5e1; }
+  #species canvas { display: block; border-radius: 6px; max-width: 100%; }
   #sounds .grid { grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); }
   button.sound { text-align: left; background: #1e293b; color: inherit; border: 1px solid #334155; border-radius: 8px; padding: 8px 10px; cursor: pointer; font: inherit; }
   button.sound:hover { border-color: #38bdf8; }
@@ -35,6 +53,12 @@ await devPage({
 <section id="ships">
 <h1>Ships in 2D battles</h1>
 <p>Drawn by the battles' own code (src/tactical/shipShapes.ts). Change a shape and save: the page reloads by itself.</p>
+<div class="controls"></div>
+<div class="gallery"></div>
+</section>
+<section id="species" hidden>
+<h1>Species</h1>
+<p>Every species as the game's data and drawing code have it (src/game/data/species.ts, data/techs.ts, tactical/shapes/). Change one and save: the page reloads by itself.</p>
 <div class="controls"></div>
 <div class="gallery"></div>
 </section>

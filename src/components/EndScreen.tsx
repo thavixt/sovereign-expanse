@@ -3,6 +3,7 @@ import { dayOf } from '../game/step'
 import { empireSummary } from '../game/victory'
 import { cssColor, empireName } from '../i18n/message'
 import { useGameStore } from '../store/gameStore'
+import { speciesLabel } from './speciesText'
 
 /** Victory or defeat: the player's summary and how every empire ended up. */
 export default function EndScreen() {
@@ -79,7 +80,7 @@ export default function EndScreen() {
                     <span className="flex items-center gap-2">
                       <span className="size-2.5 shrink-0 rounded-full" style={{ backgroundColor: cssColor(empire.color) }} />
                       <span className={empire.eliminatedAt !== null ? 'text-slate-500 line-through' : ''}>{empireName(t, empire)}</span>
-                      {empire.species && <span className="text-xs text-slate-500">{t(`species.name.${empire.species}`)}</span>}
+                      {empire.species && <span className="text-xs text-slate-500">{speciesLabel(t, empire.species)}</span>}
                     </span>
                   </td>
                   <td className="py-1.5 text-right text-slate-400 tabular-nums">{t('galaxySize.systems', { count: summary.systems })}</td>

@@ -4,6 +4,11 @@ import { MIN_GROWTH } from '../game/data/economy'
 import { TROOPS_PER_TRANSPORT } from '../game/data/combat'
 import { SPECIES, type SpeciesId, type Trait } from '../game/data/species'
 import { PLANET_TYPES } from '../game/types'
+import type { TFunction } from 'i18next'
+import { SPECIES_ICON } from './icons'
+
+/** A species' name with its symbol before it, for showing (aria labels take the plain name). */
+export const speciesLabel = (t: TFunction, species: SpeciesId): string => `${SPECIES_ICON[species]} ${t(`species.name.${species}`)}`
 
 /** A multiplier as the percentage it adds or takes away (1.25 → 25). */
 const percent = (multiplier: number | undefined) => Math.round(Math.abs((multiplier ?? 1) - 1) * 100)
