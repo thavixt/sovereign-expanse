@@ -61,7 +61,7 @@ export default function TopBar() {
       root.style.setProperty('--top-bar-h', '0px')
     }
   }, [shown])
-  const { setSpeed, togglePause, focusSystem, toggleRevealMap, setEndScreenOpen, setResearchOpen, setDiplomacyOpen, setFleetListOpen, setOptionsOpen } = useGameStore.getState()
+  const { setSpeed, focusSystem, toggleRevealMap, setEndScreenOpen, setResearchOpen, setDiplomacyOpen, setFleetListOpen, setOptionsOpen } = useGameStore.getState()
   if (!player) return null
 
   const button = 'rounded-md px-2.5 py-1 text-sm transition'
@@ -187,14 +187,14 @@ export default function TopBar() {
           <div className="flex gap-1 rounded-lg bg-slate-950/70 p-0.5">
             <button
               type="button"
-              onClick={togglePause}
+              onClick={() => setSpeed(0)}
               aria-pressed={speed === 0}
-              title={speed === 0 ? t('topBar.resume') : t('topBar.pause')}
-              aria-keyshortcuts={speed === 0 ? 'Space' : 'Space 0'}
+              title={speed === 0 ? t('topBar.pausedHint') : t('topBar.pause')}
+              aria-keyshortcuts="0"
               className={`${button} flex items-center gap-1.5 ${speed === 0 ? 'bg-amber-400/20 text-amber-200' : 'text-slate-400 hover:text-white'}`}
             >
               {speed === 0 ? t('topBar.paused') : '❚❚'}
-              <Kbd k="Space" wideOnly />
+              <Kbd k="0" wideOnly />
             </button>
             {SPEEDS.map((s) => (
               <button
@@ -202,7 +202,7 @@ export default function TopBar() {
                 type="button"
                 onClick={() => setSpeed(s)}
                 aria-pressed={speed === s}
-                title={t('topBar.speedLabel', { speed: s })}
+                title={t('topBar.speedLabel', { speed: s, key: SPEED_KEY[s] })}
                 aria-keyshortcuts={SPEED_KEY[s]}
                 className={`${button} flex items-center gap-1.5 tabular-nums ${speed === s ? 'bg-sky-500/25 text-sky-200' : 'text-slate-400 hover:text-white'}`}
               >

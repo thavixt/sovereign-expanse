@@ -63,8 +63,8 @@ yet.*
 | Select several fleets | Shift-click, or Shift-drag a box | Tick them in the fleet list |
 | Next / previous colony or fleet | Page Down / Page Up | — |
 | Send the selected fleets | Right-click a system, or point at it and press F | Hold a finger on a system |
-| Pause / resume | Space (with no panel open) | Top bar |
-| Speed 1× / 2× / 4× | 1 / 2 / 3 | Top bar |
+| Pause / 1× / 2× / 4× | 0 / 1 / 2 / 3 | Top bar |
+| Pause, or resume at the last speed | Space (with no panel open) | Top bar speeds |
 | Build on a planet | Drag a building onto a tile | Hold, then drag |
 | In a 2D battle: select | Click, or drag a box | Tap, or drag a box |
 | In a 2D battle: move or attack | Right-click | Tap the ground or an enemy |

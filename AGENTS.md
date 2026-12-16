@@ -1177,7 +1177,8 @@ inline in logic.
   fleet and diplomacy buttons are off during a 2D battle). The empire's colour dot (centres on the homeworld) and name
   (renames it: `RenameEmpireDialog`, see Economy and colonies), the day, credits (tap for where the
   day's credits come from and go: `CreditsBreakdown`), alloys, research
-  per day and the current project, speed controls (pause, 1×, 2×, 4×), Options, Main menu
+  per day and the current project, speed controls (pause, 1×, 2×, 4×: keys 0 to 3, which their keycaps show;
+  the pause button only pauses, Space toggles), Options, Main menu
   (and Results after the game ends), and a mute button. Keys (in `GameScreen`): Space closes the topmost panel
   (`closeTopPanel`: the menu, the event and offer dialogs, which then let time run, patrol
   picking, the atomic bomb dialog, research, diplomacy, a battle report, the planet view; a
