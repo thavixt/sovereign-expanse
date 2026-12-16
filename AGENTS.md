@@ -1246,7 +1246,9 @@ on both. A dedicated phone layout is a later goal.
   handling (mouse vs touch) may differ.
 - **Controls are documented where players look.** Every key binding, click modifier and gesture
   is listed in How to play → Controls (`ControlsRules`, by screen) and in the README's controls
-  table. Adding or changing one means updating both.
+  table. Adding or changing one means updating both, and a button that a key works shows
+  it: a keycap (`ui/Kbd`, `wideOnly` in the crowded top bar, shown from `2xl`) plus
+  `aria-keyshortcuts`; a ✕ that Space closes is `ui/CloseButton`.
 - **No hardcoded user-facing text.** Every string comes from `src/i18n/en-us.json`
   through `t()` (a test checks that every key used in components exists). English is the
   only language for now; a later language (e.g. Hungarian, `hu-hu.json`) must have

@@ -7,6 +7,7 @@ import Slider from './ui/Slider'
 import { BUILD_MODES } from '../game/types'
 import SegmentedControl from './ui/SegmentedControl'
 import Toggle from './ui/Toggle'
+import CloseButton from './ui/CloseButton'
 
 /** The volume sliders: the setting and the name's key. */
 const VOLUME_OPTIONS = [
@@ -54,9 +55,7 @@ export default function OptionsDialog() {
               <h2 id="options-title" className="flex-1 text-xl font-semibold">
                 {t('options.title')}
               </h2>
-              <button type="button" onClick={close} aria-label={t('options.close')} className="text-slate-500 hover:text-white">
-                ✕
-              </button>
+              <CloseButton onClick={close} label={t('options.close')} shortcut="Escape" />
             </div>
             {inGame && (
               <div className="flex items-center gap-4">

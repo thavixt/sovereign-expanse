@@ -20,6 +20,7 @@ import {
   type GroundSide,
 } from '../../tactical/ground'
 import { drawGroundBattle } from '../../tactical/groundDraw'
+import Kbd from '../ui/Kbd'
 
 interface Snapshot {
   sides: { side: GroundSide; units: number; troops: number }[]
@@ -233,7 +234,7 @@ export default function GroundBattleView({ invasion }: { invasion: PendingInvasi
         </ul>
         <div className="ml-auto flex flex-wrap gap-2">
           <button type="button" className={button} onClick={() => setPaused((p) => !p)} aria-keyshortcuts="Space" disabled={!!ended}>
-            {paused ? t('tactical.resume') : t('tactical.pause')}
+            {paused ? t('tactical.resume') : t('tactical.pause')} <Kbd k="Space" className="ml-1" />
           </button>
           <button type="button" className={button} onClick={() => setSpeed((s) => (s === 1 ? 2 : 1))} disabled={!!ended}>
             {t('tactical.speed', { speed })}
@@ -261,11 +262,11 @@ export default function GroundBattleView({ invasion }: { invasion: PendingInvasi
               setSnapshot(snapshotOf(battle))
             }}
           >
-            {t('tactical.autoResolveKey')}
+            {t('tactical.autoResolve')} <Kbd k="A" className="ml-1" />
           </button>
           {playerSide === 'invaders' && (
             <button type="button" className={`${button} border-amber-600/70 text-amber-200`} disabled={!!ended} aria-keyshortcuts="W" onClick={finish}>
-              {t('ground.retreatKey')}
+              {t('ground.retreat')} <Kbd k="W" className="ml-1" />
             </button>
           )}
         </div>

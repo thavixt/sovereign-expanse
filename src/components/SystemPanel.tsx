@@ -12,6 +12,7 @@ import RallyHereDialog from './RallyHereDialog'
 import RelationBadge from './RelationBadge'
 import { useGameStore } from '../store/gameStore'
 import { ownSelected, selectedIds } from '../store/selection'
+import Kbd from './ui/Kbd'
 
 const PLANET_DOT_SIZE = { small: 'size-3', medium: 'size-4', large: 'size-5' } as const
 
@@ -68,9 +69,11 @@ export default function SystemPanel({ systemId }: { systemId: SystemId }) {
             type="button"
             onClick={() => sendFleets(systemId)}
             title={t('system.sendFleetHint')}
-            className="w-full rounded-lg bg-sky-600 px-3 py-2 text-sm font-semibold text-white hover:bg-sky-500"
+            aria-keyshortcuts="F"
+            className="flex w-full items-center justify-center gap-2 rounded-lg bg-sky-600 px-3 py-2 text-sm font-semibold text-white hover:bg-sky-500"
           >
             {sendable.length === 1 ? t('system.sendFleet', { fleet: fleetLabel(t, sendable[0]) }) : t('system.sendFleets', { count: sendable.length })}
+            <Kbd k="F" className="border-sky-300/60 bg-sky-800/60 text-sky-100" />
           </button>
         </div>
       )}
@@ -89,6 +92,7 @@ export default function SystemPanel({ systemId }: { systemId: SystemId }) {
                     type="button"
                     onClick={() => openPlanet(pid)}
                     title={t('system.openPlanetHint')}
+                    aria-keyshortcuts={pid === system.planetIds[0] ? 'P' : undefined}
                     className="flex w-full items-center gap-3 rounded-lg px-2 py-2 text-left hover:bg-slate-800"
                   >
                     <span className="flex w-5 justify-center">
@@ -124,6 +128,7 @@ export default function SystemPanel({ systemId }: { systemId: SystemId }) {
                         {planet.ruin ? t(`ruin.${planet.ruin}`) : planet.type === 'gas' ? t('system.uninhabitable') : t('system.uncolonised')}
                       </span>
                     )}
+                    {pid === system.planetIds[0] && <Kbd k="P" className="self-start" />}
                   </button>
                 </li>
               )

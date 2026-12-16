@@ -25,6 +25,7 @@ import ShipQueue from './ShipQueue'
 import RallyHereDialog from './RallyHereDialog'
 import ShipyardPanel from './ShipyardPanel'
 import SurfaceGrid from './SurfaceGrid'
+import CloseButton from './ui/CloseButton'
 
 /** A planet's surface and, for the player's colonies, building and shipbuilding. */
 export default function PlanetView({ planetId }: { planetId: PlanetId }) {
@@ -124,9 +125,7 @@ export default function PlanetView({ planetId }: { planetId: PlanetId }) {
               {t('rally.button')}
             </button>
           )}
-          <button type="button" onClick={() => openPlanet(null)} aria-label={t('system.close')} className="text-slate-500 hover:text-white">
-            ✕
-          </button>
+          <CloseButton onClick={() => openPlanet(null)} label={t('system.close')} />
         </header>
 
         {/* Drops go to the tile under the pointer or finger, not the one the dragged label overlaps most. */}

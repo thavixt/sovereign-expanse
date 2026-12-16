@@ -10,6 +10,7 @@ import { useGameStore } from '../../store/gameStore'
 import { RESEARCH_ICON } from '../icons'
 import MegaprojectSection from './MegaprojectSection'
 import TechCard, { type TechStatus } from './TechCard'
+import CloseButton from '../ui/CloseButton'
 
 /** The tech tree: the current project and its progress, then the branches. */
 export default function ResearchPanel() {
@@ -64,9 +65,7 @@ export default function ResearchPanel() {
               ☢ {t('bomb.open', { count: empire.atomicBombs })}
             </button>
           )}
-          <button type="button" onClick={close} aria-label={t('research.close')} className="text-slate-500 hover:text-white">
-            ✕
-          </button>
+          <CloseButton onClick={close} label={t('research.close')} />
         </header>
 
         <section className="border-b border-slate-700/70 px-5 py-3" aria-label={t('research.current')}>

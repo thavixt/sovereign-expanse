@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next'
 import { TICKS_PER_DAY } from '../game/data/time'
 import { cssColor, empireName } from '../i18n/message'
 import { useGameStore } from '../store/gameStore'
+import Kbd from './ui/Kbd'
 
 /**
  * A computer rival's offer of peace or trade to the player (it paused the game): Accept, Decline, or
@@ -50,8 +51,9 @@ export default function ProposalDialog({ proposalId }: { proposalId: number }) {
         </p>
         <p className="mb-5 text-xs text-slate-400">{t('proposal.lapses', { count: Math.max(1, Math.ceil((proposal.expiresAt - tick) / TICKS_PER_DAY)) })}</p>
         <div className="flex flex-wrap justify-end gap-2">
-          <button type="button" onClick={() => closeProposal(true)} className={`${button} border border-slate-600 text-slate-200 hover:border-slate-400 hover:text-white`}>
+          <button type="button" onClick={() => closeProposal(true)} aria-keyshortcuts="Space" className={`${button} flex items-center gap-2 border border-slate-600 text-slate-200 hover:border-slate-400 hover:text-white`}>
             {t('proposal.later')}
+            <Kbd k="Space" />
           </button>
           <button type="button" onClick={() => answer(false)} className={`${button} border border-red-600/70 text-red-200 hover:border-red-400`}>
             {t('proposal.decline')}

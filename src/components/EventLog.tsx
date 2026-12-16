@@ -7,6 +7,7 @@ import { formatMessage } from '../i18n/message'
 import { logAction, type LogAction } from './logActions'
 import { AGENTS_STRUCK } from '../settings'
 import { useGameStore } from '../store/gameStore'
+import Kbd from './ui/Kbd'
 
 /** How many of the player's latest log entries the open log shows. */
 const SHOWN = 6
@@ -63,6 +64,7 @@ export default function EventLog() {
         onClick={toggleEventLog}
         aria-expanded={false}
         title={t('log.show')}
+        aria-keyshortcuts="E"
         className="pointer-events-auto flex items-center gap-2 rounded-full border border-slate-700/70 bg-slate-900/85 py-1.5 pr-2.5 pl-3 text-sm text-slate-300 shadow-xl hover:text-white"
       >
         <span aria-hidden="true">📜</span>
@@ -75,6 +77,7 @@ export default function EventLog() {
             {unread.length}
           </span>
         )}
+        <Kbd k="E" />
       </button>
     )
   }
@@ -118,9 +121,11 @@ export default function EventLog() {
           onClick={toggleEventLog}
           aria-expanded={true}
           title={t('log.hideHint')}
-          className="rounded-md px-2 py-1 text-xs text-slate-400 hover:bg-slate-800 hover:text-white"
+          aria-keyshortcuts="E"
+          className="flex items-center gap-1.5 rounded-md px-2 py-1 text-xs text-slate-400 hover:bg-slate-800 hover:text-white"
         >
           {t('log.hide')} <span aria-hidden="true">▾</span>
+          <Kbd k="E" />
         </button>
       </header>
       {entries.length === 0 ? (

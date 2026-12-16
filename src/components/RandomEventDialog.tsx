@@ -4,6 +4,7 @@ import type { FleetId, PlanetId, RandomEvent, SystemId } from '../game/types'
 import { formatMessage, planetName } from '../i18n/message'
 import { useGameStore } from '../store/gameStore'
 import MerchantOfferCard from './MerchantOfferCard'
+import Kbd from './ui/Kbd'
 
 const EVENT_ICON: Record<RandomEvent, string> = {
   oreDiscovery: '⛏️',
@@ -123,9 +124,11 @@ export default function RandomEventDialog({ entryId }: { entryId: number }) {
             type="button"
             autoFocus
             onClick={() => closeRandomEvent(true)}
-            className="rounded-lg bg-sky-500 px-4 py-2 text-sm font-semibold text-slate-950 transition hover:bg-sky-400"
+            aria-keyshortcuts="Space"
+            className="flex items-center gap-2 rounded-lg bg-sky-500 px-4 py-2 text-sm font-semibold text-slate-950 transition hover:bg-sky-400"
           >
             {t(offer ? 'merchant.later' : 'randomEvent.continue')}
+            <Kbd k="Space" className="border-slate-900/40 bg-sky-300/60 text-slate-900" />
           </button>
         </div>
       </div>

@@ -18,6 +18,7 @@ import {
   type BattleEnd,
   type TacticalBattle,
 } from '../../tactical/engine'
+import Kbd from '../ui/Kbd'
 
 interface Snapshot {
   owners: { id: EmpireId; alive: number; lost: number }[]
@@ -228,7 +229,7 @@ export default function TacticalBattleView({ systemId }: { systemId: SystemId })
         </ul>
         <div className="ml-auto flex flex-wrap gap-2">
           <button type="button" className={button} onClick={() => setPaused((p) => !p)} aria-keyshortcuts="Space" disabled={!!ended}>
-            {paused ? t('tactical.resume') : t('tactical.pause')}
+            {paused ? t('tactical.resume') : t('tactical.pause')} <Kbd k="Space" className="ml-1" />
           </button>
           <button type="button" className={button} onClick={() => setSpeed((s) => (s === 1 ? 2 : 1))} disabled={!!ended}>
             {t('tactical.speed', { speed })}
@@ -254,7 +255,7 @@ export default function TacticalBattleView({ systemId }: { systemId: SystemId })
               setSnapshot(snapshotOf(battle, battleOrder(game)))
             })}
           >
-            {t('tactical.autoResolveKey')}
+            {t('tactical.autoResolve')} <Kbd k="A" className="ml-1" />
           </button>
           <button
             type="button"
@@ -263,7 +264,7 @@ export default function TacticalBattleView({ systemId }: { systemId: SystemId })
             aria-keyshortcuts="W"
             onClick={withBattle((battle) => resolveBattle(battleResult(battle), true))}
           >
-            {t('tactical.withdrawKey')}
+            {t('tactical.withdraw')} <Kbd k="W" className="ml-1" />
           </button>
         </div>
       </header>

@@ -4,6 +4,7 @@ import { SHIP_TYPES, type BattleOutcome } from '../game/types'
 import { cssColor, empireName, planetName } from '../i18n/message'
 import { useGameStore } from '../store/gameStore'
 import { SHIP_ICON } from './icons'
+import CloseButton from './ui/CloseButton'
 
 const OUTCOME_CLASS: Record<BattleOutcome, string> = {
   victory: 'bg-emerald-500/15 text-emerald-300',
@@ -40,9 +41,7 @@ export default function BattleReportView({ reportId }: { reportId: number }) {
               </p>
             )}
           </div>
-          <button type="button" onClick={close} aria-label={t('report.close')} className="text-slate-500 hover:text-white">
-            ✕
-          </button>
+          <CloseButton onClick={close} label={t('report.close')} />
         </header>
 
         {!report ? (

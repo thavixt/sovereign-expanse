@@ -14,6 +14,7 @@ import RulesModal from './rules/RulesModal'
 import StarfieldBackground from './StarfieldBackground'
 import SegmentedControl from './ui/SegmentedControl'
 import Toggle from './ui/Toggle'
+import Kbd from './ui/Kbd'
 
 // The UI may use Math.random(); the simulation only sees the resulting seed string.
 const randomSeed = () => Math.floor(Math.random() * 36 ** 6).toString(36).padStart(6, '0')
@@ -207,9 +208,11 @@ export default function StartScreen() {
           <button
             type="button"
             onClick={() => setOptionsOpen(true)}
-            className="rounded-lg border border-slate-600 p-4 text-sm text-slate-300 hover:border-slate-400 hover:text-white"
+            aria-keyshortcuts="Escape"
+            className="flex items-center gap-2 rounded-lg border border-slate-600 p-4 text-sm text-slate-300 hover:border-slate-400 hover:text-white"
           >
             <span aria-hidden="true">⚙</span> {t('start.options')}
+            <Kbd k="Escape" />
           </button>
           <button
             type="submit"

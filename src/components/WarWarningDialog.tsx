@@ -3,6 +3,7 @@ import { attitudeOf, attitudeWord } from '../game/diplomacy/attitude'
 import type { EmpireId } from '../game/types'
 import { cssColor, empireName } from '../i18n/message'
 import { useGameStore } from '../store/gameStore'
+import Kbd from './ui/Kbd'
 
 /**
  * A rival is considering war on the player (it paused the game; see warnings.ts): who, its
@@ -57,8 +58,9 @@ export default function WarWarningDialog({ entryId }: { entryId: number }) {
         </ul>
         <p className="mt-3 text-xs text-slate-400">{t('warWarning.advice')}</p>
         <div className="mt-4 flex flex-wrap justify-end gap-2">
-          <button type="button" onClick={() => closeWarWarning(true)} className={`${button} border border-slate-600 text-slate-200 hover:border-slate-400 hover:text-white`}>
+          <button type="button" onClick={() => closeWarWarning(true)} aria-keyshortcuts="Space" className={`${button} flex items-center gap-2 border border-slate-600 text-slate-200 hover:border-slate-400 hover:text-white`}>
             {t('warWarning.continue')}
+            <Kbd k="Space" />
           </button>
           <button
             type="button"

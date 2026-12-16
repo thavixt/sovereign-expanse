@@ -14,8 +14,11 @@ import MuteButton from './MuteButton'
 import RenameEmpireDialog from './RenameEmpireDialog'
 import { ALLOYS_ICON, RESEARCH_ICON, SHIP_ICON } from './icons'
 import Resource from './ui/Resource'
+import Kbd from './ui/Kbd'
 
 const SPEEDS: Exclude<GameSpeed, 0>[] = [1, 2, 4]
+/** The key setting each speed (see GameScreen). */
+const SPEED_KEY: Record<Exclude<GameSpeed, 0>, string> = { 1: '1', 2: '2', 4: '3' }
 
 export default function TopBar() {
   const { t } = useTranslation()
@@ -118,6 +121,7 @@ export default function TopBar() {
           ) : (
             <span className={`text-xs ${report.research > 0 ? 'font-semibold text-amber-300' : 'text-slate-500'}`}>· {t('research.topBarNone')}</span>
           )}
+          <Kbd k="R" wideOnly />
         </button>
         <button
           type="button"
@@ -130,6 +134,7 @@ export default function TopBar() {
         >
           <span aria-hidden="true">{SHIP_ICON.frigate}</span>
           {t('fleetList.title')}
+          <Kbd k="L" wideOnly />
         </button>
         {diplomacy && (
           <button
@@ -142,6 +147,7 @@ export default function TopBar() {
           >
             <span aria-hidden="true">🤝</span>
             {t('diplomacy.title')}
+            <Kbd k="T" wideOnly />
           </button>
         )}
       </div>
@@ -154,15 +160,17 @@ export default function TopBar() {
             {t('dev.revealMap')}
           </label>
         )}
-        <MuteButton className={`${button} text-slate-400 hover:text-white`} />
+        <MuteButton className={`${button} flex items-center gap-1.5 text-slate-400 hover:text-white`} shortcut="wide" />
         <button
           type="button"
           onClick={() => setOptionsOpen(true)}
           title={t('topBar.options')}
           aria-label={t('topBar.options')}
-          className={`${button} text-slate-400 hover:text-white`}
+          aria-keyshortcuts="Escape"
+          className={`${button} flex items-center gap-1.5 text-slate-400 hover:text-white`}
         >
           <span aria-hidden="true">⚙</span> {t('topBar.menu')}
+          <Kbd k="Escape" wideOnly />
         </button>
         {outcome ? (
           <>
@@ -183,9 +191,10 @@ export default function TopBar() {
               aria-pressed={speed === 0}
               title={speed === 0 ? t('topBar.resume') : t('topBar.pause')}
               aria-keyshortcuts={speed === 0 ? 'Space' : 'Space 0'}
-              className={`${button} ${speed === 0 ? 'bg-amber-400/20 text-amber-200' : 'text-slate-400 hover:text-white'}`}
+              className={`${button} flex items-center gap-1.5 ${speed === 0 ? 'bg-amber-400/20 text-amber-200' : 'text-slate-400 hover:text-white'}`}
             >
               {speed === 0 ? t('topBar.paused') : '❚❚'}
+              <Kbd k="Space" wideOnly />
             </button>
             {SPEEDS.map((s) => (
               <button
@@ -194,10 +203,11 @@ export default function TopBar() {
                 onClick={() => setSpeed(s)}
                 aria-pressed={speed === s}
                 title={t('topBar.speedLabel', { speed: s })}
-                aria-keyshortcuts={String(s)}
-                className={`${button} tabular-nums ${speed === s ? 'bg-sky-500/25 text-sky-200' : 'text-slate-400 hover:text-white'}`}
+                aria-keyshortcuts={SPEED_KEY[s]}
+                className={`${button} flex items-center gap-1.5 tabular-nums ${speed === s ? 'bg-sky-500/25 text-sky-200' : 'text-slate-400 hover:text-white'}`}
               >
                 {t('topBar.speed', { speed: s })}
+                <Kbd k={SPEED_KEY[s]} wideOnly />
               </button>
             ))}
           </div>

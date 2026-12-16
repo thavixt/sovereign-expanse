@@ -5,6 +5,7 @@ import { cssColor, empireName, planetName } from '../i18n/message'
 import { useGameStore } from '../store/gameStore'
 import { sortByKey } from '../utils'
 import SystemPickMap from './ui/SystemPickMap'
+import CloseButton from './ui/CloseButton'
 
 /**
  * Picks a target for an atomic bomb: a small map of the systems the player knows, with the
@@ -56,9 +57,7 @@ export default function AtomicBombDialog() {
             </h2>
             <p className="text-sm text-slate-400">{t('bomb.left', { count: empire.atomicBombs })}</p>
           </div>
-          <button type="button" onClick={close} aria-label={t('bomb.close')} className="text-slate-500 hover:text-white">
-            ✕
-          </button>
+          <CloseButton onClick={close} label={t('bomb.close')} />
         </header>
 
         <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto p-5 md:flex-row">

@@ -11,6 +11,7 @@ import { sortByKey } from '../../utils'
 import { MEGAPROJECT_ICON } from '../icons'
 import Cost from '../ui/Cost'
 import SystemPickMap from '../ui/SystemPickMap'
+import CloseButton from '../ui/CloseButton'
 
 /**
  * Where to build a megaproject: a small map of the known galaxy with the colonies that can host
@@ -76,9 +77,7 @@ export default function MegaprojectSiteDialog({ game, project, onClose }: { game
               <Cost {...priceFor(empire, MEGAPROJECTS[project])} have={empire} /> · {t('megaprojects.points', { points: MEGAPROJECTS[project].cost })}
             </p>
           </div>
-          <button type="button" onClick={onClose} aria-label={t('megaprojects.close')} className="text-slate-500 hover:text-white">
-            ✕
-          </button>
+          <CloseButton onClick={onClose} label={t('megaprojects.close')} />
         </header>
 
         <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto p-5 md:flex-row">

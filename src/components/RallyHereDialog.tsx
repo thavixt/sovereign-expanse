@@ -5,6 +5,7 @@ import { coloniesOf } from '../game/state'
 import type { Command, PlanetId, SystemId } from '../game/types'
 import { planetName } from '../i18n/message'
 import { useGameStore } from '../store/gameStore'
+import CloseButton from './ui/CloseButton'
 
 /** Shipyards this many lanes away or nearer start ticked; farther ones likely serve another front. */
 const NEAR_LANES = 6
@@ -73,9 +74,7 @@ export default function RallyHereDialog({ planetId, onClose }: { planetId: Plane
             </h2>
             <p className="text-xs text-slate-400">{t('rally.hint')}</p>
           </div>
-          <button type="button" onClick={onClose} aria-label={t('rally.close')} className="text-slate-500 hover:text-white">
-            ✕
-          </button>
+          <CloseButton onClick={onClose} label={t('rally.close')} />
         </header>
         {shipyards.length === 0 ? (
           <p className="px-5 py-4 text-sm text-slate-400">{t('rally.noShipyards')}</p>

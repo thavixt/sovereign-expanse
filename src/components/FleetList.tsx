@@ -6,6 +6,7 @@ import { fleetLabel } from '../i18n/message'
 import { useGameStore } from '../store/gameStore'
 import { selectedIds } from '../store/selection'
 import { SHIP_ICON } from './icons'
+import Kbd from './ui/Kbd'
 
 /**
  * The player's fleets in one list: where each is and what it is doing, its ships by type
@@ -50,8 +51,9 @@ export default function FleetList() {
     >
       <header className="flex items-center justify-between border-b border-slate-700/60 py-1 pr-1 pl-3">
         <h2 className="text-xs font-semibold tracking-wider text-slate-500 uppercase">{t('fleetList.heading', { count: own.length })}</h2>
-        <button type="button" onClick={() => setFleetListOpen(false)} aria-label={t('fleetList.close')} className="px-2 py-1 text-slate-500 hover:text-white">
-          ✕
+        <button type="button" onClick={() => setFleetListOpen(false)} aria-label={t('fleetList.close')} aria-keyshortcuts="L" className="flex items-center gap-1.5 px-2 py-1 text-slate-500 hover:text-white">
+          <Kbd k="L" />
+          <span aria-hidden="true">✕</span>
         </button>
       </header>
       {own.length === 0 ? (

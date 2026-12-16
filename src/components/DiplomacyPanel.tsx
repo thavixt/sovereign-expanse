@@ -14,6 +14,7 @@ import { SPY_FUNDINGS } from '../game/data/espionage'
 import { counterIntelCost } from '../game/espionage/networks'
 import IntelSection from './IntelSection'
 import FundingButtons from './ui/FundingButtons'
+import CloseButton from './ui/CloseButton'
 
 /**
  * Relations with every empire the player has met: war, peace or truce, since when, its
@@ -57,9 +58,7 @@ export default function DiplomacyPanel() {
             />
             <p className="mt-1 text-xs text-slate-400">{t('espionage.counterIntelHint')}</p>
           </div>
-          <button type="button" onClick={close} aria-label={t('system.close')} className="text-slate-500 hover:text-white">
-            ✕
-          </button>
+          <CloseButton onClick={close} label={t('system.close')} />
         </header>
 
         <ul className="space-y-3 overflow-y-auto px-5 py-4">

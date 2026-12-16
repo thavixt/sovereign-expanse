@@ -9,6 +9,7 @@ import EconomyRules from './EconomyRules'
 import FleetRules from './FleetRules'
 import OverviewRules from './OverviewRules'
 import ResearchRules from './ResearchRules'
+import CloseButton from '../ui/CloseButton'
 
 const TABS = {
   overview: OverviewRules,
@@ -53,9 +54,7 @@ export default function RulesModal({ onClose }: { onClose: () => void }) {
           <h2 id="rules-title" className="flex-1 text-xl font-semibold text-sky-300">
             {t('rules.title')}
           </h2>
-          <button type="button" onClick={onClose} aria-label={t('rules.close')} className="text-slate-500 hover:text-white">
-            ✕
-          </button>
+          <CloseButton onClick={onClose} label={t('rules.close')} />
         </header>
 
         <nav className="flex shrink-0 gap-1 overflow-x-auto border-b border-slate-700/70 px-3 py-2" aria-label={t('rules.title')}>
