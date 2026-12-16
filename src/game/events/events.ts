@@ -249,7 +249,9 @@ export function dailyEvents(state: GameState): GameState {
     if (s.empires[empireId].eliminatedAt !== null || !rng.chance(EVENT_CHANCE)) continue
     const targets = possibleEvents(s, empireId)
     if (targets.size === 0) continue
-    const weights = Object.fromEntries([...targets.keys()].map((e) => [e, EVENT_WEIGHTS[e]])) as Record<RandomEvent, number>
+    // Free Ports bring merchants more often.
+    const merchants = modifiersOf(s.empires[empireId]).merchantChance
+    const weights = Object.fromEntries([...targets.keys()].map((e) => [e, EVENT_WEIGHTS[e] * (e === 'merchant' ? merchants : 1)])) as Record<RandomEvent, number>
     s = applyEvent(s, empireId, rng.weighted(weights), rng)
   }
   return { ...s, rng: rng.state }

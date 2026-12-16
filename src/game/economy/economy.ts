@@ -189,7 +189,7 @@ export function colonyReport(state: GameState, planet: Planet, idled: ReadonlySe
         break
       case 'defenseBattery':
         // Defense isn't production: morale doesn't change it.
-        report.defense += BUILDING_OUTPUT.defenseBatteryDefense + adjacency
+        report.defense += BUILDING_OUTPUT.defenseBatteryDefense * mods.batteryMultiplier + adjacency
         break
       case 'habitatDome':
       case 'shipyard':

@@ -83,7 +83,8 @@ one bonus and one drawback, or two of each), or new species.
 
 A sixth column in the research panel, with two techs for the empire's own species: one cheap and
 early (tier 2, 150 points), one late (tier 5, 800 points, after Plasma Weapons or Arcology
-Design). The AI researches its own pair in its usual order (`AI_RESEARCH_ORDER`).
+Design). The AI researches its own pair in its usual order (`AI_RESEARCH_ORDER`). (As built, three
+of them are simpler: see Stage 3.)
 
 | Species | Early tech | Late tech |
 | --- | --- | --- |
@@ -174,9 +175,28 @@ As built:
 - **The dev gallery's Ships tab** has a species picker, fights its skirmish against the next
   species, and shows every species' ground units.
 
-## Stage 3: Special research
+## Stage 3: Special research (built)
 
 The sixth research column, the ten techs, the AI's order, and Steal research leaving them out.
+
+As built, with three techs made simpler than planned (each would have needed a rule of its own
+in both battle engines, or a new command):
+
+| Species | Early tech (150) | Late tech (800, needs the early one) |
+| --- | --- | --- |
+| Aurel Concord | **Free Ports:** merchants call twice as often and sell ships 25% cheaper | **Grand Embassy:** +20 attitude from every rival at peace with it (was: no war after 300 days of peace) |
+| Thorn Brood | **Spawning Pools:** Troop Transports cost half | **Bio-Ships:** its ships heal 5% a day anywhere, in battle too |
+| Lithari | **Resonant Lattice:** Defense Batteries +50% | **Crystal Hulls:** ship hull +15% (ships already built too) and repairs twice as fast (was: survive the first fatal hit) |
+| Tidebound | **Tidal Archives:** a finished tech puts 20% of its cost towards the next project | **Ocean Seeding:** +0.3 habitability on desert and ice (was: turning a desert planet into an ocean one) |
+| Ashen Choir | **Reclamation:** demolishing gives back half the price | **Remnant Protocols:** colonies it invades keep their whole population |
+
+- **Data:** `SPECIES_TECHS` and `SPECIES_TECH_COSTS` in `data/techs.ts`; `TechDef.species` marks
+  them, and `researchBlocker` answers `otherSpecies` for any other empire. The effects are in
+  `TECH_EFFECTS` and read through `modifiersOf` like any tech.
+- **The late tech needs only the early one** (not Plasma Weapons or Arcology Design): its price
+  (800) already places it mid-game.
+- **UI:** the research panel's sixth column (only with a species), and How to play → Species lists
+  every species' pair.
 
 ## Stage 4: Balance check
 

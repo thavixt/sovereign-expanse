@@ -96,6 +96,17 @@ export const TECH_IDS = [
   'suicideBomber',
   'planetaryLaser',
   'atomicBomb',
+  // Each species' own two (data/techs.ts, SPECIES_TECHS).
+  'freePorts',
+  'grandEmbassy',
+  'spawningPools',
+  'bioShips',
+  'resonantLattice',
+  'crystalHulls',
+  'tidalArchives',
+  'oceanSeeding',
+  'reclamation',
+  'remnantProtocols',
 ] as const
 export type TechId = (typeof TECH_IDS)[number]
 

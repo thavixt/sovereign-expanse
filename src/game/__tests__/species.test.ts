@@ -15,7 +15,11 @@ import { possibleEvents } from '../events/events'
 import { normalizeOptions } from '../galaxy/setup'
 import { deserializeGame, serializeGame } from '../save'
 import { addFleet, coloniesOf, newShips } from '../state'
-import type { EmpireId, GameState } from '../types'
+import type { EmpireId, FleetId, GameState, ShipId, ShipType, SystemId, TechId } from '../types'
+import { BUILDINGS } from '../data/buildings'
+import { SPECIES_TECHS, TECHS } from '../data/techs'
+import { addResearch, researchBlocker } from '../economy/research'
+import { stealableTechs } from '../espionage/missions'
 import { edit, homeworld, newGame, run, stepMany } from './helpers'
 
 /** The same game with one empire (the player by default) of another species. */
@@ -151,5 +155,113 @@ describe('traits', () => {
     expect(colonyReport(bad, homeworld(bad)).morale).toBeGreaterThanOrEqual(40)
     const crowded = edit(choir, (d) => void (homeworld(d).colony!.population = 10))
     expect([...possibleEvents(crowded, s.playerId).keys()]).not.toContain('epidemic')
+  })
+})
+
+describe('special research', () => {
+  /** The empire, of a species, with these techs researched. */
+  const knowing = (s: GameState, species: SpeciesId, ...techs: TechId[]) =>
+    edit(as(s, species), (d) => void d.empires[d.playerId].techs.push(...techs))
+  const fleetAt = (d: GameState, owner: EmpireId, systemId: SystemId, types: ShipType[], id: string): FleetId => {
+    const fleetId = id as FleetId
+    d.fleets[fleetId] = { id: fleetId, owner, ships: types.map((type, i) => ({ id: `${id}-${i}` as ShipId, type, hull: SHIPS[type].hull })), systemId, path: [], progress: 0 }
+    return fleetId
+  }
+
+  it('only for its own species, early before late', () => {
+    const s = newGame()
+    const tidebound = as(s, 'tidebound')
+    const empire = tidebound.empires[s.playerId]
+    for (const species of SPECIES_IDS) expect(SPECIES_TECHS[species].every((tech) => TECHS[tech].species === species)).toBe(true)
+    expect(researchBlocker(empire, 'tidalArchives')).toBeNull()
+    expect(researchBlocker(empire, 'oceanSeeding')).toBe('techLocked')
+    expect(researchBlocker(empire, 'freePorts')).toBe('otherSpecies')
+    expect(researchBlocker(s.empires[s.playerId], 'tidalArchives')).toBe('otherSpecies')
+    // A spy of the same species can't steal them either.
+    const victim = { ...as(s, 'tidebound', s.empireOrder[1]).empires[s.empireOrder[1]], techs: ['tidalArchives' as TechId] }
+    expect(stealableTechs(empire, victim)).toEqual([])
+  })
+
+  it('Free Ports and Grand Embassy', () => {
+    const s = newGame()
+    const concord = knowing(s, 'concord', 'freePorts', 'grandEmbassy')
+    expect(modifiersOf(concord.empires[s.playerId]).merchantChance).toBe(2)
+    expect(modifiersOf(concord.empires[s.playerId]).merchantShipPrice).toBe(0.75)
+    const rival = s.empireOrder[1]
+    const atPeace = edit(concord, (d) => {
+      d.options.diplomacy = true
+      d.relations[[d.playerId, rival].sort().join('|')] = { status: 'peace', since: 0, truceUntil: null, lastBattle: null, captured: {}, treaty: false, declaredBy: null, warEndedAt: null, broken: [], lastProposal: null, trade: false, tradeCancelled: null, gifts: [], incidents: [] }
+    })
+    expect(attitudeOf(atPeace, rival, s.playerId).factors).toContainEqual({ reason: 'embassy', points: 20 })
+  })
+
+  it('Spawning Pools and Bio-Ships', () => {
+    const s = newGame()
+    const brood = knowing(s, 'brood', 'spawningPools', 'bioShips')
+    expect(priceFor(brood.empires[s.playerId], SHIPS.troopTransport)).toEqual({ credits: SHIPS.troopTransport.credits / 2, alloys: SHIPS.troopTransport.alloys / 2 })
+    // A damaged ship heals far from any Shipyard.
+    const away = Object.values(s.systems).find((sys) => !sys.planetIds.some((p) => s.planets[p].colony))!.id
+    const hurt = edit(brood, (d) => {
+      d.fleets = {}
+      fleetAt(d, d.playerId, away, ['frigate'], 'hurt')
+      d.fleets['hurt' as FleetId].ships[0].hull = 10
+    })
+    const later = stepMany(hurt, TICKS_PER_DAY)
+    expect(later.fleets['hurt' as FleetId].ships[0].hull).toBeCloseTo(10 + SHIPS.frigate.hull * 0.05)
+  })
+
+  it('Resonant Lattice and Crystal Hulls', () => {
+    const s = newGame()
+    const withBattery = edit(as(s, 'lithari'), (d) => {
+      const tile = homeworld(d).surface.findIndex((t) => !t.building && t.terrain !== 'rough')
+      homeworld(d).surface[tile] = { ...homeworld(d).surface[tile], building: 'defenseBattery', builtAt: 0 }
+    })
+    const lattice = knowing(withBattery, 'lithari', 'resonantLattice')
+    expect(colonyReport(lattice, homeworld(lattice)).defense).toBeCloseTo(colonyReport(withBattery, homeworld(withBattery)).defense * 1.5)
+    // Crystal Hulls strengthen ships already built.
+    const fleet = edit(as(s, 'lithari'), (d) => {
+      d.fleets = {}
+      fleetAt(d, d.playerId, homeworld(d).systemId, ['cruiser'], 'line')
+      d.empires[d.playerId].researching = 'crystalHulls'
+      d.empires[d.playerId].techs.push('resonantLattice')
+    })
+    const done = addResearch(fleet, s.playerId, TECHS.crystalHulls.cost)
+    expect(done.fleets['line' as FleetId].ships[0].hull).toBeCloseTo(SHIPS.cruiser.hull * 1.15)
+    expect(modifiersOf(done.empires[s.playerId]).repairMultiplier).toBe(2)
+  })
+
+  it('Tidal Archives and Ocean Seeding', () => {
+    const s = newGame()
+    const archives = edit(knowing(s, 'tidebound', 'tidalArchives'), (d) => {
+      d.empires[d.playerId].researching = 'efficientMining'
+      d.empires[d.playerId].researchQueue = ['orbitalTrade']
+    })
+    const done = addResearch(archives, s.playerId, TECHS.efficientMining.cost)
+    expect(done.empires[s.playerId].researching).toBe('orbitalTrade')
+    expect(done.empires[s.playerId].researchProgress.orbitalTrade).toBeCloseTo(TECHS.efficientMining.cost * 0.2)
+    const seeded = knowing(s, 'tidebound', 'tidalArchives', 'oceanSeeding').empires[s.playerId]
+    expect(habitabilityFor('desert', seeded)).toBeCloseTo(0.6)
+    expect(habitabilityFor('ice', seeded)).toBeCloseTo(0.9)
+  })
+
+  it('Reclamation and Remnant Protocols', () => {
+    const s = newGame()
+    const choir = knowing(s, 'choir', 'reclamation', 'remnantProtocols')
+    const tile = homeworld(choir).surface.findIndex((t) => t.building === 'mine')
+    const demolished = run(choir, { type: 'demolish', empireId: s.playerId, planetId: homeworld(choir).id, tile })
+    expect(demolished.empires[s.playerId].credits - choir.empires[s.playerId].credits).toBe(Math.floor(BUILDINGS.mine.credits / 2))
+    expect(demolished.empires[s.playerId].alloys - choir.empires[s.playerId].alloys).toBe(Math.floor(BUILDINGS.mine.alloys / 2))
+    // An invasion keeps everyone.
+    const rival = s.empireOrder[1]
+    const landing = edit(choir, (d) => {
+      d.fleets = {}
+      const home = Object.values(d.planets).find((p) => p.colony?.owner === rival)!
+      home.colony!.defense = 0
+      home.colony!.population = 4
+      fleetAt(d, d.playerId, home.systemId, ['troopTransport', 'frigate'], 'mine')
+    })
+    const planetId = homeworld(landing, rival).id
+    const after = run(landing, { type: 'invade', empireId: s.playerId, fleetId: 'mine' as FleetId, planetId })
+    expect(after.planets[planetId].colony).toMatchObject({ owner: s.playerId, population: 4 })
   })
 })

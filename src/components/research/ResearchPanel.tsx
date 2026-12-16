@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import { MEGAPROJECTS } from '../../game/data/megaprojects'
-import { TECH_BRANCHES, TECH_TREE, TECHS } from '../../game/data/techs'
+import { SPECIES_TECHS, TECH_BRANCHES, TECH_TREE, TECHS } from '../../game/data/techs'
 import { empireReport } from '../../game/economy/economy'
 import { hasTech } from '../../game/economy/modifiers'
 import { researchBlocker, researchDaysLeft, researchProgress } from '../../game/economy/research'
@@ -25,6 +25,11 @@ export default function ResearchPanel() {
   const site = activeSite(game, empire.id)
   const daysLeft = researchDaysLeft(empire, perDay)
   const editable = !game.outcome
+  // The five branches, and the empire's own species' two techs last.
+  const columns: { id: string; title: string; techs: readonly TechId[] }[] = [
+    ...TECH_BRANCHES.map((branch) => ({ id: branch, title: t(`researchBranch.${branch}`), techs: TECH_TREE[branch] })),
+    ...(empire.species ? [{ id: 'species', title: t('researchBranch.species', { species: t(`species.name.${empire.species}`) }), techs: SPECIES_TECHS[empire.species] }] : []),
+  ]
   const close = () => setResearchOpen(false)
   const choose = (tech: TechId | null) => issue({ type: 'setResearch', empireId: empire.id, tech })
   const queue = (tech: TechId) => issue({ type: 'queueResearch', empireId: empire.id, tech })
@@ -129,14 +134,14 @@ export default function ResearchPanel() {
         </section>
 
         <div className="min-h-0 flex-1 space-y-4 overflow-y-auto px-5 py-4">
-          <div className="grid grid-cols-1 gap-4 md:grid-cols-3 xl:grid-cols-5">
-            {TECH_BRANCHES.map((branch) => (
+          <div className={`grid grid-cols-1 gap-4 md:grid-cols-3 ${columns.length > 5 ? 'xl:grid-cols-6' : 'xl:grid-cols-5'}`}>
+            {columns.map(({ id: branch, title, techs }) => (
               <section key={branch} aria-labelledby={`branch-${branch}`}>
-                <h3 id={`branch-${branch}`} className="mb-2 text-sm font-semibold text-violet-300">
-                  {t(`researchBranch.${branch}`)}
+                <h3 id={`branch-${branch}`} className={`mb-2 text-sm font-semibold ${branch === 'species' ? 'text-amber-200' : 'text-violet-300'}`}>
+                  {title}
                 </h3>
                 <ol className="space-y-2">
-                  {TECH_TREE[branch].map((tech) => {
+                  {techs.map((tech) => {
                     const status = statusOf(tech)
                     return (
                       <li key={tech}>

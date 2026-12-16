@@ -541,7 +541,10 @@ function repairShips(state: GameState): GameState {
       const p = s.planets[pid]
       return p.colony?.owner === fleet.owner && p.surface.some((t) => t.building === 'shipyard')
     })
-    const rate = hasShipyard ? REPAIR_RATE : s.battles[fleet.systemId] ? 0 : modifiersOf(s.empires[fleet.owner]).fieldRepairRate
+    const mods = modifiersOf(s.empires[fleet.owner])
+    const repair = (hasShipyard ? REPAIR_RATE : s.battles[fleet.systemId] ? 0 : mods.fieldRepairRate) * mods.repairMultiplier
+    // Bio-Ships heal themselves anywhere, in battle too: whichever is faster.
+    const rate = Math.max(repair, mods.bioRepairRate)
     if (rate === 0) continue
     let changed = false
     const ships = fleet.ships.map((ship) => {
@@ -697,7 +700,9 @@ function settleInvasion(state: GameState, fleetId: FleetId, planetId: PlanetId, 
   const params = { planet: planetId, troops, defenders: Math.floor(defenders), survivors, transports: crews }
 
   if (won) {
-    s = captureColony(s, planet, attacker, colony.population * CAPTURED_POPULATION_SHARE)
+    // Remnant Protocols: the invader keeps everyone.
+    const share = modifiersOf(s.empires[attacker]).keepsCapturedPopulation ? 1 : CAPTURED_POPULATION_SHARE
+    s = captureColony(s, planet, attacker, colony.population * share)
     s = logEvent(s, attacker, { key: 'log.colonyCaptured', params }, planet.systemId)
     return logEvent(s, defender, { key: 'log.colonyLost', params }, planet.systemId)
   }

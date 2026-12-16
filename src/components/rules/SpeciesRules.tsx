@@ -2,6 +2,8 @@ import { useTranslation } from 'react-i18next'
 import { SPECIES, SPECIES_IDS } from '../../game/data/species'
 import { PLANET_TYPES } from '../../game/types'
 import SpeciesCard from '../SpeciesCard'
+import { SPECIES_TECH_COSTS, SPECIES_TECHS } from '../../game/data/techs'
+import { TECH_EFFECT_PARAMS } from '../research/techText'
 import SpeciesPreview from '../SpeciesPreview'
 import { DEFAULT_EMPIRE_COLOR } from '../../game/data/empires'
 import RulesSection from './RulesSection'
@@ -26,6 +28,22 @@ export default function SpeciesRules() {
                 <SpeciesCard species={id} />
               </div>
               <SpeciesPreview species={id} color={PREVIEW_COLOR} />
+            </li>
+          ))}
+        </ul>
+      </RulesSection>
+      <RulesSection title={t('rules.species.techsTitle')}>
+        <p>{t('rules.species.techs', { early: SPECIES_TECH_COSTS[0], late: SPECIES_TECH_COSTS[1] })}</p>
+        <ul className="space-y-2">
+          {SPECIES_IDS.map((id) => (
+            <li key={id}>
+              <span className="font-medium text-slate-100">{t(`species.name.${id}`)}:</span>{' '}
+              {SPECIES_TECHS[id].map((tech, i) => (
+                <span key={tech}>
+                  {i > 0 && ' · '}
+                  <span className="text-amber-200">{t(`tech.${tech}`)}</span> <span className="text-slate-400">{t(`techEffect.${tech}`, TECH_EFFECT_PARAMS[tech])}</span>
+                </span>
+              ))}
             </li>
           ))}
         </ul>

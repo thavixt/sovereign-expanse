@@ -63,6 +63,26 @@ export interface Modifiers {
   moraleFloor: number
   /** Epidemics can strike it. */
   epidemics: boolean
+  // The species' own techs (SPECIES_TECHS):
+  /** Multiplies the chance of a merchant event, and the price of a merchant's ships. */
+  merchantChance: number
+  merchantShipPrice: number
+  /** Added to the attitude of every rival at peace with it. */
+  embassyAttitude: number
+  /** Multiplies the price of Troop Transports. */
+  transportPrice: number
+  /** Share of max hull its ships heal a day, anywhere, in battle too (0: none). */
+  bioRepairRate: number
+  /** Multiplies Defense Batteries' defense. */
+  batteryMultiplier: number
+  /** Multiplies the repair rate at Shipyards and in the field. */
+  repairMultiplier: number
+  /** Share of a finished tech's cost put towards the next project. */
+  archiveShare: number
+  /** Share of a building's price given back when it is demolished. */
+  reclaimShare: number
+  /** Colonies it invades keep their whole population. */
+  keepsCapturedPopulation: boolean
 }
 
 export const hasTech = (empire: HasTechs, tech: TechId): boolean => empire.techs.includes(tech)
@@ -77,7 +97,8 @@ export function modifiersOf(empire: HasTechs): Modifiers {
     tradeBonus: (has('orbitalTrade') ? e.tradeBonus : 0) + (trait.tradeHubBonus ?? 0),
     domeBonus: has('arcologyDesign') ? e.domeBonus : 0,
     labsNeedWorkers: !has('automatedLabs'),
-    hullMultiplier: (has('hardenedHulls') ? e.hullMultiplier : 1) * (has('compositeArmor') ? e.armorMultiplier : 1) * (trait.hull ?? 1),
+    hullMultiplier:
+      (has('hardenedHulls') ? e.hullMultiplier : 1) * (has('compositeArmor') ? e.armorMultiplier : 1) * (has('crystalHulls') ? e.crystalHullMultiplier : 1) * (trait.hull ?? 1),
     attackMultiplier: (has('targetingComputers') ? e.attackMultiplier : 1) * (has('plasmaWeapons') ? e.plasmaMultiplier : 1),
     defenseMultiplier: (has('planetaryShields') ? e.defenseMultiplier : 1) * (holds('aegis') ? MEGAPROJECT_EFFECTS.defenseMultiplier : 1) * (trait.defense ?? 1),
     fieldRepairRate: has('fieldRepairs') ? e.fieldRepairRate : 0,
@@ -91,7 +112,8 @@ export function modifiersOf(empire: HasTechs): Modifiers {
     sensorBonus: (has('longRangeSensors') ? e.sensorBonus : 0) + (trait.sensorBonus ?? 0),
     colonyStartPopulation: has('frontierMedicine') ? e.colonyStartPopulation : COLONY_START_POPULATION,
     growthRate: trait.assembled ? 0 : (GROWTH_RATE + (has('frontierMedicine') ? e.growthBonus : 0)) * (trait.growth ?? 1),
-    habitabilityBonus: (type) => (has('xenoterraforming') && e.terraformedTypes.includes(type) ? e.habitabilityBonus : 0),
+    habitabilityBonus: (type) =>
+      (has('xenoterraforming') && e.terraformedTypes.includes(type) ? e.habitabilityBonus : 0) + (has('oceanSeeding') && e.seededTypes.includes(type) ? e.seedingBonus : 0),
     tradeIncomeMultiplier: trait.tradeIncome ?? 1,
     trades: !trait.noTrade,
     attitudeBonus: trait.attitude ?? 0,
@@ -106,6 +128,16 @@ export function modifiersOf(empire: HasTechs): Modifiers {
     researchMultiplier: trait.researchOutput ?? 1,
     moraleFloor: trait.moraleFloor ?? 0,
     epidemics: !trait.noEpidemics,
+    merchantChance: has('freePorts') ? e.merchantChance : 1,
+    merchantShipPrice: has('freePorts') ? e.merchantShipPrice : 1,
+    embassyAttitude: has('grandEmbassy') ? e.embassyAttitude : 0,
+    transportPrice: has('spawningPools') ? e.transportPrice : 1,
+    bioRepairRate: has('bioShips') ? e.bioRepairRate : 0,
+    batteryMultiplier: has('resonantLattice') ? e.batteryMultiplier : 1,
+    repairMultiplier: has('crystalHulls') ? e.crystalRepairMultiplier : 1,
+    archiveShare: has('tidalArchives') ? e.archiveShare : 0,
+    reclaimShare: has('reclamation') ? e.reclaimShare : 0,
+    keepsCapturedPopulation: has('remnantProtocols'),
   }
 }
 

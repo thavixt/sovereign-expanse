@@ -35,10 +35,10 @@ export function missionOdds(state: GameState, empireId: EmpireId, target: Empire
   return { success, caughtIfDone, caughtIfFailed, caught: success * caughtIfDone + (1 - success) * caughtIfFailed }
 }
 
-/** Techs worth stealing: the target has them, and the empire could research them now and lacks points. No superweapons. */
+/** Techs worth stealing: the target has them, and the empire could research them now and lacks points. No superweapons, nor a species' own techs. */
 export function stealableTechs(empire: Empire, target: Empire): TechId[] {
   return target.techs.filter(
-    (tech) => TECHS[tech].branch !== 'superweapons' && researchBlocker(empire, tech) === null && researchProgress(empire, tech) < TECHS[tech].cost - 1,
+    (tech) => TECHS[tech].branch !== 'superweapons' && TECHS[tech].branch !== 'species' && researchBlocker(empire, tech) === null && researchProgress(empire, tech) < TECHS[tech].cost - 1,
   )
 }
 

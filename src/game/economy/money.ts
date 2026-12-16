@@ -3,6 +3,7 @@
 // for everything else that costs credits. Its credits are frozen, and what would earn credits
 // earns it alloys. Everything that uses an empire's money goes through here.
 import { ALLOYS_PER_CREDIT } from '../data/economy'
+import { SHIPS } from '../data/ships'
 import type { Empire, EmpireId, GameMessage, GameState } from '../types'
 import { modifiersOf } from './modifiers'
 
@@ -19,8 +20,9 @@ export const paysInAlloys = (empire: Payer): boolean => modifiersOf(empire).pays
 
 /** What something built (with a price in credits and alloys) costs the empire. */
 export function priceFor(empire: Payer, item: Price & { attack?: number }): Price {
-  // Some species pay more for warships (any ship with an attack).
-  const scale = (item.attack ?? 0) > 0 ? modifiersOf(empire).warshipCostMultiplier : 1
+  const mods = modifiersOf(empire)
+  // Some species pay more for warships (any ship with an attack); Spawning Pools make Troop Transports cheap.
+  const scale = ((item.attack ?? 0) > 0 ? mods.warshipCostMultiplier : 1) * (item === SHIPS.troopTransport ? mods.transportPrice : 1)
   const credits = Math.ceil(item.credits * scale - 1e-9)
   const alloys = Math.ceil(item.alloys * scale - 1e-9)
   return paysInAlloys(empire) ? { credits: 0, alloys } : { credits, alloys }

@@ -1,4 +1,5 @@
 import type { PlanetType, TechId } from '../types'
+import type { SpeciesId } from './species'
 
 export const TECH_BRANCHES = ['economy', 'military', 'shipbuilding', 'expansion', 'superweapons'] as const
 export type TechBranch = (typeof TECH_BRANCHES)[number]
@@ -21,12 +22,26 @@ export const BRANCH_COSTS: Record<TechBranch, readonly number[]> = {
 export const BRANCH_REQUIRES: Partial<Record<TechBranch, TechId>> = { shipbuilding: 'hardenedHulls', superweapons: 'targetingComputers' }
 
 export interface TechDef {
-  branch: TechBranch
+  /** One of the TECH_BRANCHES, or 'species' for a species' own tech. */
+  branch: TechBranch | 'species'
   /** 1–6. Each tier needs the one before it in the same branch. */
   tier: number
   cost: number
   requires: TechId | null
+  /** Only empires of this species can research it. */
+  species?: SpeciesId
 }
+
+/** Each species' own techs (docs/SPECIES.md): an early one, then a late one that needs it. */
+export const SPECIES_TECHS: Record<SpeciesId, readonly [TechId, TechId]> = {
+  concord: ['freePorts', 'grandEmbassy'],
+  brood: ['spawningPools', 'bioShips'],
+  lithari: ['resonantLattice', 'crystalHulls'],
+  tidebound: ['tidalArchives', 'oceanSeeding'],
+  choir: ['reclamation', 'remnantProtocols'],
+}
+/** Research cost of a species' early and late tech. */
+export const SPECIES_TECH_COSTS = [150, 800] as const
 
 /** The tree, branch by branch, in tier order. */
 export const TECH_TREE: Record<TechBranch, readonly TechId[]> = {
@@ -37,8 +52,8 @@ export const TECH_TREE: Record<TechBranch, readonly TechId[]> = {
   superweapons: ['suicideBomber', 'planetaryLaser', 'atomicBomb'],
 }
 
-export const TECHS = Object.fromEntries(
-  Object.entries(TECH_TREE).flatMap(([branch, ids]) =>
+export const TECHS = Object.fromEntries([
+  ...Object.entries(TECH_TREE).flatMap(([branch, ids]) =>
     ids.map((id, i) => [
       id,
       {
@@ -49,7 +64,10 @@ export const TECHS = Object.fromEntries(
       },
     ]),
   ),
-) as Record<TechId, TechDef>
+  ...Object.entries(SPECIES_TECHS).flatMap(([species, ids]) =>
+    ids.map((id, i) => [id, { branch: 'species', tier: i + 1, cost: SPECIES_TECH_COSTS[i], requires: i === 0 ? null : ids[0], species: species as SpeciesId }]),
+  ),
+]) as Record<TechId, TechDef>
 
 /** What each tech does (see research.ts → modifiersOf). */
 export const TECH_EFFECTS = {
@@ -86,4 +104,26 @@ export const TECH_EFFECTS = {
   /** xenoterraforming: extra habitability for these planet types. */
   habitabilityBonus: 0.2,
   terraformedTypes: ['barren', 'ice'] as readonly PlanetType[],
+  // The species' own techs:
+  /** freePorts: merchants come this many times as often, and sell ships for this share of their price. */
+  merchantChance: 2,
+  merchantShipPrice: 0.75,
+  /** grandEmbassy: attitude toward it of every rival at peace with it. */
+  embassyAttitude: 20,
+  /** spawningPools: Troop Transports cost this share. */
+  transportPrice: 0.5,
+  /** bioShips: share of max hull its ships heal a day, anywhere, in battle too. */
+  bioRepairRate: 0.05,
+  /** resonantLattice: Defense Batteries' defense multiplier. */
+  batteryMultiplier: 1.5,
+  /** crystalHulls: a further ship hull multiplier, and repairs this many times as fast. */
+  crystalHullMultiplier: 1.15,
+  crystalRepairMultiplier: 2,
+  /** tidalArchives: share of a finished tech's cost put towards the next project. */
+  archiveShare: 0.2,
+  /** oceanSeeding: extra habitability for these planet types. */
+  seedingBonus: 0.3,
+  seededTypes: ['desert', 'ice'] as readonly PlanetType[],
+  /** reclamation: share of a building's price given back when it is demolished. */
+  reclaimShare: 0.5,
 } as const

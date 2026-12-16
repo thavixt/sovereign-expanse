@@ -38,8 +38,9 @@ text from any published game.
   fleets, missions (stealing research, sabotage, inciting unrest) and counter-intelligence.
 - **Megaprojects:** game-changing projects, each worked on at a planet every empire sees and can
   capture: the Aegis, the Deep-Space Array, Lightspeed Travel, Orbital Lances and Cryptocurrency.
-- **Species** (`docs/SPECIES.md`, stage 1): five species, each with a trait, its own habitability
-  and homeworld type, chosen on the start screen.
+- **Species** (`docs/SPECIES.md`, stages 1–3): five species, each with a trait, its own habitability
+  and homeworld type, its own ships and ground units, and two techs of its own, chosen on the start
+  screen.
 - **Screens:** start screen (with Continue, How to play, version), galaxy map, top bar,
   system panel, fleet panel, fleet list, planet view, research panel, diplomacy panel, event log, battle report, atomic
   bomb targeting, random event dialog, notices for rejected orders, options and the end
@@ -555,7 +556,7 @@ Both stages of `docs/ESPIONAGE.md`. Part of diplomacy: none with it off. Rules i
 
 ### Species
 
-Stage 1 of `docs/SPECIES.md`. Numbers in `data/species.ts` (`SPECIES`).
+Stages 1–3 of `docs/SPECIES.md`. Numbers in `data/species.ts` (`SPECIES`).
 
 - **Who:** `Empire.species` (optional). A new game with `GameOptions.species` (the start screen
   always sets it) gives the player that one and each rival another, drawn from a stream of its
@@ -586,6 +587,16 @@ Stage 1 of `docs/SPECIES.md`. Numbers in `data/species.ts` (`SPECIES`).
   from `SPECIES_NAMES` (`generateName(rng, species)`), and `SpeciesPreview` (four warships) on
   the start screen's card and in How to play. The battle views pass each empire's species to
   `drawBattle` / `drawGroundBattle`.
+- **Special research** (stage 3; `SPECIES_TECHS`, `SPECIES_TECH_COSTS` 150 / 800 in `data/techs.ts`):
+  two techs per species, the late one needing the early one (`TechDef.species`; `researchBlocker`
+  answers `otherSpecies` for other empires; Steal research never takes them). Free Ports (merchants
+  ×2 as often, their ships ×0.75 price) and Grand Embassy (+20 attitude from rivals at peace, the
+  `embassy` factor); Spawning Pools (Troop Transports ×0.5 in `priceFor`) and Bio-Ships (5% hull a
+  day anywhere, in battle too, in `repairShips`); Resonant Lattice (batteries ×1.5) and Crystal Hulls
+  (hull ×1.15, ships built too, repairs ×2); Tidal Archives (20% of a finished tech's cost to the
+  next project, in `addResearch`) and Ocean Seeding (+0.3 desert and ice); Reclamation (demolishing
+  refunds half) and Remnant Protocols (invaded colonies keep everyone). The research panel shows
+  the pair as a sixth column; the AI has them in `AI_RESEARCH_ORDER`.
 - **Balance:** `npm run simulate` gives the first empire each species in turn and prints a table
   per species. After tuning, 20 games of 1,200 days had every species surviving at similar rates.
 
@@ -1157,7 +1168,7 @@ inline in logic.
 - One active research project at a time, with a queue of techs to follow; research points
   accumulate on the project per day.
 - 19 techs in four branches, each tier requiring the previous one in that branch
-  (plus the Superweapons branch):
+  (plus the Superweapons branch, and two techs of the empire's own species: see Species):
   - **Economy:** Efficient Mining (mines +0.5 alloys), Orbital Trade (trade hubs +1 credit),
     Arcology Design (Habitat Domes +2 cap), Automated Labs (labs need no workers).
   - **Military:** Hardened Hulls (+20% hull), Targeting Computers (+20% attack),
@@ -1433,8 +1444,8 @@ Commented out lines are reserved for later consideration, skip for now.
 
 <!-- 2. **Sound and music**, especially cues for the events that pause the game. -->
 
-1. **Species and traits** (`docs/SPECIES.md`): stages 1 and 2 (species, traits, habitability,
-   looks) are built; special research is next.
+1. **Species and traits** (`docs/SPECIES.md`): stages 1–3 (species, traits, habitability, looks,
+   special research) are built; a balance pass (stage 4) and a campaign are later.
 2. **Diplomacy:** peace, war, trade agreements, alliances with AI empires (in progress:
 `docs/DIPLOMACY.md`; all three stages are built; alliances and more are
 later ideas there). Espionage (`docs/ESPIONAGE.md`) is built.

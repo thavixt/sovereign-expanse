@@ -15,6 +15,7 @@ import { dailyIncome } from '../economy/economy'
 import type { Rng } from '../rng'
 import { addFleet, logEvent, newShips } from '../state'
 import type { Empire, EmpireId, GameState, OfferKind, Planet, TradeOffer } from '../types'
+import { modifiersOf } from '../economy/modifiers'
 
 /** The empire's open offer, if a merchant is waiting. */
 export const offerOf = (state: GameState, empireId: EmpireId): TradeOffer | undefined => state.offers.find((o) => o.empireId === empireId)
@@ -41,7 +42,8 @@ export function createOffer(state: GameState, planet: Planet, rng: Rng): [TradeO
     // Preferably a ship the empire can't build yet.
     const locked = MERCHANT_SHIPS.filter((t) => SHIPS[t].requires !== null && !empire.techs.includes(SHIPS[t].requires))
     const ship = rng.pick(locked.length > 0 ? locked : MERCHANT_SHIPS)
-    offer = { ...base, ship, credits: Math.round(MERCHANT_SHIP_MARKUP * (SHIPS[ship].credits + SHIPS[ship].alloys)), alloys: 0 }
+    const markup = MERCHANT_SHIP_MARKUP * modifiersOf(empire).merchantShipPrice
+    offer = { ...base, ship, credits: Math.round(markup * (SHIPS[ship].credits + SHIPS[ship].alloys)), alloys: 0 }
   } else {
     const price = kind === 'buyAlloys' ? MERCHANT_ALLOY_PRICE.buy : MERCHANT_ALLOY_PRICE.sell
     offer = { ...base, ship: null, credits: Math.round(alloys * price), alloys }

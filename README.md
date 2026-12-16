@@ -22,7 +22,8 @@ The game is playable from start to finish, and still under active development.
 - **Real time, at your pace.** Pause whenever you like, give orders, and run time at 1×, 2× or
   4×. Important events pause the game for you; you choose which.
 - **Five species.** Traders, a breeding hive, crystal minds, amphibious scholars and machine
-  remnants, each with a bonus, a drawback and the worlds it thrives on. Rivals get the others.
+  remnants, each with a bonus, a drawback, the worlds it thrives on, its own ships and two techs
+  only it can research. Rivals get the others.
 - **Planets you build tile by tile.** Each planet is a grid of tiles. Ore makes better mines, some
   buildings work better side by side, and unhappy colonies can break away and join a rival. Place
   every building yourself, or let a colony build for its economy or its defense on its own.

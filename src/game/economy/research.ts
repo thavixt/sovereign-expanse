@@ -2,16 +2,18 @@
 // techs do is in modifiers.ts.
 import { ATOMIC_BOMBS } from '../data/ships'
 import { TECH_EFFECTS, TECHS } from '../data/techs'
-import { hasTech } from './modifiers'
+import { hasTech, modifiersOf } from './modifiers'
 import { logEvent } from '../state'
 import type { Empire, EmpireId, GameState, TechId } from '../types'
 
-export type ResearchBlocker = 'unknownTech' | 'techResearched' | 'techLocked'
+export type ResearchBlocker = 'unknownTech' | 'techResearched' | 'techLocked' | 'otherSpecies'
 
 /** Why the empire can't research `tech` now (an error code), or null if it can. */
 export function researchBlocker(empire: Empire, tech: TechId): ResearchBlocker | null {
   const def = TECHS[tech]
   if (!def) return 'unknownTech'
+  // A species' own techs are for that species only.
+  if (def.species && def.species !== empire.species) return 'otherSpecies'
   if (hasTech(empire, tech)) return 'techResearched'
   if (def.requires && !hasTech(empire, def.requires)) return 'techLocked'
   return null
@@ -87,17 +89,23 @@ export function addResearch(state: GameState, empireId: EmpireId, points: number
 
   const remaining = { ...empire.researchProgress }
   delete remaining[tech]
-  let s: GameState = {
-    ...state,
-    empires: { ...state.empires, [empireId]: startNext({ ...empire, techs: [...empire.techs, tech], researchProgress: remaining }) },
+  let next = startNext({ ...empire, techs: [...empire.techs, tech], researchProgress: remaining })
+  // Tidal Archives: part of what was learnt carries over to the next project.
+  const carried = modifiersOf(next).archiveShare * TECHS[tech].cost
+  if (carried > 0 && next.researching) {
+    const target = next.researching
+    const progress = Math.min(TECHS[target].cost - 1, researchProgress(next, target) + carried)
+    next = { ...next, researchProgress: { ...next.researchProgress, [target]: progress } }
   }
+  let s: GameState = { ...state, empires: { ...state.empires, [empireId]: next } }
   // Atomic Bomb research gives the bombs themselves.
   if (tech === 'atomicBomb') {
     const e = s.empires[empireId]
     s = { ...s, empires: { ...s.empires, [empireId]: { ...e, atomicBombs: e.atomicBombs + ATOMIC_BOMBS } } }
   }
   // Hull techs also strengthen the ships already built.
-  const hullGain = tech === 'hardenedHulls' ? TECH_EFFECTS.hullMultiplier : tech === 'compositeArmor' ? TECH_EFFECTS.armorMultiplier : 1
+  const hullGain =
+    tech === 'hardenedHulls' ? TECH_EFFECTS.hullMultiplier : tech === 'compositeArmor' ? TECH_EFFECTS.armorMultiplier : tech === 'crystalHulls' ? TECH_EFFECTS.crystalHullMultiplier : 1
   if (hullGain !== 1) {
     const fleets = { ...s.fleets }
     for (const fleet of Object.values(fleets)) {

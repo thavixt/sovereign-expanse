@@ -321,7 +321,17 @@
     "xenoterraforming": "Xenoterraforming",
     "suicideBomber": "Suicide Bombers",
     "planetaryLaser": "Planetary Laser",
-    "atomicBomb": "Atomic Bomb"
+    "atomicBomb": "Atomic Bomb",
+    "freePorts": "Free Ports",
+    "grandEmbassy": "Grand Embassy",
+    "spawningPools": "Spawning Pools",
+    "bioShips": "Bio-Ships",
+    "resonantLattice": "Resonant Lattice",
+    "crystalHulls": "Crystal Hulls",
+    "tidalArchives": "Tidal Archives",
+    "oceanSeeding": "Ocean Seeding",
+    "reclamation": "Reclamation",
+    "remnantProtocols": "Remnant Protocols"
   },
   "log": {
     "title": "Events",
@@ -533,7 +543,8 @@
     "nameEmpty": "The name can’t be empty.",
     "nameTooLong": "The name can be at most {{count}} characters long.",
     "nameUnchanged": "That is already our name.",
-    "noTradeSpecies": "No trade agreement is possible: the Thorn Brood trade with nobody."
+    "noTradeSpecies": "No trade agreement is possible: the Thorn Brood trade with nobody.",
+    "otherSpecies": "Only another species can research that."
   },
   "fleet": {
     "single": "{{ship}}",
@@ -816,7 +827,9 @@
       "intro": "Every empire belongs to a species, chosen on the start screen; rivals get one each, different from yours while any is left. A species has a trait (a bonus and a drawback), the planets it thrives on, and a homeworld of its favourite type.",
       "listTitle": "The species",
       "habitabilityTitle": "Where they thrive",
-      "habitability": "Population each buildable tile holds, by planet type (Xenoterraforming adds 20 points on barren and ice worlds). The homeworld’s type is highlighted."
+      "habitability": "Population each buildable tile holds, by planet type (Xenoterraforming adds 20 points on barren and ice worlds). The homeworld’s type is highlighted.",
+      "techsTitle": "Special research",
+      "techs": "Each species has two techs only it can research, in a column of their own in the research panel: an early one ({{early}} points) and a late one ({{late}} points) that needs it. Spies can’t steal them."
     }
   },
   "researchBranch": {
@@ -824,7 +837,8 @@
     "military": "Military",
     "shipbuilding": "Shipbuilding",
     "expansion": "Expansion",
-    "superweapons": "Superweapons"
+    "superweapons": "Superweapons",
+    "species": "{{species}}"
   },
   "techEffect": {
     "efficientMining": "Mines produce +{{value}} alloys a day.",
@@ -848,7 +862,17 @@
     "xenoterraforming": "Barren and ice worlds are {{value}}% more habitable.",
     "suicideBomber": "Unlocks the Suicide Bomber (up to {{limit}} per game): in a battle it blows up every enemy ship there, and itself.",
     "planetaryLaser": "Unlocks the Planet Cracker (up to {{limit}} per game): it shatters a planet in its system into an asteroid field, colony and all.",
-    "atomicBomb": "Gives {{value}} atomic bombs to drop on any known enemy colony: it is wiped out and the planet left uninhabitable."
+    "atomicBomb": "Gives {{value}} atomic bombs to drop on any known enemy colony: it is wiped out and the planet left uninhabitable.",
+    "freePorts": "Merchants call {{chance}}× as often, and sell their ships {{discount}}% cheaper.",
+    "grandEmbassy": "Every rival at peace with you likes you +{{value}} more.",
+    "spawningPools": "Troop Transports cost {{value}}% less.",
+    "bioShips": "Your ships heal {{value}}% of their hull a day anywhere, even in battle.",
+    "resonantLattice": "Defense Batteries give +{{value}}% defense.",
+    "crystalHulls": "Ship hull +{{value}}% (ships already built too), and they repair {{repair}}× as fast.",
+    "tidalArchives": "A finished tech puts {{value}}% of its cost towards your next project.",
+    "oceanSeeding": "Desert and ice worlds: +{{value}} points of habitability.",
+    "reclamation": "Demolishing a building gives back {{value}}% of its price.",
+    "remnantProtocols": "Colonies you invade keep their whole population."
   },
   "research": {
     "title": "Research",
@@ -995,7 +1019,8 @@
     "gifts": "Our gifts",
     "espionage": "They caught us spying",
     "megaproject": "They fear our megaprojects",
-    "species": "What they think of our species"
+    "species": "What they think of our species",
+    "embassy": "Our Grand Embassy"
   },
   "temperament": {
     "aggressive": "Aggressive",

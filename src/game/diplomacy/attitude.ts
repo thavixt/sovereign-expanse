@@ -33,6 +33,7 @@ export type AttitudeReason =
   | 'espionage'
   | 'megaproject'
   | 'species'
+  | 'embassy'
 
 export interface AttitudeFactor {
   reason: AttitudeReason
@@ -77,6 +78,7 @@ export function attitudeOf(state: GameState, ai: EmpireId, other: EmpireId): { a
   if (coloniesOf(state, other).some((p) => near.has(p.systemId))) add('border', ATTITUDE.border)
   if (!hasRoomToSettle(state, ai)) add('landHunger', ATTITUDE.landHunger)
 
+  if (relation?.status === 'peace') add('embassy', modifiersOf(state.empires[other]).embassyAttitude)
   if (relation?.status === 'war') add('atWar', ATTITUDE.atWar)
   else if (relation?.warEndedAt != null) add('grudge', ATTITUDE.grudge * fade(state.tick - relation.warEndedAt, ATTITUDE.grudgeDays))
 

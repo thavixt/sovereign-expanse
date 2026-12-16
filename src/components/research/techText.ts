@@ -30,6 +30,16 @@ export const TECH_EFFECT_PARAMS: Record<TechId, Record<string, number>> = {
   suicideBomber: { limit: SHIP_LIMITS.suicideBomber! },
   planetaryLaser: { limit: SHIP_LIMITS.planetCracker! },
   atomicBomb: { value: ATOMIC_BOMBS },
+  freePorts: { chance: TECH_EFFECTS.merchantChance, discount: -percent(TECH_EFFECTS.merchantShipPrice) },
+  grandEmbassy: { value: TECH_EFFECTS.embassyAttitude },
+  spawningPools: { value: -percent(TECH_EFFECTS.transportPrice) },
+  bioShips: { value: Math.round(TECH_EFFECTS.bioRepairRate * 100) },
+  resonantLattice: { value: percent(TECH_EFFECTS.batteryMultiplier) },
+  crystalHulls: { value: percent(TECH_EFFECTS.crystalHullMultiplier), repair: TECH_EFFECTS.crystalRepairMultiplier },
+  tidalArchives: { value: Math.round(TECH_EFFECTS.archiveShare * 100) },
+  oceanSeeding: { value: Math.round(TECH_EFFECTS.seedingBonus * 100) },
+  reclamation: { value: Math.round(TECH_EFFECTS.reclaimShare * 100) },
+  remnantProtocols: {},
 }
 
 /** The same for each megaproject (`megaprojectEffect.<id>`). */

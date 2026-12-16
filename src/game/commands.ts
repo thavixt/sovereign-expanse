@@ -351,7 +351,13 @@ function apply(state: GameState, cmd: Command): GameState {
     case 'demolish': {
       const planet = state.planets[cmd.planetId]
       const surface = planet.surface.map((t, i) => (i === cmd.tile ? { ...t, building: null, builtAt: 0 } : t))
-      return withPlanet(state, { ...planet, surface })
+      // Reclamation gives part of the price back (none otherwise).
+      const share = modifiersOf(empire).reclaimShare
+      const building = BUILDINGS[planet.surface[cmd.tile].building!]
+      const s = withPlanet(state, { ...planet, surface })
+      if (share === 0) return s
+      const price = priceFor(empire, building)
+      return refund(s, empire.id, { credits: Math.floor(price.credits * share), alloys: Math.floor(price.alloys * share) })
     }
     case 'buildShip': {
       const planet = state.planets[cmd.planetId]

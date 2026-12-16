@@ -78,11 +78,19 @@ export const AI_SIEGE_BREAK_RATIO = 0.8
 /** A fleet on the attack turns back when it is weaker than this × the enemy force where it is. */
 export const AI_RETREAT_RATIO = 0.7
 
-/** Research order: the first one it can research is chosen. */
+/**
+ * Research order: the first one it can research is chosen. Every species' own techs are listed (each
+ * empire can research only its own pair): the early ones soon, the late ones mid-game.
+ */
 export const AI_RESEARCH_ORDER: readonly TechId[] = [
   'efficientMining',
   'hardenedHulls',
   'improvedDrives',
+  'freePorts',
+  'spawningPools',
+  'resonantLattice',
+  'tidalArchives',
+  'reclamation',
   'orbitalTrade',
   'targetingComputers',
   'destroyerDesign',
@@ -93,6 +101,11 @@ export const AI_RESEARCH_ORDER: readonly TechId[] = [
   'planetaryShields',
   'siegeMonitors',
   'compositeArmor',
+  'grandEmbassy',
+  'bioShips',
+  'crystalHulls',
+  'oceanSeeding',
+  'remnantProtocols',
   'automatedLabs',
   'fleetLogistics',
   'plasmaWeapons',
