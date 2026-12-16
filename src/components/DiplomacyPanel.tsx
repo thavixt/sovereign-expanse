@@ -80,6 +80,11 @@ export default function DiplomacyPanel() {
                 <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
                   <span className="size-3 rounded-full" style={{ backgroundColor: cssColor(empire.color) }} />
                   <span className="flex-1 font-semibold">{empireName(t, empire)}</span>
+                  {!out && !atWar && relation.hostile?.includes(id) && (
+                    <span className="rounded-full bg-amber-500/20 px-2 py-0.5 text-xs font-semibold text-amber-200" title={t('diplomacy.consideringWarHint')}>
+                      ⚠ {t('diplomacy.consideringWar')}
+                    </span>
+                  )}
                   {out ? (
                     <span className="rounded-full bg-slate-700 px-2 py-0.5 text-xs text-slate-300">{t('diplomacy.eliminated')}</span>
                   ) : (

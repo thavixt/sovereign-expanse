@@ -490,6 +490,8 @@ export interface Relation {
   gifts: { from: EmpireId; credits: number; tick: number }[]
   /** Spies caught: whose, when (it sours the other side for a while). */
   incidents: { by: EmpireId; tick: number }[]
+  /** Rivals of the pair currently at their war line toward the other (see warnings.ts); absent in older saves. */
+  hostile?: EmpireId[]
 }
 
 export type ProposalKind = 'peace' | 'trade'

@@ -471,10 +471,16 @@ screen; absent means off, as in older saves and in rule tests, `OPTIONS` in
   or below `WAR_ATTITUDE` (aggressive −10, balanced −30, peaceful −50; up to +30 higher as
   its credits approach `AI_BOLD_CREDITS`), if its military strength is at least its
   `attackRatio` × the weakest colony of theirs it knows (× `SECOND_WAR_STRENGTH` (1.5) if
-  it already has a war of its own). Tuning: in 1,500-day AI games, 4–24 declarations of war,
+  it already has a war of its own; the line is `warThreshold` in `attitude.ts`). Tuning: in 1,500-day AI games, 4–24 declarations of war,
   3–15 peace treaties and 8–18 colonies captured (similar to games without diplomacy), but
   only 1–3 trade agreements: neighbours rarely like each other that much. The player can win
   a rival over with gifts.
+- **Warnings of war** (`warnings.ts`, daily before the events): a rival at peace with the player
+  (no truce, past its `firstAttackDay`) whose attitude toward them is at or below its war line is
+  `consideringWar`. When one crosses the line the player gets `log.consideringWar` (a warning),
+  and `log.warEased` when it steps back while still at peace; `Relation.hostile` (optional, so
+  older saves load) remembers who is over it, and the Diplomacy panel marks its card "Considering
+  war". Only rivals toward the player are watched.
 - **UI:** the Diplomacy panel (`DiplomacyPanel`, a top-bar button and the T key, since D
   pans the map): each empire met, its status (War / Peace / Truce N days), for how long, its
   colonies known, temperament, its attitude toward the player with the reasons, any offer it

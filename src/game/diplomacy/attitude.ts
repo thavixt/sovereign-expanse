@@ -2,7 +2,9 @@
 // the state each time with its reasons (like morale), never stored. Numbers in
 // data/diplomacy.ts (ATTITUDE).
 import { fleetsStrength } from '../ai/strength'
-import { ATTITUDE, ATTITUDE_WORDS, ESPIONAGE_ATTITUDE, GIFTS, TRADE_ATTITUDE_BONUS, TRADE_CANCELLED } from '../data/diplomacy'
+import { AI_BOLD_CREDITS } from '../data/ai'
+import { ATTITUDE, ATTITUDE_WORDS, ESPIONAGE_ATTITUDE, GIFTS, TRADE_ATTITUDE_BONUS, TRADE_CANCELLED, WAR_ATTITUDE, WAR_WEALTH_BOLDNESS } from '../data/diplomacy'
+import { funds } from '../economy/money'
 import { MEGAPROJECT_ATTITUDE } from '../data/megaprojects'
 import { COLONISABLE } from '../data/planets'
 import { TICKS_PER_DAY } from '../data/time'
@@ -42,6 +44,16 @@ const fade = (ticks: number, days: number) => Math.max(0, 1 - ticks / (days * TI
 function hasRoomToSettle(state: GameState, empireId: EmpireId): boolean {
   const knowledge = state.empires[empireId].knowledge
   return Object.values(state.planets).some((p) => knowledge[p.systemId] && COLONISABLE[p.type] && !p.colony && !p.ruin)
+}
+
+/**
+ * A computer rival's war line: at or below this attitude toward an empire, it declares war on it
+ * once it is strong enough (see ai/diplomacy.ts). By temperament, and higher as it grows rich.
+ */
+export function warThreshold(state: GameState, ai: EmpireId): number {
+  const empire = state.empires[ai]
+  const wealth = Math.min(1, Math.max(0, funds(empire)) / AI_BOLD_CREDITS)
+  return WAR_ATTITUDE[empire.temperament] + WAR_WEALTH_BOLDNESS * wealth
 }
 
 /** `ai`'s attitude toward `other`, with the reasons behind it. */

@@ -24,7 +24,7 @@ export const EVENT_SOUNDS: [SoundId, readonly string[]][] = [
     'log.event.solarFlare',
     'log.event.mutiny',
   ]],
-  ['alert', ['log.enemyFleetArrived', 'log.battleStarted', 'log.laneBattleStarted', 'log.warDeclared', 'log.fleetIntercepted', 'log.event.pirateRaid']],
+  ['alert', ['log.consideringWar', 'log.enemyFleetArrived', 'log.battleStarted', 'log.laneBattleStarted', 'log.warDeclared', 'log.fleetIntercepted', 'log.event.pirateRaid']],
   ['megaproject', ['log.megaproject.started', 'log.megaproject.halfway', 'log.megaproject.nearlyDone', 'log.megaproject.finished', 'log.megaproject.taken', 'log.megaproject.siteLost', 'log.megaproject.destroyed']],
   ['success', [
     'log.colonyFounded',
@@ -43,6 +43,7 @@ export const EVENT_SOUNDS: [SoundId, readonly string[]][] = [
     'log.event.',
     'log.merchantDeal.',
     'log.firstContact',
+    'log.warEased',
     'log.peaceProposed',
     'log.tradeProposed',
     'log.peaceRefused',

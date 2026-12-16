@@ -1,12 +1,11 @@
 // A computer rival's diplomacy, on its turns before its military plans: it offers peace in
 // wars it is weary of, trade to empires it likes, and declares war on an empire it dislikes enough once its fleets are
 // ready to attack one of its colonies. Through commands only, like everything the AI does.
-import { AI_AGGRESSION, AI_BOLD_CREDITS } from '../data/ai'
-import { PROPOSAL_COOLDOWN_DAYS, SECOND_WAR_STRENGTH, TRADE_ATTITUDE, WAR_ATTITUDE, WAR_WEALTH_BOLDNESS } from '../data/diplomacy'
+import { AI_AGGRESSION } from '../data/ai'
+import { PROPOSAL_COOLDOWN_DAYS, SECOND_WAR_STRENGTH, TRADE_ATTITUDE } from '../data/diplomacy'
 import { TICKS_PER_DAY } from '../data/time'
-import { attitudeOf } from '../diplomacy/attitude'
+import { attitudeOf, warThreshold } from '../diplomacy/attitude'
 import { acceptsPeace, acceptsTrade, metEmpires, warWeariness } from '../diplomacy/diplomacy'
-import { funds } from '../economy/money'
 import { relationOf } from '../diplomacy/relations'
 import type { EmpireId, GameState, SystemId } from '../types'
 import { act, type AiContext } from './context'
@@ -66,8 +65,7 @@ export function planDiplomacy(ctx: AiContext): GameState {
   const strength = fleetsStrength(s, military)
   const wars = metEmpires(s, me).filter((id) => relationOf(s, me, id)!.declaredBy === me && relationOf(s, me, id)!.status === 'war').length
   // A rich rival is bolder, as with attacks (credits pile up while it sits at peace).
-  const wealth = Math.min(1, Math.max(0, funds(s.empires[me])) / AI_BOLD_CREDITS)
-  const threshold = WAR_ATTITUDE[ctx.empire.temperament] + WAR_WEALTH_BOLDNESS * wealth
+  const threshold = warThreshold(s, me)
   let best: { id: EmpireId; attitude: number } | null = null
   for (const other of metEmpires(s, me)) {
     const relation = relationOf(s, me, other)!

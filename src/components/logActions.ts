@@ -11,6 +11,8 @@ const TREASURY = ['log.event.tradeWindfall', 'log.event.alloyCache', 'log.event.
 /** Entries about other empires (prefixes end in "."), in the diplomacy panel. */
 const DIPLOMACY = [
   'log.warDeclared',
+  'log.consideringWar',
+  'log.warEased',
   'log.peace',
   'log.trade',
   'log.gift',

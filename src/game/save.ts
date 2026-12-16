@@ -298,7 +298,8 @@ function isGameState(s: unknown): s is GameState {
         typeof r.trade === 'boolean' &&
         (r.tradeCancelled === null || (isObject(r.tradeCancelled) && (r.tradeCancelled.by === a || r.tradeCancelled.by === b) && isCount(r.tradeCancelled.tick))) &&
         isArrayOf(r.gifts, (g) => isObject(g) && (g.from === a || g.from === b) && isCount(g.credits) && isCount(g.tick)) &&
-        isArrayOf(r.incidents, (x) => isObject(x) && (x.by === a || x.by === b) && isCount(x.tick))
+        isArrayOf(r.incidents, (x) => isObject(x) && (x.by === a || x.by === b) && isCount(x.tick)) &&
+        (r.hostile === undefined || isArrayOf(r.hostile, (x) => x === a || x === b))
       )
     }) &&
     isArrayOf(
