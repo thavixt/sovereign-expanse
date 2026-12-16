@@ -172,6 +172,11 @@ export default function GroundBattleView({ invasion }: { invasion: PendingInvasi
         e.preventDefault()
         setPaused((p) => !p)
       }
+      // A: auto-resolve, as the button does (not over the menu, nor with Ctrl and the like).
+      if (e.code === 'KeyA' && !e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey && !battle.ended && !useGameStore.getState().optionsOpen) {
+        autoResolveGround(battle)
+        setSnapshot(snapshotOf(battle))
+      }
     }
     canvas.addEventListener('pointerdown', onDown)
     canvas.addEventListener('pointermove', onMove)
@@ -244,6 +249,7 @@ export default function GroundBattleView({ invasion }: { invasion: PendingInvasi
             type="button"
             className={button}
             disabled={!!ended}
+            aria-keyshortcuts="A"
             onClick={() => {
               const battle = battleRef.current
               if (!battle) return
@@ -251,7 +257,7 @@ export default function GroundBattleView({ invasion }: { invasion: PendingInvasi
               setSnapshot(snapshotOf(battle))
             }}
           >
-            {t('tactical.autoResolve')}
+            {t('tactical.autoResolveKey')}
           </button>
           {playerSide === 'invaders' && (
             <button type="button" className={`${button} border-amber-600/70 text-amber-200`} disabled={!!ended} onClick={finish}>

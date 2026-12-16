@@ -374,7 +374,7 @@ default, so 2D is the default):
     galleries under Tech stack → Commands; `scripts/ship-gallery.mjs`, page code in
     `scripts/ship-gallery/`).
   - **Controls:** click or drag selects, right-click moves or attacks (touch: see Touch
-    screens); Space pauses; 1× / 2×; Auto-resolve fights it out with every ship on its own.
+    screens); Space pauses; 1× / 2×; Auto-resolve (or A) fights it out with every ship on its own.
   - **Result:** sent back as `resolveBattle` with each ship's final hull.
     `resolveShipBattle` applies the losses and records the battle like any other
     (report, log). Hulls can only go down. Withdraw resolves the battle as it stands,
@@ -394,7 +394,7 @@ default, so 2D is the default):
     points and damage scale with its troops. Defenders deal `DEFENDER_FIREPOWER` (8) ×
     damage, tuned so results stay close to the simulated rule. They hold their posts until
     an invader comes near any of them, then the whole garrison turns out. Rough ground
-    halves speed. Same controls as ship battles; the invader can also Retreat.
+    halves speed. Same controls as ship battles (A auto-resolves too); the invader can also Retreat.
   - **Result:** sent back as `resolveInvasion` with the troops and defenders left (which
     can only go down), settled by `settleInvasion` like a simulated invasion: a win
     captures the colony, survivors reboard, and on a loss or retreat the colony loses the

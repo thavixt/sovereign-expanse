@@ -978,10 +978,10 @@
     "resume": "Resume (Space)",
     "speed": "Speed {{speed}}×",
     "selectAll": "Select all",
-    "autoResolve": "Auto-resolve",
     "withdraw": "Withdraw",
     "hint": "Click or drag to select your ships (Shift adds). Right-click to move them, right-click an enemy ship to attack it. On a touch screen, drag to select or tap your ships to add or remove them, then tap where to go or an enemy to attack. Ships without orders engage the nearest enemy. Withdraw ends the battle and sends your ships to your nearest colony.",
-    "continue": "Continue"
+    "continue": "Continue",
+    "autoResolveKey": "Auto-resolve (A)"
   },
   "ruin": {
     "irradiated": "Irradiated",
