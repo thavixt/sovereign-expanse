@@ -1,0 +1,27 @@
+// The dev gallery page (bundled by scripts/dev-gallery.mjs): tabs for the ship and sound galleries.
+// The tab shown is kept in the address (#ships, #sounds), so a reload after a change stays on it.
+import { mountShips } from './ships'
+import { mountSounds } from './sounds'
+
+const TABS = [
+  { id: 'ships', title: 'Ships', mount: mountShips },
+  { id: 'sounds', title: 'Sounds and music', mount: mountSounds },
+] as const
+
+const nav = document.getElementById('tabs')!
+for (const tab of TABS) {
+  const panel = document.getElementById(tab.id)!
+  tab.mount(panel.querySelector<HTMLElement>('.controls')!, panel.querySelector<HTMLElement>('.gallery')!)
+  const link = document.createElement('a')
+  link.href = `#${tab.id}`
+  link.textContent = tab.title
+  nav.append(link)
+}
+
+function show() {
+  const current = TABS.find((t) => `#${t.id}` === location.hash)?.id ?? TABS[0].id
+  for (const tab of TABS) document.getElementById(tab.id)!.hidden = tab.id !== current
+  for (const link of nav.querySelectorAll('a')) link.classList.toggle('on', link.hash === `#${current}`)
+}
+window.addEventListener('hashchange', show)
+show()

@@ -370,9 +370,8 @@ default, so 2D is the default):
     ships without orders engage the nearest enemy.
   - **Ship looks** (`shipShapes.ts`): each type has its own silhouette (`drawShip`) and size
     (`SHIP_SIZE`, from 8 for a Scout to 28 for a Battleship), solid if armed, outlined if not.
-    `npm run dev:ships` serves a page drawing every ship with the same code, live (see the
-    galleries under Tech stack → Commands; `scripts/ship-gallery.mjs`, page code in
-    `scripts/ship-gallery/`).
+    The dev gallery's Ships tab (`npm run dev:utils`, see Tech stack → Commands; page code in
+    `scripts/dev-gallery/ships.ts`) draws every ship with the same code, live.
   - **Controls:** click or drag selects, right-click moves or attacks (touch: see Touch
     screens); Space pauses; 1× / 2×; Auto-resolve (or A) fights it out with every ship on its own; Withdraw (or W).
   - **Result:** sent back as `resolveBattle` with each ship's final hull.
@@ -851,10 +850,10 @@ audio files). Code in `src/audio/`; `src/game/` knows nothing of it.
   Changing pieces crossfades over 2.5 s. It plays on while the game is paused.
 - **Options:** Volume, Music and Sound effects (0–100 in steps of 5; 70 / 50 / 70) and Mute,
   also the speaker button (`MuteButton`) in the top bar and on the start screen, and M in a game.
-- **Sound gallery:** `npm run dev:sounds` serves a page with a button for every sound and piece of
-  music, the volumes, and battle demos that fire many sounds at once to hear the limits
-  (`scripts/sound-gallery.mjs`, page code in `scripts/sound-gallery/`). It reloads when a recipe
-  is saved.
+- **Sound gallery:** the dev gallery's Sounds tab (`npm run dev:utils`; page code in
+  `scripts/dev-gallery/sounds.ts`) has a button for every sound and piece of music, the volumes,
+  and battle demos that fire many sounds at once to hear the limits. It reloads when a recipe is
+  saved.
 
 ### Interface
 
@@ -930,16 +929,16 @@ Same base as the sibling project `../birdhouse`, plus PixiJS for the map:
 | `npm run lint`       | oxlint                                                            |
 | `npm run preview`    | Serve the production build (HTTPS)                                |
 | `npm run test`       | vitest: every `__tests__/*.test.ts` under `src/`                  |
-| `npm run dev:ships`  | Live page: every ship as 2D battles draw it                       |
-| `npm run dev:sounds` | Live page: plays every sound and piece of music                   |
+| `npm run dev:utils`  | Live dev gallery: tabs for every ship and every sound and music   |
 | `npm run simulate`   | Plays AI-vs-AI games and prints balance statistics                |
 
 Requires Node.js v26.
 
-The galleries (`dev-page.mjs`) run a small Vite dev server of their own (from port 5180) and open
-the page in the default browser; it reloads by itself when a file it uses changes. With `--file`
-(`npm run dev:sounds -- --file`) they write a standalone HTML file instead (`sound-gallery.html`,
-`ship-gallery.html`, git-ignored).
+The dev gallery (`scripts/dev-gallery.mjs`, one page with a tab each for ships and sounds, kept in
+the address as `#ships` / `#sounds`; served by `dev-page.mjs`) runs a small Vite dev server of its
+own (from port 5180) and opens the page in the default browser; it reloads by itself when a file it
+uses changes. With `--file` (`npm run dev:utils -- --file`) it writes a standalone HTML file
+instead (`dev-gallery.html`, git-ignored).
 
 CI (`.github/workflows/test.yml`) runs `npm test` on every push to any branch.
 
@@ -1376,8 +1375,8 @@ src/
                            // (what makes which sound), battleSounds.ts, compose.ts + music.ts (music),
                            // useAudio.ts (hooks it all up)
   __tests__/               // store, persistence and wake lock tests
-scripts/                   // ship-gallery.mjs (npm run dev:ships), sound-gallery.mjs (npm run dev:sounds)
-                           // and their page code, dev-page.mjs (serves such a page live, or writes it),
+scripts/                   // dev-gallery.mjs (npm run dev:utils: ships and sounds tabs) and its page code
+                           // in dev-gallery/, dev-page.mjs (serves such a page live, or writes it),
                            // simulate.mjs (npm run simulate: batches of AI-vs-AI games)
 public/                    // icon.svg: app icon source (PWA icons are generated from it)
 ```

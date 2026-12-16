@@ -1,6 +1,6 @@
 // The silhouette of each ship type in 2D battles. Every shape is drawn around the origin, nose
 // towards +x, in units of the ship's size (SHIP_SIZE): the caller translates and rotates.
-// Plain canvas code with no game state, so the ship gallery (scripts/ship-gallery.mjs) can
+// Plain canvas code with no game state, so the dev gallery (scripts/dev-gallery.mjs) can
 // draw the same ships outside the game.
 import type { ShipType } from '../game/types'
 

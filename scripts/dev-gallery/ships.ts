@@ -1,5 +1,5 @@
-// The ship gallery page (bundled by scripts/ship-gallery.mjs): every ship type drawn by the
-// same code as the 2D battles, large and at battle scale, in a few empire colours.
+// The Ships tab of the dev gallery (scripts/dev-gallery.mjs): every ship type drawn by the same
+// code as the 2D battles, large and at battle scale, in a few empire colours.
 import { SHIPS } from '../../src/game/data/ships'
 import { SHIP_TYPES, type ShipType } from '../../src/game/types'
 import en from '../../src/i18n/en-us.json'
@@ -10,6 +10,7 @@ const BACKGROUND = '#020617'
 
 let color = COLORS[0]
 let heading = 0
+let gallery: HTMLElement
 
 const byMass = [...SHIP_TYPES].sort((a, b) => SHIP_SIZE[a] - SHIP_SIZE[b])
 const armed = (type: ShipType) => SHIPS[type].attack > 0
@@ -116,8 +117,7 @@ function section(title: string, body: HTMLElement): HTMLElement {
 }
 
 function render() {
-  const root = document.getElementById('gallery')!
-  root.replaceChildren(
+  gallery.replaceChildren(
     section('Ship types (same zoom, smallest to largest)', cards()),
     section('At battle scale ×1', lineup(1)),
     section('At battle scale ×2', lineup(2)),
@@ -125,8 +125,7 @@ function render() {
   )
 }
 
-function controls() {
-  const bar = document.getElementById('controls')!
+function controls(bar: HTMLElement) {
   for (const c of COLORS) {
     const b = document.createElement('button')
     b.style.background = `#${c.toString(16).padStart(6, '0')}`
@@ -151,5 +150,9 @@ function controls() {
   bar.append(label)
 }
 
-controls()
-render()
+/** Fills the tab: its controls bar and its gallery. */
+export function mountShips(bar: HTMLElement, root: HTMLElement) {
+  gallery = root
+  controls(bar)
+  render()
+}

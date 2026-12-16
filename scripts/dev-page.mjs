@@ -1,7 +1,7 @@
-// The dev galleries (npm run dev:ships, npm run dev:sounds): pages that use the game's own code
+// The dev gallery (npm run dev:utils, scripts/dev-gallery.mjs): a page that uses the game's own code
 // without the game. By default a page is served live by a small Vite dev server and opens in the
 // default browser; it reloads by itself whenever a file it uses changes (Ctrl+C stops it). With
-// `--file` (e.g. `npm run dev:sounds -- --file`) it is bundled into a standalone HTML file instead.
+// `--file` (e.g. `npm run dev:utils -- --file`) it is bundled into a standalone HTML file instead.
 import { spawn } from 'node:child_process'
 import { writeFileSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'

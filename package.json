@@ -7,13 +7,12 @@
     "node": "26.x"
   },
   "scripts": {
-    "dev": "concurrently --names \"vite,test\" --prefix-colors \"blue,green\" \"vite\" \"npm run test:watch\"",
-    "dev:ships": "node scripts/ship-gallery.mjs",
-    "dev:sounds": "node scripts/sound-gallery.mjs",
-    "simulate": "node scripts/simulate.mjs",
     "build": "tsc -b && vite build",
+    "dev": "concurrently --names \"vite,test,utils\" \"vite\" \"npm run test:watch\" \"npm run dev:utils\"",
+    "dev:utils": "node scripts/dev-gallery.mjs",
     "lint": "oxlint",
     "preview": "vite preview",
+    "simulate": "node scripts/simulate.mjs",
     "test": "vitest run",
     "test:watch": "vitest --watch"
   },

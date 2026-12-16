@@ -28,7 +28,5 @@ dist-ssr
 # vite-plugin-pwa dev service worker (only if devOptions.enabled)
 dev-dist
 
-# Ship gallery (npm run ships)
-ship-gallery.html
-# Sound gallery (npm run dev:sounds)
-sound-gallery.html
+# Dev gallery (npm run dev:utils -- --file)
+dev-gallery.html
