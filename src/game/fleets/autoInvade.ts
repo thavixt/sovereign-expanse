@@ -16,7 +16,7 @@ export function autoInvasions(state: GameState, empireId: EmpireId, tactical: bo
   const taken = new Set<PlanetId>()
   for (const fleet of Object.values(state.fleets)) {
     if (fleet.owner !== empireId || fleet.path.length > 0) continue
-    const troops = invasionTroops(fleet)
+    const troops = invasionTroops(fleet, state.empires[fleet.owner])
     if (troops === 0) continue
     for (const planetId of state.systems[fleet.systemId].planetIds) {
       if (used.has(fleet.id) || taken.has(planetId)) continue

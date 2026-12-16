@@ -1,0 +1,55 @@
+import { useTranslation } from 'react-i18next'
+import { SPECIES, SPECIES_IDS } from '../../game/data/species'
+import { PLANET_TYPES } from '../../game/types'
+import SpeciesCard from '../SpeciesCard'
+import RulesSection from './RulesSection'
+
+const LIVABLE = PLANET_TYPES.filter((type) => type !== 'gas')
+
+/** How to play → Species: each species with its trait, and their habitability side by side (from the data). */
+export default function SpeciesRules() {
+  const { t } = useTranslation()
+  return (
+    <div className="space-y-6">
+      <RulesSection title={t('rules.species.introTitle')}>
+        <p>{t('rules.species.intro')}</p>
+      </RulesSection>
+      <RulesSection title={t('rules.species.listTitle')}>
+        <ul className="space-y-3">
+          {SPECIES_IDS.map((id) => (
+            <li key={id}>
+              <SpeciesCard species={id} />
+            </li>
+          ))}
+        </ul>
+      </RulesSection>
+      <RulesSection title={t('rules.species.habitabilityTitle')}>
+        <p>{t('rules.species.habitability')}</p>
+        <table className="w-full text-left text-sm tabular-nums">
+          <thead className="text-xs text-slate-500">
+            <tr>
+              <th className="py-1 pr-3 font-medium">{t('species.label')}</th>
+              {LIVABLE.map((type) => (
+                <th key={type} className="py-1 pr-3 text-right font-medium">
+                  {t(`planetType.${type}`)}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {SPECIES_IDS.map((id) => (
+              <tr key={id} className="border-t border-slate-800">
+                <td className="py-1.5 pr-3 text-slate-200">{t(`species.name.${id}`)}</td>
+                {LIVABLE.map((type) => (
+                  <td key={type} className={`py-1.5 pr-3 text-right ${type === SPECIES[id].homeworld ? 'font-semibold text-amber-200' : 'text-slate-400'}`}>
+                    {Math.round(SPECIES[id].habitability[type] * 100)}%
+                  </td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </RulesSection>
+    </div>
+  )
+}

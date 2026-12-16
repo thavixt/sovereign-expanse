@@ -79,6 +79,7 @@ export default function EndScreen() {
                     <span className="flex items-center gap-2">
                       <span className="size-2.5 shrink-0 rounded-full" style={{ backgroundColor: cssColor(empire.color) }} />
                       <span className={empire.eliminatedAt !== null ? 'text-slate-500 line-through' : ''}>{empireName(t, empire)}</span>
+                      {empire.species && <span className="text-xs text-slate-500">{t(`species.name.${empire.species}`)}</span>}
                     </span>
                   </td>
                   <td className="py-1.5 text-right text-slate-400 tabular-nums">{t('galaxySize.systems', { count: summary.systems })}</td>

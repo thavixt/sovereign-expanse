@@ -1,0 +1,145 @@
+import { describe, expect, it } from 'vitest'
+import { TROOPS_PER_TRANSPORT } from '../data/combat'
+import { GROWTH_RATE } from '../data/economy'
+import { SHIPS } from '../data/ships'
+import { SPECIES, SPECIES_IDS, type SpeciesId } from '../data/species'
+import { TICKS_PER_DAY } from '../data/time'
+import { invasionTroops } from '../combat/combat'
+import { attitudeOf } from '../diplomacy/attitude'
+import { validateProposeTrade } from '../diplomacy/diplomacy'
+import { colonyReport, habitabilityFor, housingOf } from '../economy/economy'
+import { maxHull, modifiersOf, shipSpeed } from '../economy/modifiers'
+import { priceFor } from '../economy/money'
+import { possibleEvents } from '../events/events'
+import { normalizeOptions } from '../galaxy/setup'
+import { deserializeGame, serializeGame } from '../save'
+import { addFleet, coloniesOf, newShips } from '../state'
+import type { EmpireId, GameState } from '../types'
+import { edit, homeworld, newGame, run, stepMany } from './helpers'
+
+/** The same game with one empire (the player by default) of another species. */
+const as = (s: GameState, species: SpeciesId, empireId: EmpireId = s.playerId): GameState =>
+  edit(s, (d) => void (d.empires[empireId].species = species))
+
+describe('species in a new game', () => {
+  it('none without the option: the plain rules, terran homeworlds', () => {
+    const s = newGame()
+    for (const id of s.empireOrder) {
+      expect(s.empires[id].species).toBeUndefined()
+      expect(homeworld(s, id).type).toBe('terran')
+    }
+    expect(modifiersOf(s.empires[s.playerId]).troopsPerTransport).toBe(TROOPS_PER_TRANSPORT)
+  })
+
+  it('the player’s choice; rivals get others first, with homeworlds of their kind, on the same map', () => {
+    const plain = newGame({ rivals: 4 })
+    const s = newGame({ rivals: 4, species: 'lithari' })
+    const species = s.empireOrder.map((id) => s.empires[id].species)
+    expect(species[0]).toBe('lithari')
+    expect(new Set(species).size).toBe(SPECIES_IDS.length)
+    for (const id of s.empireOrder) expect(homeworld(s, id).type).toBe(SPECIES[s.empires[id].species!].homeworld)
+    expect(s.systems).toEqual(plain.systems)
+    expect(s.lanes).toEqual(plain.lanes)
+    expect(s.empireOrder.map((id) => s.empires[id].homeSystemId)).toEqual(plain.empireOrder.map((id) => plain.empires[id].homeSystemId))
+    expect(deserializeGame(serializeGame(s))).toEqual(s)
+  })
+
+  it('ignores an unknown species, and a save with one doesn’t load', () => {
+    expect(normalizeOptions({ ...newGame().options, species: 'nobody' as SpeciesId }).species).toBeUndefined()
+    const s = newGame({ species: 'brood' })
+    const broken = serializeGame(s).replace('"species":"brood"', '"species":"nobody"')
+    expect(deserializeGame(broken)).toBeNull()
+  })
+})
+
+describe('traits', () => {
+  it('Silver Tongues: richer Trade Hubs and trade, liked by all, dearer warships', () => {
+    const s = newGame()
+    const concord = as(s, 'concord')
+    expect(colonyReport(concord, homeworld(concord)).credits).toBeGreaterThan(colonyReport(s, homeworld(s)).credits)
+    expect(priceFor(concord.empires[s.playerId], SHIPS.frigate).credits).toBe(Math.ceil(SHIPS.frigate.credits * 1.1))
+    expect(priceFor(concord.empires[s.playerId], SHIPS.scout)).toEqual({ credits: SHIPS.scout.credits, alloys: SHIPS.scout.alloys })
+    const rival = s.empireOrder[1]
+    expect(attitudeOf(concord, rival, s.playerId).factors).toContainEqual({ reason: 'species', points: 10 })
+  })
+
+  it('Hive: faster growth, no crowding blues, more troops, no trade, slow spies', () => {
+    const s = newGame({ diplomacy: true })
+    const brood = as(s, 'brood')
+    const mods = modifiersOf(brood.empires[s.playerId])
+    expect(mods.growthRate).toBeCloseTo(GROWTH_RATE * 1.5)
+    expect(mods.spyGrowthMultiplier).toBe(0.5)
+    const [ships, s1] = newShips(brood, ['troopTransport', 'troopTransport'], s.playerId)
+    const [fleetId, s2] = addFleet(s1, s.playerId, homeworld(s).systemId, ships)
+    expect(invasionTroops(s2.fleets[fleetId], s2.empires[s.playerId])).toBe(16)
+    // Crowded: no morale lost for it.
+    const full = edit(brood, (d) => void (homeworld(d).colony!.population = housingOf(homeworld(d), d.empires[d.playerId])))
+    expect(colonyReport(full, homeworld(full)).moraleFactors.map((f) => f.reason)).not.toContain('crowded')
+    const rival = s.empireOrder[1]
+    const met = edit(brood, (d) => {
+      d.relations[[d.playerId, rival].sort().join('|')] = { status: 'peace', since: 0, truceUntil: null, lastBattle: null, captured: {}, treaty: false, declaredBy: null, warEndedAt: null, broken: [], lastProposal: null, trade: false, tradeCancelled: null, gifts: [], incidents: [] }
+    })
+    expect(validateProposeTrade(met, s.playerId, rival)?.key).toBe('error.noTradeSpecies')
+    expect(validateProposeTrade(met, rival, s.playerId)?.key).toBe('error.noTradeSpecies')
+  })
+
+  it('Stone Patience: richer Mines, tougher hulls, slower ships and growth', () => {
+    const s = newGame()
+    const lithari = as(s, 'lithari')
+    expect(colonyReport(lithari, homeworld(lithari)).alloys).toBeCloseTo(colonyReport(s, homeworld(s)).alloys * 1.5)
+    expect(maxHull('cruiser', lithari.empires[s.playerId])).toBeCloseTo(SHIPS.cruiser.hull * 1.2)
+    expect(shipSpeed('frigate', lithari.empires[s.playerId])).toBeCloseTo(SHIPS.frigate.speed * 0.9)
+    expect(modifiersOf(lithari.empires[s.playerId]).growthRate).toBeCloseTo(GROWTH_RATE * 0.6)
+  })
+
+  it('Deep Minds: more research and sight, at home in the sea, few troops', () => {
+    const s = newGame()
+    const tidebound = as(s, 'tidebound')
+    const empire = tidebound.empires[s.playerId]
+    expect(modifiersOf(empire).sensorBonus).toBe(1)
+    expect(modifiersOf(empire).troopsPerTransport).toBe(4)
+    expect(habitabilityFor('ocean', empire)).toBe(1.2)
+    expect(habitabilityFor('barren', empire)).toBe(0.1)
+    const lab = edit(tidebound, (d) => {
+      const tile = homeworld(d).surface.findIndex((t) => !t.building && t.terrain !== 'rough')
+      homeworld(d).surface[tile] = { ...homeworld(d).surface[tile], building: 'researchLab', builtAt: 0 }
+    })
+    const plainLab = as(lab, 'concord')
+    expect(colonyReport(lab, homeworld(lab)).research).toBeCloseTo(colonyReport(plainLab, homeworld(plainLab)).research * 1.25)
+  })
+
+  it('No Flesh: livable anywhere, built not born, steady morale, no epidemics', () => {
+    const s = newGame()
+    const choir = as(s, 'choir')
+    const empire = choir.empires[s.playerId]
+    for (const type of ['terran', 'ocean', 'desert', 'ice', 'barren'] as const) expect(habitabilityFor(type, empire)).toBe(0.75)
+    expect(habitabilityFor('gas', empire)).toBe(0)
+    expect(modifiersOf(empire).growthRate).toBe(0)
+    // Growth is a flat number a day.
+    const before = homeworld(choir).colony!.population
+    const day = stepMany(choir, TICKS_PER_DAY)
+    expect(homeworld(day).colony!.population).toBeCloseTo(before + 0.15)
+    // A finished dome brings 3 people.
+    const tile = homeworld(choir).surface.findIndex((t) => !t.building && t.terrain !== 'rough')
+    let built = run(choir, { type: 'build', empireId: s.playerId, planetId: homeworld(choir).id, tile, building: 'habitatDome' })
+    built = edit(built, (d) => void (homeworld(d).colony!.construction[0].daysLeft = 1))
+    const after = stepMany(built, TICKS_PER_DAY)
+    expect(homeworld(after).colony!.population).toBeCloseTo(before + 0.15 + 3)
+    // Morale stays at 40 or more, however bad things get.
+    const gloomy = edit(choir, (d) => {
+      const planet = homeworld(d)
+      planet.colony!.agitatedUntil = d.tick + 1000
+      planet.colony!.population = housingOf(planet, d.empires[d.playerId])
+    })
+    const bad = edit(gloomy, (d) => {
+      for (let i = 0; i < 30; i++) {
+        const other = Object.values(d.planets).find((p) => !p.colony && p.type !== 'gas' && !p.ruin && p.surface.length > 0)!
+        other.colony = { ...homeworld(d).colony!, population: 1 }
+      }
+    })
+    expect(coloniesOf(bad, s.playerId).length).toBeGreaterThan(5)
+    expect(colonyReport(bad, homeworld(bad)).morale).toBeGreaterThanOrEqual(40)
+    const crowded = edit(choir, (d) => void (homeworld(d).colony!.population = 10))
+    expect([...possibleEvents(crowded, s.playerId).keys()]).not.toContain('epidemic')
+  })
+})

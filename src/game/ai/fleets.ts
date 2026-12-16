@@ -166,7 +166,7 @@ export function planMilitary(ctxIn: AiContext): GameState {
     const atTarget = seen !== null && target !== null && current.systemId === seen.systemId
     if (atTarget) {
       const planet = s.planets[target]
-      if (planet.colony && planet.colony.owner !== ctx.empire.id && isBesieged(s, planet) && invasionTroops(current) > defendingTroops(planet)) {
+      if (planet.colony && planet.colony.owner !== ctx.empire.id && isBesieged(s, planet) && invasionTroops(current, ctx.empire) > defendingTroops(planet)) {
         // Against an empire that fights on the ground in 2D, the battle waits for it.
         const tactical = planet.colony.owner === ctx.groundEmpire
         s = act(s, { type: 'invade', empireId: ctx.empire.id, fleetId: current.id, planetId: target, tactical })
@@ -207,7 +207,7 @@ export function planMilitary(ctxIn: AiContext): GameState {
     // warships, troops and strength.
     if (seen && target && ownSystems.has(current.systemId)) {
       const warships = current.ships.filter((sh) => isWarship(sh.type)).length
-      const troopsOk = invasionTroops(current) > seen.population || canBombardTarget(ctx)
+      const troopsOk = invasionTroops(current, ctx.empire) > seen.population || canBombardTarget(ctx)
       const strongEnough = strength >= attackRatio(ctx) * targetStrength(ctx, target)
       if (warships >= aggression.minAttackShips && troopsOk && strongEnough) {
         s = move(s, current, seen.systemId)
@@ -218,7 +218,7 @@ export function planMilitary(ctxIn: AiContext): GameState {
     // Reinforce a siege in progress with anything idle at the capital, troops included (they
     // are what the siege is waiting for).
     const besieging = seen && ctx.fleets.military.some((f) => f.id !== current.id && destinationOf(f) === seen.systemId)
-    if (seen && besieging && current.systemId === ctx.capital && (strength > 0 || invasionTroops(current) > 0)) {
+    if (seen && besieging && current.systemId === ctx.capital && (strength > 0 || invasionTroops(current, ctx.empire) > 0)) {
       s = move(s, current, seen.systemId)
       continue
     }

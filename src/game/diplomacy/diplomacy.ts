@@ -9,6 +9,7 @@ import { TICKS_PER_DAY } from '../data/time'
 import { diplomacyOn, pairKey, relationOf } from './relations'
 import { logEvent } from '../state'
 import type { EmpireId, GameMessage, GameState, ProposalKind, Relation } from '../types'
+import { modifiersOf } from '../economy/modifiers'
 
 const err = (key: string, params?: GameMessage['params']): GameMessage => ({ key: `error.${key}`, ...(params ? { params } : {}) })
 
@@ -153,6 +154,7 @@ export function validateProposeTrade(state: GameState, empireId: EmpireId, targe
   const relation = relationOf(state, empireId, target)!
   if (relation.status !== 'peace') return err('notAtPeace')
   if (relation.trade) return err('alreadyTrading')
+  if (!modifiersOf(state.empires[empireId]).trades || !modifiersOf(state.empires[target]).trades) return err('noTradeSpecies')
   if (state.proposals.some((p) => p.from === empireId && p.to === target && p.kind === 'trade')) return err('proposalPending')
   return null
 }

@@ -9,6 +9,7 @@ import { Rng } from '../rng'
 import { logEvent } from '../state'
 import type { Empire, EmpireId, GameState, SpyNetwork } from '../types'
 import { intelLevel, networksOf, nextStrength } from './networks'
+import { modifiersOf } from '../economy/modifiers'
 
 export const withEmpire = (state: GameState, empireId: EmpireId, change: Partial<Empire>): GameState => ({
   ...state,
@@ -62,7 +63,7 @@ export function dailyEspionage(state: GameState): GameState {
       const empire = s.empires[id]
       const victim = s.empires[target]
       const counter = COUNTER_INTEL[victim.counterIntel]
-      const next: SpyNetwork = { ...network, strength: nextStrength(network, counter.growth) }
+      const next: SpyNetwork = { ...network, strength: nextStrength(network, counter.growth * modifiersOf(empire).spyGrowthMultiplier) }
       if (empire.eliminatedAt !== null || victim.eliminatedAt !== null || (next.funding === 'none' && next.strength <= 0)) {
         const networks = { ...empire.networks }
         delete networks[target]

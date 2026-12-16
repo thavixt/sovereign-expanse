@@ -9,10 +9,12 @@ import EconomyRules from './EconomyRules'
 import FleetRules from './FleetRules'
 import OverviewRules from './OverviewRules'
 import ResearchRules from './ResearchRules'
+import SpeciesRules from './SpeciesRules'
 import CloseButton from '../ui/CloseButton'
 
 const TABS = {
   overview: OverviewRules,
+  species: SpeciesRules,
   economy: EconomyRules,
   research: ResearchRules,
   colonies: ColonyRules,

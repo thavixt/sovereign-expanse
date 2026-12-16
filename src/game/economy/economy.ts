@@ -2,8 +2,8 @@
 // and the construction and shipyard queues. Runs once per game day (see step.ts).
 import { TRADE_CREDITS, TRADE_PER_COLONY } from '../data/diplomacy'
 import { ADJACENCY, BUILDING_OUTPUT, BUILDING_UPKEEP, BUILDINGS } from '../data/buildings'
-import { ADMINISTRATION, AI_PRODUCTION, ALLOYS_PER_CREDIT, MIN_GROWTH, RUSH_COST_FACTOR, TAX_PER_POP } from '../data/economy'
-import { HABITABILITY } from '../data/planets'
+import { ADMINISTRATION, AI_PRODUCTION, ALLOYS_PER_CREDIT, RUSH_COST_FACTOR, TAX_PER_POP } from '../data/economy'
+import { SPECIES, speciesOf } from '../data/species'
 import { BASE_MORALE, MORALE, MORALE_OUTPUT_PER_POINT } from '../data/morale'
 import { SHIPS } from '../data/ships'
 import { researchMegaproject } from '../megaprojects/megaprojects'
@@ -70,12 +70,14 @@ export interface EmpireReport {
 
 const NOTHING_IDLED: ReadonlySet<number> = new Set()
 
-/** A planet type's habitability for an empire (Xenoterraforming raises barren and ice). */
-export const habitabilityFor = (type: PlanetType, empire: Pick<Empire, 'techs'>): number =>
-  HABITABILITY[type] > 0 ? HABITABILITY[type] + modifiersOf(empire).habitabilityBonus(type) : 0
+/** A planet type's habitability for an empire: its species' own, raised by Xenoterraforming on barren and ice. */
+export const habitabilityFor = (type: PlanetType, empire: Pick<Empire, 'techs' | 'species'>): number => {
+  const base = SPECIES[speciesOf(empire)].habitability[type]
+  return base > 0 ? base + modifiersOf(empire).habitabilityBonus(type) : 0
+}
 
 /** Population cap for the given empire: habitability × buildable tiles, plus housing from Habitat Domes. */
-export function housingOf(planet: Planet, empire: Pick<Empire, 'techs'>): number {
+export function housingOf(planet: Planet, empire: Pick<Empire, 'techs' | 'species'>): number {
   const buildable = planet.surface.filter((t) => t.terrain !== 'rough').length
   const domes = planet.surface.filter((t) => t.building === 'habitatDome').length
   return habitabilityFor(planet.type, empire) * buildable + domes * (BUILDING_OUTPUT.habitatDomeHousing + modifiersOf(empire).domeBonus)
@@ -114,7 +116,10 @@ function moraleOf(
   const factors: MoraleFactor[] = []
   const add = (reason: MoraleReason, points: number) => points !== 0 && factors.push({ reason, points })
   if (planet.systemId === state.empires[owner].homeSystemId) add('capital', MORALE.capital)
-  if (people.population >= people.housing - 1e-9) add('crowded', MORALE.crowded)
+  const mods = modifiersOf(state.empires[owner])
+  if (people.population >= people.housing - 1e-9) {
+    if (!mods.noCrowding) add('crowded', MORALE.crowded)
+  }
   else if (people.population <= people.housing * MORALE.roomyShare) add('roomy', MORALE.roomy)
   if (people.workers - people.jobs >= MORALE.idleWorkers) add('unemployment', MORALE.unemployment)
   if (people.defended) add('defended', MORALE.defended)
@@ -124,7 +129,7 @@ function moraleOf(
   if (agitatedUntil !== null && state.tick < agitatedUntil) add('agitators', MORALE.agitators)
   const excess = coloniesOf(state, owner).length - ADMINISTRATION.freeColonies
   if (excess > 0) add('sprawl', Math.max(MORALE.sprawlMin, MORALE.sprawlPerColony * excess))
-  const morale = Math.max(0, Math.min(100, BASE_MORALE + factors.reduce((sum, f) => sum + f.points, 0)))
+  const morale = Math.max(mods.moraleFloor, Math.min(100, BASE_MORALE + factors.reduce((sum, f) => sum + f.points, 0)))
   return { morale, factors }
 }
 
@@ -174,13 +179,13 @@ export function colonyReport(state: GameState, planet: Planet, idled: ReadonlySe
     switch (tile.building) {
       case 'mine':
         report.alloys +=
-          ((tile.terrain === 'ore' ? BUILDING_OUTPUT.mineAlloysOnOre : BUILDING_OUTPUT.mineAlloys) + mods.mineBonus + adjacency) * multiplier
+          ((tile.terrain === 'ore' ? BUILDING_OUTPUT.mineAlloysOnOre : BUILDING_OUTPUT.mineAlloys) + mods.mineBonus + adjacency) * mods.mineMultiplier * multiplier
         break
       case 'tradeHub':
         report.credits += (BUILDING_OUTPUT.tradeHubCredits + mods.tradeBonus + adjacency) * multiplier
         break
       case 'researchLab':
-        report.research += (BUILDING_OUTPUT.researchLabResearch + adjacency) * multiplier
+        report.research += (BUILDING_OUTPUT.researchLabResearch + adjacency) * mods.researchMultiplier * multiplier
         break
       case 'defenseBattery':
         // Defense isn't production: morale doesn't change it.
@@ -213,7 +218,7 @@ export function tradeIncome(state: GameState, empireId: EmpireId): number {
     if (a !== empireId && b !== empireId) continue
     income += TRADE_CREDITS + TRADE_PER_COLONY * coloniesOf(state, a === empireId ? b : a).length
   }
-  return income
+  return income * modifiersOf(state.empires[empireId]).tradeIncomeMultiplier
 }
 
 export function empireReport(state: GameState, empireId: EmpireId, idled: IdledBuildings = new Map()): EmpireReport {
@@ -274,8 +279,8 @@ function idleForBankruptcy(state: GameState, empireId: EmpireId, rng: Rng): Idle
   return idled
 }
 
-function grow(population: number, housing: number, rate: number): number {
-  const change = Math.max(MIN_GROWTH, population * rate)
+function grow(population: number, housing: number, rate: number, minGrowth: number): number {
+  const change = Math.max(minGrowth, population * rate)
   if (population < housing) return Math.min(housing, population + change)
   return Math.max(housing, population - change)
 }
@@ -295,6 +300,12 @@ function advanceQueues(state: GameState, planet: Planet, report: ColonyReport): 
       surface = surface.map((t, i) => (i === head.tile ? { ...t, building: head.building, builtAt: s.tick } : t))
       // Not logged: finished buildings and ships would crowd the event log.
       colony = { ...colony, construction: colony.construction.slice(1) }
+      // A species that is built, not born (the Ashen Choir): a new dome brings its people.
+      const mods = modifiersOf(s.empires[owner])
+      if (head.building === 'habitatDome' && mods.assembled) {
+        const housing = housingOf({ ...planet, surface }, s.empires[owner])
+        colony = { ...colony, population: Math.max(colony.population, Math.min(housing, colony.population + mods.domePeople)) }
+      }
     }
   }
 
@@ -358,7 +369,7 @@ export function dailyEconomy(state: GameState): GameState {
       if (isBesieged(s, planet)) continue
       const grown: Planet = {
         ...planet,
-        colony: { ...planet.colony!, population: grow(planet.colony!.population, colonyReportToday.housing, modifiersOf(s.empires[empireId]).growthRate) },
+        colony: { ...planet.colony!, population: grow(planet.colony!.population, colonyReportToday.housing, modifiersOf(s.empires[empireId]).growthRate, modifiersOf(s.empires[empireId]).minGrowth) },
       }
       s = wasBroke ? withPlanet(s, grown) : advanceQueues(s, grown, colonyReportToday)
     }

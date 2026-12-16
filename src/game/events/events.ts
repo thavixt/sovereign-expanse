@@ -35,6 +35,7 @@ import { addResearch, researchProgress } from '../economy/research'
 import { Rng } from '../rng'
 import { addFleet, coloniesOf, isDocked, logEvent, newShips, withFleet, withPlanet } from '../state'
 import { RANDOM_EVENTS, type EmpireId, type Fleet, type GameState, type Planet, type RandomEvent, type SystemId } from '../types'
+import { modifiersOf } from '../economy/modifiers'
 
 interface EventRule {
   /** For an event about one colony: the colonies it could strike (none: it can't happen). */
@@ -102,7 +103,7 @@ const RULES: Record<RandomEvent, EventRule> = {
     },
   },
   epidemic: {
-    colonies: (s, e) => coloniesOf(s, e).filter((p) => p.colony!.population >= EPIDEMIC_MIN_POPULATION),
+    colonies: (s, e) => (modifiersOf(s.empires[e]).epidemics ? coloniesOf(s, e).filter((p) => p.colony!.population >= EPIDEMIC_MIN_POPULATION) : []),
     apply: (s, e, _rng, planet) => {
       const colony = { ...planet!.colony!, population: planet!.colony!.population * (1 - EPIDEMIC_LOSS) }
       return log(withPlanet(s, { ...planet!, colony }), e, 'epidemic', { planet: planet!.id }, planet)

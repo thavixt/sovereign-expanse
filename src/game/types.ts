@@ -3,6 +3,7 @@
 
 import type { SpyFunding, SpyMission } from './data/espionage'
 import type { MegaprojectId } from './data/megaprojects'
+import type { SpeciesId } from './data/species'
 
 declare const brand: unique symbol
 type Brand<T, B extends string> = T & { readonly [brand]: B }
@@ -236,6 +237,8 @@ export interface Empire {
   pirate: boolean
   /** A computer rival's temperament (diplomacy): it shifts attitudes and readiness for war. */
   temperament: Temperament
+  /** Its species (data/species.ts); absent: the default species, as in older saves. */
+  species?: SpeciesId
   homeSystemId: SystemId
   credits: number
   alloys: number
@@ -295,6 +298,8 @@ export interface GameOptions {
   diplomacy?: boolean
   /** Megaprojects (megaprojects/); off unless switched on. */
   megaprojects?: boolean
+  /** The player's species (data/species.ts). Absent: every empire is of the default species, as before species. */
+  species?: SpeciesId
 }
 
 /** A translatable message from the simulation: an i18n key plus its parameters. */

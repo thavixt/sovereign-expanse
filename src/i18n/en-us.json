@@ -29,7 +29,8 @@
     "fullscreen": "Full screen",
     "exitFullscreen": "Leave full screen",
     "megaprojects": "Megaprojects",
-    "megaprojectsHint": "Game-changing projects, worked on in plain sight of everyone"
+    "megaprojectsHint": "Game-changing projects, worked on in plain sight of everyone",
+    "species": "Species"
   },
   "galaxySize": {
     "tiny": "Tiny",
@@ -148,6 +149,47 @@
     "small": "Small",
     "medium": "Medium",
     "large": "Large"
+  },
+  "species": {
+    "name": {
+      "concord": "Aurel Concord",
+      "brood": "Thorn Brood",
+      "lithari": "Lithari",
+      "tidebound": "Tidebound",
+      "choir": "Ashen Choir"
+    },
+    "tagline": {
+      "concord": "Humanoid traders and talkers",
+      "brood": "An insect hive that breeds and swarms",
+      "lithari": "Slow, long-lived crystal minds",
+      "tidebound": "Amphibious scholars of the deep",
+      "choir": "Machine remnants of a dead empire"
+    },
+    "trait": {
+      "concord": "Silver Tongues",
+      "brood": "Hive",
+      "lithari": "Stone Patience",
+      "tidebound": "Deep Minds",
+      "choir": "No Flesh"
+    },
+    "bonus": {
+      "concord": "Trade Hubs +{{hub}} credit, trade agreements +{{trade}}%, and every rival likes them +{{attitude}}",
+      "brood": "Population grows {{growth}}% faster, crowded colonies stay content, and each Troop Transport lands {{troops}} troops",
+      "lithari": "Mines +{{mines}}%, ship hull +{{hull}}%, planetary defense +{{defense}}%",
+      "tidebound": "Research +{{research}}%, and +{{sensors}} lane of sensor range",
+      "choir": "At home on every world, morale never below {{floor}}, and no epidemics"
+    },
+    "drawback": {
+      "concord": "Warships cost {{warships}}% more",
+      "brood": "No trade agreements, and spy networks grow at {{spies}}% speed",
+      "lithari": "Population grows {{slowGrowth}}% slower, and ships are {{slow}}% slower",
+      "tidebound": "Dry worlds barely hold them, and each Troop Transport lands only {{troops}} troops",
+      "choir": "No natural growth: {{minGrowth}} people a day, plus {{dome}} per Habitat Dome built"
+    },
+    "thrives": "Thrives on {{types}}",
+    "everywhere": "Lives anywhere ({{value}}% everywhere)",
+    "label": "Species",
+    "habitability": "Habitability"
   },
   "terrain": {
     "plain": "Plain",
@@ -489,7 +531,8 @@
     "notDefending": "That fleet isn’t defending an area.",
     "nameEmpty": "The name can’t be empty.",
     "nameTooLong": "The name can be at most {{count}} characters long.",
-    "nameUnchanged": "That is already our name."
+    "nameUnchanged": "That is already our name.",
+    "noTradeSpecies": "No trade agreement is possible: the Thorn Brood trade with nobody."
   },
   "fleet": {
     "single": "{{ship}}",
@@ -591,6 +634,7 @@
     "close": "Close",
     "tabs": {
       "overview": "Overview",
+      "species": "Species",
       "economy": "Resources",
       "research": "Research",
       "colonies": "Colonies",
@@ -765,6 +809,13 @@
       "shipbuilding": "The Shipbuilding branch opens once {{requires}} is researched. It unlocks new warships, and its five techs cost {{costs}}.",
       "superweapons": "The Superweapons branch opens once {{requires}} is researched, and its three techs cost {{costs}}. Each superweapon can be used only a few times per game: at most {{bombers}} Suicide Bombers and {{crackers}} Planet Crackers can be ordered, and the Atomic Bomb tech gives {{bombs}} bombs. A Suicide Bomber goes off when its fleet fights enemy ships, destroying all of them and itself (such battles are always simulated). A Planet Cracker in a planet’s system can shatter it. A bomb can be dropped from the Research panel on any enemy colony you know of. Bombed and shattered planets can never be settled again.",
       "megaprojects": "Megaprojects are a new-game option: huge projects that change the game. Start one in the Research panel for credits and alloys, picking the colony on a map: it needs a Research Lab and mustn’t be besieged. Your labs then work on it for at least 100 days (you can turn them back to technologies at any time). Every empire can see the planet and hears how far you are, and rivals will resent you for it. Only the first to finish a project gets it, but it stays on its planet: whoever captures that planet takes it over, finished or not. If the planet of a finished one is destroyed, it is gone for good. Work pauses while the planet is besieged or has no lab."
+    },
+    "species": {
+      "introTitle": "Your people",
+      "intro": "Every empire belongs to a species, chosen on the start screen; rivals get one each, different from yours while any is left. A species has a trait (a bonus and a drawback), the planets it thrives on, and a homeworld of its favourite type.",
+      "listTitle": "The species",
+      "habitabilityTitle": "Where they thrive",
+      "habitability": "Population each buildable tile holds, by planet type (Xenoterraforming adds 20 points on barren and ice worlds). The homeworld’s type is highlighted."
     }
   },
   "researchBranch": {
@@ -942,7 +993,8 @@
     "tradeCancelled": "We cancelled our trade agreement",
     "gifts": "Our gifts",
     "espionage": "They caught us spying",
-    "megaproject": "They fear our megaprojects"
+    "megaproject": "They fear our megaprojects",
+    "species": "What they think of our species"
   },
   "temperament": {
     "aggressive": "Aggressive",

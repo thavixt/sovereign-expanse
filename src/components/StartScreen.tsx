@@ -15,6 +15,8 @@ import StarfieldBackground from './StarfieldBackground'
 import SegmentedControl from './ui/SegmentedControl'
 import Toggle from './ui/Toggle'
 import Kbd from './ui/Kbd'
+import SpeciesCard from './SpeciesCard'
+import { SPECIES_IDS } from '../game/data/species'
 
 // The UI may use Math.random(); the simulation only sees the resulting seed string.
 const randomSeed = () => Math.floor(Math.random() * 36 ** 6).toString(36).padStart(6, '0')
@@ -28,7 +30,7 @@ export default function StartScreen() {
   const setOptionsOpen = useGameStore((s) => s.setOptionsOpen)
   // Everything but the seed is remembered between visits.
   const [options, setOptions] = useState(loadStartOptions)
-  const { empireName, empireColor, galaxySize, rivals, difficulty, randomEvents, diplomacy, megaprojects } = options
+  const { empireName, empireColor, galaxySize, rivals, difficulty, randomEvents, diplomacy, megaprojects, species } = options
   const change = (changes: Partial<StartOptions>) => {
     const next = { ...options, ...changes }
     setOptions(next)
@@ -84,6 +86,14 @@ export default function StartScreen() {
             <h2 className="border-t border-slate-700/70 pt-4 md:border-0 md:pt-0 text-sm font-semibold text-slate-300">{t('start.newGame')}</h2>
           </>
         )}
+
+        <div>
+          <span className={label}>{t('start.species')}</span>
+          <SegmentedControl value={species} options={SPECIES_IDS.map((id) => ({ value: id, label: t(`species.name.${id}`) }))} onChange={(id) => change({ species: id })} />
+          <div className="mt-2 min-h-16 rounded-lg border border-slate-700/70 bg-slate-950/50 px-3 py-2">
+            <SpeciesCard species={species} />
+          </div>
+        </div>
 
         {/* Two columns where there is room, so the form fits the screen's height. */}
         <div className="grid grid-cols-1 gap-x-8 gap-y-5 md:grid-cols-2">

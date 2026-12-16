@@ -226,7 +226,7 @@ export function validateCommand(state: GameState, cmd: Command): GameMessage | n
       // Either side may report it (the player fights it, as invader or defender).
       if (cmd.empireId !== fleet.owner && cmd.empireId !== planet.colony!.owner) return err('noPendingBattle')
       const within = (n: number, max: number) => Number.isFinite(n) && n >= 0 && n <= max + 1e-6
-      if (!within(cmd.troopsLeft, invasionTroops(fleet)) || !within(cmd.defendersLeft, defendingTroops(planet))) return err('invalidBattleResult')
+      if (!within(cmd.troopsLeft, invasionTroops(fleet, state.empires[fleet.owner])) || !within(cmd.defendersLeft, defendingTroops(planet))) return err('invalidBattleResult')
       return null
     }
     case 'bombard': {

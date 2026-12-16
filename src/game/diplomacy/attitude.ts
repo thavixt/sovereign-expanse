@@ -13,6 +13,7 @@ import { siteShare, unfinishedSites } from '../megaprojects/sites'
 import { pairKey, relationOf } from './relations'
 import { coloniesOf, fleetAttack, fleetsAt } from '../state'
 import type { EmpireId, GameState, SystemId } from '../types'
+import { modifiersOf } from '../economy/modifiers'
 
 export type AttitudeReason =
   | 'temperament'
@@ -31,6 +32,7 @@ export type AttitudeReason =
   | 'gifts'
   | 'espionage'
   | 'megaproject'
+  | 'species'
 
 export interface AttitudeFactor {
   reason: AttitudeReason
@@ -67,6 +69,8 @@ export function attitudeOf(state: GameState, ai: EmpireId, other: EmpireId): { a
   const empire = state.empires[ai]
 
   add('temperament', ATTITUDE.temperament[empire.temperament])
+  // Some species are liked (or mistrusted) by everyone else.
+  add('species', modifiersOf(state.empires[other]).attitudeBonus)
 
   const own = coloniesOf(state, ai)
   const near = systemsInRange(state, own.map((p) => p.systemId), ATTITUDE.borderLanes)

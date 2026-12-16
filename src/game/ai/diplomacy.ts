@@ -5,7 +5,7 @@ import { AI_AGGRESSION } from '../data/ai'
 import { PROPOSAL_COOLDOWN_DAYS, SECOND_WAR_STRENGTH, TRADE_ATTITUDE } from '../data/diplomacy'
 import { TICKS_PER_DAY } from '../data/time'
 import { attitudeOf, warThreshold } from '../diplomacy/attitude'
-import { acceptsPeace, acceptsTrade, metEmpires, warWeariness } from '../diplomacy/diplomacy'
+import { acceptsPeace, acceptsTrade, metEmpires, validateProposeTrade, warWeariness } from '../diplomacy/diplomacy'
 import { relationOf } from '../diplomacy/relations'
 import type { EmpireId, GameState, SystemId } from '../types'
 import { act, type AiContext } from './context'
@@ -53,7 +53,7 @@ export function planDiplomacy(ctx: AiContext): GameState {
     const relation = relationOf(s, me, other)!
     if (relation.status !== 'peace' || relation.trade || s.empires[other].eliminatedAt !== null) continue
     if (relation.lastProposal !== null && s.tick - relation.lastProposal < cooldown) continue
-    if (attitudeOf(s, me, other).attitude >= TRADE_ATTITUDE.offer) s = act(s, { type: 'proposeTrade', empireId: me, target: other })
+    if (attitudeOf(s, me, other).attitude >= TRADE_ATTITUDE.offer && !validateProposeTrade(s, me, other)) s = act(s, { type: 'proposeTrade', empireId: me, target: other })
   }
 
   // War: on the empire it dislikes most among those it would dare attack.

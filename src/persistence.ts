@@ -8,6 +8,7 @@ import { deserializeGame, SAVE_VERSION, serializeGame } from './game/save'
 import { dayOf } from './game/step'
 import { DIFFICULTIES, GALAXY_SIZES, type GameOptions, type GameState } from './game/types'
 import { DEFAULT_SETTINGS, parseSettings, type Settings } from './settings'
+import { DEFAULT_SPECIES, SPECIES_IDS } from './game/data/species'
 
 const KEY = 'sovereign-expanse.savedGame'
 
@@ -84,6 +85,7 @@ export const DEFAULT_START_OPTIONS: StartOptions = {
   randomEvents: true,
   diplomacy: true,
   megaprojects: true,
+  species: DEFAULT_SPECIES,
 }
 
 const START_OPTIONS_KEY = 'sovereign-expanse.startOptions'
@@ -99,6 +101,7 @@ export function loadStartOptions(): StartOptions {
     if ((EMPIRE_COLORS as readonly unknown[]).includes(o.empireColor)) options.empireColor = o.empireColor as number
     options.galaxySize = GALAXY_SIZES.find((size) => size === o.galaxySize) ?? options.galaxySize
     options.difficulty = DIFFICULTIES.find((d) => d === o.difficulty) ?? options.difficulty
+    options.species = SPECIES_IDS.find((id) => id === o.species) ?? options.species
     // As many as fit the galaxy, or else its usual number.
     const rivals = o.rivals as number
     const fits = Number.isInteger(rivals) && rivals >= MIN_RIVALS && rivals <= MAX_RIVALS_BY_SIZE[options.galaxySize]

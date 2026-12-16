@@ -25,12 +25,12 @@ All species, names, traits and looks are **original to this project** (see AGENT
 | **Aurel Concord** | Humanoid traders and talkers | Terran, ocean | **Silver Tongues** | Trade Hubs +1 credit, trade agreements +50%, +10 attitude from every rival | Warships cost 10% more |
 | **Thorn Brood** | An insect hive that breeds and swarms | Desert, barren | **Hive** | Population grows ×1.5, no unrest from crowding, Troop Transports land 8 troops | No trade agreements; spies at half strength |
 | **Lithari** | Slow, long-lived crystal minds | Barren, ice | **Stone Patience** | Mines +50%, ship hull +20%, colonies' defense +25% | Population grows ×0.6; ships 10% slower |
-| **Tidebound** | Amphibious scholars of the deep | Ocean (×1.2), terran | **Deep Minds** | Research +25%, Long-Range Sensors' range from the start | Desert and barren habitability ×0.5; troops fight at ×0.75 |
-| **Ashen Choir** | Machine remnants of a dead empire | Anything (0.6 everywhere) | **No Flesh** | Every planet but gas giants is livable alike; morale never below 40; no epidemics | Population doesn't grow by itself: each Habitat Dome adds people when finished; −10 attitude from every rival |
+| **Tidebound** | Amphibious scholars of the deep | Ocean (1.2), terran | **Deep Minds** | Research +25%, +1 lane of sensor range | Desert 0.3 and barren 0.1 habitability; Troop Transports land 4 troops |
+| **Ashen Choir** | Machine remnants of a dead empire | Anything (0.75 everywhere) | **No Flesh** | Every planet but gas giants is livable alike; morale never below 40; no epidemics | No natural growth: a flat 0.15 people a day, plus 3 per Habitat Dome finished |
 
-The player picks one; each rival gets one at random, preferring species not taken yet. The
-default (and the species of empires in older saves) is the Aurel Concord, the closest to today's
-rules.
+The player picks one; each rival gets one at random, preferring species not taken yet. Empires
+without a species (older saves, and games started without the option, such as rule tests) play by
+the plain rules: no trait, and the Aurel Concord's habitability, which is the old table.
 
 ### Thriving
 
@@ -124,7 +124,24 @@ Spying with Steal research never takes another species' special techs.
   the empire), so no rule reads the species directly except setup, sight, the trait's own checks
   and the drawing code.
 
-## Stage 1: Species and traits
+## Stage 1: Species and traits (built)
+
+As planned, with these differences:
+- **No species, no trait:** an empire without a species has no trait at all (not the Concord's),
+  so older saves and rule tests play exactly as before.
+- **Numbers after a first balance check** (75 AI games of 1,200 days in four rounds): the Ashen
+  Choir was eliminated three times as often as the others (its homeworld held 60% of theirs), so
+  it now lives at 0.75 everywhere (was 0.6), assembles 0.15 people a day (the plain minimum is
+  0.05), gets 3 per dome (was 2), and lost its attitude penalty. In the last round of 20 games every
+  species survived 82–92% of the time. The Tidebound land 4 troops a transport, and
+  their sensor bonus is +1 lane on top of Long-Range Sensors.
+- **The AI** doesn't lean on its trait in its building choices yet: the trait works for it
+  without that. It does colonise by its own habitability, draws its temperament by species, and
+  never offers trade it can't sign.
+- **`npm run simulate`** gives the first empire each species in turn (`--no-species` for none)
+  and prints how each species fared.
+
+The plan was:
 
 - Data, `Empire.species`, the rivals' draw, homeworld types, per-species habitability.
 - The five traits through `modifiersOf` (and the few hooks a trait needs: troops per transport,

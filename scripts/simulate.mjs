@@ -5,7 +5,7 @@
 //   --seed sim       seed prefix: the same prefix and code always play the same games
 //   --ref <commit>   play the rules of a git commit instead of the working tree
 //   --json <file>    also write the full results to a file
-//   --no-events, --no-diplomacy, --no-megaprojects
+//   --no-events, --no-diplomacy, --no-megaprojects, --no-species
 // Games run in parallel, one worker thread each.
 import { execFileSync } from 'node:child_process'
 import { existsSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
@@ -14,6 +14,9 @@ import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { parseArgs } from 'node:util'
 import { isMainThread, parentPort, Worker, workerData } from 'node:worker_threads'
+
+/** The first empire's species, game by game (the rest are drawn as in a new game). */
+const SPECIES = ['concord', 'brood', 'lithari', 'tidebound', 'choir']
 
 const SETUPS = [
   { galaxySize: 'tiny', rivals: 1, difficulty: 'normal' },
@@ -40,6 +43,7 @@ async function main() {
       'no-events': { type: 'boolean', default: false },
       'no-diplomacy': { type: 'boolean', default: false },
       'no-megaprojects': { type: 'boolean', default: false },
+      'no-species': { type: 'boolean', default: false },
     },
   })
   // E.g. from an unset shell variable.
@@ -67,6 +71,7 @@ async function main() {
       randomEvents: !values['no-events'],
       diplomacy: !values['no-diplomacy'],
       megaprojects: !values['no-megaprojects'],
+      ...(values['no-species'] ? {} : { species: SPECIES[i % SPECIES.length] }),
     },
   }))
   const results = new Array(games)
@@ -263,11 +268,11 @@ async function playGame({ bundle, options, days }) {
     firstFinish,
     espionagePercent: earned > 0 ? (spent * 100) / earned : 0,
     empires: s.empireOrder.map((id) => {
-      const { credits, alloys, techs, eliminatedAt, temperament } = s.empires[id]
+      const { credits, alloys, techs, eliminatedAt, temperament, species } = s.empires[id]
       const eliminatedDay = eliminatedAt === null ? null : Math.floor(eliminatedAt / game.TICKS_PER_DAY)
       // The day's change, after costs (the game's own dailyIncome is before them).
       const netCredits = game.empireReport(s, id).credits
-      return { id, temperament, credits, alloys, netCredits, techs: techs.length, eliminatedDay, ...game.empireSummary(s, id) }
+      return { id, temperament, species: species ?? null, credits, alloys, netCredits, techs: techs.length, eliminatedDay, ...game.empireSummary(s, id) }
     }),
   }
 }
@@ -317,11 +322,27 @@ function printResults(results, source, days) {
     const KEYS = ['credits', 'netCredits', 'alloys', 'colonies', 'population', 'ships', 'shipsBuilt', 'techs']
     printStats('Per surviving empire, at the end of undecided games', KEYS.map((k) => [k, survivors.map((e) => e[k])]))
   }
+  printSpecies(results)
   const decided = results.filter((r) => r.decided).length
   console.log(`
 Decided (one empire left): ${decided}/${results.length}.`)
   const won = firsts.filter((r) => r.decided)
   if (won.length > 0) console.log(`Won by the first to finish a megaproject: ${won.filter((r) => r.winner === r.firstFinisher).length}/${won.length}.`)
+}
+
+/** How each species fared: empires, wins, eliminations, and colonies and population at the end. */
+function printSpecies(results) {
+  const empires = results.flatMap((r) => r.empires.map((e) => ({ ...e, won: r.decided && r.winner === e.id })))
+  if (!empires.some((e) => e.species)) return
+  const rows = SPECIES.map((id) => {
+    const mine = empires.filter((e) => e.species === id)
+    if (mine.length === 0) return [id, 0, 0, 0, '-', '-', '-']
+    const mean = (k) => (mine.reduce((sum, e) => sum + e[k], 0) / mine.length).toFixed(1)
+    const out = mine.filter((e) => e.eliminatedDay !== null).length
+    return [id, mine.length, mine.filter((e) => e.won).length, out, `${Math.round(((mine.length - out) * 100) / mine.length)}%`, mean('colonies'), mean('population')]
+  })
+  console.log()
+  printTable(['Species', 'empires', 'wins', 'eliminated', 'survived', 'colonies', 'population'], rows, ['Species'])
 }
 
 /** A table of the spread of each named list of values. */

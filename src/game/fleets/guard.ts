@@ -66,7 +66,7 @@ export function lostColonies(state: GameState, empireId: EmpireId): Planet[] {
 /** Whether the fleet could take the colony: strong enough for what guards it, and with troops or lances for its people. */
 function canRetake(view: View, fleet: Fleet, planet: Planet, strength: number): boolean {
   const { state, empireId } = view
-  const troops = invasionTroops(fleet)
+  const troops = invasionTroops(fleet, state.empires[fleet.owner])
   const { lances } = modifiersOf(state.empires[empireId])
   if (!sees(state, empireId, planet.systemId)) return troops > 0 || lances
   if ((view.enemies.get(planet.systemId) ?? 0) + colonyStrength(planet.colony!.defense) > strength * GUARD_ATTACK_RATIO) return false
@@ -123,7 +123,7 @@ function goalOf(view: View, fleet: Fleet): SystemId {
 function takeColony(state: GameState, fleet: Fleet, groundEmpire: EmpireId | null): GameState {
   for (const planet of lostColonies(state, fleet.owner)) {
     if (planet.systemId !== fleet.systemId) continue
-    if (invasionTroops(fleet) > defendingTroops(planet)) {
+    if (invasionTroops(fleet, state.empires[fleet.owner]) > defendingTroops(planet)) {
       const tactical = groundEmpire !== null && (fleet.owner === groundEmpire || planet.colony?.owner === groundEmpire)
       const s = applyCommand(state, { type: 'invade', empireId: fleet.owner, fleetId: fleet.id, planetId: planet.id, tactical })
       if (s !== state) return s

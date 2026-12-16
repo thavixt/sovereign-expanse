@@ -11,14 +11,20 @@ export interface Price {
   alloys: number
 }
 
-type Payer = Pick<Empire, 'techs' | 'machines'>
+type Payer = Pick<Empire, 'techs' | 'machines' | 'species'>
 type Purse = Payer & Pick<Empire, 'credits' | 'alloys'>
 
 /** It pays in alloys only, and its credits are frozen. */
 export const paysInAlloys = (empire: Payer): boolean => modifiersOf(empire).paysInAlloys
 
 /** What something built (with a price in credits and alloys) costs the empire. */
-export const priceFor = (empire: Payer, { credits, alloys }: Price): Price => (paysInAlloys(empire) ? { credits: 0, alloys } : { credits, alloys })
+export function priceFor(empire: Payer, item: Price & { attack?: number }): Price {
+  // Some species pay more for warships (any ship with an attack).
+  const scale = (item.attack ?? 0) > 0 ? modifiersOf(empire).warshipCostMultiplier : 1
+  const credits = Math.ceil(item.credits * scale - 1e-9)
+  const alloys = Math.ceil(item.alloys * scale - 1e-9)
+  return paysInAlloys(empire) ? { credits: 0, alloys } : { credits, alloys }
+}
 
 /** What something else that costs credits (rushing, spies, merchants) costs the empire. */
 export const creditPrice = (empire: Payer, credits: number): Price =>

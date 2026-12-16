@@ -13,7 +13,6 @@ import {
   PLANET_ATTACK_PER_DEFENSE,
   POPULATION_LOSS_PER_TROOP,
   REPAIR_RATE,
-  TROOPS_PER_TRANSPORT,
 } from '../data/combat'
 import { SHIPS, type DamageVs, type ShipSize } from '../data/ships'
 import { defenseMultiplier, maxHull, modifiersOf, shipAttack } from '../economy/modifiers'
@@ -30,6 +29,7 @@ import type {
   GameMessage,
   LaneBattle,
   BattleSide,
+  Empire,
   EmpireId,
   Fleet,
   FleetId,
@@ -635,9 +635,9 @@ export function resolveShipBattle(state: GameState, systemId: SystemId, hulls: R
   return endBattle(s, battle, everyoneIn(s, systemId))
 }
 
-/** Troops a fleet would land (every Troop Transport). */
-export const invasionTroops = (fleet: Fleet): number =>
-  fleet.ships.filter((s) => s.type === 'troopTransport').length * TROOPS_PER_TRANSPORT
+/** Troops a fleet would land: every Troop Transport, with as many troops as its empire's species puts in one. */
+export const invasionTroops = (fleet: Fleet, empire: Pick<Empire, 'techs' | 'species'>): number =>
+  fleet.ships.filter((s) => s.type === 'troopTransport').length * modifiersOf(empire).troopsPerTransport
 
 /** Troops defending a colony. */
 export const defendingTroops = (planet: Planet): number => (planet.colony ? planet.colony.population * DEFENDERS_PER_POP : 0)
@@ -649,7 +649,7 @@ export const defendingTroops = (planet: Planet): number => (planet.colony ? plan
  * the fighting still costs the defenders population.
  */
 export function invade(state: GameState, fleetId: FleetId, planetId: PlanetId): GameState {
-  const troops = invasionTroops(state.fleets[fleetId])
+  const troops = invasionTroops(state.fleets[fleetId], state.empires[state.fleets[fleetId].owner])
   const defenders = defendingTroops(state.planets[planetId])
   const won = troops > defenders
   const troopsLeft = won ? troops - defenders : 0
@@ -685,11 +685,11 @@ function settleInvasion(state: GameState, fleetId: FleetId, planetId: PlanetId, 
   const colony = planet.colony!
   const attacker = fleet.owner
   const defender = colony.owner
-  const troops = invasionTroops(fleet)
+  const troops = invasionTroops(fleet, state.empires[attacker])
   const defenders = defendingTroops(planet)
   const won = defendersLeft <= 0 && troopsLeft > 0
   const survivors = Math.floor(Math.max(0, Math.min(troops, troopsLeft)))
-  const crews = Math.floor(survivors / TROOPS_PER_TRANSPORT)
+  const crews = Math.floor(survivors / modifiersOf(state.empires[attacker]).troopsPerTransport)
   const transports = fleet.ships.filter((sh) => sh.type === 'troopTransport').sort((a, b) => b.hull - a.hull)
   const back = new Set(transports.slice(0, crews).map((sh) => sh.id))
   const ships = fleet.ships.filter((sh) => sh.type !== 'troopTransport' || back.has(sh.id))

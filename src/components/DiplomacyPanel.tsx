@@ -98,7 +98,8 @@ export default function DiplomacyPanel() {
                   <>
                     <p className="mt-1 text-xs text-slate-400">
                       {t(atWar ? 'diplomacy.atWarFor' : 'diplomacy.atPeaceFor', { count: days(game.tick - relation.since) })} ·{' '}
-                      {t('diplomacy.knownColonies', { count: colonies })} · {t(`temperament.${empire.temperament}`)}
+                      {t('diplomacy.knownColonies', { count: colonies })} · {empire.species && <>{t(`species.name.${empire.species}`)} · </>}
+                      {t(`temperament.${empire.temperament}`)}
                     </p>
                     <details className="mt-2 text-sm">
                       <summary className="flex cursor-pointer list-none justify-between gap-3">

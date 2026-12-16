@@ -38,6 +38,8 @@ text from any published game.
   fleets, missions (stealing research, sabotage, inciting unrest) and counter-intelligence.
 - **Megaprojects:** game-changing projects, each worked on at a planet every empire sees and can
   capture: the Aegis, the Deep-Space Array, Lightspeed Travel, Orbital Lances and Cryptocurrency.
+- **Species** (`docs/SPECIES.md`, stage 1): five species, each with a trait, its own habitability
+  and homeworld type, chosen on the start screen.
 - **Screens:** start screen (with Continue, How to play, version), galaxy map, top bar,
   system panel, fleet panel, fleet list, planet view, research panel, diplomacy panel, event log, battle report, atomic
   bomb targeting, random event dialog, notices for rejected orders, options and the end
@@ -550,6 +552,37 @@ Both stages of `docs/ESPIONAGE.md`. Part of diplomacy: none with it off. Rules i
 - **UI:** `IntelSection` (with `SpyMissions`) in each empire's card of the Diplomacy panel, and
   counter-intelligence at its top. The odds shown take the target's counter-intelligence into
   account, so they give it away.
+
+### Species
+
+Stage 1 of `docs/SPECIES.md`. Numbers in `data/species.ts` (`SPECIES`).
+
+- **Who:** `Empire.species` (optional). A new game with `GameOptions.species` (the start screen
+  always sets it) gives the player that one and each rival another, drawn from a stream of its
+  own (`${seed}:species`, `speciesFor` in `setup.ts`) so the map is the same: species not taken
+  yet first, then repeats. Without the option (older saves, rule tests) nobody has one.
+- **No species, no trait:** `traitOf` is empty for an empire without one, and `speciesOf` falls
+  back to `DEFAULT_SPECIES` (the Aurel Concord) only for habitability, whose table is the old one.
+  So older saves and rule tests play exactly as before.
+- **Habitability** (`habitabilityFor` in `economy.ts`): each species' own table (`SPECIES[…].habitability`),
+  plus Xenoterraforming. Homeworlds are medium and of the species' type (`homeworld`), generated
+  after the galaxy. Rivals' temperaments are drawn with the species' weights.
+- **Traits** (`Trait`, read only through `modifiersOf`): Aurel Concord (Silver Tongues: Trade Hubs
+  +1, trade agreements ×1.5, +10 attitude from rivals (the `species` factor), warships ×1.1 in
+  `priceFor`); Thorn Brood (Hive: growth ×1.5, no crowded morale, 8 troops a transport, no trade
+  agreements (`error.noTradeSpecies`, either side), spy networks grow ×0.5); Lithari (Stone
+  Patience: Mines ×1.5, hull ×1.2, defense ×1.25, growth ×0.6, speed ×0.9); Tidebound (Deep Minds:
+  research ×1.25, +1 sensor lane, 4 troops a transport, ocean 1.2 but barren 0.1); Ashen Choir (No
+  Flesh: 0.75 everywhere, morale at least 40, no epidemics, but `assembled`: a flat 0.15 people a
+  day (`minGrowth`) and 3 more for each Habitat Dome finished, in `advanceQueues`). Troops go
+  through `invasionTroops(fleet, empire)` and `Modifiers.troopsPerTransport`.
+- **AI:** colonises by its own habitability (`context.ts`), never offers trade it can't sign; its
+  building choices don't lean on the trait yet.
+- **UI:** a species picker with a card (`SpeciesCard`, words in `speciesText.ts`) on the start
+  screen, remembered with the start options; the species in the Diplomacy panel's cards and on
+  the end screen; How to play → Species (`SpeciesRules`: each card and the habitability table).
+- **Balance:** `npm run simulate` gives the first empire each species in turn and prints a table
+  per species. After tuning, 20 games of 1,200 days had every species surviving at similar rates.
 
 ### Research
 
@@ -1157,7 +1190,7 @@ inline in logic.
   parallax layers whose drift direction wanders, still with reduced motion): the version
   at the top, a fullscreen button top right (browser tabs only: hidden in the installed app,
   which opens full screen anyway; `fullscreen.ts`, `FullscreenButton`), new game (empire name, colour, galaxy size, number of rivals, difficulty,
-  seed: random or typed, random events on or off, diplomacy on or off; megaprojects on or off; all of it but the seed is remembered in localStorage as it was last left,
+  species (with a card describing it), seed: random or typed, random events on or off, diplomacy on or off; megaprojects on or off; all of it but the seed is remembered in localStorage as it was last left,
   `sovereign-expanse.startOptions`, via `loadStartOptions` / `saveStartOptions`), Options, continue the saved game, and "How to play": a tabbed
   rules dialog (`components/rules/`) covering the goal and flow of a game, resources and
   research, colonies, fleets, combat and controls. Its numbers and the building and ship
@@ -1308,7 +1341,7 @@ src/
     save.ts                // versioned save format + validation
     rng.ts                 // seeded PRNG (mulberry32)
     logger.ts
-    data/                  // buildings (and adjacency), ships, techs, planet types, morale, random
+    data/                  // buildings (and adjacency), ships, techs, planet types, species, morale, random
                            // events, unrest, pirates, AI tuning, name syllables (constants)
     galaxy/                // the map and what each empire sees of it:
       generate.ts          //   stars, planets, surfaces (plus lanes.ts, names.ts)
@@ -1394,8 +1427,8 @@ Commented out lines are reserved for later consideration, skip for now.
 
 <!-- 2. **Sound and music**, especially cues for the events that pause the game. -->
 
-1. **Species and traits:** playable factions with their own bonuses and preferred planets
-   (through `modifiersOf`); rivals get one each.
+1. **Species and traits** (`docs/SPECIES.md`): stage 1 (species, traits, habitability) is
+   built; looks and special research are next.
 2. **Diplomacy:** peace, war, trade agreements, alliances with AI empires (in progress:
 `docs/DIPLOMACY.md`; all three stages are built; alliances and more are
 later ideas there). Espionage (`docs/ESPIONAGE.md`) is built.

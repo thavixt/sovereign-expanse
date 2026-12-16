@@ -5,6 +5,7 @@ import { TEMPERAMENTS } from './data/diplomacy'
 import { INTEL_LEVELS, SPY_FUNDINGS } from './data/espionage'
 import { MAX_RIVALS_BY_SIZE, MIN_RIVALS } from './data/empires'
 import { MEGAPROJECT_IDS } from './data/megaprojects'
+import { SPECIES_IDS } from './data/species'
 import { PLANET_SIZE_SIDE } from './data/planets'
 import {
   BUILDING_TYPES,
@@ -76,7 +77,8 @@ function isGameState(s: unknown): s is GameState {
     isCount(options.empireColor) &&
     (options.randomEvents === undefined || typeof options.randomEvents === 'boolean') &&
     (options.diplomacy === undefined || typeof options.diplomacy === 'boolean') &&
-    (options.megaprojects === undefined || typeof options.megaprojects === 'boolean')
+    (options.megaprojects === undefined || typeof options.megaprojects === 'boolean') &&
+    (options.species === undefined || isOneOf(SPECIES_IDS)(options.species))
 
   const validSystem = (sys: Obj) =>
     isString(sys.name) &&
@@ -129,6 +131,7 @@ function isGameState(s: unknown): s is GameState {
     typeof e.isPlayer === 'boolean' &&
     typeof e.pirate === 'boolean' &&
     isOneOf(TEMPERAMENTS)(e.temperament) &&
+    (e.species === undefined || isOneOf(SPECIES_IDS)(e.species)) &&
     isSystemId(e.homeSystemId) &&
     isNumber(e.credits) &&
     isNumber(e.alloys) &&

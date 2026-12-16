@@ -62,7 +62,7 @@ export default function FleetPanel({ fleetId }: { fleetId: FleetId }) {
       ? game.systems[fleet.systemId].planetIds.map((id) => game.planets[id]).filter((p) => COLONISABLE[p.type] && !p.colony && !p.ruin)
       : []
 
-  const troops = invasionTroops(fleet)
+  const troops = invasionTroops(fleet, game.empires[fleet.owner])
   const invasionTargets =
     mine && docked && troops > 0
       ? game.systems[fleet.systemId].planetIds.map((id) => game.planets[id]).filter((p) => p.colony && p.colony.owner !== empireId && isBesieged(game, p))

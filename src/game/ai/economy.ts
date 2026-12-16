@@ -17,12 +17,12 @@ import {
   AI_WARSHIP_MIX,
 } from '../data/ai'
 import { BUILDINGS } from '../data/buildings'
-import { TROOPS_PER_TRANSPORT, DEFENDERS_PER_POP } from '../data/combat'
+import { DEFENDERS_PER_POP } from '../data/combat'
 import { SHIPS } from '../data/ships'
 import { empireReport, rushCost } from '../economy/economy'
 import { offerOf } from '../events/merchants'
 import { dailyCost, funds, fundsChange, paysInAlloys, priceFor } from '../economy/money'
-import { hasTech, shipUpkeep } from '../economy/modifiers'
+import { hasTech, modifiersOf, shipUpkeep } from '../economy/modifiers'
 import { researchBlocker } from '../economy/research'
 import type { GameState, ShipType } from '../types'
 import { act, canBombardTarget, colonyTargets, contextFor, frontier, type AiContext } from './context'
@@ -61,7 +61,7 @@ export function planConstruction(ctx: AiContext): GameState {
 export function transportsNeeded(ctx: AiContext): number {
   const target = ctx.memory.target && ctx.memory.colonies[ctx.memory.target]
   if (!target || canBombardTarget(ctx)) return 0
-  return Math.ceil((target.population * DEFENDERS_PER_POP + 1) / TROOPS_PER_TRANSPORT) + 1
+  return Math.ceil((target.population * DEFENDERS_PER_POP + 1) / modifiersOf(ctx.empire).troopsPerTransport) + 1
 }
 
 /** Warships it may have at most, for its difficulty and size. */

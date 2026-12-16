@@ -17,9 +17,10 @@ import { generateName } from './names'
 import { hopDistances } from './graph'
 import { Rng, seedFromString } from '../rng'
 import { TEMPERAMENTS } from '../data/diplomacy'
+import { SPECIES, SPECIES_IDS, type SpeciesId } from '../data/species'
 import { emptyMemory } from '../ai/memory'
 import { addFleet, newShips } from '../state'
-import { EMPIRE_TITLES, type Empire, type EmpireId, type GameOptions, type GameState, type Planet, type SystemId, type Tile } from '../types'
+import { EMPIRE_TITLES, type Empire, type EmpireId, type GameOptions, type GameState, type Planet, type PlanetType, type SystemId, type Tile } from '../types'
 import { updateVisibility } from './visibility'
 
 export const empireId = (index: number) => `e${index}` as EmpireId
@@ -69,12 +70,12 @@ export function pickHomeSystems(rng: Rng, galaxy: Galaxy, count: number): System
   return best!.homes
 }
 
-/** A medium terran surface with room to grow and the homeworld buildings already placed. */
-export function homeworldSurface(rng: Rng): Tile[] {
-  let surface = generateSurface(rng, 'terran', 'medium')
+/** A medium surface (terran, or the species' own type) with room to grow and the homeworld buildings already placed. */
+export function homeworldSurface(rng: Rng, type: Exclude<PlanetType, 'gas'> = 'terran'): Tile[] {
+  let surface = generateSurface(rng, type, 'medium')
   const count = (s: Tile[], t: Tile['terrain']) => s.filter((tile) => tile.terrain === t).length
   for (let i = 0; i < 50 && (count(surface, 'plain') < HOMEWORLD_MIN_PLAIN || count(surface, 'ore') < 1); i++) {
-    surface = generateSurface(rng, 'terran', 'medium')
+    surface = generateSurface(rng, type, 'medium')
   }
   if (count(surface, 'ore') < 1) surface[0] = { terrain: 'ore', building: null, builtAt: 0 }
 
@@ -95,7 +96,20 @@ export function normalizeOptions(options: GameOptions): GameOptions {
     empireName: options.empireName.trim(),
     randomEvents: options.randomEvents !== false,
     empireColor: (EMPIRE_COLORS as readonly number[]).includes(options.empireColor) ? options.empireColor : DEFAULT_EMPIRE_COLOR,
+    species: options.species && (SPECIES_IDS as readonly string[]).includes(options.species) ? options.species : undefined,
   }
+}
+
+/**
+ * Every empire's species, the player's first: none without the option. Rivals draw from a stream of
+ * their own (so the galaxy is the same either way), each a species not taken yet while any is left.
+ */
+function speciesFor(options: GameOptions, count: number): (SpeciesId | undefined)[] {
+  if (!options.species) return Array.from({ length: count }, () => undefined)
+  const rng = new Rng(seedFromString(`${options.seed}:species`))
+  const others = rng.shuffle(SPECIES_IDS.filter((id) => id !== options.species))
+  const pool = [...others, ...rng.shuffle(SPECIES_IDS)]
+  return [options.species, ...Array.from({ length: count - 1 }, (_, i) => pool[i % pool.length])]
 }
 
 export function createGame(rawOptions: GameOptions): GameState {
@@ -113,10 +127,12 @@ export function createGame(rawOptions: GameOptions): GameState {
   const temperaments = new Rng(seedFromString(`${options.seed}:temperament`))
   const empires: Record<EmpireId, Empire> = {}
   const empireOrder: EmpireId[] = []
+  const species = speciesFor(options, empireCount)
 
   homes.forEach((homeSystemId, i) => {
     const id = empireId(i)
     const isPlayer = i === 0
+    const own = species[i]
     let name = isPlayer ? options.empireName : ''
     while (!name || (!isPlayer && usedNames.has(name))) name = generateName(rng)
     usedNames.add(name)
@@ -127,7 +143,8 @@ export function createGame(rawOptions: GameOptions): GameState {
       color: isPlayer ? options.empireColor : rivalColors[i - 1],
       isPlayer,
       pirate: false,
-      temperament: isPlayer ? 'balanced' : temperaments.pick(TEMPERAMENTS),
+      temperament: isPlayer ? 'balanced' : own ? temperaments.weighted(SPECIES[own].temperaments) : temperaments.pick(TEMPERAMENTS),
+      ...(own ? { species: own } : {}),
       homeSystemId,
       credits: START_CREDITS,
       alloys: START_ALLOYS,
@@ -155,9 +172,9 @@ export function createGame(rawOptions: GameOptions): GameState {
     const pid = system.planetIds[Math.floor((system.planetIds.length - 1) / 2)]
     const homeworld: Planet = {
       ...planets[pid],
-      type: 'terran',
+      type: own ? SPECIES[own].homeworld : 'terran',
       size: 'medium',
-      surface: homeworldSurface(rng),
+      surface: homeworldSurface(rng, own ? SPECIES[own].homeworld : 'terran'),
       colony: { owner: id, population: HOMEWORLD_POPULATION, construction: [], shipQueue: [], repeatShip: null, rallyPoint: null, defense: BASE_DEFENSE, unrest: 0, agitatedUntil: null },
     }
     planets[pid] = homeworld

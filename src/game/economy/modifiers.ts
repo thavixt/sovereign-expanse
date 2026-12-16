@@ -1,13 +1,15 @@
-// How finished techs and megaprojects change the rules, for one empire. Every rule that a tech affects reads
+// How finished techs, megaprojects and the species' trait change the rules, for one empire. Every rule that a tech affects reads
 // its number from here (no imports from other simulation modules, so anything can use it).
-import { COLONY_START_POPULATION, GROWTH_RATE } from '../data/economy'
+import { COLONY_START_POPULATION, GROWTH_RATE, MIN_GROWTH } from '../data/economy'
 import { SENSOR_RANGE } from '../data/empires'
+import { TROOPS_PER_TRANSPORT } from '../data/combat'
 import { SHIPS } from '../data/ships'
 import { MEGAPROJECT_EFFECTS, type MegaprojectId } from '../data/megaprojects'
 import { TECH_EFFECTS } from '../data/techs'
+import { traitOf } from '../data/species'
 import type { Empire, PlanetType, ShipType, TechId } from '../types'
 
-type HasTechs = Pick<Empire, 'techs'> & Partial<Pick<Empire, 'machines'>>
+type HasTechs = Pick<Empire, 'techs'> & Partial<Pick<Empire, 'machines' | 'species'>>
 
 export interface Modifiers {
   mineBonus: number
@@ -35,6 +37,32 @@ export interface Modifiers {
   colonyStartPopulation: number
   growthRate: number
   habitabilityBonus: (type: PlanetType) => number
+  // The species' trait (data/species.ts):
+  /** Multiplies the credits trade agreements bring. */
+  tradeIncomeMultiplier: number
+  /** It can sign trade agreements. */
+  trades: boolean
+  /** Added to every rival's attitude toward it. */
+  attitudeBonus: number
+  /** Multiplies the price of its warships. */
+  warshipCostMultiplier: number
+  /** Grows by a flat number a day (`minGrowth`), plus `domePeople` when a Habitat Dome is finished. */
+  assembled: boolean
+  /** The least a colony grows (or shrinks back to its cap) in a day. */
+  minGrowth: number
+  domePeople: number
+  /** Crowded colonies lose no morale. */
+  noCrowding: boolean
+  troopsPerTransport: number
+  /** Multiplies its spy networks' growth. */
+  spyGrowthMultiplier: number
+  /** Multiply its Mines' and Research Labs' output. */
+  mineMultiplier: number
+  researchMultiplier: number
+  /** Its colonies' morale never falls below this. */
+  moraleFloor: number
+  /** Epidemics can strike it. */
+  epidemics: boolean
 }
 
 export const hasTech = (empire: HasTechs, tech: TechId): boolean => empire.techs.includes(tech)
@@ -43,26 +71,41 @@ export function modifiersOf(empire: HasTechs): Modifiers {
   const has = (tech: TechId) => hasTech(empire, tech)
   const holds = (machine: MegaprojectId) => empire.machines?.includes(machine) ?? false
   const e = TECH_EFFECTS
+  const trait = traitOf(empire)
   return {
     mineBonus: has('efficientMining') ? e.mineBonus : 0,
-    tradeBonus: has('orbitalTrade') ? e.tradeBonus : 0,
+    tradeBonus: (has('orbitalTrade') ? e.tradeBonus : 0) + (trait.tradeHubBonus ?? 0),
     domeBonus: has('arcologyDesign') ? e.domeBonus : 0,
     labsNeedWorkers: !has('automatedLabs'),
-    hullMultiplier: (has('hardenedHulls') ? e.hullMultiplier : 1) * (has('compositeArmor') ? e.armorMultiplier : 1),
+    hullMultiplier: (has('hardenedHulls') ? e.hullMultiplier : 1) * (has('compositeArmor') ? e.armorMultiplier : 1) * (trait.hull ?? 1),
     attackMultiplier: (has('targetingComputers') ? e.attackMultiplier : 1) * (has('plasmaWeapons') ? e.plasmaMultiplier : 1),
-    defenseMultiplier: (has('planetaryShields') ? e.defenseMultiplier : 1) * (holds('aegis') ? MEGAPROJECT_EFFECTS.defenseMultiplier : 1),
+    defenseMultiplier: (has('planetaryShields') ? e.defenseMultiplier : 1) * (holds('aegis') ? MEGAPROJECT_EFFECTS.defenseMultiplier : 1) * (trait.defense ?? 1),
     fieldRepairRate: has('fieldRepairs') ? e.fieldRepairRate : 0,
     shipUpkeepMultiplier: has('fleetLogistics') ? e.shipUpkeepMultiplier : 1,
-    speedMultiplier: has('improvedDrives') ? e.speedMultiplier : 1,
+    speedMultiplier: (has('improvedDrives') ? e.speedMultiplier : 1) * (trait.speed ?? 1),
     travelMultiplier: holds('lightspeed') ? MEGAPROJECT_EFFECTS.travelMultiplier : 1,
     seesAll: holds('deepSpaceArray'),
     paysInAlloys: holds('cryptocurrency'),
     lances: holds('orbitalLances'),
     lanceProof: holds('aegis'),
-    sensorBonus: has('longRangeSensors') ? e.sensorBonus : 0,
+    sensorBonus: (has('longRangeSensors') ? e.sensorBonus : 0) + (trait.sensorBonus ?? 0),
     colonyStartPopulation: has('frontierMedicine') ? e.colonyStartPopulation : COLONY_START_POPULATION,
-    growthRate: GROWTH_RATE + (has('frontierMedicine') ? e.growthBonus : 0),
+    growthRate: trait.assembled ? 0 : (GROWTH_RATE + (has('frontierMedicine') ? e.growthBonus : 0)) * (trait.growth ?? 1),
     habitabilityBonus: (type) => (has('xenoterraforming') && e.terraformedTypes.includes(type) ? e.habitabilityBonus : 0),
+    tradeIncomeMultiplier: trait.tradeIncome ?? 1,
+    trades: !trait.noTrade,
+    attitudeBonus: trait.attitude ?? 0,
+    warshipCostMultiplier: trait.warshipCost ?? 1,
+    assembled: trait.assembled ?? false,
+    minGrowth: trait.assembled ? (trait.assembly ?? MIN_GROWTH) : MIN_GROWTH,
+    domePeople: trait.domePeople ?? 0,
+    noCrowding: trait.noCrowding ?? false,
+    troopsPerTransport: trait.troopsPerTransport ?? TROOPS_PER_TRANSPORT,
+    spyGrowthMultiplier: trait.spyGrowth ?? 1,
+    mineMultiplier: trait.mineOutput ?? 1,
+    researchMultiplier: trait.researchOutput ?? 1,
+    moraleFloor: trait.moraleFloor ?? 0,
+    epidemics: !trait.noEpidemics,
   }
 }
 

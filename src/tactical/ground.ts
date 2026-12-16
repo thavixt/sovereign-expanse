@@ -4,7 +4,7 @@
 // game's deterministic simulation; what is left of both sides goes back to the game as a
 // 'resolveInvasion' command. For speed it updates its own objects in place.
 import { defendingTroops, invasionTroops } from '../game/combat/combat'
-import { TROOPS_PER_TRANSPORT } from '../game/data/combat'
+import { modifiersOf } from '../game/economy/modifiers'
 import { Rng } from '../game/rng'
 import type { BuildingType, EmpireId, GameState, PlanetId, Terrain } from '../game/types'
 import { ARENA, type BattleEnd } from './engine'
@@ -148,14 +148,15 @@ export function createGroundBattle(state: GameState, fleetId: string, planetId: 
   // Invaders: on the edge (left or right) away from where the buildings are.
   const meanX = posts.reduce((sum, i) => sum + tileCentre({ side }, i).x, 0) / posts.length
   const landX = meanX > ARENA.width / 2 ? 60 : ARENA.width - 60
-  const tanks = invasionTroops(fleet) / TROOPS_PER_TRANSPORT
+  const perTransport = modifiersOf(state.empires[fleet.owner]).troopsPerTransport
+  const tanks = invasionTroops(fleet, state.empires[fleet.owner]) / perTransport
   for (let i = 0; i < tanks; i++) {
     const row = i % 8
     const column = Math.floor(i / 8)
     const inColumn = Math.min(8, tanks - column * 8)
     const y = (ARENA.height / inColumn) * (row + 0.5)
     const x = landX + (landX < ARENA.width / 2 ? -1 : 1) * column * 40
-    const tank = unit(`a${i}`, 'invaders', fleet.owner, 'tank', TROOPS_PER_TRANSPORT, Math.max(20, Math.min(ARENA.width - 20, x)), y)
+    const tank = unit(`a${i}`, 'invaders', fleet.owner, 'tank', perTransport, Math.max(20, Math.min(ARENA.width - 20, x)), y)
     tank.heading = landX < ARENA.width / 2 ? 0 : Math.PI
     units.push(tank)
   }
