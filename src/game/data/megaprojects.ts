@@ -27,7 +27,7 @@ export const MEGAPROJECT_EFFECTS = {
   /** aegis: multiplies the defense of all its colonies. */
   defenseMultiplier: 3,
   /** lightspeed: multiplies the travel speed of its fleets (not in 2D battles). */
-  travelMultiplier: 3,
+  travelMultiplier: 2,
 } as const
 
 /**

@@ -25,7 +25,7 @@ the start screen; absent means off). Rule tests run without it.
 | --- | --- | --- | --- | --- | --- |
 | **Aegis** | All its colonies have ×3 defense | Planetary Shields | 1,500 | 5,000 / 5,000 | 1 |
 | **Deep-Space Array** | Sees the whole galaxy and every fleet | Long-Range Sensors | 2,000 | 10,000 / 10,000 | 1 |
-| **Lightspeed Travel** | Its ships travel 3× as fast | Xenoterraforming | 3,000 | 20,000 / 20,000 | 1 |
+| **Lightspeed Travel** | Its ships travel 2× as fast | Xenoterraforming | 3,000 | 20,000 / 20,000 | 1 |
 | **Orbital Lances** | Its warships can take besieged colonies without troops | Plasma Weapons | 3,000 | 20,000 / 20,000 | 2 |
 | **Cryptocurrency** | It no longer needs credits: alloys pay for everything | Automated Labs | 3,000 | 20,000 / 20,000 | 3 |
 

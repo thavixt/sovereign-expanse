@@ -586,7 +586,7 @@ the start screen; absent means off, as in rule tests). Rules in `megaprojects/`,
 - **Projects** (`MEGAPROJECTS`: tech needed, research, credits / alloys): Aegis (Planetary Shields;
   1,500; 5,000 / 5,000: all its colonies ×3 defense), Deep-Space Array (Long-Range Sensors; 2,000;
   10,000 / 10,000: sees every system), Lightspeed Travel (Xenoterraforming; 3,000;
-  20,000 / 20,000: fleets ×3 speed on the map, not in 2D battles: `battleSpeed`), Orbital Lances
+  20,000 / 20,000: fleets ×2 speed on the map, not in 2D battles: `battleSpeed`), Orbital Lances
   (Plasma Weapons; 3,000; 20,000 / 20,000: bombardment, below), Cryptocurrency (Automated Labs;
   3,000; 20,000 / 20,000: below).
 - **Cryptocurrency** (`economy/money.ts`, which everything that charges, pays or checks credits
