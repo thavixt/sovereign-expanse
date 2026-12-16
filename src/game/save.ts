@@ -8,6 +8,7 @@ import { MEGAPROJECT_IDS } from './data/megaprojects'
 import { PLANET_SIZE_SIDE } from './data/planets'
 import {
   BUILDING_TYPES,
+  BUILD_MODES,
   DIFFICULTIES,
   EMPIRE_TITLES,
   GALAXY_SIZES,
@@ -116,7 +117,8 @@ function isGameState(s: unknown): s is GameState {
       (c.repeatShip === null || isOneOf(SHIP_TYPES)(c.repeatShip)) &&
       (c.rallyPoint === null || isPlanetId(c.rallyPoint)) &&
       isCount(c.unrest) &&
-      (c.agitatedUntil === null || isCount(c.agitatedUntil))
+      (c.agitatedUntil === null || isCount(c.agitatedUntil)) &&
+      (c.buildMode === undefined || isOneOf(BUILD_MODES)(c.buildMode))
     )
   }
 

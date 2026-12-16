@@ -14,7 +14,7 @@ import { ownSelected, refreshSelection, selectionOf, type FleetSelection } from 
 import { knowledgeOf } from '../game/galaxy/visibility'
 import { AUTO_PAUSE_EVENTS, AUTO_PAUSE_OPTIONS, type Settings } from '../settings'
 import { playOrderSounds } from '../audio/orders'
-import type { Command, FleetId, GameMessage, GameOptions, GameSpeed, GameState, PlanetId, ShipId, SystemId } from '../game/types'
+import type { BuildMode, Command, FleetId, GameMessage, GameOptions, GameSpeed, GameState, PlanetId, ShipId, SystemId } from '../game/types'
 
 export interface GameStore extends FleetSelection {
   game: GameState | null
@@ -54,6 +54,8 @@ export interface GameStore extends FleetSelection {
   randomEventId: number | null
   /** A computer rival's offer shown in its dialog (null: none shown). */
   proposalId: number | null
+  /** The player's new colonies waiting for their build mode to be chosen (in BuildModeDialog), oldest first. */
+  buildModeQueue: PlanetId[]
   /** Picking the two systems of a patrol on the map: the fleet, and the first system once picked (null: not picking). */
   patrolPick: { fleetId: FleetId; first: SystemId | null } | null
   /** The player's options (see settings.ts). */
@@ -123,6 +125,11 @@ export interface GameStore extends FleetSelection {
    * (letting time run again), patrol picking and the full-screen panels. False if none was open.
    */
   closeTopPanel: () => boolean
+  /**
+   * The build mode chosen for the first colony waiting in buildModeQueue; `remember`: for new
+   * colonies from now on too. With none left waiting, `resume` lets time run again.
+   */
+  chooseBuildMode: (mode: BuildMode, remember: boolean, resume: boolean) => void
   /** Changes some options and keeps them (in the browser, not in the game). */
   updateSettings: (change: Partial<Settings>) => void
 }
@@ -163,6 +170,26 @@ export function shouldAutoPause(before: GameState, after: GameState, autoPause: 
   const keys = new Set(AUTO_PAUSE_OPTIONS.filter((option) => autoPause[option]).flatMap((option) => AUTO_PAUSE_EVENTS[option]))
   const lastSeen = before.log.at(-1)?.id ?? -1
   return after.log.some((e) => e.id > lastSeen && e.empireId === after.playerId && keys.has(e.message.key))
+}
+
+/**
+ * The player's colonies that are new between `before` and `after`: build-mode orders for them
+ * (the default from the options, for founded and captured colonies alike), or, with the option
+ * on "ask", the colonies they founded, to ask about (captured ones stay manual).
+ */
+export function newColonyModes(before: GameState, after: GameState, setting: Settings['newColonyBuildMode']): { orders: Command[]; ask: PlanetId[] } {
+  const orders: Command[] = []
+  const ask: PlanetId[] = []
+  if (before.planets === after.planets) return { orders, ask }
+  for (const planet of Object.values(after.planets)) {
+    if (planet.colony?.owner !== after.playerId) continue
+    const was = before.planets[planet.id].colony
+    if (was?.owner === after.playerId) continue
+    if (setting === 'ask') {
+      if (!was) ask.push(planet.id)
+    } else if (setting !== 'manual') orders.push({ type: 'setBuildMode', empireId: after.playerId, planetId: planet.id, mode: setting })
+  }
+  return { orders, ask }
 }
 
 /** Id of the player's newest log entry (-1 if none). */
@@ -212,6 +239,7 @@ function openGame(game: GameState): Partial<GameStore> {
     bombTargetingOpen: false,
     randomEventId: null,
     proposalId: null,
+    buildModeQueue: [],
     patrolPick: null,
   }
 }
@@ -239,6 +267,7 @@ export const useGameStore = create<GameStore>()((set, get) => ({
   bombTargetingOpen: false,
   randomEventId: null,
   proposalId: null,
+  buildModeQueue: [],
   patrolPick: null,
   settings: loadSettings(),
 
@@ -275,6 +304,7 @@ export const useGameStore = create<GameStore>()((set, get) => ({
       bombTargetingOpen: false,
       randomEventId: null,
       proposalId: null,
+      buildModeQueue: [],
       patrolPick: null,
     })
   },
@@ -312,6 +342,9 @@ export const useGameStore = create<GameStore>()((set, get) => ({
     if (settings.autoInvade) {
       for (const invasion of autoInvasions(next, next.playerId, !settings.simulatedGroundBattles)) next = applyCommand(next, invasion)
     }
+    // New colonies (founded or taken) get the build mode from the options, or are asked about.
+    const modes = newColonyModes(game, next, settings.newColonyBuildMode)
+    for (const order of modes.orders) next = applyCommand(next, order)
     if (isAutosaveDue(game, next, settings.autosaveDays)) scheduleAutosave()
     const pause = shouldAutoPause(game, next, settings.autoPause)
     // Atomic Bomb research done: pick a target right away.
@@ -323,7 +356,8 @@ export const useGameStore = create<GameStore>()((set, get) => ({
     // Selected fleets can disappear (colony ship used up, destroyed in battle).
     set({
       game: next,
-      ...(pause || isWaiting(next) ? { speed: 0 } : {}),
+      ...(pause || isWaiting(next) || modes.ask.length > 0 ? { speed: 0 } : {}),
+      ...(modes.ask.length > 0 ? { buildModeQueue: [...get().buildModeQueue, ...modes.ask] } : {}),
       ...(bombsArrived ? { bombTargetingOpen: true, researchOpen: false } : {}),
       ...(randomEvent !== null ? { randomEventId: randomEvent } : {}),
       ...(proposal ? { proposalId: proposal.id } : {}),
@@ -359,8 +393,12 @@ export const useGameStore = create<GameStore>()((set, get) => ({
       return refused === null
     }
     playOrderSounds(applied)
+    // A colony just founded (or taken) gets its build mode, or is asked about.
+    const modes = newColonyModes(game, next, get().settings.newColonyBuildMode)
+    for (const order of modes.orders) next = applyCommand(next, order)
     set({
       game: next,
+      ...(modes.ask.length > 0 ? { speed: 0, buildModeQueue: [...get().buildModeQueue, ...modes.ask] } : {}),
       ...(gameJustEnded(game, next) ? endGame(next) : {}),
       ...refreshSelection(get(), next, merged),
     })
@@ -486,9 +524,22 @@ export const useGameStore = create<GameStore>()((set, get) => ({
 
   cancelPatrolPick: () => set({ patrolPick: null }),
 
+  chooseBuildMode: (mode, remember, resume) => {
+    const { game, buildModeQueue, resumeSpeed, issue, updateSettings } = get()
+    const [planetId, ...rest] = buildModeQueue
+    if (!game || !planetId) return
+    // Manual is what a colony starts with; a colony lost meanwhile can't be given orders.
+    if (mode !== 'manual' && game.planets[planetId].colony?.owner === game.playerId) issue({ type: 'setBuildMode', empireId: game.playerId, planetId, mode })
+    if (remember) updateSettings({ newColonyBuildMode: mode })
+    const after = get().game!
+    const canRun = resume && rest.length === 0 && !after.outcome && !isWaiting(after)
+    set({ buildModeQueue: rest, ...(canRun ? { speed: resumeSpeed } : {}) })
+  },
+
   closeTopPanel: () => {
     const s = get()
     if (s.optionsOpen) s.setOptionsOpen(false)
+    else if (s.buildModeQueue.length > 0) s.chooseBuildMode('manual', false, true)
     else if (s.randomEventId !== null) s.closeRandomEvent(true)
     else if (s.proposalId !== null) s.closeProposal(true)
     else if (s.patrolPick) s.cancelPatrolPick()

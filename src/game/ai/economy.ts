@@ -3,8 +3,6 @@ import {
   AI_AGGRESSION,
   AI_CREDITS_PER_EXTRA_WARSHIP,
   AI_ALLOY_RESERVE,
-  AI_ALLOYS_PER_CREDIT,
-  AI_BATTERIES_WHEN_THREATENED,
   AI_CREDIT_RESERVE,
   AI_DEBT_DAYS,
   AI_MERCHANT_ALLOYS,
@@ -16,21 +14,19 @@ import {
   AI_SCOUTS,
   AI_SHIP_QUEUE,
   AI_SHIP_QUEUE_RICH,
-  AI_SHIPYARDS,
-  AI_SHIPYARDS_RICH,
   AI_WARSHIP_MIX,
 } from '../data/ai'
-import { ADJACENCY, BUILDINGS } from '../data/buildings'
+import { BUILDINGS } from '../data/buildings'
 import { TROOPS_PER_TRANSPORT, DEFENDERS_PER_POP } from '../data/combat'
 import { SHIPS } from '../data/ships'
-import { colonyReport, empireReport, neighbourTiles, rushCost } from '../economy/economy'
+import { empireReport, rushCost } from '../economy/economy'
 import { offerOf } from '../events/merchants'
 import { dailyCost, funds, fundsChange, paysInAlloys, priceFor } from '../economy/money'
 import { hasTech, shipUpkeep } from '../economy/modifiers'
-import { siteAt } from '../megaprojects/sites'
 import { researchBlocker } from '../economy/research'
-import type { BuildingType, GameState, Planet, ShipType } from '../types'
+import type { GameState, ShipType } from '../types'
 import { act, canBombardTarget, colonyTargets, contextFor, frontier, type AiContext } from './context'
+import { chooseBuilding, freeTile } from '../economy/autoBuild'
 import { isWarship } from './strength'
 
 export function canAfford(ctx: AiContext, cost: { credits: number; alloys: number }): boolean {
@@ -44,62 +40,6 @@ export function planResearch(ctx: AiContext): GameState {
   if (ctx.empire.researching) return ctx.state
   const tech = AI_RESEARCH_ORDER.find((t) => researchBlocker(ctx.empire, t) === null)
   return tech ? act(ctx.state, { type: 'setResearch', empireId: ctx.empire.id, tech }) : ctx.state
-}
-
-/** What one colony should build next, or null to wait. */
-function chooseBuilding(ctx: AiContext, planet: Planet): BuildingType | null {
-  const { state, empire } = ctx
-  const report = colonyReport(state, planet)
-  const income = empireReport(state, empire.id)
-  const colony = planet.colony!
-  const count = (b: BuildingType) =>
-    planet.surface.filter((t) => t.building === b).length + colony.construction.filter((o) => o.building === b).length
-  const queuedJobs = colony.construction.filter((o) => BUILDINGS[o.building].workers > 0).length
-  const freeWorkers = report.workers - report.jobs - queuedJobs
-
-  // A megaproject draws attackers.
-  const threatened = ctx.threatened.has(planet.systemId) || siteAt(state, planet.id) !== undefined
-  if (threatened && count('defenseBattery') < AI_BATTERIES_WHEN_THREATENED) return 'defenseBattery'
-  // Unrest (low morale): a Defense Battery cheers people up, room to grow even more.
-  if (colony.unrest > 0) {
-    if (count('defenseBattery') === 0) return 'defenseBattery'
-    if (report.moraleFactors.some((f) => f.reason === 'crowded')) return 'habitatDome'
-  }
-  if (fundsChange(empire, income) < AI_MIN_INCOME) return 'tradeHub'
-  if (freeWorkers <= 0) return colony.population >= report.housing - 0.5 ? 'habitatDome' : null
-  const colonies = ctx.colonies.length
-  if (income.research < colonies) return 'researchLab'
-  const stock = state.empires[empire.id]
-  // More Shipyards, at sizeable colonies, once the empire has grown.
-  const shipyards = ctx.colonies.reduce((n, p) => {
-    const c = state.planets[p.id]
-    return n + c.surface.filter((t) => t.building === 'shipyard').length + (c.colony?.construction.filter((o) => o.building === 'shipyard').length ?? 0)
-  }, 0)
-  // A rich empire builds more of them, to turn its treasury into ships faster.
-  const maxShipyards = funds(stock) >= AI_RUSH_CREDITS ? AI_SHIPYARDS_RICH : AI_SHIPYARDS
-  if (shipyards < maxShipyards && colonies >= 3 && colony.population >= 4 && count('shipyard') === 0) return 'shipyard'
-  // Credits pay for almost everything (and all upkeep), alloys only for the build itself:
-  // keep alloys from piling up while credits run short.
-  const short = (credits: number, alloys: number) => credits < alloys * AI_ALLOYS_PER_CREDIT
-  if (!paysInAlloys(stock) && (short(income.credits, income.alloys) || short(stock.credits, stock.alloys))) return 'tradeHub'
-  if (income.research < 2 * colonies) return 'researchLab'
-  return 'mine'
-}
-
-/** A free tile for the building: ore for mines, plain for the rest (either if that's all there is), next to a neighbour that gives it a bonus if possible. */
-function freeTile(planet: Planet, building: BuildingType): number | null {
-  const queued = new Set(planet.colony!.construction.map((o) => o.tile))
-  const rule = ADJACENCY[building]
-  const bonus = (i: number) => rule !== null && neighbourTiles(planet, i).some((n) => planet.surface[n].building === rule.next)
-  // A free tile of that terrain, preferably one where the building gets its adjacency bonus.
-  const free = (terrain: 'plain' | 'ore') => {
-    const tiles = planet.surface.flatMap((t, i) => (t.terrain === terrain && !t.building && !queued.has(i) ? [i] : []))
-    return tiles.find(bonus) ?? tiles[0] ?? -1
-  }
-  const first = building === 'mine' ? free('ore') : free('plain')
-  if (first >= 0) return first
-  const other = building === 'mine' ? free('plain') : free('ore')
-  return other >= 0 ? other : null
 }
 
 /** Each colony with an empty construction queue starts one building, if it can afford it. */

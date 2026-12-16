@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { newRandomEvent, shouldAutoPause, useGameStore } from '../store/gameStore'
+import { newColonyModes, newRandomEvent, shouldAutoPause, useGameStore } from '../store/gameStore'
 import { logEvent } from '../game/state'
-import type { EmpireId } from '../game/types'
+import type { EmpireId, GameState, PlanetId } from '../game/types'
 import { DEFAULT_SETTINGS } from '../settings'
 
 const options = { seed: 'log', galaxySize: 'small', rivals: 1, difficulty: 'normal', empireName: 'Readers', empireColor: 0x38bdf8 } as const
@@ -167,5 +167,35 @@ describe('the Space key', () => {
     expect(useGameStore.getState().selectedPlanetId).toBeNull()
     // Nothing left: Space pauses instead.
     expect(close()).toBe(false)
+  })
+})
+
+describe('build modes of new colonies', () => {
+  const found = (s: GameState): GameState => {
+    const free = Object.values(s.planets).find((p) => !p.colony && p.type !== 'gas' && !p.ruin)!
+    const home = Object.values(s.planets).find((p) => p.colony?.owner === s.playerId)!
+    return { ...s, planets: { ...s.planets, [free.id]: { ...free, colony: { ...home.colony!, population: 1 } } } }
+  }
+
+  it('ask about founded colonies, or give them the default', () => {
+    useGameStore.getState().newGame(options)
+    const before = useGameStore.getState().game!
+    const after = found(before)
+    const planetId = Object.keys(after.planets).find((id) => after.planets[id as PlanetId].colony && !before.planets[id as PlanetId].colony) as PlanetId
+    expect(newColonyModes(before, after, 'ask')).toEqual({ orders: [], ask: [planetId] })
+    expect(newColonyModes(before, after, 'manual')).toEqual({ orders: [], ask: [] })
+    expect(newColonyModes(before, after, 'defense').orders).toEqual([{ type: 'setBuildMode', empireId: before.playerId, planetId, mode: 'defense' }])
+  })
+
+  it('apply the choice, remember it if asked, and let time run again', () => {
+    useGameStore.getState().newGame(options)
+    const game = found(useGameStore.getState().game!)
+    const planetId = Object.keys(game.planets).find((id) => game.planets[id as PlanetId].colony?.owner === game.playerId && game.planets[id as PlanetId].colony!.population === 1) as PlanetId
+    useGameStore.setState({ game, buildModeQueue: [planetId], speed: 0, resumeSpeed: 2 })
+    useGameStore.getState().chooseBuildMode('economy', true, true)
+    const s = useGameStore.getState()
+    expect(s.game!.planets[planetId].colony!.buildMode).toBe('economy')
+    expect(s.settings.newColonyBuildMode).toBe('economy')
+    expect(s).toMatchObject({ buildModeQueue: [], speed: 2 })
   })
 })

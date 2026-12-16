@@ -38,7 +38,7 @@ export function canSecede(state: GameState, planet: Planet): boolean {
 /** The colony joins `to`, peacefully: people and buildings stay, queues and orders are cleared. */
 export function secede(state: GameState, planet: Planet, to: EmpireId): GameState {
   const from = planet.colony!.owner
-  const colony = { ...planet.colony!, owner: to, construction: [], shipQueue: [], repeatShip: null, rallyPoint: null, defense: 0, unrest: 0, agitatedUntil: null }
+  const colony = { ...planet.colony!, owner: to, construction: [], shipQueue: [], repeatShip: null, rallyPoint: null, defense: 0, unrest: 0, agitatedUntil: null, buildMode: 'manual' as const }
   let s = withPlanet(noteLostColony(rememberOrders(state, planet), planet, to), { ...planet, colony })
   s = logEvent(s, from, { key: 'log.colonySeceded', params: { planet: planet.id, empire: to } }, planet.systemId)
   return logEvent(s, to, { key: 'log.colonyDefected', params: { planet: planet.id, empire: from } }, planet.systemId)

@@ -4,6 +4,7 @@ import { useGameStore } from '../store/gameStore'
 import { AUTO_PAUSE_OPTIONS, AUTOSAVE_INTERVALS, VOLUME_STEP } from '../settings'
 import { playSound } from '../audio/engine'
 import Slider from './ui/Slider'
+import { BUILD_MODES } from '../game/types'
 import SegmentedControl from './ui/SegmentedControl'
 import Toggle from './ui/Toggle'
 
@@ -117,7 +118,16 @@ export default function OptionsDialog() {
               <OptionRow id="opt-focus" title={t('options.saveOnFocusLoss')} hint={t('options.saveOnFocusLossHint')}>
                 <Toggle checked={settings.saveOnFocusLoss} onChange={(v) => updateSettings({ saveOnFocusLoss: v })} label={t('options.saveOnFocusLoss')} />
               </OptionRow>
-              <OptionRow id="opt-merge" title={t('options.autoMerge')} hint={t('options.autoMergeHint')}>
+              <OptionRow id="opt-new-colonies" title={t('options.newColonies')} hint={t('options.newColoniesHint')}>
+              <div className="w-56 shrink-0" role="group" aria-labelledby="opt-new-colonies">
+                <SegmentedControl
+                  value={settings.newColonyBuildMode}
+                  options={(['ask', ...BUILD_MODES] as const).map((mode) => ({ value: mode, label: mode === 'ask' ? t('options.newColoniesAsk') : t(`buildMode.${mode}`) }))}
+                  onChange={(mode) => updateSettings({ newColonyBuildMode: mode })}
+                />
+              </div>
+            </OptionRow>
+            <OptionRow id="opt-merge" title={t('options.autoMerge')} hint={t('options.autoMergeHint')}>
                 <Toggle checked={settings.autoMergeFleets} onChange={(v) => updateSettings({ autoMergeFleets: v })} label={t('options.autoMerge')} />
               </OptionRow>
               <OptionRow id="opt-invade" title={t('options.autoInvade')} hint={t('options.autoInvadeHint')}>

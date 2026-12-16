@@ -12,6 +12,12 @@ export const COLONY_START_POPULATION = 1
 export const AI_PRODUCTION: Record<Difficulty, number> = { easy: 0.75, normal: 1, hard: 1.25 }
 /** The event log keeps this many entries (all empires together). */
 export const LOG_LIMIT = 200
+
+/**
+ * Colonies that build on their own (Colony.buildMode): they leave the empire at least this many
+ * credits and alloys, and in defense mode put up this many Defense Batteries first.
+ */
+export const AUTO_BUILD = { reserveCredits: 150, reserveAlloys: 50, defenseBatteries: 4 } as const
 /**
  * Administration: every colony beyond the first `freeColonies` costs credits a day, and more
  * the bigger the empire: `perExcessSquared` × (colonies − freeColonies)². Big empires pay for

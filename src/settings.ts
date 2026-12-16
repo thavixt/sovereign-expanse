@@ -1,6 +1,6 @@
 // Player options (the in-game Options dialog). Kept in the browser by persistence.ts, not in
 // the saved game: they belong to the player, not to one game.
-import { RANDOM_EVENTS } from './game/types'
+import { BUILD_MODES, RANDOM_EVENTS, type BuildMode } from './game/types'
 
 /** How often the game saves itself, in game days. */
 export const AUTOSAVE_INTERVALS = [10, 25, 100] as const
@@ -50,6 +50,8 @@ export interface Settings {
   effectsVolume: number
   /** No sound at all. */
   muted: boolean
+  /** Who places a new colony's buildings: ask each time (a dialog), or always this build mode. */
+  newColonyBuildMode: 'ask' | BuildMode
 }
 
 /** The volume sliders move in steps of this. */
@@ -69,6 +71,7 @@ export const DEFAULT_SETTINGS: Settings = {
   musicVolume: 50,
   effectsVolume: 70,
   muted: false,
+  newColonyBuildMode: 'ask',
 }
 
 /** Settings from stored JSON: every valid field is kept, anything missing or wrong falls back to its default. */
@@ -86,6 +89,9 @@ export function parseSettings(text: string | null): Settings {
     if (typeof stored.saveOnFocusLoss === 'boolean') settings.saveOnFocusLoss = stored.saveOnFocusLoss
     if (typeof stored.sharpGraphics === 'boolean') settings.sharpGraphics = stored.sharpGraphics
     if (typeof stored.muted === 'boolean') settings.muted = stored.muted
+    if (stored.newColonyBuildMode === 'ask' || (BUILD_MODES as readonly unknown[]).includes(stored.newColonyBuildMode)) {
+      settings.newColonyBuildMode = stored.newColonyBuildMode as Settings['newColonyBuildMode']
+    }
     for (const volume of VOLUMES) {
       const value = stored[volume]
       if (typeof value === 'number' && Number.isFinite(value)) settings[volume] = Math.max(0, Math.min(100, Math.round(value / VOLUME_STEP) * VOLUME_STEP))

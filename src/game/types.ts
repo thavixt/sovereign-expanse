@@ -34,6 +34,10 @@ export type Terrain = (typeof TERRAINS)[number]
 export const BUILDING_TYPES = ['habitatDome', 'mine', 'tradeHub', 'researchLab', 'shipyard', 'defenseBattery'] as const
 export type BuildingType = (typeof BUILDING_TYPES)[number]
 
+/** Who places a colony's buildings: its owner by hand, or the colony itself (see autoBuild.ts), for its economy or with Defense Batteries first. */
+export const BUILD_MODES = ['manual', 'economy', 'defense'] as const
+export type BuildMode = (typeof BUILD_MODES)[number]
+
 export const SHIP_TYPES = [
   'scout',
   'colonyShip',
@@ -145,6 +149,8 @@ export interface Colony {
   unrest: number
   /** Foreign agents keep its morale down until this tick, or null. */
   agitatedUntil: number | null
+  /** Who places its buildings (see autoBuild.ts); absent: by hand, as in saves from before it. */
+  buildMode?: BuildMode
 }
 
 export interface Planet {
@@ -601,6 +607,8 @@ export type Command =
   | { type: 'cancelTrade'; empireId: EmpireId; target: EmpireId }
   /** Gives credits to an empire it has met. */
   | { type: 'giveCredits'; empireId: EmpireId; target: EmpireId; credits: number }
+  /** Whether a colony places its own buildings (see autoBuild.ts). */
+  | { type: 'setBuildMode'; empireId: EmpireId; planetId: PlanetId; mode: BuildMode }
   /** A new name for the empire, for credits (see rename.ts). */
   | { type: 'renameEmpire'; empireId: EmpireId; name: string }
   /** Starts a megaproject at one of the empire's colonies. */

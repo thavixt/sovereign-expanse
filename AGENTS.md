@@ -100,6 +100,21 @@ what they can spend.
   not besieged, not bankrupt). Nothing to rush with 1 day left (`error.nothingToRush`).
   Cancelling a rushed item refunds its price, not the rush. On touch the button needs two
   taps, like cancelling.
+- **Build modes** (`autoBuild.ts`, `AUTO_BUILD` in `data/economy.ts`; `setBuildMode`): `Colony.buildMode`
+  (optional; absent means manual, so older saves load) is `manual`, `economy` or `defense`. Daily
+  after the economy (`dailyAutoBuild`), each colony with `economy` or `defense` and an empty
+  construction queue starts one building chosen by the AI's own rules (`chooseBuilding`, which the
+  AI uses too), placed by `freeTile`, if its empire keeps `AUTO_BUILD`'s reserve (150 credits, 50
+  alloys) after paying. Unlike the AI it never builds Shipyards, and it judges threats by what its
+  empire sees now (`threatenedNow`: armed enemies within `AI_THREAT_RANGE` lanes in sight), not by
+  a memory. `defense` first puts up 4 Defense Batteries (while there are workers for them). The
+  player can still place buildings by hand; demolished ones may be built again. Captured colonies
+  start manual, and seceding ones go back to manual. The store gives new colonies the option "New
+  colonies" (`settings.newColonyBuildMode`: ask, or a mode; `newColonyModes`): a mode is set at
+  once on colonies founded or taken; with ask, a founded colony pauses the game and waits in
+  `buildModeQueue` for `BuildModeDialog` (a choice resumes; its tick makes the choice the new
+  default; ✕ or Space leaves it manual). The planet view has a switch (`BuildModeControl`), and the
+  system panel tags such colonies.
 - **Renaming the empire** (`rename.ts`; `renameEmpire`): a new name (trimmed, 1–`EMPIRE_NAME_MAX`
   characters, not the current one) costs `RENAME_COST` (5 credits per unit of population in all
   its colonies, at least 50; `renameCost`, paid through `creditPrice`, so in alloys with
@@ -685,7 +700,8 @@ A fifth research branch; rules in `superweapons.ts`, limits in `data/ships.ts`.
 - **Economy:**
   - It always has a research project (`AI_RESEARCH_ORDER`), chosen again the day one is
     finished.
-  - It builds one building per colony at a time, in this priority: Defense Batteries when
+  - It builds one building per colony at a time (`chooseBuilding` in `economy/autoBuild.ts`, shared
+    with the player's build modes), in this priority: Defense Batteries when
     an enemy is near; for a colony in unrest, a Defense Battery if it has none, else a
     Habitat Dome if crowded; a Trade Hub when income is thin; a Research Lab per colony; Trade
     Hub or Mine by whichever of credits and alloys is short (`AI_ALLOYS_PER_CREDIT`); more
@@ -777,6 +793,8 @@ the defaults. Defaults are the same on every device.
 - **Simulated fleet battles** and **Simulated ground battles** (both default off): see
   2D battles.
 - **Sound:** Volume, Music, Sound effects and Mute (see Sound).
+- **New colonies** (default Ask): the build mode of colonies the player founds or takes (see Build
+  modes).
 - **Pause the game when** (all on by default): one toggle per event in `settings.autoPause`
   (`AUTO_PAUSE_OPTIONS`, and the log entries behind each in `AUTO_PAUSE_EVENTS`): an enemy
   fleet reaches a colony (`log.enemyFleetArrived`), a battle starts (`log.battleStarted`,
@@ -1279,6 +1297,7 @@ src/
       graph.ts             //   hyperlane graph helpers (hop distances, systems in range)
       visibility.ts        //   fog of war, and when it needs recomputing
     economy/
+      autoBuild.ts         // chooseBuilding (shared with the AI), build modes: dailyAutoBuild
       economy.ts           // colonyReport/empireReport (morale, adjacency, administration), daily
                            // production, growth, queues, rush costs, bankruptcy
       money.ts             // prices, paying and earning, in credits or (Cryptocurrency) in alloys

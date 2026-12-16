@@ -127,6 +127,10 @@ export function validateCommand(state: GameState, cmd: Command): GameMessage | n
       if (def.requires && !empire.techs.includes(def.requires)) return err('needsTech', { tech: def.requires })
       return null
     }
+    case 'setBuildMode': {
+      const planet = ownColony(state, cmd)
+      return isMessage(planet) ? planet : null
+    }
     case 'setRallyPoint': {
       const planet = ownColony(state, cmd)
       if (isMessage(planet)) return planet
@@ -369,6 +373,10 @@ function apply(state: GameState, cmd: Command): GameState {
     case 'setRepeatShip': {
       const planet = state.planets[cmd.planetId]
       return withColony(state, planet, { ...planet.colony!, repeatShip: cmd.ship })
+    }
+    case 'setBuildMode': {
+      const planet = state.planets[cmd.planetId]
+      return withColony(state, planet, { ...planet.colony!, buildMode: cmd.mode })
     }
     case 'setRallyPoint': {
       const planet = state.planets[cmd.planetId]

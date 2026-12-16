@@ -639,7 +639,7 @@
       "terrainTitle": "Terrain",
       "terrain": "Plain tiles take any building, ore deposits make better mines, and rough ground can’t be built on.",
       "buildTitle": "Buildings",
-      "build": "Open a planet from the system panel, pick a building and click a free tile. Each colony builds one thing at a time from its queue. Cancelling refunds the full cost; demolishing refunds nothing.",
+      "build": "Open a planet from the system panel, pick a building and click a free tile. Each colony builds one thing at a time from its queue. Cancelling refunds the full cost; demolishing refunds nothing. A colony can also place its own buildings: switch it from Manual to Economy (labs, mines, trade hubs and domes as it grows, and Defense Batteries when enemies come near) or Defense ({{batteries}} Defense Batteries first) at the top of its build palette. Such colonies build one thing at a time, leave you at least {{credits}} credits and {{alloys}} alloys, and never build Shipyards. When you found a colony, the game asks which you want, unless you chose a default (Options → New colonies).",
       "tableBuilding": "Building",
       "tableCost": "Cost",
       "tableDays": "Days",
@@ -836,7 +836,10 @@
     "effectsVolume": "Sound effects",
     "volumeValue": "{{value}}%",
     "muted": "Mute",
-    "mutedHint": "No sound at all. Also the speaker button in the top bar, or M in a game."
+    "mutedHint": "No sound at all. Also the speaker button in the top bar, or M in a game.",
+    "newColonies": "New colonies",
+    "newColoniesHint": "Who places the buildings of a colony you found or capture: ask each time (founded colonies), or always the same. Each colony can be changed in its planet view.",
+    "newColoniesAsk": "Ask"
   },
   "pirates": {
     "name": "Pirates"
@@ -1139,5 +1142,22 @@
     "hint": "{{credits}} credits per million people in all your colonies, at least {{min}}.",
     "confirm": "Rename",
     "close": "Close"
+  },
+  "buildMode": {
+    "title": "Buildings",
+    "manual": "Manual",
+    "economy": "Economy",
+    "defense": "Defense",
+    "hint": {
+      "manual": "You place every building yourself.",
+      "economy": "The colony places its own buildings, one at a time: labs, mines, trade hubs and domes as it grows, and Defense Batteries when enemies come near. You can still place some yourself.",
+      "defense": "Like Economy, but it puts up {{count}} Defense Batteries first."
+    },
+    "dialogTitle": "New colony: {{planet}}",
+    "question": "Who should place its buildings? You can change it any time in its planet view.",
+    "remember": "Use this for new colonies from now on (Options → New colonies)",
+    "reserve": "Colonies that build on their own leave you at least {{credits}} credits and {{alloys}} alloys, and never build Shipyards.",
+    "tag": "Builds: {{mode}}",
+    "close": "Close (Manual)"
   }
 }

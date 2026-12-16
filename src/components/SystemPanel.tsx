@@ -108,6 +108,9 @@ export default function SystemPanel({ systemId }: { systemId: SystemId }) {
                           <RelationBadge empireId={owner.id} />
                         </span>
                         <span className="block text-slate-400">{t('system.population', { value: colony.population.toFixed(1) })}</span>
+                        {colony.owner === game.playerId && colony.buildMode && colony.buildMode !== 'manual' && (
+                          <span className="block text-sky-300">{t('buildMode.tag', { mode: t(`buildMode.${colony.buildMode}`) })}</span>
+                        )}
                         {isBesieged(game, planet) ? (
                           <span className="block font-semibold text-red-300">{t('system.besieged')}</span>
                         ) : (

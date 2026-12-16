@@ -3,7 +3,7 @@ import { ADJACENCY, BUILDING_OUTPUT, BUILDINGS } from '../../game/data/buildings
 import { BASE_MORALE } from '../../game/data/morale'
 import { SECESSION_DAYS, UNREST_MORALE, UNREST_WARNING_DAYS } from '../../game/data/unrest'
 import { moraleOutput } from '../../game/economy/economy'
-import { GROWTH_RATE, MIN_GROWTH } from '../../game/data/economy'
+import { AUTO_BUILD, GROWTH_RATE, MIN_GROWTH } from '../../game/data/economy'
 import { COLONISABLE, HABITABILITY } from '../../game/data/planets'
 import { BUILDING_TYPES, PLANET_TYPES, TERRAINS } from '../../game/types'
 import { BUILDING_ICON, TERRAIN_CLASS } from '../icons'
@@ -50,7 +50,7 @@ export default function ColonyRules() {
         </p>
       </RulesSection>
       <RulesSection title={t('rules.colonies.buildTitle')}>
-        <p>{t('rules.colonies.build')}</p>
+        <p>{t('rules.colonies.build', { batteries: AUTO_BUILD.defenseBatteries, credits: AUTO_BUILD.reserveCredits, alloys: AUTO_BUILD.reserveAlloys })}</p>
         <div className="overflow-x-auto">
           <table className="w-full min-w-md text-left text-sm">
             <thead className="text-xs text-slate-500">
