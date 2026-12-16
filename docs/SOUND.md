@@ -64,7 +64,7 @@ Small random pitch changes (±3%) stop repeated sounds from sounding mechanical.
 | `click`          | Any enabled button (one listener on the document, not one per button; `data-sound` on a button picks another sound or `none`) |
 | `toggle`         | Toggles and segmented controls, down for on and up for off                                                                    |
 | `open` / `close` | Panels and dialogs opening and closing                                                                                        |
-| `place`          | A building dropped on a tile (a soft thunk)                                                                                   |
+| `place`          | A building dropped on a tile (a heavy thump, like setting down a weight)                                                       |
 | `refused`        | A rejected order, together with its notice (a low double buzz)                                                                |
 | `cancel`         | Cancelling a queued building or ship, demolishing                                                                             |
 
@@ -94,11 +94,11 @@ most two event sounds play per update.
 ### Events (`src/audio/gameSounds.ts`)
 
 After each `advance`, the store passes the new log entries the player got (as `shouldAutoPause`
-already finds them) to `soundsFor(entries)`, which picks at most one sound per kind per day:
+already finds them) to `eventSounds`, which picks at most one sound per kind per update:
 
 | Sound                          | Log entries                                              |
 | ------------------------------ | -------------------------------------------------------- |
-| `alert` (a rising two-tone)    | An enemy fleet arrives, a battle starts, war is declared |
+| `alert` (a rising two-tone)    | An enemy fleet arrives, a battle starts, war is declared, a rival is considering war |
 | `danger` (a low pulse)         | A colony besieged or bombarded                           |
 | `loss` (a falling minor chord) | A colony lost, captured or seceded                       |
 | `success` (a bright arpeggio)  | A colony founded or captured, a battle won               |
@@ -116,7 +116,7 @@ exists in `en-us.json`.
 | --------------------------- | ------------------------------------------------------------------------------- |
 | `engage` (an engine whoosh) | The player sends fleets (once per order, whatever the number of fleets)         |
 | `arrive` (a soft low tone)  | One of the player's fleets stops at the end of its route, at most once a second |
-| `build`                     | A building or ship is queued                                                    |
+| `build`                     | A ship is queued, a megaproject started                                         |
 | `rush`                      | A rush is bought                                                                |
 | `invade`                    | Troops are sent down                                                            |
 | `superweapon`               | A Planet Cracker fires, an atomic bomb falls (a long, heavy rumble)             |
@@ -128,7 +128,7 @@ with the last frame and play:
 
 | Sound                         | When                                                 |
 | ----------------------------- | ---------------------------------------------------- |
-| `laser.light` / `laser.heavy` | A ship fires; pitch and length by ship size          |
+| `laserLight` / `laserHeavy`   | A ship fires; pitch and length by ship size          |
 | `cannon`                      | A tank fires                                         |
 | `rifle`                       | Militia fire                                         |
 | `explosion`                   | A ship or tank is destroyed, bigger for bigger ships |
@@ -141,7 +141,7 @@ on the battlefield. Pausing the battle stops new sounds.
 **Simulated battles** make no shot sounds: only `alert` when one starts and the
 `success` / `loss` of the result.
 
-**Tests:** `soundsFor` (which entries make which sound, one per kind, only the player's), and
+**Tests:** `eventSounds` (which entries make which sound, one per kind, only the player's), and
 the shot throttle.
 
 ## Stage 3: music (built)
@@ -171,7 +171,7 @@ itself.
   besieged (a lower pad, a slow heartbeat). Only if it sounds good; it can be dropped.
 - **Paused game:** the music goes on, since pausing is part of playing.
 - **Which piece plays** is decided by the screen: the start screen, the game, a 2D battle view
-  open, or the end screen (`src/audio/useMusic.ts`, used once in `App`).
+  open, or the end screen (`pieceFor` in `src/audio/useAudio.ts`, used once in `App`).
 
 **Tests:** the scheduler (notes are queued ahead and never twice), piece selection by screen,
 and that the same seed gives the same notes.

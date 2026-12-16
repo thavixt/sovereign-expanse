@@ -112,7 +112,8 @@ Everything above, plus the three projects with simple effects, and the AI.
   also notice changed machines and sites. Known side effects:
   - atomic bombs can reach every enemy colony;
   - spy networks no longer reveal anything extra, except finances.
-- **Lightspeed Travel:** multiplies `speedMultiplier` by 3. Two things to check:
+- **Lightspeed Travel:** multiplies `speedMultiplier` by 3 (2 since: see Changes since). Two things
+  to check:
   - 2D battles read their speeds from `shipSpeed` too (`tactical/engine.ts`), and must **not**
     be sped up;
   - 4× is worth trying. Movement allows it: even a Scout would cross only a quarter of a lane
@@ -134,7 +135,7 @@ Without this, AI empires at peace would just watch you finish.
     colonies);
   - not a project someone else is past 50% on.
 - **Which:** by temperament. Aggressive: Lightspeed first. Peaceful: Aegis first. Balanced: the
-  Array first. Stages 2 and 3 add theirs.
+  Array first. Stages 2 and 3 add theirs (aggressive rivals now put Orbital Lances first).
 - **Machines it captures elsewhere:** it treats that colony as threatened when building Defense
   Batteries.
 
@@ -142,7 +143,8 @@ Without this, AI empires at peace would just watch you finish.
 
 - **Research panel:** a Megaprojects section with a card per project: effect, price, who is
   working on it and how far, or who holds it. Start asks for a planet, then for a second click,
-  with a warning that every empire will see it.
+  with a warning that every empire will see it. *Since then:* Start opens a dialog with a small
+  map of the known galaxy to pick the colony on, with the sites already on the map marked.
 - **Map:** a beacon in the owner's colour, with a ring showing progress. It pulses while
   unfinished and is still once finished: a pulse keeps the map redrawing at 20 fps, which an
   otherwise idle map doesn't (it matters on tablets).
@@ -277,6 +279,14 @@ effects.
 | `economy/money.ts` (new), and everything using credits | 3 | Cryptocurrency |
 | `render/galaxyRenderer.ts`, `components/`, `settings.ts`, `en-us.json` | 1–3 | UI and text |
 | `AGENTS.md` | 1–3 | The rules, and the roadmap |
+
+## Changes since
+
+- **Prices ×10:** 5,000 / 10,000 / 20,000 credits and alloys (they were 500 / 1,000 / 2,000).
+  AI empires still finish about as many projects, but start fewer and later (the first around
+  day 500 instead of 420).
+- **Lightspeed Travel ×2,** not ×3: three times as fast was too strong.
+- **Picking the planet on a map** (see UI above).
 
 ## Later ideas (not in this plan)
 

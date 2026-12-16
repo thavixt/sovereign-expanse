@@ -1,6 +1,7 @@
-# Staged changes
+# Interception, the late-game economy and colonies (built)
 
-New features and changes not yet committed. Details are in AGENTS.md.
+A batch of smaller changes, all built and committed. It's kept as a record; AGENTS.md has the
+rules as they are now, which have moved on in places (noted below).
 
 ## Fleets and combat
 
@@ -10,6 +11,7 @@ New features and changes not yet committed. Details are in AGENTS.md.
   (e.g. Scouts) stop nobody.
 - **Rally points:** a colony with a Shipyard can send every new ship to another colony on
   its own ("Send new ships to" under the shipyard). It works with continuous production.
+  *Since then:* "Rally ships here…" on a colony sets it for several shipyards at once.
 
 ## Late-game economy (roadmap #1)
 
@@ -35,7 +37,8 @@ New features and changes not yet committed. Details are in AGENTS.md.
   building output from ×0.75 to ×1.25. The planet view shows it, with the reasons on tap.
 - **Random events:** about one every 50 days per empire from day 30: trade windfall, alloy
   cache, research breakthrough, settlers, ore discovery, derelict Frigate, epidemic, meteor
-  strike, embezzlement. Rivals get them too. Bad ones show as warnings in the event log. A
+  strike, embezzlement (*since then:* more events, merchants, pirates and unrest: see EVENTS.md;
+  the derelict is the best warship the empire can build). Rivals get them too. Bad ones show as warnings in the event log. A
   toggle on the start screen switches them off for a new game.
 
 ## Other

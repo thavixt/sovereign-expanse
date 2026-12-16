@@ -121,4 +121,5 @@ peace, 2D battles waiting, saves.
 - **Numbered groups:** keeping a group under a key, as in real-time strategy games.
 - **Defending together:** several defending fleets joining up against an enemy too strong for
   each alone.
-- **Reinforcements:** new ships finding their own way to a defending fleet.
+- **Reinforcements:** new ships finding their own way to a defending fleet. (A step towards it
+  is built: "Rally ships here…" on a colony sends the new ships of several shipyards there.)

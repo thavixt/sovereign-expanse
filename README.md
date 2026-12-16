@@ -21,18 +21,20 @@ The game is playable from start to finish, and still under active development.
 
 - **Real time, at your pace.** Pause whenever you like, give orders, and run time at 1×, 2× or
   4×. Important events pause the game for you; you choose which.
-- **Planets you build by hand.** Each planet is a grid of tiles. Ore makes better mines, some
-  buildings work better side by side, and unhappy colonies can break away and join a rival.
+- **Planets you build tile by tile.** Each planet is a grid of tiles. Ore makes better mines, some
+  buildings work better side by side, and unhappy colonies can break away and join a rival. Place
+  every building yourself, or let a colony build for its economy or its defense on its own.
 - **Battles you can command.** Travel between star systems on *hyperlanes*, then fight your fleet battles and invasions yourself in 2D, or let the game simulate and resolve battles automatically.
 - **Rivals with opinions.** They remember broken treaties and gifts, declare war, sue for peace
-  and grow bolder as they grow rich. They know only what they can see, just like you.
+  and grow bolder as they grow rich, and you're warned when one is considering war. They know
+  only what they can see, just like you.
 - **Spies.** Fund networks to see a rival's finances, colonies and fleets, then steal its
   research, sabotage its worlds or stir up unrest.
-- **Megaprojects.** Five machines no empire can hide: see the whole galaxy, triple your fleets'
+- **Megaprojects.** Five machines no empire can hide: see the whole galaxy, double your fleets'
   speed, stop needing credits. Every empire sees where one is being built, and whoever captures
   the planet takes it.
-- **Fleets that look after themselves.** Order several at once, or tell one to defend an area and
-  win back what you lost there.
+- **Fleets that look after themselves.** Order several at once, tell one to defend an area and
+  win back what you lost there, and send the new ships of all your shipyards to the front at once.
 - **Sound and music made in code.** Every effect and every note is synthesised as you play:
   a calm theme for the galaxy, a tense one for battles.
 - **A different galaxy every time.** 6 to 100 star systems and 1 to 10 rivals, generated from a
@@ -111,3 +113,5 @@ your system may ask for permission.
 | `npm run test` | Run the tests once |
 | `npm run lint` | Lint |
 | `npm run simulate` | Play AI-against-AI games and print balance statistics |
+| `npm run dev:ships` | A live page drawing every ship as 2D battles do |
+| `npm run dev:sounds` | A live page playing every sound and piece of music |

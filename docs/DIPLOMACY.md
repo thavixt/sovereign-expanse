@@ -258,6 +258,14 @@ rarely reach +25. The player can earn one with gifts.
 - the AI's acceptance;
 - gifts raise attitude and fade.
 
+## Changes since
+
+- **Warnings of war:** a rival whose attitude toward the player falls to its war line (the same
+  line it uses to declare war, which rises as it grows rich) is "considering war". The player
+  gets a dialog that pauses the game (an auto-pause option), a line in the event log, and a mark
+  on its card in the Diplomacy panel; another line follows if it steps back. Players found that
+  wars came out of nowhere: the declaration used to be the first sign.
+
 ## Later ideas (not in this plan)
 
 - **Alliances:** shared sight, and allies join each other's defensive wars.
