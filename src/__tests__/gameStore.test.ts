@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { newColonyModes, newRandomEvent, shouldAutoPause, useGameStore } from '../store/gameStore'
+import { newColonyModes, newPlayerEntry, newRandomEvent, shouldAutoPause, useGameStore } from '../store/gameStore'
 import { logEvent } from '../game/state'
 import type { EmpireId, GameState, PlanetId } from '../game/types'
 import { DEFAULT_SETTINGS } from '../settings'
@@ -197,5 +197,20 @@ describe('build modes of new colonies', () => {
     expect(s.game!.planets[planetId].colony!.buildMode).toBe('economy')
     expect(s.settings.newColonyBuildMode).toBe('economy')
     expect(s).toMatchObject({ buildModeQueue: [], speed: 2 })
+  })
+})
+
+describe('war warnings', () => {
+  it('pause the game and are shown, if the option is on', () => {
+    useGameStore.getState().newGame(options)
+    const before = useGameStore.getState().game!
+    const rival = before.empireOrder.find((id) => id !== before.playerId)!
+    const after = logEvent(before, before.playerId, { key: 'log.consideringWar', params: { empire: rival } })
+    expect(newPlayerEntry(before, after, 'log.consideringWar')).toBe(after.log.at(-1)!.id)
+    expect(shouldAutoPause(before, after, DEFAULT_SETTINGS.autoPause)).toBe(true)
+    expect(shouldAutoPause(before, after, { ...DEFAULT_SETTINGS.autoPause, consideringWar: false })).toBe(false)
+    useGameStore.setState({ game: after, warWarningId: after.log.at(-1)!.id, speed: 0, resumeSpeed: 2 })
+    expect(useGameStore.getState().closeTopPanel()).toBe(true)
+    expect(useGameStore.getState()).toMatchObject({ warWarningId: null, speed: 2 })
   })
 })

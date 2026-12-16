@@ -480,7 +480,10 @@ screen; absent means off, as in older saves and in rule tests, `OPTIONS` in
   `consideringWar`. When one crosses the line the player gets `log.consideringWar` (a warning),
   and `log.warEased` when it steps back while still at peace; `Relation.hostile` (optional, so
   older saves load) remembers who is over it, and the Diplomacy panel marks its card "Considering
-  war". Only rivals toward the player are watched.
+  war". Only rivals toward the player are watched. With the auto-pause option for it on (default),
+  the warning pauses the game and opens `WarWarningDialog` (`warWarningId` in the store): the
+  rival's attitude with its reasons, Open Diplomacy, Continue (or Space, which resumes) and ✕
+  (stays paused).
 - **UI:** the Diplomacy panel (`DiplomacyPanel`, a top-bar button and the T key, since D
   pans the map): each empire met, its status (War / Peace / Truce N days), for how long, its
   colonies known, temperament, its attitude toward the player with the reasons, any offer it
@@ -805,7 +808,8 @@ the defaults. Defaults are the same on every device.
   (`AUTO_PAUSE_OPTIONS`, and the log entries behind each in `AUTO_PAUSE_EVENTS`): an enemy
   fleet reaches a colony (`log.enemyFleetArrived`), a battle starts (`log.battleStarted`,
   `log.laneBattleStarted`), a colony is besieged or bombarded, a colony is lost, research is complete,
-  a rival declares war (`log.warDeclared`), foreign agents strike or are caught (`log.agentsStruck.*`,
+  a rival declares war (`log.warDeclared`), a rival is considering war (`log.consideringWar`, which also
+  opens its dialog), foreign agents strike or are caught (`log.agentsStruck.*`,
   `log.spiesCaught`), a rival offers peace or trade (`log.peaceProposed`,
   `log.tradeProposed`, which also open its dialog), a random event happens (`log.event.*`, which also opens its dialog: see Random events).
   The store's `shouldAutoPause` pauses when the player gets one of them.

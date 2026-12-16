@@ -54,6 +54,8 @@ export interface GameStore extends FleetSelection {
   randomEventId: number | null
   /** A computer rival's offer shown in its dialog (null: none shown). */
   proposalId: number | null
+  /** The log entry of a rival's war warning shown in its dialog (null: none shown). */
+  warWarningId: number | null
   /** The player's new colonies waiting for their build mode to be chosen (in BuildModeDialog), oldest first. */
   buildModeQueue: PlanetId[]
   /** Picking the two systems of a patrol on the map: the fleet, and the first system once picked (null: not picking). */
@@ -109,6 +111,8 @@ export interface GameStore extends FleetSelection {
   setBombTargetingOpen: (open: boolean) => void
   /** Closes the random event dialog; `resume`: and lets time run again at the last speed. */
   closeRandomEvent: (resume: boolean) => void
+  /** Closes the war warning dialog; `resume`: time runs again. */
+  closeWarWarning: (resume: boolean) => void
   /** Closes the offer dialog (the offer stays open in the diplomacy panel); `resume`: time runs again. */
   closeProposal: (resume: boolean) => void
   /** Ends the waiting 2D battle with its result; `withdraw` also sends the player's surviving ships away. */
@@ -199,6 +203,16 @@ function latestPlayerLogId(game: GameState | null): number {
   return -1
 }
 
+/** Id of the player's newest log entry with this key added between `before` and `after` (null if none). */
+export function newPlayerEntry(before: GameState, after: GameState, key: string): number | null {
+  const lastSeen = before.log.at(-1)?.id ?? -1
+  for (let i = after.log.length - 1; i >= 0 && after.log[i].id > lastSeen; i--) {
+    const entry = after.log[i]
+    if (entry.empireId === after.playerId && entry.message.key === key) return entry.id
+  }
+  return null
+}
+
 /** Id of the player's newest random event logged between `before` and `after` (null if none). */
 export function newRandomEvent(before: GameState, after: GameState): number | null {
   const lastSeen = before.log.at(-1)?.id ?? -1
@@ -215,7 +229,7 @@ const gameJustEnded = (before: GameState, after: GameState) => before.outcome ==
 function endGame(game: GameState): Partial<GameStore> {
   gameLog('info', `Game over: ${game.outcome!.result} on tick ${game.outcome!.tick}`)
   saveGame(game, 'game over')
-  return { speed: 0, endScreenOpen: true, selectedPlanetId: null, openReportId: null, researchOpen: false, diplomacyOpen: false, bombTargetingOpen: false, randomEventId: null, proposalId: null }
+  return { speed: 0, endScreenOpen: true, selectedPlanetId: null, openReportId: null, researchOpen: false, diplomacyOpen: false, bombTargetingOpen: false, randomEventId: null, proposalId: null, warWarningId: null }
 }
 
 /** Store state for showing `game` from the start: paused, home system selected and centred. */
@@ -239,6 +253,7 @@ function openGame(game: GameState): Partial<GameStore> {
     bombTargetingOpen: false,
     randomEventId: null,
     proposalId: null,
+    warWarningId: null,
     buildModeQueue: [],
     patrolPick: null,
   }
@@ -267,6 +282,7 @@ export const useGameStore = create<GameStore>()((set, get) => ({
   bombTargetingOpen: false,
   randomEventId: null,
   proposalId: null,
+  warWarningId: null,
   buildModeQueue: [],
   patrolPick: null,
   settings: loadSettings(),
@@ -304,6 +320,7 @@ export const useGameStore = create<GameStore>()((set, get) => ({
       bombTargetingOpen: false,
       randomEventId: null,
       proposalId: null,
+      warWarningId: null,
       buildModeQueue: [],
       patrolPick: null,
     })
@@ -351,6 +368,8 @@ export const useGameStore = create<GameStore>()((set, get) => ({
     const bombsArrived = next.empires[next.playerId].atomicBombs > game.empires[game.playerId].atomicBombs
     // (An option) a random event pauses the game and opens its dialog.
     const randomEvent = settings.autoPause.randomEvent ? newRandomEvent(game, next) : null
+    // (An option) a rival's warning of war pauses the game and opens its dialog.
+    const warWarning = settings.autoPause.consideringWar ? newPlayerEntry(game, next, 'log.consideringWar') : null
     // (An option) a rival's offer pauses the game and opens its dialog.
     const proposal = settings.autoPause.proposal ? next.proposals.find((p) => p.to === next.playerId && !game.proposals.some((q) => q.id === p.id)) : undefined
     // Selected fleets can disappear (colony ship used up, destroyed in battle).
@@ -360,6 +379,7 @@ export const useGameStore = create<GameStore>()((set, get) => ({
       ...(modes.ask.length > 0 ? { buildModeQueue: [...get().buildModeQueue, ...modes.ask] } : {}),
       ...(bombsArrived ? { bombTargetingOpen: true, researchOpen: false } : {}),
       ...(randomEvent !== null ? { randomEventId: randomEvent } : {}),
+      ...(warWarning !== null ? { warWarningId: warWarning } : {}),
       ...(proposal ? { proposalId: proposal.id } : {}),
       ...(gameJustEnded(game, next) ? endGame(next) : {}),
       ...refreshSelection(get(), next, merged),
@@ -484,6 +504,11 @@ export const useGameStore = create<GameStore>()((set, get) => ({
     const canRun = resume && game !== null && !game.outcome && !isWaiting(game)
     set({ proposalId: null, ...(canRun ? { speed: resumeSpeed } : {}) })
   },
+  closeWarWarning: (resume) => {
+    const { game, resumeSpeed } = get()
+    const canRun = resume && game !== null && !game.outcome && !isWaiting(game)
+    set({ warWarningId: null, ...(canRun ? { speed: resumeSpeed } : {}) })
+  },
   closeRandomEvent: (resume) => {
     const { game, resumeSpeed } = get()
     const canRun = resume && game !== null && !game.outcome && !isWaiting(game)
@@ -542,6 +567,7 @@ export const useGameStore = create<GameStore>()((set, get) => ({
     else if (s.buildModeQueue.length > 0) s.chooseBuildMode('manual', false, true)
     else if (s.randomEventId !== null) s.closeRandomEvent(true)
     else if (s.proposalId !== null) s.closeProposal(true)
+    else if (s.warWarningId !== null) s.closeWarWarning(true)
     else if (s.patrolPick) s.cancelPatrolPick()
     else if (s.bombTargetingOpen) s.setBombTargetingOpen(false)
     else if (s.researchOpen) s.setResearchOpen(false)

@@ -10,7 +10,7 @@ export type AutosaveDays = (typeof AUTOSAVE_INTERVALS)[number]
 export const AGENTS_STRUCK = ['stealResearch', 'sabotageBuilding', 'sabotageShip', 'sabotageProject', 'inciteUnrest', 'failed'] as const
 
 /** Events that can pause the game for the player, each with its own option. */
-export const AUTO_PAUSE_OPTIONS = ['enemyFleetArrived', 'battleStarted', 'colonyBesieged', 'colonyLost', 'techResearched', 'randomEvent', 'warDeclared', 'proposal', 'agentsStruck', 'megaproject'] as const
+export const AUTO_PAUSE_OPTIONS = ['enemyFleetArrived', 'battleStarted', 'colonyBesieged', 'colonyLost', 'techResearched', 'randomEvent', 'warDeclared', 'consideringWar', 'proposal', 'agentsStruck', 'megaproject'] as const
 export type AutoPauseOption = (typeof AUTO_PAUSE_OPTIONS)[number]
 
 /** The log entries behind each auto-pause option. */
@@ -22,6 +22,7 @@ export const AUTO_PAUSE_EVENTS: Record<AutoPauseOption, readonly string[]> = {
   techResearched: ['log.techResearched'],
   randomEvent: RANDOM_EVENTS.map((event) => `log.event.${event}`),
   warDeclared: ['log.warDeclared'],
+  consideringWar: ['log.consideringWar'],
   proposal: ['log.peaceProposed', 'log.tradeProposed'],
   agentsStruck: [...AGENTS_STRUCK.map((outcome) => `log.agentsStruck.${outcome}`), 'log.spiesCaught'],
   megaproject: ['log.megaproject.started', 'log.megaproject.nearlyDone', 'log.megaproject.finished'],
@@ -65,7 +66,7 @@ export const DEFAULT_SETTINGS: Settings = {
   autoInvade: false,
   simulatedFleetBattles: false,
   simulatedGroundBattles: false,
-  autoPause: { enemyFleetArrived: true, battleStarted: true, colonyBesieged: true, colonyLost: true, techResearched: true, randomEvent: true, warDeclared: true, proposal: true, agentsStruck: true, megaproject: true },
+  autoPause: { enemyFleetArrived: true, battleStarted: true, colonyBesieged: true, colonyLost: true, techResearched: true, randomEvent: true, warDeclared: true, consideringWar: true, proposal: true, agentsStruck: true, megaproject: true },
   sharpGraphics: true,
   masterVolume: 70,
   musicVolume: 50,

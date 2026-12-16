@@ -21,6 +21,7 @@ import { isWaiting } from '../game/step'
 import AtomicBombDialog from './AtomicBombDialog'
 import RandomEventDialog from './RandomEventDialog'
 import BuildModeDialog from './BuildModeDialog'
+import WarWarningDialog from './WarWarningDialog'
 import ProposalDialog from './ProposalDialog'
 import TacticalBattleView from './battle/TacticalBattleView'
 import PatrolPickBanner from './PatrolPickBanner'
@@ -54,6 +55,7 @@ export default function GameScreen() {
   const randomEventId = useGameStore((s) => s.randomEventId)
   const proposalId = useGameStore((s) => s.proposalId)
   const buildModePlanet = useGameStore((s) => s.buildModeQueue[0] ?? null)
+  const warWarningId = useGameStore((s) => s.warWarningId)
   const patrolPicking = useGameStore((s) => s.patrolPick !== null)
   const fleetListOpen = useGameStore((s) => s.fleetListOpen)
   const pendingBattle = useGameStore((s) => s.game?.pendingBattles[0] ?? null)
@@ -150,7 +152,8 @@ export default function GameScreen() {
       {bombTargetingOpen && <AtomicBombDialog />}
       {randomEventId !== null && <RandomEventDialog key={randomEventId} entryId={randomEventId} />}
       {randomEventId === null && proposalId !== null && <ProposalDialog key={proposalId} proposalId={proposalId} />}
-      {randomEventId === null && proposalId === null && buildModePlanet && <BuildModeDialog key={buildModePlanet} planetId={buildModePlanet} />}
+      {randomEventId === null && proposalId === null && warWarningId !== null && <WarWarningDialog key={warWarningId} entryId={warWarningId} />}
+      {randomEventId === null && proposalId === null && warWarningId === null && buildModePlanet && <BuildModeDialog key={buildModePlanet} planetId={buildModePlanet} />}
       {pendingBattle && <TacticalBattleView key={pendingBattle} systemId={pendingBattle} />}
       {!pendingBattle && pendingInvasion && (
         <GroundBattleView key={`${pendingInvasion.fleetId}-${pendingInvasion.planetId}`} invasion={pendingInvasion} />
