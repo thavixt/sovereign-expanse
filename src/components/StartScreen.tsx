@@ -56,16 +56,19 @@ export default function StartScreen() {
       <StarfieldBackground />
       {/* The blue glow from the top, over the stars. */}
       <div aria-hidden="true" className="pointer-events-none fixed inset-0 bg-[radial-gradient(ellipse_at_top,rgb(12_74_110/0.75)_0%,transparent_60%)]" />
+
       <p
         className="fixed inset-x-0 left-0 top-0 pad-safe-2 text-xs text-slate-500 tabular-nums"
         title={t('start.builtAt', { date: new Date(__BUILD_TIME__).toLocaleString() })}
       >
         {t('start.version', { version: __APP_VERSION__ })}
       </p>
+
       <div className="fixed right-0 top-0 z-10 flex gap-2 pad-safe-2">
         <MuteButton className="rounded-lg border border-slate-600 bg-slate-900/70 p-2 text-slate-300 hover:border-slate-400 hover:text-white" />
         <FullscreenButton />
       </div>
+
       <form onSubmit={start} className="relative w-full max-w-md space-y-5 rounded-2xl md:max-w-4xl md:space-y-4 border border-slate-700/70 bg-slate-900/85 p-7 md:p-5 shadow-2xl">
         {/* Beside each other in the wide layout, to save height. */}
         <header className="text-center md:flex md:items-center md:justify-between md:gap-4 md:text-left">
