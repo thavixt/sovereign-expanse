@@ -65,9 +65,9 @@ function cards(): HTMLElement {
 
 /** Every ship side by side at battlefield scale (zoomed like a typical screen). */
 function lineup(zoom: number): HTMLElement {
-  const gap = 18
+  const gap = 30
   const width = byMass.reduce((w, t) => w + SHIP_SIZE[t] * 2 * zoom + gap, gap)
-  const height = 110
+  const height = 160
   const [el, ctx] = canvas(Math.ceil(width), height)
   clear(ctx, width, height)
   let x = gap
@@ -86,8 +86,8 @@ function lineup(zoom: number): HTMLElement {
 
 /** Two fleets facing each other, as a battle starts. */
 function skirmish(): HTMLElement {
-  const width = 900
-  const height = 380
+  const width = 800
+  const height = 600
   const [el, ctx] = canvas(width, height)
   clear(ctx, width, height)
   const enemy = COLORS.find((c) => c !== color)!
