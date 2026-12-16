@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { TECHS } from '../game/data/techs'
 import { empireReport } from '../game/economy/economy'
@@ -11,6 +11,7 @@ import { useShallow } from 'zustand/react/shallow'
 import { useGameStore } from '../store/gameStore'
 import CreditsBreakdown from './CreditsBreakdown'
 import MuteButton from './MuteButton'
+import RenameEmpireDialog from './RenameEmpireDialog'
 import { ALLOYS_ICON, RESEARCH_ICON, SHIP_ICON } from './icons'
 import Resource from './ui/Resource'
 
@@ -37,6 +38,8 @@ export default function TopBar() {
   // During a 2D battle the panels would open behind it.
   const inBattle = useGameStore((s) => (s.game ? isWaiting(s.game) : false))
   const barRef = useRef<HTMLDivElement>(null)
+  // The rename dialog is open.
+  const [renaming, setRenaming] = useState(false)
   const shown = player !== null
 
   // Panels and dialogs start under the bar (--top-bar-h, see index.css), which stays on top.
@@ -62,15 +65,23 @@ export default function TopBar() {
 
   return (
     <div ref={barRef} className="pointer-events-auto relative z-50 flex flex-wrap items-center gap-x-5 gap-y-2 border-b border-slate-700/70 bg-slate-900/85 px-3 py-2 sm:px-4 text-slate-200">
-      <button
-        type="button"
-        onClick={() => focusSystem(player.homeSystemId)}
-        title={t('topBar.home')}
-        className="flex items-center gap-2 font-semibold hover:text-white"
-      >
-        <span className="size-3 rounded-full" style={{ backgroundColor: cssColor(player.color) }} />
-        {empireName(t, player)}
-      </button>
+      {/* The colour dot centres the map on the homeworld; the name renames the empire. */}
+      <div className="flex items-center gap-2">
+        <button type="button" onClick={() => focusSystem(player.homeSystemId)} title={t('topBar.home')} aria-label={t('topBar.home')} className="-m-1 rounded-full p-1 hover:bg-slate-800">
+          <span className="block size-3 rounded-full" style={{ backgroundColor: cssColor(player.color) }} />
+        </button>
+        <button
+          type="button"
+          onClick={() => setRenaming(true)}
+          disabled={outcome !== null}
+          title={t('rename.open')}
+          aria-haspopup="dialog"
+          className="font-semibold enabled:hover:text-white enabled:hover:underline"
+        >
+          {empireName(t, player)}
+        </button>
+      </div>
+      {renaming && <RenameEmpireDialog onClose={() => setRenaming(false)} />}
 
       <div className="flex gap-5 text-sm tabular-nums">
         <CreditsBreakdown />

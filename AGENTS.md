@@ -100,6 +100,11 @@ what they can spend.
   not besieged, not bankrupt). Nothing to rush with 1 day left (`error.nothingToRush`).
   Cancelling a rushed item refunds its price, not the rush. On touch the button needs two
   taps, like cancelling.
+- **Renaming the empire** (`rename.ts`; `renameEmpire`): a new name (trimmed, 1–`EMPIRE_NAME_MAX`
+  characters, not the current one) costs `RENAME_COST` (5 credits per unit of population in all
+  its colonies, at least 50; `renameCost`, paid through `creditPrice`, so in alloys with
+  Cryptocurrency). The name replaces any generated title (`title: null`), and `log.empireRenamed`
+  records it. The player opens it by clicking their name in the top bar; the AI doesn't rename.
 - **Administration** (`administrationCost`, `ADMINISTRATION` in `data/economy.ts`): every
   colony beyond the first 5 costs credits a day, 0.3 × (colonies − 5)², so big empires pay
   for their size. It is part of `EmpireReport.credits` (`administration`), and the top bar's
@@ -1141,7 +1146,8 @@ inline in logic.
   dashed ring, and lanes into unexplored space are dashed.
 - **Top bar:** always on top: panels, dialogs, 2D battles and the end screen start under it
   (`--top-bar-h`, measured by `TopBar`), so its Menu button works on every screen (its research,
-  fleet and diplomacy buttons are off during a 2D battle). Empire name (centres on the homeworld), the day, credits (tap for where the
+  fleet and diplomacy buttons are off during a 2D battle). The empire's colour dot (centres on the homeworld) and name
+  (renames it: `RenameEmpireDialog`, see Economy and colonies), the day, credits (tap for where the
   day's credits come from and go: `CreditsBreakdown`), alloys, research
   per day and the current project, speed controls (pause, 1×, 2×, 4×), Options, Main menu
   (and Results after the game ends), and a mute button. Keys (in `GameScreen`): Space closes the topmost panel

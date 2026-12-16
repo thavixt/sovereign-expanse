@@ -398,7 +398,8 @@
     "colonySurrendered": "{{planet}} has surrendered to our lances. {{empire}} has lost it.",
     "showOnMap": "Show on the map",
     "openResearch": "Open the research panel",
-    "openDiplomacy": "Open the diplomacy panel"
+    "openDiplomacy": "Open the diplomacy panel",
+    "empireRenamed": "Our empire is now known as {{name}}."
   },
   "error": {
     "notFound": "That no longer exists.",
@@ -483,7 +484,10 @@
     "notBombarding": "That fleet isn’t bombarding anything.",
     "treasuryFrozen": "Our credits are frozen: we have no use for them.",
     "invalidDisband": "Those ships are not in that fleet.",
-    "notDefending": "That fleet isn’t defending an area."
+    "notDefending": "That fleet isn’t defending an area.",
+    "nameEmpty": "The name can’t be empty.",
+    "nameTooLong": "The name can be at most {{count}} characters long.",
+    "nameUnchanged": "That is already our name."
   },
   "fleet": {
     "single": "{{ship}}",
@@ -1125,6 +1129,15 @@
     "set_other": "Send here from {{count}} shipyards",
     "clear": "Keep them home",
     "noShipyards": "None of your other colonies has a Shipyard yet.",
+    "close": "Close"
+  },
+  "rename": {
+    "open": "Rename your empire",
+    "title": "Rename your empire",
+    "name": "Empire name",
+    "cost": "Cost:",
+    "hint": "{{credits}} credits per million people in all your colonies, at least {{min}}.",
+    "confirm": "Rename",
     "close": "Close"
   }
 }

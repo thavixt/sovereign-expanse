@@ -601,6 +601,8 @@ export type Command =
   | { type: 'cancelTrade'; empireId: EmpireId; target: EmpireId }
   /** Gives credits to an empire it has met. */
   | { type: 'giveCredits'; empireId: EmpireId; target: EmpireId; credits: number }
+  /** A new name for the empire, for credits (see rename.ts). */
+  | { type: 'renameEmpire'; empireId: EmpireId; name: string }
   /** Starts a megaproject at one of the empire's colonies. */
   | { type: 'startMegaproject'; empireId: EmpireId; project: MegaprojectId; planetId: PlanetId }
   /** Turns the empire's labs to its megaproject site, or back to its techs. */

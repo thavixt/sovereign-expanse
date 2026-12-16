@@ -4,6 +4,7 @@ import { ALLOYS_ICON, CREDITS_ICON } from '../icons'
 interface Props {
   /** Not shown if 0 (an empire that pays in alloys only). */
   credits: number
+  /** Not shown if 0 when there are credits (a price in credits only). */
   alloys: number
   /** Build time, if it has one. */
   days?: number
@@ -28,12 +29,14 @@ export default function Cost({ credits, alloys, days, have }: Props) {
             {credits}
           </span>
         )}{' '}
-        <span className={have.alloys < alloys ? 'text-red-400' : ''}>
-          <span role="img" aria-label={t('topBar.alloys')}>
-            {ALLOYS_ICON}
-          </span>{' '}
-          {alloys}
-        </span>
+        {(alloys > 0 || credits === 0) && (
+          <span className={have.alloys < alloys ? 'text-red-400' : ''}>
+            <span role="img" aria-label={t('topBar.alloys')}>
+              {ALLOYS_ICON}
+            </span>{' '}
+            {alloys}
+          </span>
+        )}
       </span>
       {days !== undefined && <span className="whitespace-nowrap">· {t('planet.days', { count: days })}</span>}
     </span>
