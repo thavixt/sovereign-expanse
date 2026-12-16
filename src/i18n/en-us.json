@@ -1077,9 +1077,7 @@
     "title": "Megaprojects",
     "hint": "Each is worked on at one planet, seen by every empire. Whoever holds that planet holds the project.",
     "start": "Start…",
-    "choosePlanet": "At which planet? Every empire will see it.",
     "noPlanet": "It needs a colony with a Research Lab that isn’t besieged.",
-    "confirm": "Click again to start",
     "points": "{{points}} research",
     "percent": "{{value}}%",
     "done": "Finished",
@@ -1088,7 +1086,14 @@
     "workedOnBy": "{{empire}}, on {{planet}}",
     "workOnTechs": "Turn labs to technologies",
     "workOnSite": "Turn labs to the megaproject",
-    "techWaits": "after that: {{tech}}"
+    "techWaits": "after that: {{tech}}",
+    "siteTitle": "Where to build {{project}}?",
+    "siteMap": "Known systems, with your colonies that can host it",
+    "siteHint": "Pick one of your colonies with a Research Lab, on the map or in the list. Every empire will see where it is, and whoever captures the planet takes it. The diamonds are megaprojects already under way or finished.",
+    "startOn": "Start on {{planet}}",
+    "pickPlanet": "Pick a planet",
+    "capital": "Capital",
+    "close": "Close"
   },
   "fleetGroup": {
     "title_one": "{{count}} fleet",

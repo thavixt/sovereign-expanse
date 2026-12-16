@@ -1,39 +1,32 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { validateCommand } from '../../game/commands'
 import { MEGAPROJECT_IDS, MEGAPROJECTS, type MegaprojectId } from '../../game/data/megaprojects'
 import { priceFor } from '../../game/economy/money'
 import { projectBlocker } from '../../game/megaprojects/megaprojects'
 import { isPaused, machineOf, siteOwner, siteShare, unfinishedSites } from '../../game/megaprojects/sites'
-import { coloniesOf } from '../../game/state'
-import type { GameState, PlanetId } from '../../game/types'
+import type { GameState } from '../../game/types'
 import { cssColor, empireName, formatMessage, planetName } from '../../i18n/message'
 import { useGameStore } from '../../store/gameStore'
 import { MEGAPROJECT_ICON, RESEARCH_ICON } from '../icons'
 import Cost from '../ui/Cost'
 import { MEGAPROJECT_EFFECT_PARAMS } from './techText'
+import MegaprojectSiteDialog from './MegaprojectSiteDialog'
 
 /**
  * The megaprojects: what each does, who is working on it or holds it, and starting one:
- * pick the project, then the planet, then confirm (everyone will see it).
+ * pick the project, then its planet on a map (everyone will see it).
  */
 export default function MegaprojectSection({ game }: { game: GameState }) {
   const { t } = useTranslation()
   const { issue } = useGameStore.getState()
+  // The project whose site is being chosen (in MegaprojectSiteDialog).
   const [picking, setPicking] = useState<MegaprojectId | null>(null)
-  // The planet clicked once (a second click confirms).
-  const [arming, setArming] = useState<PlanetId | null>(null)
   const me = game.playerId
   const empire = game.empires[me]
   const site = unfinishedSites(game, me)[0]
   const button = 'rounded-lg border px-3 py-1.5 text-xs transition disabled:opacity-45'
   const idle = 'border-amber-600/70 text-amber-200 enabled:hover:border-amber-400'
 
-  const pick = (project: MegaprojectId | null) => {
-    setPicking(project)
-    setArming(null)
-  }
-  const start = (project: MegaprojectId, planetId: PlanetId) => ({ type: 'startMegaproject', empireId: me, project, planetId }) as const
 
   return (
     <section className="border-t border-slate-700/70 pt-4" aria-labelledby="megaprojects-title">
@@ -55,8 +48,6 @@ export default function MegaprojectSection({ game }: { game: GameState }) {
           const lost = game.lostMegaprojects.includes(project)
           const sites = game.megaprojects.filter((m) => m.project === project)
           const blocker = projectBlocker(game, me, project)
-          const open = picking === project && !blocker
-          const planets = open ? coloniesOf(game, me).filter((p) => validateCommand(game, start(project, p.id)) === null) : []
           return (
             <li key={project} className={`rounded-lg border p-3 text-sm ${machine ? 'border-amber-500/60 bg-amber-500/10' : 'border-slate-700 bg-slate-800/40'}`}>
               <p className="font-semibold">{t(`megaproject.${project}`)}</p>
@@ -96,35 +87,11 @@ export default function MegaprojectSection({ game }: { game: GameState }) {
                           {RESEARCH_ICON} {def.cost}
                         </span>{' '}
                       </span>
-                      <button type="button" disabled={blocker !== null} aria-expanded={open} onClick={() => pick(open ? null : project)} className={`${button} ${idle}`}>
+                      <button type="button" disabled={blocker !== null} aria-haspopup="dialog" onClick={() => setPicking(project)} className={`${button} ${idle}`}>
                         {t('megaprojects.start')}
                       </button>
                     </div>
                     {blocker && <p className="mt-1 text-xs text-slate-400">{formatMessage(t, blocker, game)}</p>}
-                    {open && (
-                      <div className="mt-2 text-xs">
-                        <p className="text-amber-200">{t(planets.length > 0 ? 'megaprojects.choosePlanet' : 'megaprojects.noPlanet')}</p>
-                        <div className="mt-1 flex flex-wrap gap-2">
-                          {planets.map((p) => (
-                            <button
-                              key={p.id}
-                              type="button"
-                              onClick={() => {
-                                if (arming !== p.id) {
-                                  setArming(p.id)
-                                  return
-                                }
-                                issue(start(project, p.id))
-                                pick(null)
-                              }}
-                              className={`${button} ${arming === p.id ? 'border-red-400 bg-red-900/60 text-red-100' : idle}`}
-                            >
-                              {arming === p.id ? t('megaprojects.confirm') : planetName(game, p)}
-                            </button>
-                          ))}
-                        </div>
-                      </div>
-                    )}
                   </>
                 )
               )}
@@ -132,6 +99,7 @@ export default function MegaprojectSection({ game }: { game: GameState }) {
           )
         })}
       </ul>
+      {picking && <MegaprojectSiteDialog game={game} project={picking} onClose={() => setPicking(null)} />}
     </section>
   )
 }

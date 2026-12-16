@@ -4,8 +4,7 @@ import type { PlanetId, SystemId } from '../game/types'
 import { cssColor, empireName, planetName } from '../i18n/message'
 import { useGameStore } from '../store/gameStore'
 import { sortByKey } from '../utils'
-
-const PADDING = 40
+import SystemPickMap from './ui/SystemPickMap'
 
 /**
  * Picks a target for an atomic bomb: a small map of the systems the player knows, with the
@@ -22,7 +21,6 @@ export default function AtomicBombDialog() {
   const empire = game.empires[game.playerId]
   const close = () => setBombTargetingOpen(false)
   const known = (id: SystemId) => revealMap || Boolean(empire.knowledge[id])
-  const systems = Object.values(game.systems).filter((s) => known(s.id))
   const enemyColonies = Object.values(game.planets).filter((p) => p.colony && p.colony.owner !== game.playerId && known(p.systemId))
   const targets = sortByKey(
     enemyColonies.map((planet) => ({ planet, name: planetName(game, planet) })),
@@ -30,16 +28,6 @@ export default function AtomicBombDialog() {
   ).map((t) => t.planet)
   const targetSystems = new Set(targets.map((p) => p.systemId))
 
-  const xs = systems.map((s) => s.x)
-  const ys = systems.map((s) => s.y)
-  const minX = Math.min(...xs) - PADDING
-  const minY = Math.min(...ys) - PADDING
-  const width = Math.max(...xs) - minX + PADDING
-  const height = Math.max(...ys) - minY + PADDING
-  const ownerColor = (id: SystemId) => {
-    const colony = game.systems[id].planetIds.map((pid) => game.planets[pid].colony).find((c) => c)
-    return colony ? cssColor(game.empires[colony.owner].color) : '#64748b'
-  }
   const pickSystem = (id: SystemId) => {
     const first = targets.find((p) => p.systemId === id)
     if (first) setTarget(first.id)
@@ -74,39 +62,14 @@ export default function AtomicBombDialog() {
         </header>
 
         <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto p-5 md:flex-row">
-          <svg
-            viewBox={`${minX} ${minY} ${width} ${height}`}
-            className="aspect-square w-full rounded-lg bg-slate-950 md:w-auto md:flex-1"
-            role="img"
-            aria-label={t('bomb.map')}
-          >
-            {game.lanes
-              .filter(([a, b]) => known(a) && known(b))
-              .map(([a, b]) => (
-                <line
-                  key={`${a}|${b}`}
-                  x1={game.systems[a].x}
-                  y1={game.systems[a].y}
-                  x2={game.systems[b].x}
-                  y2={game.systems[b].y}
-                  stroke="#334155"
-                  strokeWidth={3}
-                />
-              ))}
-            {systems.map((s) => {
-              const isTarget = targetSystems.has(s.id)
-              const chosen = selected?.systemId === s.id
-              return (
-                <g key={s.id} onClick={() => pickSystem(s.id)} className={isTarget ? 'cursor-pointer' : ''}>
-                  {chosen && <circle cx={s.x} cy={s.y} r={26} fill="none" stroke="#facc15" strokeWidth={4} />}
-                  <circle cx={s.x} cy={s.y} r={isTarget ? 14 : 8} fill={ownerColor(s.id)} opacity={isTarget ? 1 : 0.6} />
-                  <text x={s.x} y={s.y + 34} textAnchor="middle" fontSize={18} fill={isTarget ? '#e2e8f0' : '#64748b'}>
-                    {s.name}
-                  </text>
-                </g>
-              )
-            })}
-          </svg>
+          <SystemPickMap
+            game={game}
+            known={known}
+            pickable={targetSystems}
+            selected={selected?.systemId ?? null}
+            onPick={pickSystem}
+            label={t('bomb.map')}
+          />
 
           <div className="flex flex-col gap-3 md:w-72">
             {targets.length === 0 ? (

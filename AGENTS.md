@@ -601,7 +601,10 @@ the start screen; absent means off, as in rule tests). Rules in `megaprojects/`,
   (the `megaproject` attitude factor: −20 for a site, up to −40 near the end, −15 per machine),
   count such colonies as half as costly when picking a target (`AI_PRIZE_COST`), and put Defense
   Batteries on their own.
-- **UI:** a section in the research panel (`MegaprojectSection`), a beacon on the map (pulsing while
+- **UI:** a section in the research panel (`MegaprojectSection`; Start opens
+  `MegaprojectSiteDialog`: a small map of the known galaxy, `SystemPickMap`, shared with the atomic
+  bomb dialog, where the colonies that can host it are picked, with the sites already on the map
+  marked), a beacon on the map (pulsing while
   unfinished, its ring filling up), the list under the top bar (`MegaprojectList`), and a line in
   the system panel and planet view. Auto-pause: started, nearly done or finished
   (`megaproject`).
