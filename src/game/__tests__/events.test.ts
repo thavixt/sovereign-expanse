@@ -157,7 +157,7 @@ describe('random events', () => {
     const after = apply(s, 'mutiny')
     expect(after.fleets['away' as FleetId].ships).toHaveLength(1)
     expect(after.empires[s.playerId].shipsLost).toBe(s.empires[s.playerId].shipsLost + 1)
-    expect(after.log.at(-1)!.message).toEqual({ key: 'log.event.mutiny', params: { fleet: 'away', ship: 'frigate' } })
+    expect(after.log.at(-1)).toMatchObject({ message: { key: 'log.event.mutiny', params: { fleet: 'away', ship: 'frigate' } }, systemId: far })
   })
 
   it('uncovers ruins on rough ground: a buildable tile and credits', () => {

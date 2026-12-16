@@ -1,8 +1,10 @@
 import { useTranslation } from 'react-i18next'
 import { BAD_EVENTS } from '../game/data/events'
 import { dayOf } from '../game/step'
-import type { LogEntry } from '../game/types'
+import type { LogEntry, SystemId } from '../game/types'
+import { coloniesOf } from '../game/state'
 import { formatMessage } from '../i18n/message'
+import { logAction, type LogAction } from './logActions'
 import { AGENTS_STRUCK } from '../settings'
 import { useGameStore } from '../store/gameStore'
 
@@ -32,7 +34,8 @@ const WARNING_KEYS = new Set([
 /**
  * The player's latest events. Collapsed, it is a small button with a badge for events not
  * seen yet, so it hardly covers the map on small screens. Clicking an event centres the
- * map on where it happened; battle results open their report.
+ * map on where it happened (battle results also open their report), or opens the panel it
+ * belongs to (see logActions.ts).
  */
 export default function EventLog() {
   const { t } = useTranslation()
@@ -42,9 +45,10 @@ export default function EventLog() {
   const planets = useGameStore((s) => s.game?.planets)
   const systems = useGameStore((s) => s.game?.systems)
   const empires = useGameStore((s) => s.game?.empires)
+  const diplomacy = useGameStore((s) => s.game?.options.diplomacy ?? false)
   const open = useGameStore((s) => s.eventLogOpen)
   const seenId = useGameStore((s) => s.logSeenId)
-  const { focusSystem, selectSystem, openReport, toggleEventLog } = useGameStore.getState()
+  const { focusSystem, selectSystem, openReport, toggleEventLog, setResearchOpen, setDiplomacyOpen } = useGameStore.getState()
   if (!log || !planets || !systems || !empires) return null
   const names = { planets, systems, empires }
   const all = log.filter((e) => e.empireId === playerId)
@@ -75,13 +79,30 @@ export default function EventLog() {
   }
 
   const entries = all.slice(-SHOWN)
-  const onEntry = (entry: LogEntry) => {
-    if (entry.systemId) {
-      focusSystem(entry.systemId)
-      selectSystem(entry.systemId)
+  const show = (systemId: SystemId) => {
+    focusSystem(systemId)
+    selectSystem(systemId)
+  }
+  const onEntry = (entry: LogEntry, action: LogAction) => {
+    if (action === 'map') show(entry.systemId!)
+    else if (action === 'research') setResearchOpen(true)
+    else if (action === 'diplomacy') setDiplomacyOpen(true)
+    else {
+      // The capital: the homeworld while it is still ours, else any colony.
+      const game = useGameStore.getState().game!
+      const home = game.empires[game.playerId].homeSystemId
+      const colonies = coloniesOf(game, game.playerId)
+      const at = colonies.some((p) => p.systemId === home) ? home : colonies[0]?.systemId
+      if (at) show(at)
     }
     const report = entry.message.params?.report
     if (typeof report === 'number') openReport(report)
+  }
+  const hints: Record<LogAction, string> = {
+    map: t('log.showOnMap'),
+    capital: t('log.showOnMap'),
+    research: t('log.openResearch'),
+    diplomacy: t('log.openDiplomacy'),
   }
 
   return (
@@ -105,20 +126,23 @@ export default function EventLog() {
         <p className="px-3 py-2 text-xs text-slate-500">{t('log.empty')}</p>
       ) : (
         <ol className="max-h-[40dvh] space-y-0.5 overflow-y-auto p-1.5">
-          {entries.map((entry) => (
-            <li key={entry.id}>
-              <button
-                type="button"
-                disabled={!entry.systemId}
-                onClick={() => onEntry(entry)}
-                title={typeof entry.message.params?.report === 'number' ? t('log.viewReport') : undefined}
-                className="flex w-full gap-2 rounded-md px-2 py-1 text-left text-slate-300 enabled:hover:bg-slate-800 enabled:hover:text-white"
-              >
-                <span className="shrink-0 text-xs leading-5 text-slate-500 tabular-nums">{t('log.day', { day: dayOf(entry.tick) })}</span>
-                <span className={WARNING_KEYS.has(entry.message.key) ? 'text-red-300' : ''}>{formatMessage(t, entry.message, names)}</span>
-              </button>
-            </li>
-          ))}
+          {entries.map((entry) => {
+            const action = logAction(entry, diplomacy)
+            return (
+              <li key={entry.id}>
+                <button
+                  type="button"
+                  disabled={!action}
+                  onClick={() => onEntry(entry, action!)}
+                  title={typeof entry.message.params?.report === 'number' ? t('log.viewReport') : action ? hints[action] : undefined}
+                  className="flex w-full gap-2 rounded-md px-2 py-1 text-left text-slate-300 enabled:hover:bg-slate-800 enabled:hover:text-white"
+                >
+                  <span className="shrink-0 text-xs leading-5 text-slate-500 tabular-nums">{t('log.day', { day: dayOf(entry.tick) })}</span>
+                  <span className={WARNING_KEYS.has(entry.message.key) ? 'text-red-300' : ''}>{formatMessage(t, entry.message, names)}</span>
+                </button>
+              </li>
+            )
+          })}
         </ol>
       )}
     </section>

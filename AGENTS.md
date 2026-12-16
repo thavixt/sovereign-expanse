@@ -792,7 +792,7 @@ audio files). Code in `src/audio/`; `src/game/` knows nothing of it.
     a sound (`soundJustPlayed`).
   - Panels opening and closing (`open` / `close`), a refused order (`refused`, with its notice).
   - The player's new log entries (`eventSounds` in `gameSounds.ts`, `EVENT_SOUNDS`: at most two
-    kinds per update, the most important first; frequent ones such as ships built are silent),
+    kinds per update, the most important first; some, such as gifts sent, are silent),
     and their fleets reaching the end of a route (`fleetArrived`; patrolling and defending
     fleets don't count).
   - Orders (`commandSound`, played by the store's `issueAll` through `orders.ts`): moving,
@@ -820,7 +820,8 @@ audio files). Code in `src/audio/`; `src/game/` knows nothing of it.
   (`eventLogOpen` in the store). Collapsed, it is a small "Events" button with a badge for
   unread entries (red if one is a warning). Opening or closing the log marks everything as
   seen (`logSeenId`), and a continued game starts with its old entries seen. Open, it shows
-  the last 6 entries under a header with a "Hide" button.
+  the last 6 entries under a header with a "Hide" button. Finished buildings and ships are
+  not logged: they crowded it out.
 - **Screen layout:** the side panels (fleet, system) sit in the top-right corner and the
   event log in the bottom-left, so neither pushes the other aside. On narrow screens the
   panels stop above the collapsed log button, and the top bar wraps onto more rows.
@@ -1163,7 +1164,10 @@ inline in logic.
   then the five branches as columns of tech cards (researched / researching / queued /
   available / locked, with any points already spent). Available and locked cards have a
   Queue button; queued ones show their place and a remove button.
-- **Event log:** timestamped, clickable entries that centre the map on what happened.
+- **Event log:** timestamped, clickable entries (`logAction` in `logActions.ts`): one with a place
+  centres the map on it (a battle result also opens its report); without one, research entries
+  open the research panel, entries about other empires (war, offers, spies) the diplomacy panel,
+  and treasury entries (windfalls, embezzlement, bankruptcy) centre the map on the capital.
 - **2D battles:** full-screen views for ship battles and ground battles (see 2D battles).
 
 Desktop (mouse and keyboard) and tablets (touch) are both supported; the layout must work

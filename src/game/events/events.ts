@@ -174,7 +174,8 @@ const RULES: Record<RandomEvent, EventRule> = {
       const ship = rng.pick(fleet.ships)
       const out = withFleet(s, { ...fleet, ships: fleet.ships.filter((sh) => sh.id !== ship.id) })
       const empire = out.empires[e]
-      return log(withEmpire(out, e, { shipsLost: empire.shipsLost + 1 }), e, 'mutiny', { fleet: fleet.id, ship: ship.type }, null)
+      // Where the fleet is (or the system it left).
+      return logEvent(withEmpire(out, e, { shipsLost: empire.shipsLost + 1 }), e, { key: 'log.event.mutiny', params: { fleet: fleet.id, ship: ship.type } }, fleet.systemId)
     },
   },
   embezzlement: {

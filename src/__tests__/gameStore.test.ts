@@ -1,6 +1,4 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { TICKS_PER_DAY } from '../game/data/time'
-import { SHIPS } from '../game/data/ships'
 import { newRandomEvent, shouldAutoPause, useGameStore } from '../store/gameStore'
 import { logEvent } from '../game/state'
 import type { EmpireId } from '../game/types'
@@ -18,6 +16,11 @@ const playerEntries = () => {
   const game = useGameStore.getState().game!
   return game.log.filter((e) => e.empireId === game.playerId)
 }
+/** Something happens to the player: one more entry in their log. */
+const newEntry = () => {
+  const game = useGameStore.getState().game!
+  useGameStore.setState({ game: logEvent(game, game.playerId, { key: 'log.techResearched', params: { tech: 'efficientMining' } }) })
+}
 const unread = () => playerEntries().filter((e) => e.id > useGameStore.getState().logSeenId).length
 
 describe('event log state', () => {
@@ -26,18 +29,14 @@ describe('event log state', () => {
     useGameStore.setState({ eventLogOpen: false })
     expect(unread()).toBe(0)
 
-    const game = useGameStore.getState().game!
-    const home = Object.values(game.planets).find((p) => p.colony?.owner === game.playerId)!
-    useGameStore.getState().issue({ type: 'buildShip', empireId: game.playerId, planetId: home.id, ship: 'scout' })
-    useGameStore.getState().advance(SHIPS.scout.days * TICKS_PER_DAY)
+    newEntry()
     expect(unread()).toBe(1)
 
     useGameStore.getState().toggleEventLog() // open: everything seen
     expect(useGameStore.getState().eventLogOpen).toBe(true)
     expect(unread()).toBe(0)
 
-    useGameStore.getState().issue({ type: 'buildShip', empireId: game.playerId, planetId: home.id, ship: 'scout' })
-    useGameStore.getState().advance(SHIPS.scout.days * TICKS_PER_DAY)
+    newEntry()
     useGameStore.getState().toggleEventLog() // close: what arrived while open is seen too
     expect(useGameStore.getState().eventLogOpen).toBe(false)
     expect(unread()).toBe(0)
@@ -45,10 +44,7 @@ describe('event log state', () => {
 
   it('treats a continued game’s old events as seen', () => {
     useGameStore.getState().newGame(options)
-    const game = useGameStore.getState().game!
-    const home = Object.values(game.planets).find((p) => p.colony?.owner === game.playerId)!
-    useGameStore.getState().issue({ type: 'buildShip', empireId: game.playerId, planetId: home.id, ship: 'scout' })
-    useGameStore.getState().advance(SHIPS.scout.days * TICKS_PER_DAY)
+    newEntry()
     const saved = useGameStore.getState().game!
     useGameStore.getState().quitToMenu()
     useGameStore.getState().continueGame(saved)

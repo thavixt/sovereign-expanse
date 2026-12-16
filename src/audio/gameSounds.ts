@@ -6,8 +6,7 @@ import type { SoundId } from './sounds'
 
 /**
  * The player's log entries behind each sound. A key ending in "." stands for all keys that
- * start with it. Entries in no list (buildings finished, ships built…) are silent: they are
- * too frequent. Earlier sounds win when one update brings several.
+ * start with it. Entries in no list (gifts sent, retreats…) are silent. Earlier sounds win when one update brings several.
  */
 export const EVENT_SOUNDS: [SoundId, readonly string[]][] = [
   ['superweapon', ['log.planetShattered', 'log.colonyShattered', 'log.atomicBombDropped', 'log.colonyBombed', 'log.bomberDetonated']],

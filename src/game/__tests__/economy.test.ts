@@ -106,7 +106,7 @@ describe('daily economy', () => {
 })
 
 describe('construction', () => {
-  it('charges when queued, builds one at a time, and logs completion', () => {
+  it('charges when queued, builds one at a time, and doesn’t log completion', () => {
     let s = newGame()
     const planetId = homeworld(s).id
     const [a, b] = homeworld(s).surface.flatMap((t, i) => (t.terrain === 'plain' && !t.building ? [i] : [])).slice(0, 2)
@@ -117,7 +117,7 @@ describe('construction', () => {
     s = stepMany(s, DAY * BUILDINGS.tradeHub.days)
     expect(homeworld(s).surface[a]).toMatchObject({ building: 'tradeHub', builtAt: s.tick })
     expect(homeworld(s).surface[b].building).toBeNull()
-    expect(s.log.at(-1)!.message).toEqual({ key: 'log.buildingComplete', params: { building: 'tradeHub', planet: planetId } })
+    expect(s.log.some((e) => e.message.params?.planet === planetId)).toBe(false)
     s = stepMany(s, DAY * BUILDINGS.researchLab.days)
     expect(homeworld(s).surface[b].building).toBe('researchLab')
     expect(homeworld(s).colony!.construction).toEqual([])
@@ -172,7 +172,7 @@ describe('shipbuilding', () => {
     s = stepMany(s, DAY * SHIPS.scout.days)
     expect(playerFleets(s)).toHaveLength(2)
     expect(s.empires[s.playerId].shipsBuilt).toBe(1)
-    expect(s.log.at(-1)!.message.key).toBe('log.shipBuilt')
+    expect(s.log.some((e) => e.message.params?.planet === planetId)).toBe(false)
     s = stepMany(s, DAY * SHIPS.frigate.days)
     expect(playerFleets(s)).toHaveLength(3)
     const frigate = playerFleets(s).find((f) => f.ships[0].type === 'frigate')!

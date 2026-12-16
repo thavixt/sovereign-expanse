@@ -34,7 +34,7 @@ describe('event sounds', () => {
     expect(soundOfEntry('log.event.epidemic')).toBe('danger')
     expect(soundOfEntry('log.event.alloyCache')).toBe('news')
     expect(soundOfEntry('log.mission.failed')).toBe('spy')
-    expect(soundOfEntry('log.shipBuilt')).toBeNull()
+    expect(soundOfEntry('log.giftSent')).toBeNull()
   })
 
   it('play only the player’s entries, one per kind, the most important first, two at most', () => {

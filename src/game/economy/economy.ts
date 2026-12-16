@@ -293,8 +293,8 @@ function advanceQueues(state: GameState, planet: Planet, report: ColonyReport): 
       colony = { ...colony, construction: [{ ...head, daysLeft: head.daysLeft - 1 }, ...colony.construction.slice(1)] }
     } else {
       surface = surface.map((t, i) => (i === head.tile ? { ...t, building: head.building, builtAt: s.tick } : t))
+      // Not logged: finished buildings and ships would crowd the event log.
       colony = { ...colony, construction: colony.construction.slice(1) }
-      s = logEvent(s, owner, { key: 'log.buildingComplete', params: { building: head.building, planet: planet.id } }, planet.systemId)
     }
   }
 
@@ -314,7 +314,6 @@ function advanceQueues(state: GameState, planet: Planet, report: ColonyReport): 
       if (route) s = withFleet(s, { ...s.fleets[fleetId], ...route })
       const empire = s.empires[owner]
       s = { ...s, empires: { ...s.empires, [owner]: { ...empire, shipsBuilt: empire.shipsBuilt + 1 } } }
-      s = logEvent(s, owner, { key: 'log.shipBuilt', params: { ship: order.ship, planet: planet.id } }, planet.systemId)
     }
   }
 

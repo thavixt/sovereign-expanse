@@ -323,8 +323,6 @@
     "piratesLeft": "The pirates at {{system}} have slipped away.",
     "piratesPlunder": "Pirates are plundering {{planet}}! Every day of the siege costs us credits.",
     "pirateBounty": "A bounty of {{amount}} credits was paid for the pirates destroyed at {{system}}.",
-    "buildingComplete": "{{building}} completed on {{planet}}.",
-    "shipBuilt": "{{ship}} launched at {{planet}}.",
     "colonyFounded": "New colony founded on {{planet}}.",
     "bankrupt": "The treasury is empty! Buildings are shutting down and construction has stopped.",
     "solvent": "The treasury is back in the black. Production resumes.",
@@ -397,7 +395,10 @@
       "abandoned": "Someone else finished {{project}} first. We abandon it on {{planet}} and get back {{credits}} credits and {{alloys}} alloys."
     },
     "colonyBombarded": "{{empire}} is bombarding {{planet}} from orbit! If no help comes, it will surrender.",
-    "colonySurrendered": "{{planet}} has surrendered to our lances. {{empire}} has lost it."
+    "colonySurrendered": "{{planet}} has surrendered to our lances. {{empire}} has lost it.",
+    "showOnMap": "Show on the map",
+    "openResearch": "Open the research panel",
+    "openDiplomacy": "Open the diplomacy panel"
   },
   "error": {
     "notFound": "That no longer exists.",
