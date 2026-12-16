@@ -4,7 +4,7 @@
 import { TROOPS_PER_TRANSPORT } from '../../src/game/data/combat'
 import { GROWTH_RATE, MIN_GROWTH } from '../../src/game/data/economy'
 import { SHIPS } from '../../src/game/data/ships'
-import { SPECIES, SPECIES_IDS, type SpeciesId, type Trait } from '../../src/game/data/species'
+import { SPECIES, SPECIES_IDS, type SpeciesId } from '../../src/game/data/species'
 import { SPECIES_TECHS, TECHS } from '../../src/game/data/techs'
 import { generateName } from '../../src/game/galaxy/names'
 import { Rng, seedFromString } from '../../src/game/rng'
@@ -28,9 +28,11 @@ const times = (x: number | undefined) => (x === undefined || x === 1 ? '–' : `
 const plus = (x: number | undefined) => (!x ? '–' : x > 0 ? `+${x}` : String(x))
 
 /** The same numbers as the start screen's card uses. */
-function traitParams(trait: Trait): Record<string, number> {
+function traitParams(id: SpeciesId): Record<string, number> {
+  const { trait, habitability } = SPECIES[id]
   const percent = (m: number | undefined) => Math.round(Math.abs((m ?? 1) - 1) * 100)
   return {
+    habitability: Math.round(Math.max(...PLANET_TYPES.map((type) => habitability[type])) * 100),
     hub: trait.tradeHubBonus ?? 0,
     trade: percent(trait.tradeIncome),
     attitude: trait.attitude ?? 0,
@@ -123,7 +125,7 @@ function lineup(id: SpeciesId): HTMLCanvasElement {
 /** Everything about one species. */
 function card(id: SpeciesId): HTMLElement {
   const { trait, habitability, homeworld, temperaments } = SPECIES[id]
-  const params = traitParams(trait)
+  const params = traitParams(id)
   const rng = new Rng(seedFromString(`names:${id}`))
   const names = Array.from({ length: 8 }, () => generateName(rng, id))
   const bars = LIVABLE.map((type) => {

@@ -178,7 +178,7 @@
       "brood": "Population grows {{growth}}% faster, crowded colonies stay content, and each Troop Transport lands {{troops}} troops",
       "lithari": "Mines +{{mines}}%, ship hull +{{hull}}%, planetary defense +{{defense}}%",
       "tidebound": "Research +{{research}}%, and +{{sensors}} lane of sensor range",
-      "choir": "At home on every world, morale never below {{floor}}, and no epidemics"
+      "choir": "At home on every world ({{habitability}}% habitability everywhere), morale never below {{floor}}, and no epidemics"
     },
     "drawback": {
       "concord": "Its people hate war: every colony loses {{warMorale}} morale while at war",
@@ -188,7 +188,7 @@
       "choir": "No natural growth: {{minGrowth}} people a day, plus {{dome}} per Habitat Dome built"
     },
     "thrives": "Thrives on {{types}}",
-    "everywhere": "Lives anywhere ({{value}}% everywhere)",
+    "everywhere": "Can thrive on any planet",
     "label": "Species",
     "habitability": "Habitability",
     "preview": "Warships of the {{species}}"

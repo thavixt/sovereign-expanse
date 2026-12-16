@@ -2,7 +2,7 @@
 import { useTranslation } from 'react-i18next'
 import { MIN_GROWTH } from '../game/data/economy'
 import { TROOPS_PER_TRANSPORT } from '../game/data/combat'
-import { SPECIES, type SpeciesId, type Trait } from '../game/data/species'
+import { SPECIES, type SpeciesId } from '../game/data/species'
 import { PLANET_TYPES } from '../game/types'
 import type { TFunction } from 'i18next'
 import { SPECIES_ICON } from './icons'
@@ -13,9 +13,12 @@ export const speciesLabel = (t: TFunction, species: SpeciesId): string => `${SPE
 /** A multiplier as the percentage it adds or takes away (1.25 → 25). */
 const percent = (multiplier: number | undefined) => Math.round(Math.abs((multiplier ?? 1) - 1) * 100)
 
-/** Every number a trait's texts may use, from the data. */
-export function traitParams(trait: Trait) {
+/** Every number a species' trait texts may use, from the data. */
+export function traitParams(species: SpeciesId) {
+  const { trait, habitability } = SPECIES[species]
   return {
+    // Its best habitability (the same everywhere for the Ashen Choir).
+    habitability: Math.round(Math.max(...PLANET_TYPES.map((type) => habitability[type])) * 100),
     hub: trait.tradeHubBonus ?? 0,
     trade: percent(trait.tradeIncome),
     attitude: trait.attitude ?? 0,
