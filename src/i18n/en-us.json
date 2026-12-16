@@ -978,10 +978,10 @@
     "resume": "Resume (Space)",
     "speed": "Speed {{speed}}×",
     "selectAll": "Select all",
-    "withdraw": "Withdraw",
     "hint": "Click or drag to select your ships (Shift adds). Right-click to move them, right-click an enemy ship to attack it. On a touch screen, drag to select or tap your ships to add or remove them, then tap where to go or an enemy to attack. Ships without orders engage the nearest enemy. Withdraw ends the battle and sends your ships to your nearest colony.",
     "continue": "Continue",
-    "autoResolveKey": "Auto-resolve (A)"
+    "autoResolveKey": "Auto-resolve (A)",
+    "withdrawKey": "Withdraw (W)"
   },
   "ruin": {
     "irradiated": "Irradiated",
@@ -1008,7 +1008,6 @@
     "militia_other": "{{count}} militia units",
     "troops_one": "{{count}} troop",
     "troops_other": "{{count}} troops",
-    "retreat": "Retreat",
     "hintInvader": "Your tanks have landed. Click or drag to select, right-click to move or attack (on a touch screen, tap your units to add or remove them, then tap where to go or an enemy). Rough ground slows units down. Defenders hold their posts until you come close. Retreat takes the survivors back aboard.",
     "hintDefender": "Enemy tanks have landed. Click or drag to select your militia, right-click to move or attack (on a touch screen, tap your militia to add or remove them, then tap where to go or an enemy). Rough ground slows units down. Hold out: if any defenders remain, the colony stays yours.",
     "outcome": {
@@ -1022,7 +1021,8 @@
         "defeat": "{{planet}} has fallen",
         "draw": "Nobody is left standing"
       }
-    }
+    },
+    "retreatKey": "Retreat (W)"
   },
   "espionage": {
     "title": "Our spies",

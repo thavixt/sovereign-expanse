@@ -172,10 +172,14 @@ export default function GroundBattleView({ invasion }: { invasion: PendingInvasi
         e.preventDefault()
         setPaused((p) => !p)
       }
-      // A: auto-resolve, as the button does (not over the menu, nor with Ctrl and the like).
-      if (e.code === 'KeyA' && !e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey && !battle.ended && !useGameStore.getState().optionsOpen) {
+      // A: auto-resolve, W: retreat (the invader only), as the buttons do (not over the menu, nor with Ctrl and the like).
+      const key = !e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey && !battle.ended && !useGameStore.getState().optionsOpen
+      if (key && e.code === 'KeyA') {
         autoResolveGround(battle)
         setSnapshot(snapshotOf(battle))
+      } else if (key && e.code === 'KeyW' && battle.playerSide === 'invaders') {
+        const { troopsLeft, defendersLeft } = groundResult(battle)
+        useGameStore.getState().resolveInvasion(troopsLeft, defendersLeft)
       }
     }
     canvas.addEventListener('pointerdown', onDown)
@@ -260,8 +264,8 @@ export default function GroundBattleView({ invasion }: { invasion: PendingInvasi
             {t('tactical.autoResolveKey')}
           </button>
           {playerSide === 'invaders' && (
-            <button type="button" className={`${button} border-amber-600/70 text-amber-200`} disabled={!!ended} onClick={finish}>
-              {t('ground.retreat')}
+            <button type="button" className={`${button} border-amber-600/70 text-amber-200`} disabled={!!ended} aria-keyshortcuts="W" onClick={finish}>
+              {t('ground.retreatKey')}
             </button>
           )}
         </div>

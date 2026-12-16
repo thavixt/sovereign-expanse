@@ -4,6 +4,7 @@ import { GalaxyRenderer } from '../render/galaxyRenderer'
 import { attachMapInput } from '../render/input'
 import { renderResolution } from '../render/resolution'
 import { useGameStore } from '../store/gameStore'
+import { isWaiting } from '../game/step'
 
 /**
  * Hosts the Pixi galaxy map. The Application is created once; every frame the renderer
@@ -35,6 +36,11 @@ export default function GalaxyCanvas() {
         // Pixi renders every frame by default; here a frame is rendered only when the map changed.
         app.ticker.remove(app.render, app)
         const detach = attachMapInput(app.canvas, renderer, {
+          // A 2D battle uses W and A itself (withdraw, auto-resolve).
+          canPan: () => {
+            const { game } = useGameStore.getState()
+            return !(game && isWaiting(game))
+          },
           onSelect: (target, touch, add) => {
             const store = useGameStore.getState()
             // Picking a patrol: a click picks the system (or the system of a stopped fleet clicked).

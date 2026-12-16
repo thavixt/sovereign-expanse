@@ -31,6 +31,8 @@ export interface MapInputHandlers {
   onCommand: (systemId: SystemId) => void
   /** The system under a mouse pointer changed (null: none, or the pointer left the map). */
   onHover: (systemId: SystemId | null) => void
+  /** Whether held keys may pan the map now (not while a 2D battle, with its own keys, covers it). */
+  canPan: () => boolean
 }
 
 /** Attaches the listeners; returns a function that removes them. */
@@ -162,7 +164,7 @@ export function attachMapInput(canvas: HTMLCanvasElement, renderer: GalaxyRender
   // Held keys pan the camera every frame (see GalaxyRenderer.panWithKeys).
   const onKeyDown = (e: KeyboardEvent) => {
     const direction = PAN_KEYS[e.code]
-    if (!direction || isTyping(e) || e.ctrlKey || e.metaKey || e.altKey) return
+    if (!direction || isTyping(e) || e.ctrlKey || e.metaKey || e.altKey || !handlers.canPan()) return
     renderer.heldPan.add(direction)
   }
   const onKeyUp = (e: KeyboardEvent) => {

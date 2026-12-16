@@ -177,11 +177,12 @@ export default function TacticalBattleView({ systemId }: { systemId: SystemId })
         e.preventDefault()
         setPaused((p) => !p)
       }
-      // A: auto-resolve, as the button does (not over the menu, nor with Ctrl and the like).
-      if (e.code === 'KeyA' && !e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey && !battle.ended && !useGameStore.getState().optionsOpen) {
+      // A: auto-resolve, W: withdraw, as the buttons do (not over the menu, nor with Ctrl and the like).
+      const key = !e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey && !battle.ended && !useGameStore.getState().optionsOpen
+      if (key && e.code === 'KeyA') {
         autoResolve(battle)
         setSnapshot(snapshotOf(battle, battleOrder(state)))
-      }
+      } else if (key && e.code === 'KeyW') useGameStore.getState().resolveBattle(battleResult(battle), true)
     }
     canvas.addEventListener('pointerdown', onDown)
     canvas.addEventListener('pointermove', onMove)
@@ -259,9 +260,10 @@ export default function TacticalBattleView({ systemId }: { systemId: SystemId })
             type="button"
             className={`${button} border-amber-600/70 text-amber-200`}
             disabled={!!ended}
+            aria-keyshortcuts="W"
             onClick={withBattle((battle) => resolveBattle(battleResult(battle), true))}
           >
-            {t('tactical.withdraw')}
+            {t('tactical.withdrawKey')}
           </button>
         </div>
       </header>
