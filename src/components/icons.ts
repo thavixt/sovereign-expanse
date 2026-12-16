@@ -32,11 +32,11 @@ export const TERRAIN_CLASS: Record<Terrain, string> = {
 
 /** Each species' symbol, shown before its name. */
 export const SPECIES_ICON: Record<SpeciesId, string> = {
-  concord: '🕊️',
+  concord: '⚖️',
   brood: '🪲',
   lithari: '💎',
   tidebound: '🌊',
-  choir: '🤖',
+  choir: '📡',
 }
 
 export const CREDITS_ICON = '🪙'

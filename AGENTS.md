@@ -584,7 +584,7 @@ Stages 1–3 of `docs/SPECIES.md`. Numbers in `data/species.ts` (`SPECIES`).
   screen, remembered with the start options; the species in the Diplomacy panel's cards and on
   the end screen; How to play → Species (`SpeciesRules`: each card and the habitability table).
   Wherever a species' name is shown, its symbol comes first (`SPECIES_ICON` in `icons.ts`, through
-  `speciesLabel` in `speciesText.ts`): 🕊️ 🪲 💎 🌊 🤖. The dev gallery has a Species tab (every
+  `speciesLabel` in `speciesText.ts`): ⚖️ 🪲 💎 🌊 📡. The dev gallery has a Species tab (every
   species' numbers side by side, then its trait, habitability, techs, sample names, ships and
   ground units; `scripts/dev-gallery/species.ts`).
 - **Looks** (stage 2): ship silhouettes per species in `tactical/shapes/` (`drawShip(…, species)`,
