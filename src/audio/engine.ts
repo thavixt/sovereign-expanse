@@ -1,6 +1,7 @@
 // The audio engine: one AudioContext with a music bus and an effects bus, both through a
-// master volume and a gentle compressor. Every sound is made in code (sounds.ts) from fresh
-// oscillator and noise nodes. Without Web Audio (old browsers, tests) every call does nothing.
+// master volume and a gentle compressor; the effects bus has a reverb of its own (the space a
+// shot rings out in). Every sound is made in code (sounds.ts) from fresh oscillator and noise
+// nodes. Without Web Audio (old browsers, tests) every call does nothing.
 // Browsers only let sound start after the player's first click or key press: `unlockAudio`
 // is called then.
 import { SOUNDS, type Sound, type SoundId, type Voice } from './sounds'
@@ -14,7 +15,7 @@ export interface Volumes {
 }
 
 /** At most this many effects play at once; the oldest is cut short for a new one. */
-const MAX_VOICES = 12
+const MAX_VOICES = 16
 /** Volume changes glide over this long (s), so they don't click. */
 const GLIDE = 0.05
 
@@ -24,6 +25,10 @@ interface Engine {
   music: GainNode
   effects: GainNode
   noise: AudioBuffer
+  /** The effects' reverb: sounds with `space` send some of themselves here. */
+  reverb: ConvolverNode
+  /** Saturation curves, by drive. */
+  curves: Map<number, Float32Array<ArrayBuffer>>
   /** Effects playing now, oldest first, with when they end and their id. */
   playing: { id: SoundId; ends: number; stop: () => void }[]
   /** When each sound last started (ctx time). */
@@ -81,7 +86,28 @@ function createEngine(ctx: AudioContext): Engine {
   const noise = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate)
   const data = noise.getChannelData(0)
   for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1
-  const e: Engine = { ctx, master, music, effects, noise, playing: [], lastPlayed: new Map() }
+  // The reverb: 1.8 s of stereo noise fading away, darker as it fades (a smoothed copy mixed
+  // in more and more), after a short gap, so a shot is heard first and its echo after it.
+  const reverb = ctx.createConvolver()
+  const length = Math.floor(ctx.sampleRate * 1.8)
+  const gap = Math.floor(ctx.sampleRate * 0.012)
+  const impulse = ctx.createBuffer(2, length, ctx.sampleRate)
+  for (let channel = 0; channel < 2; channel++) {
+    const tail = impulse.getChannelData(channel)
+    let smooth = 0
+    for (let i = gap; i < length; i++) {
+      const t = (i - gap) / (length - gap)
+      const white = Math.random() * 2 - 1
+      smooth += (white - smooth) * 0.25
+      tail[i] = (white * (1 - t) + smooth * t * 2) * (1 - t) ** 3
+    }
+  }
+  reverb.buffer = impulse
+  const wet = ctx.createGain()
+  wet.gain.value = 0.5
+  reverb.connect(wet)
+  wet.connect(effects)
+  const e: Engine = { ctx, master, music, effects, noise, reverb, curves: new Map(), playing: [], lastPlayed: new Map() }
   applyVolumes(e, true)
   return e
 }
@@ -146,6 +172,13 @@ export function playSound(id: SoundId, options: PlayOptions = {}): boolean {
     tail = panner
   }
   tail.connect(e.effects)
+  let send: GainNode | null = null
+  if (sound.space) {
+    send = e.ctx.createGain()
+    send.gain.value = sound.space
+    tail.connect(send)
+    send.connect(e.reverb)
+  }
   // A little random pitch, so repeated sounds don't sound mechanical.
   const pitch = (options.pitch ?? 1) * (1 + (Math.random() * 2 - 1) * (sound.jitter ?? 0.03))
   const sources: AudioScheduledSourceNode[] = []
@@ -167,6 +200,7 @@ export function playSound(id: SoundId, options: PlayOptions = {}): boolean {
   longest?.addEventListener('ended', () => {
     out.disconnect()
     tail.disconnect()
+    send?.disconnect()
   })
   e.playing.push({ id, ends, stop })
   return true
@@ -194,19 +228,44 @@ function playVoice(e: Engine, voice: Voice, start: number, pitch: number, out: A
   } else {
     const osc = ctx.createOscillator()
     osc.type = voice.wave
-    osc.frequency.setValueAtTime((voice.freq ?? 440) * pitch, start)
-    if (voice.to !== undefined) osc.frequency.exponentialRampToValueAtTime(Math.max(1, voice.to * pitch), start + (voice.sweep ?? attack + decay))
+    const from = (voice.freq ?? 440) * pitch
+    const to = Math.max(1, (voice.to ?? voice.freq ?? 440) * pitch)
+    const sweepEnd = start + (voice.sweep ?? attack + decay)
+    osc.frequency.setValueAtTime(from, start)
+    if (voice.to !== undefined) osc.frequency.exponentialRampToValueAtTime(to, sweepEnd)
     if (voice.detune) osc.detune.value = voice.detune
+    if (voice.fm) {
+      // The modulator follows the voice's sweep, so the timbre stays the same as the pitch falls.
+      const { ratio, depth, to: depthTo = depth } = voice.fm
+      const mod = ctx.createOscillator()
+      mod.frequency.setValueAtTime(from * ratio, start)
+      if (voice.to !== undefined) mod.frequency.exponentialRampToValueAtTime(to * ratio, sweepEnd)
+      const amount = ctx.createGain()
+      amount.gain.setValueAtTime(from * depth, start)
+      amount.gain.linearRampToValueAtTime(to * depthTo, end)
+      mod.connect(amount)
+      amount.connect(osc.frequency)
+      mod.start(start)
+      mod.stop(end + 0.02)
+      sources.push(mod)
+    }
     source = osc
   }
   let head: AudioNode = source
+  if (voice.drive) {
+    const shaper = ctx.createWaveShaper()
+    shaper.curve = curveFor(e, voice.drive)
+    shaper.oversample = '2x'
+    head.connect(shaper)
+    head = shaper
+  }
   if (voice.filter) {
     const filter = ctx.createBiquadFilter()
     filter.type = voice.filter.type
     filter.frequency.setValueAtTime(voice.filter.freq * pitch, start)
     if (voice.filter.to !== undefined) filter.frequency.exponentialRampToValueAtTime(Math.max(1, voice.filter.to * pitch), end)
     filter.Q.value = voice.filter.q ?? 1
-    source.connect(filter)
+    head.connect(filter)
     head = filter
   }
   head.connect(env)
@@ -214,6 +273,17 @@ function playVoice(e: Engine, voice: Voice, start: number, pitch: number, out: A
   source.stop(end + 0.02)
   sources.push(source)
   return end
+}
+
+/** A saturation curve (tanh, scaled so full input stays full), made once per drive. */
+function curveFor(e: Engine, drive: number): Float32Array<ArrayBuffer> {
+  let curve = e.curves.get(drive)
+  if (!curve) {
+    curve = new Float32Array(1024)
+    for (let i = 0; i < curve.length; i++) curve[i] = Math.tanh(drive * ((i / (curve.length - 1)) * 2 - 1)) / Math.tanh(drive)
+    e.curves.set(drive, curve)
+  }
+  return curve
 }
 
 /** True if a sound started in the last few milliseconds (so a button's click can give way to it). */

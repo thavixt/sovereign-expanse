@@ -48,6 +48,7 @@ class FakeContext {
   createStereoPanner = () => new FakeNode()
   createDynamicsCompressor = () => new FakeNode()
   createConvolver = () => new FakeNode()
+  createWaveShaper = () => new FakeNode()
   createBuffer = (_channels: number, length: number) => ({ getChannelData: () => new Float32Array(length) })
   resume = () => Promise.resolve()
   suspend = () => Promise.resolve()
@@ -108,15 +109,17 @@ describe('battle sounds', () => {
     const play = vi.spyOn(engine, 'playSound')
     const { battleSounds } = await import('../battleSounds')
     const sounds = battleSounds()
-    const shot = { x1: 0, size: 12 }
-    const shots = [shot, { x1: 1200, size: 28 }, { x1: 600, kind: 'tank' as const }]
+    const shot = { x1: 0, x2: 900, size: 12 }
+    const shots = [shot, { x1: 1200, x2: 100, size: 28 }, { x1: 600, x2: 700, kind: 'tank' as const }, { x1: 500, x2: 600, kind: 'militia' as const }]
     sounds.update({ shots, destroyed: [], ended: null })
     sounds.update({ shots, destroyed: [{ x: 10, size: 28 }], ended: null })
     sounds.update({ shots: [], destroyed: [{ x: 10, size: 28 }], ended: 'victory' })
     sounds.update({ shots: [], destroyed: [{ x: 10, size: 28 }], ended: 'victory' })
-    expect(play.mock.calls.map(([id]) => id)).toEqual(['laserLight', 'laserHeavy', 'cannon', 'explosionBig', 'victory'])
-    // Panned by where it happened.
+    expect(play.mock.calls.map(([id]) => id)).toEqual(['laserLight', 'hitLight', 'laserHeavy', 'hitHeavy', 'cannon', 'hitLight', 'rifle', 'explosionBig', 'victory'])
+    // Panned by where it happened: shots at the shooter, hits at the target.
     expect(play.mock.calls[0][1]?.pan).toBeLessThan(0)
     expect(play.mock.calls[1][1]?.pan).toBeGreaterThan(0)
+    expect(play.mock.calls[2][1]?.pan).toBeGreaterThan(0)
+    expect(play.mock.calls[3][1]?.pan).toBeLessThan(0)
   })
 })

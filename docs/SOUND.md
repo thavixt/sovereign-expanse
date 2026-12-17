@@ -34,7 +34,7 @@ Each stage is playable on its own.
 ## Stage 1: the engine, the options and interface sounds (built)
 
 Built as planned (all three stages together), with these differences:
-- **Up to 12 effects** at once (`MAX_VOICES`), not 8: battles used them all.
+- **Up to 16 effects** at once (`MAX_VOICES`), not 8: battles used them all, more so with hits.
 - **A click gives way** when the same click already made a sound (an order, a panel opening).
 - **The volume sample** is the `news` chime.
 
@@ -44,8 +44,10 @@ Built as planned (all three stages together), with these differences:
 - Three gain nodes: **master → music** and **master → effects**, plus a gentle compressor on the
   master so stacked sounds don't clip.
 - `playSound(id)`: looks the sound up in `SOUNDS`, skips it while its cooldown runs or too many
-  voices play (`MAX_VOICES`, about 8, the oldest dropped first), and builds it from fresh nodes
+  voices play (`MAX_VOICES`, 16, the oldest dropped first), and builds it from fresh nodes
   that are disconnected when done.
+- A reverb made in code (1.8 s of fading stereo noise) on the effects bus: a sound sends some of
+  itself to it with `space`, so shots and blasts ring out.
 - While the page is hidden the context is suspended, and resumed when it is shown again.
 - No `AudioContext` (old browsers, tests): every call does nothing.
 
@@ -53,7 +55,9 @@ Built as planned (all three stages together), with these differences:
 
 Each sound is a small recipe: one or more voices, each an oscillator (sine, square, sawtooth,
 triangle) or filtered noise, with pitch (and a pitch sweep), an envelope (attack, decay,
-release), a filter, a volume and a cooldown. For example a click is a 2 ms square blip at
+release), a filter, optional frequency modulation (`fm`: a sine bending the pitch, for metallic
+and electric tones) and saturation (`drive`), a volume, a cooldown and a reverb send. For
+example a click is a 2 ms square blip at
 1.8 kHz, and an explosion is low-passed noise falling from 800 Hz to 80 Hz over half a second.
 Small random pitch changes (±3%) stop repeated sounds from sounding mechanical.
 
@@ -129,14 +133,17 @@ with the last frame and play:
 | Sound                         | When                                                 |
 | ----------------------------- | ---------------------------------------------------- |
 | `laserLight` / `laserHeavy`   | A ship fires; pitch and length by ship size          |
+| `hitLight` / `hitHeavy`       | The beam (or a tank shell) strikes, at the target    |
 | `cannon`                      | A tank fires                                         |
 | `rifle`                       | Militia fire                                         |
 | `explosion`                   | A ship or tank is destroyed, bigger for bigger ships |
 | `victory` / `defeat`          | The battle ends                                      |
 
+Beams are FM zaps over a crack of noise, saturated, with a reverb tail; hits are a crunch, a
+thump and a ring of hull metal; explosions add debris crackle (and a reactor whine for big ships).
 Battles fire many shots per second, so each shot sound has a cooldown of about 60 ms and at most
 4 play at once; the rest are skipped. Sounds are panned left or right by where the shooter is
-on the battlefield. Pausing the battle stops new sounds.
+on the battlefield, hits by where the target is. Pausing the battle stops new sounds.
 
 **Simulated battles** make no shot sounds: only `alert` when one starts and the
 `success` / `loss` of the result.

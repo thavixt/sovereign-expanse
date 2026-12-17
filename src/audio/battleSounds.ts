@@ -1,5 +1,5 @@
 // The sounds of a 2D battle: each frame, the views hand over the battle, and what is new since
-// the last frame (shots fired, units destroyed, the end) is played, panned by where it
+// the last frame (shots fired, hits, units destroyed, the end) is played, panned by where it
 // happened. The engine's cooldowns and voice limits keep a big battle from turning into noise.
 import { playSound } from './engine'
 import type { SoundId } from './sounds'
@@ -10,6 +10,8 @@ const HEAVY_SIZE = 16
 
 interface Shooting {
   x1: number
+  /** Where it hits (shots are instant beams). */
+  x2: number
   /** Ship battles: the shooter's size. */
   size?: number
   /** Ground battles: tank or militia. */
@@ -37,6 +39,12 @@ const shotSound = (shot: Shooting): SoundId => {
   return (shot.size ?? 0) >= HEAVY_SIZE ? 'laserHeavy' : 'laserLight'
 }
 
+/** The sound of a shot striking its target: ships' beams and tanks' shells (rifles are too many). */
+const hitSound = (shot: Shooting): SoundId | null => {
+  if (shot.kind) return shot.kind === 'tank' ? 'hitLight' : null
+  return (shot.size ?? 0) >= HEAVY_SIZE ? 'hitHeavy' : 'hitLight'
+}
+
 /** Within each sound, smaller ships sound higher. */
 const shotPitch = (shot: Shooting) =>
   shot.size ? Math.max(0.7, Math.min(1.3, (shot.size >= HEAVY_SIZE ? 20 : 12) / shot.size)) : 1
@@ -52,6 +60,8 @@ export function battleSounds() {
         if (heard.has(shot)) continue
         heard.add(shot)
         playSound(shotSound(shot), { pan: panOf(shot.x1), pitch: shotPitch(shot) })
+        const hit = hitSound(shot)
+        if (hit) playSound(hit, { pan: panOf(shot.x2), pitch: shotPitch(shot) })
       }
       for (const wreck of battle.destroyed.slice(wrecks)) {
         playSound(wreck.size >= HEAVY_SIZE ? 'explosionBig' : 'explosion', { pan: panOf(wreck.x) })

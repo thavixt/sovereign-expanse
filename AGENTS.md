@@ -875,12 +875,14 @@ audio files). Code in `src/audio/`; `src/game/` knows nothing of it.
 - **Engine** (`engine.ts`): one `AudioContext`, created and resumed on the first `pointerdown`
   or `keydown` (`unlockAudio`; browsers allow nothing earlier), suspended while the page is
   hidden. Master → music and effects gains (squared, so sliders feel even), and a compressor.
+  A reverb made in code on the effects bus (`space` in a recipe sends to it).
   `playSound(id, { pan, pitch, volume })` skips a sound within its `cooldown` or past its
-  `maxVoices`, cuts the oldest beyond `MAX_VOICES` (12), and varies the pitch by `jitter`.
+  `maxVoices`, cuts the oldest beyond `MAX_VOICES` (16), and varies the pitch by `jitter`.
   Without Web Audio (tests) every call does nothing. In dev builds `__sound('click')` plays one
   from the console.
 - **Sounds** (`sounds.ts`, `SOUNDS`): recipes of oscillator or noise voices with a pitch
-  sweep, envelope and filter. Tune them there.
+  sweep, envelope and filter, optional FM (`fm`, metallic and electric tones) and saturation
+  (`drive`), and a reverb send (`space`). Tune them there.
 - **What plays** (`useAudio.ts`, used once in `App`):
   - Buttons click (one listener on the document); switches go up or down; `data-sound` on a
     button picks another sound or `none`. The click gives way when the same click already made
@@ -893,7 +895,8 @@ audio files). Code in `src/audio/`; `src/game/` knows nothing of it.
   - Orders (`commandSound`, played by the store's `issueAll` through `orders.ts`): moving,
     building, cancelling, rushing, invading, superweapons.
   - 2D battles (`battleSounds.ts`, fed each frame by the battle views): lasers by ship size
-    (`laserLight`, `laserHeavy` from `SHIP_SIZE` 16), tank cannon, militia rifles, explosions,
+    (`laserLight`, `laserHeavy` from `SHIP_SIZE` 16) and their hits at the target (`hitLight`,
+    `hitHeavy`, also for tank shells), tank cannon, militia rifles, explosions,
     panned by position, then victory or defeat. Simulated battles have only their log sounds.
 - **Music** (`compose.ts` writes the notes, `music.ts` plays them): pieces made of a chord
   progression and melodies picked by a seeded generator, played by instruments made in code
