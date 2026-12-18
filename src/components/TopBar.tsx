@@ -99,6 +99,7 @@ export default function TopBar() {
             disabled={inBattle}
             title={t('research.open')}
             aria-keyshortcuts="R"
+            data-hint="research"
             className="-my-1 flex items-center gap-1.5 rounded-md px-1.5 py-1 enabled:hover:bg-slate-800 disabled:opacity-40"
           >
             <span className="text-violet-300" role="img" aria-label={t('topBar.research')}>

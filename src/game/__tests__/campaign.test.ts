@@ -10,7 +10,7 @@ import { validateCommand } from '../commands'
 import { deserializeGame, serializeGame } from '../save'
 import { coloniesOf, isBesieged } from '../state'
 import { colonyReport } from '../economy/economy'
-import { CAGE_TRANSPORTS } from '../data/campaign'
+import { CAGE_TRANSPORTS, LOW_TIDE } from '../data/campaign'
 import { step as realStep, stepMany as realStepMany } from '../step'
 import type { FleetId, GameState, SystemId } from '../types'
 import { edit, homeworld, playerFleets, run, stepMany } from './helpers'
@@ -54,7 +54,9 @@ describe('Hatching (the tutorial)', () => {
     expect(s.outcome).toBeNull()
     // Later missions start with their briefing.
     expect(createMission('hunger', 'normal', NAMES).campaign!.story).toBe('briefing')
-    expect(Object.values(MISSIONS).filter((m) => opensCampaign(m)).map((m) => m.id)).toEqual(['hatching'])
+    // Each campaign's first mission, and only those.
+    for (const m of Object.values(MISSIONS)) expect(opensCampaign(m)).toBe(CAMPAIGNS[m.campaign].missions[0] === m.id)
+    expect(opensCampaign(MISSIONS.hatching)).toBe(true)
   })
 
   it('waits while a story beat is unread, and locks research', () => {
@@ -325,7 +327,7 @@ describe('Over the Wall', () => {
     expect(s.campaign!.story).toBe('outro')
     expect(s.outcome).toBeNull()
     expect(read(s).outcome?.result).toBe('victory')
-    expect(Object.values(MISSIONS).filter((m) => closesCampaign(m)).map((m) => m.id)).toEqual(['overTheWall'])
+    for (const m of Object.values(MISSIONS)) expect(closesCampaign(m)).toBe(CAMPAIGNS[m.campaign].missions.at(-1) === m.id)
   })
 
   it.each(['normal', 'hard'] as const)('is played from a rally point to the outpost taken (%s)', (difficulty) => {
@@ -370,6 +372,48 @@ describe('Over the Wall', () => {
     for (let day = 0; day < 40 && s.fleets[carriers[0].id]?.systemId !== outpost; day++) s = stepMany(s, TICKS_PER_DAY)
     s = run(s, { type: 'invade', empireId: s.playerId, fleetId: carriers[0].id, planetId: post().id })
     expect(post().colony!.owner).toBe(s.playerId)
+    expect(s.campaign!.story).toBe('debriefing')
+  })
+})
+
+describe('Low Tide', () => {
+  const lowTide = () => read(read(createMission('lowTide', 'normal', { empire: 'The Tidebound', rival: 'The Brood' })))
+  const free = (s: GameState, planetId: string) => s.planets[planetId as keyof typeof s.planets].surface.findIndex((t) => !t.building && t.terrain !== 'rough')
+
+  it('opens the Tidebound campaign with its prologue, on two damaged colonies, research unlocked', () => {
+    const s = createMission('lowTide', 'normal', NAMES)
+    expect(s.campaign).toMatchObject({ story: 'intro', locks: [] })
+    const colonies = coloniesOf(s, s.playerId)
+    expect(colonies).toHaveLength(2)
+    expect(colonies.map((p) => p.colony!.population)).toEqual([LOW_TIDE.population, LOW_TIDE.population])
+    expect(colonies.flatMap((p) => p.surface.filter((t) => t.building === 'mine' || t.building === 'tradeHub'))).toEqual([])
+    expect(s.empires[s.playerId].species).toBe('tidebound')
+    expect(s.empires[s.empireOrder[1]]).toMatchObject({ dormant: true, species: 'brood' })
+    expect(deserializeGame(serializeGame(s))).toEqual(s)
+  })
+
+  it('goes from a Research Lab to a queue to two technologies, with both colonies rebuilt', () => {
+    let s = lowTide()
+    const [home, second] = coloniesOf(s, s.playerId).map((p) => p.id)
+    expect(goalId(s)).toBe('buildLab')
+    s = run(s, { type: 'build', empireId: s.playerId, planetId: home, tile: free(s, home), building: 'researchLab' })
+    expect(goalId(s)).toBe('chooseResearch')
+    s = run(s, { type: 'setResearch', empireId: s.playerId, tech: 'efficientMining' })
+    expect(goalId(s)).toBe('queueResearch')
+    s = run(s, { type: 'queueResearch', empireId: s.playerId, tech: 'improvedDrives' })
+    expect(goalId(s)).toBe('rebuild')
+    // Rebuilt (by hand here), and the people back to staff it all.
+    s = edit(s, (d) => {
+      for (const id of [home, second]) {
+        const planet = d.planets[id]
+        for (let n = planet.surface.filter((t) => t.building).length; n < LOW_TIDE.rebuilt; n++) planet.surface[free(d, id)].building = 'mine'
+        planet.colony!.population = 8
+      }
+    })
+    s = checkCampaign(s)
+    expect(goalId(s)).toBe('twoTechs')
+    for (let day = 0; day < 120 && s.empires[s.playerId].techs.length < 2; day++) s = stepMany(s, TICKS_PER_DAY)
+    expect(s.empires[s.playerId].techs).toEqual(['efficientMining', 'improvedDrives'])
     expect(s.campaign!.story).toBe('debriefing')
   })
 })

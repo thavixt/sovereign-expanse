@@ -30,3 +30,6 @@ export const OVER_THE_WALL_GUARD: Record<Difficulty, { gate: number; outpost: nu
 }
 /** Over the Wall: what the player starts with; the Frigates are split between the homeworld and the forward colony. */
 export const OVER_THE_WALL_START = { credits: 450, alloys: 400, frigatesHome: 3, frigatesForward: 3 } as const
+
+/** Low Tide: what the Tidebound have left after the Brood's raid, and how built up each colony must be again. */
+export const LOW_TIDE = { credits: 250, alloys: 150, population: 2, rebuilt: 4 } as const

@@ -42,7 +42,8 @@ text from any published game.
   and homeworld type, its own ships and ground units, and two techs of its own, chosen on the start
   screen.
 - **Campaign** (`docs/CAMPAIGN.md`, begun): the campaign screen, the engine's first pieces (missions,
-  goals, story beats, hints, locks, the sentinels) and the Thorn Brood's whole campaign (five missions, the tutorial first).
+  goals, story beats, hints, locks, the sentinels) the Thorn Brood's whole campaign (five missions, the tutorial first) and the
+  Tidebound's, under way.
 - **Screens:** start screen (with Continue, Campaign, How to play, version), galaxy map, top bar,
   system panel, fleet panel, fleet list, planet view, research panel, diplomacy panel, event log, battle report, atomic
   bomb targeting, random event dialog, notices for rejected orders, options and the end
@@ -750,8 +751,9 @@ A fifth research branch; rules in `superweapons.ts`, limits in `data/ships.ts`.
 ### Campaign
 
 `docs/CAMPAIGN.md`: one story across the five species, played in order. Built so far: the
-engine's first pieces, the campaign screen, and the Thorn Brood's five missions (Hatching, the
-tutorial, The Hunger, First Blood, The Cage and Over the Wall). Rules in `campaign/`, their numbers in `data/campaign.ts`.
+engine's first pieces, the campaign screen, the Thorn Brood's five missions (Hatching, the
+tutorial, The Hunger, First Blood, The Cage and Over the Wall), and the Tidebound's under way (Low
+Tide). Rules in `campaign/`, their numbers in `data/campaign.ts`.
 
 - **Missions** (`campaign/missions.ts`): `CAMPAIGNS` lists every campaign's missions in playing
   order (`MISSION_ORDER`, 25), built or not; `MISSIONS` holds those built. A `Mission` is a seed and
@@ -790,7 +792,8 @@ tutorial, The Hunger, First Blood, The Cage and Over the Wall). Rules in `campai
   `GoalTracker` (bottom centre: the goal and a hint, which can be hidden) sets `data-hint` on the
   page, and `index.css` rings the element marked with the same `data-hint` (the planet in the system
   panel, the Mine, the Habitat Dome, the speed buttons, the Colony Ship, the Frigate, the Troop Transport,
-  Colonise, Invade, the Fleets button, the rally point, the build mode switch). The end screen becomes Mission
+  Colonise, Invade, the Fleets button, the rally point, the build mode switch, the
+  Research Lab, the research counter, the research panel's Queue buttons). The end screen becomes Mission
   complete / failed, with Try again, Campaign, and after a win Next (the next mission, if built).
 - **Progress** (`loadCampaignProgress`, `markMissionDone` in `persistence.ts`;
   `sovereign-expanse.campaign`): missions won and the difficulty, kept apart from the saved game. A
@@ -826,6 +829,10 @@ tutorial, The Hunger, First Blood, The Cage and Over the Wall). Rules in `campai
   batteries), charted. Colonies are made with `placeColony`. Goals: set a rally point, set a build
   mode (unlocked here; research stays locked), destroy every armed Tidebound ship, take the outpost
   (its ~27 people need 4 transports). Then the debriefing and the Brood's epilogue.
+- **Low Tide** (the Tidebound's first, after their prologue; speaker: Archivist Nauleth): a small
+  galaxy, the Brood dormant; the homeworld lost its Mine and Trade Hub, and a second ocean colony
+  next door is bare, both at 2 people (`LOW_TIDE`); nothing locked. Goals: build a Research Lab,
+  choose a technology, queue another, have two colonies with 4 buildings, research two technologies.
 
 ### Victory and defeat
 
@@ -1565,7 +1572,8 @@ Commented out lines are reserved for later consideration, skip for now.
 
 1. **Species and traits** (`docs/SPECIES.md`): stages 1–3 (species, traits, habitability, looks,
    special research) are built; a balance pass (stage 4) is later. A campaign, one story across
-   all five species (`docs/CAMPAIGN.md`), is begun: the campaign screen and the Thorn Brood's campaign.
+   all five species (`docs/CAMPAIGN.md`), is begun: the campaign screen, the Thorn Brood's campaign and the Tidebound's first
+   mission.
 2. **Diplomacy:** peace, war, trade agreements, alliances with AI empires (in progress:
 `docs/DIPLOMACY.md`; all three stages are built; alliances and more are
 later ideas there). Espionage (`docs/ESPIONAGE.md`) is built.

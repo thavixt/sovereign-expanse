@@ -44,6 +44,9 @@ html[data-hint='fleet-invade'] [data-hint='fleet-invade'],
 html[data-hint='fleet-list'] [data-hint='fleet-list'],
 html[data-hint='rally-point'] [data-hint='rally-point'],
 html[data-hint='build-mode'] [data-hint='build-mode'],
+html[data-hint='build-lab'] [data-hint='build-lab'],
+html[data-hint='research'] [data-hint='research'],
+html[data-hint='tech-queue'] [data-hint='tech-queue'],
 html[data-hint='fleet-colonise'] [data-hint='fleet-colonise'] {
   position: relative;
   z-index: 1;

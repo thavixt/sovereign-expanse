@@ -1360,7 +1360,8 @@
       "quieting": "The Quieting"
     },
     "speaker": {
-      "broodMother": "The Brood-Mother"
+      "broodMother": "The Brood-Mother",
+      "nauleth": "Archivist Nauleth"
     },
     "story": {
       "briefing": "Briefing",
@@ -1487,6 +1488,29 @@
         "buildMode": "Open a colony and switch it to Economy or Defense at the top of its planet view: it then places its own buildings, so you can think about the war.",
         "breakGuard": "One guard fleet blocks the way, another waits at the outpost. Send several fleets at once: Shift-click them on the map or in the Fleets list (L), or Shift-drag a box around them, then right-click where they should go.",
         "takeOutpost": "Wear the outpost’s defense down to 0, then bring Troop Transports: eight Brood to each. Its world is full of people, so check your troops against its defenders on the Invade button, and bring enough."
+      }
+    },
+    "lowTide": {
+      "summary": "After the Brood’s raid: rebuild two damaged colonies, and put the Tidebound’s minds to work.",
+      "empire": "The Tidebound",
+      "rival": "The Thorn Brood",
+      "story": {
+        "briefing": "The raiders are gone. They took what they could eat and left the rest burning, and then, as suddenly as they came, they went on.\n\nWe have two worlds left, and fewer of us on them than I would like. The mines are gone, the markets too. I am an archivist, not a governor, but there is nobody else, so here we are.\n\nWe rebuild. And this time we think while we build. Every Research Lab is a room where someone can work out why that happened, and how to make sure it never happens again.",
+        "debriefing": "The colonies stand again, and the labs hum through the night. Two discoveries already. My colleagues are insufferable about it.\n\nOne more thing, which I report with some reluctance. The divers who rebuilt the deep pumps came back with something they found on the seabed, far below where any of us has ever built.\n\nA tablet. Written in a hand none of us can read. It is very, very old."
+      },
+      "goal": {
+        "buildLab": "Build a Research Lab",
+        "chooseResearch": "Choose a technology to research",
+        "queueResearch": "Queue another technology",
+        "rebuild": "Rebuild both colonies (4 buildings each)",
+        "twoTechs": "Research two technologies"
+      },
+      "hint": {
+        "buildLab": "Open a colony and place a Research Lab: each staffed lab adds research every day, and the Tidebound’s minds make a quarter more of it.",
+        "chooseResearch": "Open research with the research counter in the top bar (or R) and pick a technology: your labs’ daily points go into it.",
+        "queueResearch": "In the research panel, press Queue on another technology: it comes next, so no day of research is lost.",
+        "rebuild": "Place Mines and Trade Hubs again on both worlds. A building works only with someone to staff it, so let your people grow back too.",
+        "twoTechs": "Keep the labs working until two technologies are done. More labs, sooner."
       }
     }
   }

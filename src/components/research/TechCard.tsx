@@ -87,7 +87,7 @@ export default function TechCard({ tech, status, progress, onResearch, onStop, q
         {(status === 'available' || status === 'locked') && (
           <span className="flex items-center gap-1.5">
             {!queued && onQueue && (
-              <button type="button" onClick={onQueue} title={t('research.queueHint')} className={queueButton}>
+              <button type="button" onClick={onQueue} title={t('research.queueHint')} className={queueButton} data-hint="tech-queue">
                 {t('research.queue')}
               </button>
             )}

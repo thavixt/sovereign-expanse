@@ -123,7 +123,8 @@ come later.
 ### 2. Tidebound: The Drowned Archive
 
 1. **Low Tide** (~6 min). After the Brood raid: rebuild two damaged colonies. Introduces Research
-   Labs, choosing a tech and the research queue (the research panel unlocks here).
+   Labs, choosing a tech and the research queue (the research panel unlocks here). (Built: goals
+   build a lab, choose a tech, queue one, rebuild two colonies to 4 buildings, research two techs.)
 2. **Pages in the Deep** (~8 min). The archive is under one of your oceans: research three techs
    before the Brood return. Introduces the species' special research (Tidal Archives) and how the
    trait shapes play (research ×1.25, ocean worlds).
@@ -330,7 +331,7 @@ change them mid-mission ("the rival's patience runs out on day 200").
 > with hints that ring what to use, locks (research, build modes), dormant rivals, the campaign
 > end screen (with Next mission), goal deadlines, the sentinels (holding their post), and missions
 > 1 to 5, the Brood's whole campaign: Hatching (the tutorial), The Hunger, First Blood, The Cage
-> and Over the Wall, with prologues and epilogues. Not yet: triggers beyond goals and
+> and Over the Wall, with prologues and epilogues; then the Tidebound's: Low Tide. Not yet: triggers beyond goals and
 > the two story beats, directives other than dormant, closed systems. See AGENTS.md →
 > Campaign for how it is built.
 

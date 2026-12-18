@@ -6,7 +6,7 @@ import { addFleet, coloniesOf, isBesieged, newShips } from '../state'
 import { maxDefense } from '../combat/combat'
 import { colonyReport, neighbourTiles } from '../economy/economy'
 import { BASE_DEFENSE } from '../data/combat'
-import { CAGE_START, CAGE_TRANSPORTS, CAGE_WARDEN, FIRST_BLOOD_SENTINELS, OVER_THE_WALL_GUARD, OVER_THE_WALL_START } from '../data/campaign'
+import { CAGE_START, CAGE_TRANSPORTS, CAGE_WARDEN, FIRST_BLOOD_SENTINELS, LOW_TIDE, OVER_THE_WALL_GUARD, OVER_THE_WALL_START } from '../data/campaign'
 import { addSentinels, sentinelsLeft } from './sentinels'
 import { hopDistances } from '../galaxy/graph'
 import { knowledgeOf } from '../galaxy/visibility'
@@ -34,7 +34,7 @@ export const MISSION_ORDER: readonly { id: string; campaign: CampaignId }[] = CA
 )
 
 /** Where the interface can ring the thing a goal asks for (see GoalTracker). */
-export type HintTarget = 'system-planet' | 'build-mine' | 'build-dome' | 'speed' | 'shipyard-colony' | 'shipyard-frigate' | 'shipyard-transport' | 'fleet-colonise' | 'fleet-invade' | 'fleet-list' | 'rally-point' | 'build-mode'
+export type HintTarget = 'system-planet' | 'build-mine' | 'build-dome' | 'speed' | 'shipyard-colony' | 'shipyard-frigate' | 'shipyard-transport' | 'fleet-colonise' | 'fleet-invade' | 'fleet-list' | 'rally-point' | 'build-mode' | 'build-lab' | 'research' | 'tech-queue'
 
 export interface Goal {
   id: string
@@ -115,6 +115,9 @@ function placeFleet(state: GameState, owner: EmpireId, systemId: SystemId, type:
   const [ships, s] = newShips(state, Array(count).fill(type), owner)
   return addFleet(s, owner, systemId, ships)[1]
 }
+
+/** The player's buildings (finished) on a planet. */
+const buildingsOn = (s: GameState, planetId: PlanetId) => s.planets[planetId].surface.filter((t) => t.building).length
 
 /** Systems the player has charted (seen at least once). */
 const charted = (s: GameState) => Object.keys(s.systems).filter((id) => knowledgeOf(s.empires[s.playerId], id as keyof typeof s.systems) !== 'unknown').length
@@ -408,6 +411,53 @@ export const MISSIONS: Record<string, Mission> = {
       // The player knows where it is.
       const knowledge = { ...s.empires[s.playerId].knowledge, [outpost]: 'explored' as const }
       return { ...s, empires: { ...s.empires, [s.playerId]: { ...s.empires[s.playerId], knowledge } } }
+    },
+  },
+  // The Tidebound after the Brood's raid: two damaged colonies to rebuild, and research comes in.
+  lowTide: {
+    id: 'lowTide',
+    campaign: 'tidebound',
+    species: 'tidebound',
+    color: 0x2dd4bf,
+    seed: 'campaign-low-tide',
+    galaxySize: 'small',
+    rivals: 1,
+    locks: [],
+    speaker: 'nauleth',
+    goals: [
+      {
+        id: 'buildLab',
+        hint: 'build-lab',
+        done: (s) => coloniesOf(s, s.playerId).some((p) => p.surface.some((t) => t.building === 'researchLab') || p.colony!.construction.some((o) => o.building === 'researchLab')),
+      },
+      { id: 'chooseResearch', hint: 'research', done: (s) => s.empires[s.playerId].researching !== null || s.empires[s.playerId].techs.length > 0 },
+      { id: 'queueResearch', hint: 'tech-queue', done: (s) => s.empires[s.playerId].researchQueue.length > 0 || s.empires[s.playerId].techs.length > 1 },
+      {
+        id: 'rebuild',
+        // Two colonies built up again (a third one settled meanwhile doesn't get in the way).
+        done: (s) => coloniesOf(s, s.playerId).filter((p) => buildingsOn(s, p.id) >= LOW_TIDE.rebuilt).length >= 2,
+      },
+      { id: 'twoTechs', done: (s) => s.empires[s.playerId].techs.length >= 2 },
+    ],
+    setup: (state, names) => {
+      const rival = state.empireOrder[1]
+      const player = state.empires[state.playerId]
+      let s: GameState = {
+        ...state,
+        empires: {
+          ...state.empires,
+          // The Brood raided and moved on: far away, and quiet for now.
+          [rival]: { ...state.empires[rival], name: names.rival, title: null, dormant: true, species: 'brood' },
+          [state.playerId]: { ...player, credits: LOW_TIDE.credits, alloys: LOW_TIDE.alloys },
+        },
+      }
+      // The raid's damage: the homeworld lost its Mine and Trade Hub, and many of its people.
+      const home = coloniesOf(s, s.playerId)[0]
+      const surface = home.surface.map((t) => (t.building === 'mine' || t.building === 'tradeHub' ? { ...t, building: null } : t))
+      s = { ...s, planets: { ...s.planets, [home.id]: { ...home, surface, colony: { ...home.colony!, population: LOW_TIDE.population } } } }
+      // A second colony next door, stripped bare.
+      const next = s.systems[home.systemId].neighbours.find((id) => !s.systems[id].planetIds.some((p) => s.planets[p].colony))!
+      return placeColony(s, next, s.playerId, 'ocean', LOW_TIDE.population, ['habitatDome'])
     },
   },
 }
