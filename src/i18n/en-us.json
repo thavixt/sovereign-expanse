@@ -954,6 +954,9 @@
   "pirates": {
     "name": "Pirates"
   },
+  "sentinels": {
+    "name": "Sentinels"
+  },
   "fleetList": {
     "title": "Fleets",
     "open": "Your fleets (L)",
@@ -1408,6 +1411,25 @@
         "buildDome": "A Habitat Dome makes room for more people, so your world can grow past its limit. Open your homeworld and place one.",
         "secondColony": "Build a Colony Ship and settle a world. Each world shows its habitability: how many people it can hold for you. The Brood love desert and barren worlds, and barely live on ice and ocean ones. Page Up / Page Down step through your colonies.",
         "fourColonies": "Keep building Colony Ships and settle the best worlds you have found, before the day runs out."
+      }
+    },
+    "firstBlood": {
+      "summary": "Sentinels block the way out. Build Frigates, gather them in one fleet and break through.",
+      "empire": "The Thorn Brood",
+      "rival": "The Warden",
+      "story": {
+        "briefing": "The hum has a shape now. Beyond our second world, past the last wall, machines wait in the dark: sentinels, set there long before we hatched. Our little ships went to look, and only two came back.\n\nThey do not hunt. They do not sleep. They guard the way out, and we want out.\n\nSo we will grow teeth. Frigates: many of them, together, all at once.",
+        "debriefing": "The sentinels are scrap, and the way is open.\n\nIn their wreckage we found a mark, the same mark that is on every wall of this place. The sleeping voice wears it too. Whoever built the cage built the guards.\n\nThe cage has a heart: one world where the walls are run from. We will find it."
+      },
+      "goal": {
+        "buildFrigates": "Have five Frigates",
+        "gatherFleet": "Gather five Frigates in one fleet",
+        "destroySentinels": "Destroy the sentinels"
+      },
+      "hint": {
+        "buildFrigates": "Two Frigates wait at your second colony. Open your homeworld and queue three more at its Shipyard. Ctrl-click a ship (or its ×5 button) queues several at once.",
+        "gatherFleet": "Your fleets are in the Fleets list (L). Send the new Frigates to your second colony, or the two Frigates home. Fleets that meet merge on their own (an option), or press Merge in the fleet panel.",
+        "destroySentinels": "Send your fleet to the sentinels’ star, one lane past your second colony. You command the battle: drag to select ships, right-click an enemy to attack it (on a touch screen, tap it), Space pauses, A lets every ship fight on its own. If you lose, build more Frigates and try again."
       }
     }
   }

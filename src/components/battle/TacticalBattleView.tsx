@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { EmpireId, GameState, ShipId, SystemId } from '../../game/types'
 import { cssColor, empireName } from '../../i18n/message'
+import { isOutsider } from '../../game/diplomacy/relations'
 import { useGameStore } from '../../store/gameStore'
 import { renderResolution } from '../../render/resolution'
 import { battleSounds } from '../../audio/battleSounds'
@@ -27,7 +28,7 @@ interface Snapshot {
 
 /** The battle's numbers for the panels: ships alive and lost per empire, and how it ended. */
 /** Empires in turn order, the pirates (not in it) last. */
-const battleOrder = (state: GameState): EmpireId[] => [...state.empireOrder, ...Object.values(state.empires).filter((e) => e.pirate).map((e) => e.id)]
+const battleOrder = (state: GameState): EmpireId[] => [...state.empireOrder, ...Object.values(state.empires).filter((e) => isOutsider(e)).map((e) => e.id)]
 
 function snapshotOf(battle: TacticalBattle, order: readonly EmpireId[]): Snapshot {
   const owners = order

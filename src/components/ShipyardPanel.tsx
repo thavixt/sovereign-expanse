@@ -67,7 +67,7 @@ export default function ShipyardPanel({ planet, empire, working, editable }: Pro
             const locked = def.requires !== null && !empire.techs.includes(def.requires)
             const left = shipsLeft(empire, ship)
             return (
-              <li key={ship} className="flex gap-1" data-hint={ship === 'colonyShip' ? 'shipyard-colony' : undefined}>
+              <li key={ship} className="flex gap-1" data-hint={ship === 'colonyShip' ? 'shipyard-colony' : ship === 'frigate' ? 'shipyard-frigate' : undefined}>
                 <button
                   type="button"
                   disabled={locked || left === 0}

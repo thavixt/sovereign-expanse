@@ -42,7 +42,7 @@ text from any published game.
   and homeworld type, its own ships and ground units, and two techs of its own, chosen on the start
   screen.
 - **Campaign** (`docs/CAMPAIGN.md`, begun): the campaign screen, the engine's first pieces (missions,
-  goals, story beats, hints, locks) and the first mission, the tutorial.
+  goals, story beats, hints, locks, the sentinels) and the first three missions, the tutorial first.
 - **Screens:** start screen (with Continue, Campaign, How to play, version), galaxy map, top bar,
   system panel, fleet panel, fleet list, planet view, research panel, diplomacy panel, event log, battle report, atomic
   bomb targeting, random event dialog, notices for rejected orders, options and the end
@@ -750,8 +750,8 @@ A fifth research branch; rules in `superweapons.ts`, limits in `data/ships.ts`.
 ### Campaign
 
 `docs/CAMPAIGN.md`: one story across the five species, played in order. Built so far: the
-engine's first pieces, the campaign screen, and the first two missions (Hatching, the tutorial, and
-The Hunger). Rules in `campaign/`.
+engine's first pieces, the campaign screen, and the first three missions (Hatching, the tutorial,
+The Hunger and First Blood). Rules in `campaign/`.
 
 - **Missions** (`campaign/missions.ts`): `CAMPAIGNS` lists every campaign's missions in playing
   order (`MISSION_ORDER`, 25), built or not; `MISSIONS` holds those built. A `Mission` is a seed and
@@ -773,12 +773,19 @@ The Hunger). Rules in `campaign/`.
   research commands: `error.locked`) and `buildModes` (the planet view's switch, `setBuildMode`).
   New colonies in a mission start manual, without asking.
 - **Dormant rivals** (`Empire.dormant`, optional): `runAi` skips them.
+- **Sentinels** (`campaign/sentinels.ts`, `data/sentinels.ts`): the Dominion's guard faction, one
+  pseudo-empire (`SENTINEL_ID`, `Empire.sentinel`, optional) like the pirates: in `state.empires`,
+  never in `empireOrder`, always at war, no log, never eliminated, no colonies, drawn with the Ashen
+  Choir's ships. `isOutsider` (in `relations.ts`) is the check for either; bounties are the
+  pirates' only. Unlike the pirates they have no orders: `addSentinels` puts a fleet in a system,
+  and it holds it and fights whoever comes.
 - **Interface** (`components/campaign/`): a Campaign button next to Start new game opens
   `CampaignScreen` (the campaigns in order, each mission done, next, locked or "coming soon", a
   difficulty, Play or Play again); `StoryDialog` (the speaker and their words; Continue or Space);
   `GoalTracker` (bottom centre: the goal and a hint, which can be hidden) sets `data-hint` on the
   page, and `index.css` rings the element marked with the same `data-hint` (the planet in the system
-  panel, the Mine, the speed buttons, the Colony Ship, Colonise). The end screen becomes Mission
+  panel, the Mine, the Habitat Dome, the speed buttons, the Colony Ship, the Frigate, Colonise, the
+  Fleets button). The end screen becomes Mission
   complete / failed, with Try again, Campaign, and after a win Next (the next mission, if built).
 - **Progress** (`loadCampaignProgress`, `markMissionDone` in `persistence.ts`;
   `sovereign-expanse.campaign`): missions won and the difficulty, kept apart from the saved game. A
@@ -793,6 +800,10 @@ The Hunger). Rules in `campaign/`.
 - **The Hunger:** a small galaxy, the Warden dormant; 320 credits and 220 alloys; the worlds next
   door ice and ocean (poor for the Brood), six desert and barren ones two and three lanes out; goals:
   chart 8 systems, build a Habitat Dome, found a second colony, have four colonies by day 150.
+- **First Blood:** a small galaxy, the Warden dormant; 200 credits and 150 alloys; a second colony
+  next door with a Mine and two Frigates, and sentinels one lane past it (`firstBloodSystems`; 2 / 3 / 4
+  Frigates by difficulty, `FIRST_BLOOD_SENTINELS`); goals: have five Frigates (built or queued), gather
+  five in one fleet, destroy the sentinels (in 2D unless Simulated fleet battles is on).
 
 ### Victory and defeat
 
@@ -1475,6 +1486,7 @@ src/
       missions.ts          // spyMission, missionOdds, missionCost, missionBlocker
     campaign/
       missions.ts          // the campaigns in order, and the missions built (setup, goals, locks)
+      sentinels.ts         // the Dominion's sentinels: a guard faction holding its post (addSentinels)
       campaign.ts          // createMission, checkCampaign (goals), campaignSignal, campaignContinue, isLocked
     megaprojects/
       sites.ts             // lookups: siteOwner, siteAt, machineOf, activeSite

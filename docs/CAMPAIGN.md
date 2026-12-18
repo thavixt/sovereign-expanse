@@ -107,7 +107,9 @@ come later.
    Down is in a hint, not a goal: touch screens have no such keys.)
 3. **First Blood** (~5 min). Dominion **sentinels** (a guard faction, like the pirates) block the
    way out. Build Frigates, merge them, and win a 2D battle. Introduces warships, fleets, the fleet
-   list and the 2D battle controls.
+   list and the 2D battle controls. (Built: a second colony next door holds two Frigates, the
+   sentinels sit one lane past it; goals have five Frigates, gather them in one fleet, destroy the
+   sentinels.)
 4. **The Cage** (~7 min). Take the lab's control world: wear down its defense, then land Troop
    Transports (8 troops each: the Brood's trait). Introduces sieges, invasion and ground battles.
 5. **Over the Wall** (~10 min). Out of the lab and into the stars, straight into a Tidebound
@@ -320,9 +322,9 @@ change them mid-mission ("the rival's patience runs out on day 200").
 
 > **Begun:** the campaign screen (with difficulty and progress), the story dialog, the goal tracker
 > with hints that ring what to use, locks (research, build modes), dormant rivals, the campaign
-> end screen (with Next mission), goal deadlines, and missions 1 and 2: Hatching (the tutorial)
-> and The Hunger. Not yet: triggers beyond goals and the two
-> story beats, directives other than dormant, the sentinels, closed systems. See AGENTS.md →
+> end screen (with Next mission), goal deadlines, the sentinels (holding their post), and missions
+> 1 to 3: Hatching (the tutorial), The Hunger and First Blood. Not yet: triggers beyond goals and
+> the two story beats, directives other than dormant, closed systems. See AGENTS.md →
 > Campaign for how it is built.
 
 1. **The engine and the first campaign's first three missions:** scenarios, goals, triggers, locks,

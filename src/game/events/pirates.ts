@@ -24,8 +24,8 @@ import { hopDistances } from '../galaxy/graph'
 import { routeTo } from '../fleets/movement'
 import type { Rng } from '../rng'
 import { earn, funds } from '../economy/money'
-import { addFleet, coloniesOf, isBesieged, isDocked, logEvent, newShips, withFleet, withoutFleet } from '../state'
-import type { Empire, EmpireId, Fleet, FleetId, GameState, PirateOrders, PlanetId, ShipType, SystemId } from '../types'
+import { addFleet, coloniesOf, outsiderEmpire, isBesieged, isDocked, logEvent, newShips, withFleet, withoutFleet } from '../state'
+import type { EmpireId, Fleet, FleetId, GameState, PirateOrders, PlanetId, ShipType, SystemId } from '../types'
 
 const dayOfTick = (tick: number) => Math.floor(tick / TICKS_PER_DAY)
 
@@ -68,34 +68,7 @@ export function raidShips(points: number, day: number, rng: Rng): ShipType[] {
 /** The pirates' pseudo-empire (created the first time). */
 function withPirates(state: GameState, systemId: SystemId): GameState {
   if (state.empires[PIRATE_ID]) return state
-  const pirates: Empire = {
-    id: PIRATE_ID,
-    name: '',
-    title: null,
-    color: PIRATE_COLOR,
-    isPlayer: false,
-    pirate: true,
-    temperament: 'aggressive',
-    homeSystemId: systemId,
-    credits: 0,
-    alloys: 0,
-    techs: [],
-    researching: null,
-    researchProgress: {},
-    researchQueue: [],
-    bankrupt: false,
-    shipsBuilt: 0,
-    shipsLost: 0,
-    superweaponsBuilt: {},
-    atomicBombs: 0,
-    eliminatedAt: null,
-    knowledge: {},
-    networks: {},
-    counterIntel: 'none',
-    alertUntil: null,
-    machines: [],
-    megaprojectFocus: true,
-  }
+  const pirates = outsiderEmpire(PIRATE_ID, PIRATE_COLOR, systemId, 'pirate')
   return { ...state, empires: { ...state.empires, [PIRATE_ID]: pirates } }
 }
 

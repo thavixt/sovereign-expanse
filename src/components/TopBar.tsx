@@ -135,6 +135,7 @@ export default function TopBar() {
           title={t('fleetList.open')}
           aria-keyshortcuts="L"
           aria-pressed={fleetListOpen}
+          data-hint="fleet-list"
           className={`-my-1 flex items-center gap-1.5 rounded-md px-1.5 py-1 enabled:hover:bg-slate-800 disabled:opacity-40 ${fleetListOpen ? 'bg-slate-800' : ''}`}
         >
           <span aria-hidden="true">{SHIP_ICON.frigate}</span>

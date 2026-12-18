@@ -246,6 +246,8 @@ export interface Empire {
   isPlayer: boolean
   /** The pirates' pseudo-empire (see data/pirates.ts): it owns raiders, never colonies, and is not in `empireOrder`. */
   pirate: boolean
+  /** A campaign mission's sentinels (see campaign/sentinels.ts): a guard faction outside `empireOrder` like the pirates; absent: false. */
+  sentinel?: boolean
   /** A computer rival's temperament (diplomacy): it shifts attitudes and readiness for war. */
   temperament: Temperament
   /** A campaign mission's rival that does nothing at all (no AI turns); absent: false. */

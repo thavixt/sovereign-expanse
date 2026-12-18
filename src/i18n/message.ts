@@ -22,9 +22,9 @@ export function formatMessage(t: TFunction, msg: GameMessage, game: NameSource):
   return t(msg.key, params)
 }
 
-/** Display name of an empire: the typed name, or "<name> <title>" (the pirates have one of their own). */
+/** Display name of an empire: the typed name, or "<name> <title>" (the pirates and sentinels have their own). */
 export const empireName = (t: TFunction, empire: Empire): string =>
-  empire.pirate ? t('pirates.name') : empire.title ? t(`empireTitle.${empire.title}`, { name: empire.name }) : empire.name
+  empire.pirate ? t('pirates.name') : empire.sentinel ? t('sentinels.name') : empire.title ? t(`empireTitle.${empire.title}`, { name: empire.name }) : empire.name
 
 /** "Scout" for a single ship, "Frigate ×3" for one ship type, otherwise "Fleet of 5 ships". */
 export function fleetLabel(t: TFunction, fleet: Fleet): string {

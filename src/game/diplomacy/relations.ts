@@ -11,13 +11,16 @@ export const relationOf = (state: Pick<GameState, 'relations'>, a: EmpireId, b: 
 
 export const diplomacyOn = (state: Pick<GameState, 'options'>): boolean => state.options.diplomacy === true
 
+/** A pseudo-empire outside the turn order (the pirates, a mission's sentinels): no economy, AI or sight, always at war. */
+export const isOutsider = (empire: { pirate: boolean; sentinel?: boolean } | undefined): boolean => !!empire && (empire.pirate || empire.sentinel === true)
+
 /**
- * Whether two empires fight: always with diplomacy off or with the pirates; otherwise only
+ * Whether two empires fight: always with diplomacy off or with the pirates (or sentinels); otherwise only
  * while at war (empires that haven't met are at peace).
  */
 export function atWar(state: Pick<GameState, 'options' | 'relations' | 'empires'>, a: EmpireId, b: EmpireId): boolean {
   if (a === b) return false
-  if (!diplomacyOn(state) || state.empires[a]?.pirate || state.empires[b]?.pirate) return true
+  if (!diplomacyOn(state) || isOutsider(state.empires[a]) || isOutsider(state.empires[b])) return true
   return relationOf(state, a, b)?.status === 'war'
 }
 

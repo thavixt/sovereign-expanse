@@ -2,8 +2,8 @@
 import { LOG_LIMIT } from './data/economy'
 import { SHIPS } from './data/ships'
 import { maxHull } from './economy/modifiers'
-import { atWar } from './diplomacy/relations'
-import type { EmpireId, RememberedOrders, Fleet, FleetId, GameMessage, GameState, Planet, Ship, ShipId, ShipType, SystemId } from './types'
+import { atWar, isOutsider } from './diplomacy/relations'
+import type { Empire, EmpireId, RememberedOrders, Fleet, FleetId, GameMessage, GameState, Planet, Ship, ShipId, ShipType, SystemId } from './types'
 
 export const isDocked = (fleet: Fleet): boolean => fleet.path.length === 0
 
@@ -65,14 +65,45 @@ export function withoutFleet(state: GameState, fleetId: FleetId): GameState {
   return { ...state, fleets }
 }
 
-/** Appends a log entry for `empireId`, dropping the oldest beyond LOG_LIMIT (none for the pirates). */
+/** Appends a log entry for `empireId`, dropping the oldest beyond LOG_LIMIT (none for the pirates or sentinels). */
 export function logEvent(state: GameState, empireId: EmpireId, message: GameMessage, systemId?: SystemId): GameState {
-  // Nobody reads the pirates' log: it would only crowd out real entries.
-  if (state.empires[empireId]?.pirate) return state
+  // Nobody reads the pirates' (or sentinels') log: it would only crowd out real entries.
+  if (isOutsider(state.empires[empireId])) return state
   const entry = { id: state.nextId, tick: state.tick, empireId, message, ...(systemId ? { systemId } : {}) }
   const log = [...state.log, entry]
   return { ...state, nextId: state.nextId + 1, log: log.length > LOG_LIMIT ? log.slice(-LOG_LIMIT) : log }
 }
+
+/** A pseudo-empire outside `empireOrder` (the pirates, a mission's sentinels): it owns fleets and nothing else. */
+export const outsiderEmpire = (id: EmpireId, color: number, homeSystemId: SystemId, kind: 'pirate' | 'sentinel'): Empire => ({
+  id,
+  name: '',
+  title: null,
+  color,
+  isPlayer: false,
+  pirate: kind === 'pirate',
+  ...(kind === 'sentinel' ? { sentinel: true } : {}),
+  temperament: 'aggressive',
+  homeSystemId,
+  credits: 0,
+  alloys: 0,
+  techs: [],
+  researching: null,
+  researchProgress: {},
+  researchQueue: [],
+  bankrupt: false,
+  shipsBuilt: 0,
+  shipsLost: 0,
+  superweaponsBuilt: {},
+  atomicBombs: 0,
+  eliminatedAt: null,
+  knowledge: {},
+  networks: {},
+  counterIntel: 'none',
+  alertUntil: null,
+  machines: [],
+  megaprojectFocus: true,
+})
 
 /** New ships for `owner` at full hull (its techs included), with fresh ids. */
 export function newShips(state: GameState, types: readonly ShipType[], owner: EmpireId): [Ship[], GameState] {

@@ -134,6 +134,7 @@ function isGameState(s: unknown): s is GameState {
     typeof e.pirate === 'boolean' &&
     isOneOf(TEMPERAMENTS)(e.temperament) &&
     (e.dormant === undefined || typeof e.dormant === 'boolean') &&
+    (e.sentinel === undefined || e.sentinel === true) &&
     (e.species === undefined || isOneOf(SPECIES_IDS)(e.species)) &&
     isSystemId(e.homeSystemId) &&
     isNumber(e.credits) &&
@@ -242,9 +243,9 @@ function isGameState(s: unknown): s is GameState {
     Object.values(empires).every(validEmpire) &&
     Object.values(fleets).every(validFleet) &&
     isArrayOf(s.empireOrder, isEmpireId) &&
-    // Every empire is in the turn order once, except the pirates (never in it).
+    // Every empire is in the turn order once, except the pirates and sentinels (never in it).
     new Set(s.empireOrder).size === (s.empireOrder as unknown[]).length &&
-    Object.values(empires).every((e) => (s.empireOrder as unknown[]).includes(e.id) !== (e.pirate === true)) &&
+    Object.values(empires).every((e) => (s.empireOrder as unknown[]).includes(e.id) !== (e.pirate === true || e.sentinel === true)) &&
     isEmpireId(s.playerId) &&
     isArrayOf(s.log, validLogEntry) &&
     (s.outcome === null || (isObject(s.outcome) && (s.outcome.result === 'victory' || s.outcome.result === 'defeat') && isCount(s.outcome.tick))) &&

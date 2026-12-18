@@ -6,7 +6,7 @@ import { attitudeOf } from './attitude'
 import { CONTENT_WAR_DAYS, EXHAUSTED_WAR_DAYS, MIN_WAR_DAYS, PEACE_ATTITUDE_MIN, TRADE_ATTITUDE, PEACE_STRENGTH_RATIO, PROPOSAL_DAYS, QUIET_WAR_DAYS, TRUCE_DAYS } from '../data/diplomacy'
 import { charge, earn, paysInAlloys } from '../economy/money'
 import { TICKS_PER_DAY } from '../data/time'
-import { diplomacyOn, pairKey, relationOf } from './relations'
+import { diplomacyOn, isOutsider, pairKey, relationOf } from './relations'
 import { logEvent } from '../state'
 import type { EmpireId, GameMessage, GameState, ProposalKind, Relation } from '../types'
 import { modifiersOf } from '../economy/modifiers'
@@ -45,7 +45,7 @@ export const metEmpires = (state: GameState, empireId: EmpireId): EmpireId[] =>
 export function diplomaticTarget(state: GameState, empireId: EmpireId, target: EmpireId): GameMessage | null {
   if (!diplomacyOn(state)) return err('noDiplomacy')
   const other = state.empires[target]
-  if (!other || target === empireId || other.pirate) return err('notFound')
+  if (!other || target === empireId || isOutsider(other)) return err('notFound')
   if (other.eliminatedAt !== null) return err('eliminated')
   if (!relationOf(state, empireId, target)) return err('notMet')
   return null

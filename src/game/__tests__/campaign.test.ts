@@ -1,15 +1,17 @@
-import { describe, expect, it } from 'vitest'
+﻿import { describe, expect, it } from 'vitest'
 import { SPECIES } from '../data/species'
 import { TICKS_PER_DAY } from '../data/time'
 import { checkCampaign, createMission, isLocked } from '../campaign/campaign'
 import { hopDistances } from '../galaxy/graph'
-import { CAMPAIGNS, MISSION_ORDER, MISSIONS } from '../campaign/missions'
+import { CAMPAIGNS, firstBloodSystems, MISSION_ORDER, MISSIONS } from '../campaign/missions'
+import { SENTINEL_ID } from '../data/sentinels'
+import { atWar } from '../diplomacy/relations'
 import { validateCommand } from '../commands'
 import { deserializeGame, serializeGame } from '../save'
 import { coloniesOf } from '../state'
-import { step as realStep } from '../step'
-import type { FleetId, GameState } from '../types'
-import { edit, homeworld, run, stepMany } from './helpers'
+import { step as realStep, stepMany as realStepMany } from '../step'
+import type { FleetId, GameState, SystemId } from '../types'
+import { edit, homeworld, playerFleets, run, stepMany } from './helpers'
 
 const NAMES = { empire: 'The Brood', rival: 'The Warden' }
 const hatching = () => createMission('hatching', 'normal', NAMES)
@@ -65,15 +67,15 @@ describe('Hatching (the tutorial)', () => {
     expect(goalId(s)).toBe('colonyShip')
     s = run(s, { type: 'buildShip', empireId: s.playerId, planetId: planet.id, ship: 'colonyShip' })
     expect(goalId(s)).toBe('sendShip')
-    // The ship is built…
+    // The ship is builtâ€¦
     s = stepMany(s, 20 * TICKS_PER_DAY)
     const fleet = Object.values(s.fleets).find((f) => f.owner === s.playerId && f.ships.some((ship) => ship.type === 'colonyShip'))!
     const target = s.systems[s.empires[s.playerId].homeSystemId].neighbours[0]
-    // …sent…
+    // â€¦sentâ€¦
     s = run(s, { type: 'moveFleet', empireId: s.playerId, fleetId: fleet.id as FleetId, to: target })
     expect(goalId(s)).toBe('settle')
     s = stepMany(s, 15 * TICKS_PER_DAY)
-    // …and settles.
+    // â€¦and settles.
     s = run(s, { type: 'colonise', empireId: s.playerId, fleetId: fleet.id as FleetId, planetId: s.systems[target].planetIds[0] })
     expect(coloniesOf(s, s.playerId)).toHaveLength(2)
     expect(s.campaign!.story).toBe('debriefing')
@@ -136,5 +138,67 @@ describe('The Hunger', () => {
     const s = edit(hunger(), (d) => void (d.campaign!.goal = 3))
     expect(checkCampaign(edit(s, (d) => void (d.tick = 149 * TICKS_PER_DAY))).outcome).toBeNull()
     expect(checkCampaign(edit(s, (d) => void (d.tick = 150 * TICKS_PER_DAY))).outcome?.result).toBe('defeat')
+  })
+})
+
+describe('First Blood', () => {
+  const firstBlood = (difficulty: 'easy' | 'normal' | 'hard' = 'normal') => read(createMission('firstBlood', difficulty, NAMES))
+  const sentinelFleets = (s: GameState) => Object.values(s.fleets).filter((f) => f.owner === SENTINEL_ID)
+  const frigatesAt = (s: GameState, systemId: SystemId) => playerFleets(s).find((f) => f.systemId === systemId && f.ships.some((ship) => ship.type === 'frigate'))!
+  const homePlanet = (s: GameState) => coloniesOf(s, s.playerId).find((p) => p.systemId === s.empires[s.playerId].homeSystemId)!
+
+  it('puts a second colony with two Frigates next door, and the sentinels one lane past it', () => {
+    const s = firstBlood()
+    const { colony, sentinels } = firstBloodSystems(s)
+    const hops = hopDistances(s.systems, s.empires[s.playerId].homeSystemId)
+    expect([hops.get(colony), hops.get(sentinels)]).toEqual([1, 2])
+    expect(coloniesOf(s, s.playerId).map((p) => p.systemId)).toContain(colony)
+    expect(frigatesAt(s, colony).ships.map((ship) => ship.type)).toEqual(['frigate', 'frigate'])
+    expect(sentinelFleets(s).map((f) => [f.systemId, f.ships.length])).toEqual([[sentinels, 3]])
+    // An outsider like the pirates: not in the turn order, at war with everyone, and the player sees it.
+    expect(s.empireOrder).not.toContain(SENTINEL_ID)
+    expect(s.empires[SENTINEL_ID]).toMatchObject({ sentinel: true, pirate: false, species: 'choir' })
+    expect(s.empires[s.playerId].knowledge[sentinels]).toBe('visible')
+    expect(deserializeGame(serializeGame(s))).toEqual(s)
+  })
+
+  it('sizes the sentinels by difficulty', () => {
+    expect(sentinelFleets(firstBlood('easy'))[0].ships).toHaveLength(2)
+    expect(sentinelFleets(firstBlood('hard'))[0].ships).toHaveLength(4)
+  })
+
+  it('the sentinels hold their post, and are always at war, with diplomacy on too', () => {
+    const s = firstBlood()
+    const later = stepMany(s, 30 * TICKS_PER_DAY)
+    expect(sentinelFleets(later)).toEqual(sentinelFleets(s))
+    expect(atWar(edit(s, (d) => void (d.options.diplomacy = true)), s.playerId, SENTINEL_ID)).toBe(true)
+  })
+
+  it('goes from building Frigates to a fleet of five to the sentinels destroyed', () => {
+    let s = firstBlood()
+    const { colony, sentinels } = firstBloodSystems(s)
+    expect(goalId(s)).toBe('buildFrigates')
+    const home = homePlanet(s)
+    for (let i = 0; i < 3; i++) s = run(s, { type: 'buildShip', empireId: s.playerId, planetId: home.id, ship: 'frigate' })
+    expect(goalId(s)).toBe('gatherFleet')
+    s = stepMany(s, 32 * TICKS_PER_DAY)
+    // The new Frigates (merged at home by the store; here by hand) join the two next door.
+    const built = playerFleets(s).filter((f) => f.systemId === home.systemId && f.ships.some((ship) => ship.type === 'frigate'))
+    expect(built.reduce((n, f) => n + f.ships.length, 0)).toBe(3)
+    for (const f of built.slice(1)) s = run(s, { type: 'mergeFleets', empireId: s.playerId, fleetId: built[0].id, otherFleetId: f.id })
+    s = run(s, { type: 'moveFleet', empireId: s.playerId, fleetId: built[0].id, to: colony })
+    s = stepMany(s, 6 * TICKS_PER_DAY)
+    s = run(s, { type: 'mergeFleets', empireId: s.playerId, fleetId: frigatesAt(s, colony).id, otherFleetId: built[0].id })
+    expect(goalId(s)).toBe('destroySentinels')
+    // A 2D battle waits when the player commands itâ€¦
+    const fleet = frigatesAt(s, colony)
+    s = run(s, { type: 'moveFleet', empireId: s.playerId, fleetId: fleet.id, to: sentinels })
+    const tactical = realStepMany(s, 6 * TICKS_PER_DAY, () => false, s.playerId)
+    expect(tactical.pendingBattles).toEqual([sentinels])
+    // â€¦and the simulated battle wins it.
+    s = stepMany(s, 20 * TICKS_PER_DAY)
+    expect(sentinelFleets(s)).toEqual([])
+    expect(s.campaign!.story).toBe('debriefing')
+    expect(read(s).outcome?.result).toBe('victory')
   })
 })
