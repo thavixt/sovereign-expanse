@@ -12,7 +12,7 @@ import { validateCommand } from '../commands'
 import { deserializeGame, serializeGame } from '../save'
 import { coloniesOf, isBesieged } from '../state'
 import { colonyReport } from '../economy/economy'
-import { CAGE_TRANSPORTS, LOW_TIDE, PAGES_IN_THE_DEEP, SIEGE_GRACE_DAYS, STOLEN_PAGES, WAKING } from '../data/campaign'
+import { CAGE_TRANSPORTS, LOW_TIDE, PAGES_IN_THE_DEEP, SIEGE_GRACE_DAYS, STOLEN_PAGES, VOICES, WAKING } from '../data/campaign'
 import { step as realStep, stepMany as realStepMany } from '../step'
 import type { Command, EmpireId, FleetId, GameState, SystemId } from '../types'
 import { edit, homeworld, playerFleets, run, step, stepMany } from './helpers'
@@ -945,6 +945,41 @@ describe('Waking', () => {
       s = stepMany(s, TICKS_PER_DAY)
     }
     expect(s.empires[s.playerId].techs).toContain('reclamation')
+    expect(s.campaign!.story).toBe('debriefing')
+  })
+})
+
+describe('Voices in the Dark', () => {
+  const voices = () => read(createMission('voicesInTheDark', 'normal', NAMES))
+  const hall = (s: GameState, i: number) => s.campaign!.refs![`halls${i}`] as keyof GameState['planets']
+
+  it('brings in megaprojects, with three sleeping halls charted for the player', () => {
+    const s = voices()
+    expect(s.options.megaprojects).toBe(true)
+    const halls = [0, 1, 2].map((i) => s.planets[hall(s, i)])
+    expect(halls.map((p) => [p.colony!.owner, p.colony!.population])).toEqual(Array(3).fill([s.empireOrder[1], VOICES.minds]))
+    for (const p of halls) expect(s.empires[s.playerId].knowledge[p.systemId]).not.toBe('unknown')
+    expect(MISSIONS.voicesInTheDark.targets!(s.campaign!.refs!)).toHaveLength(3)
+    expect(s.empires[s.playerId].techs).toContain('planetaryShields')
+    expect(deserializeGame(serializeGame(s))).toEqual(s)
+  })
+
+  it('opens each hall’s vault once when it is ours, and then the Aegis can be started', () => {
+    let s = voices()
+    const credits = s.empires[s.playerId].credits
+    s = checkCampaign(edit(s, (d) => void (d.planets[hall(d, 0)].colony!.owner = d.playerId)))
+    expect(s.empires[s.playerId].credits).toBe(credits + VOICES.vault.credits)
+    expect(checkCampaign(s).empires[s.playerId].credits).toBe(credits + VOICES.vault.credits)
+    expect(MISSIONS.voicesInTheDark.targets!(s.campaign!.refs!).map((t) => t.by)).toEqual(['player', undefined, undefined])
+    s = checkCampaign(edit(s, (d) => {
+      d.planets[hall(d, 1)].colony!.owner = d.playerId
+      d.planets[hall(d, 2)].colony!.owner = d.playerId
+    }))
+    expect(goalId(s)).toBe('startAegis')
+    // At Cantor-Seven's own world with a Research Lab (a hall just taken would do too).
+    const halls = [0, 1, 2].map((i) => hall(s, i))
+    const lab = coloniesOf(s, s.playerId).find((p) => p.surface.some((t) => t.building === 'researchLab') && !halls.includes(p.id))!
+    s = run(s, { type: 'startMegaproject', empireId: s.playerId, project: 'aegis', planetId: lab.id })
     expect(s.campaign!.story).toBe('debriefing')
   })
 })

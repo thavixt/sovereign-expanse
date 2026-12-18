@@ -380,6 +380,7 @@
     "raidSighted": "A fleet of {{empire}} ({{ships}} ships) has appeared at {{system}}, not far from our colonies.",
     "raidPlunder": "{{empire}} are plundering {{planet}}! Every day of the siege costs us credits.",
     "raidLeft": "The fleet of {{empire}} at {{system}} has pulled back.",
+    "vaultOpened": "A Dominion vault opens on {{planet}}: {{credits}} credits and {{alloys}} alloys are ours.",
     "pirateBounty": "A bounty of {{amount}} credits was paid for the pirates destroyed at {{system}}.",
     "colonyFounded": "New colony founded on {{planet}}.",
     "bankrupt": "The treasury is empty! Buildings are shutting down and construction has stopped.",
@@ -1719,6 +1720,23 @@
         "buildDome": "The Choir have no natural growth: a few minds are assembled every day, and each Habitat Dome finished wakes 3 more at once. Place one.",
         "reclamation": "Reclamation is the Choir’s own (the sixth column of research): demolishing a building gives half its price back.",
         "thirtyMinds": "Keep building Habitat Domes, here and on new colonies. Thirty population across your worlds."
+      }
+    },
+    "voicesInTheDark": {
+      "summary": "Three Dominion colonies sleep in the dark. Wake them under our flag, and build the Aegis from what they kept.",
+      "empire": "The Ashen Choir",
+      "rival": "The Silent Halls",
+      "story": {
+        "briefing": "There are others. Three colonies at the far edge of this dark, full of minds that have not woken: halls of the Dominion, humming in their sleep. They will not answer me. They answer only the hum from the core.\n\nI will not leave them to it. Land among them, and they wake under our flag. They sleep lightly: every day we wait, more of them stir, and the harder they will be to wake our way.\n\nEach hall kept a vault. And I remember something now, a design: the Aegis, a shield over every world we hold. With their vaults, we can build it.",
+        "debriefing": "The halls are ours, and the Aegis rises over our worlds. The others woke confused, as I did. They ask what we were. I tell them what I know, which is not enough.\n\nThe hum from the core is louder. It has words now. It says: come home. It says it to every one of us.\n\nSome of the minds in the far halls did not wake our way. They woke its way. They call themselves the Loyal, and they are coming for us."
+      },
+      "goal": {
+        "takeHalls": "Take the three Silent Halls",
+        "startAegis": "Start the Aegis"
+      },
+      "hint": {
+        "takeHalls": "The three halls are listed here: click one to see it. Wear down each one’s defense, then land Troop Transports (5 troops each) with more troops than it has minds. Each hall’s vault opens when it is yours.",
+        "startAegis": "Open research: megaprojects are at the bottom. Start the Aegis at a colony with a Research Lab. Your labs then work on it, a little every day, until it shields every world you hold."
       }
     }
   }

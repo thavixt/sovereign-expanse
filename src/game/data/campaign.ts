@@ -129,3 +129,14 @@ export const SIEGE_GRACE_DAYS = 10
 
 /** Waking: the minds awake at the start, the population to reach, and the start. */
 export const WAKING = { start: 2, population: 30, credits: 450, alloys: 300 } as const
+
+/** Voices in the Dark: the Silent Halls' colonies, the minds in each, what each vault holds, and the start. */
+export const VOICES = {
+  halls: 3,
+  minds: 3,
+  vault: { credits: 2000, alloys: 2000 },
+  credits: 500,
+  alloys: 400,
+  techs: ['reclamation', 'hardenedHulls', 'planetaryShields', 'targetingComputers'] as TechId[],
+  frigates: 4,
+} as const

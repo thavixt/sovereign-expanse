@@ -2,13 +2,14 @@
 // so far. A mission is a seed and a size, its own setup on top of a new game, the features it locks,
 // and its goals, worked through one after another. The texts are in en-us.json under
 // `campaign.<mission>.*`; the simulation knows only the ids.
-import { addFleet, coloniesOf, isBesieged, newShips } from '../state'
+import { addFleet, coloniesOf, isBesieged, logEvent, newShips } from '../state'
+import { siteOwner } from '../megaprojects/sites'
 import { atWar, pairKey, relationOf } from '../diplomacy/relations'
 import { firstRelation } from '../diplomacy/diplomacy'
 import { maxDefense } from '../combat/combat'
 import { colonyReport, neighbourTiles } from '../economy/economy'
 import { BASE_DEFENSE } from '../data/combat'
-import { CAGE_START, CAGE_TRANSPORTS, CAGE_WARDEN, FIRST_BLOOD_SENTINELS, LOW_TIDE, PAGES_IN_THE_DEEP, STOLEN_PAGES, STRANGERS, WATER_KEPT, DEEP_ROOTS, LAST_TO_FALL, LONG_SIEGE, RUINS, SIEGE_GRACE_DAYS, SLOW_FIRE, WAKING, OVER_THE_WALL_GUARD, OVER_THE_WALL_START } from '../data/campaign'
+import { CAGE_START, CAGE_TRANSPORTS, CAGE_WARDEN, FIRST_BLOOD_SENTINELS, LOW_TIDE, PAGES_IN_THE_DEEP, STOLEN_PAGES, STRANGERS, WATER_KEPT, DEEP_ROOTS, LAST_TO_FALL, LONG_SIEGE, RUINS, SIEGE_GRACE_DAYS, SLOW_FIRE, VOICES, WAKING, OVER_THE_WALL_GUARD, OVER_THE_WALL_START } from '../data/campaign'
 import { addSentinels, sentinelsLeft } from './sentinels'
 import { addRaiders, sendRaid } from '../events/pirates'
 import { applyEvent, possibleEvents } from '../events/events'
@@ -41,7 +42,7 @@ export const MISSION_ORDER: readonly { id: string; campaign: CampaignId }[] = CA
 )
 
 /** Where the interface can ring the thing a goal asks for (see GoalTracker). */
-export type HintTarget = 'system-planet' | 'build-mine' | 'build-dome' | 'speed' | 'shipyard-colony' | 'shipyard-frigate' | 'shipyard-transport' | 'fleet-colonise' | 'fleet-invade' | 'fleet-list' | 'rally-point' | 'build-mode' | 'build-lab' | 'research' | 'tech-queue' | 'diplomacy' | 'fleet-patrol' | 'fleet-guard' | 'build-battery'
+export type HintTarget = 'system-planet' | 'build-mine' | 'build-dome' | 'speed' | 'shipyard-colony' | 'shipyard-frigate' | 'shipyard-transport' | 'fleet-colonise' | 'fleet-invade' | 'fleet-list' | 'rally-point' | 'build-mode' | 'build-lab' | 'research' | 'tech-queue' | 'diplomacy' | 'fleet-patrol' | 'fleet-guard' | 'build-battery' | 'start-aegis'
 
 /** The empires' names, in the player's language (from `campaign.<mission>.empire` / `.rival` / `.other`). */
 export interface MissionNames {
@@ -89,7 +90,7 @@ export interface Mission {
   /** What it keeps track of by id (`CampaignState.refs`), found once its setup is done. */
   refs?: (state: GameState) => Record<string, string>
   /** New-game options it brings in (all off otherwise: random events, diplomacy, megaprojects). */
-  options?: Partial<Pick<GameOptions, 'diplomacy' | 'unrest' | 'randomEvents'>>
+  options?: Partial<Pick<GameOptions, 'diplomacy' | 'unrest' | 'randomEvents' | 'megaprojects'>>
   /** Places on the map it asks for, read from its `refs`: the goal tracker lists them (✓ the player's, ✗ lost). */
   targets?: (refs: Readonly<Record<string, string>>) => { systemId: SystemId; by?: 'player' | 'rival' }[]
   /** Its own changes to the new game. */
@@ -287,6 +288,10 @@ const escortFleet = (s: GameState): Fleet | undefined => {
   const id = s.campaign?.refs?.escort
   return id ? Object.values(s.fleets).find((f) => f.owner === s.playerId && f.ships.some((x) => x.id === id)) : undefined
 }
+
+/** Voices in the Dark: how many of the Silent Halls' colonies the player holds. */
+const hallsTaken = (s: GameState) =>
+  Array.from({ length: VOICES.halls }, (_, i) => s.campaign?.refs?.[`halls${i}`] as PlanetId | undefined).filter((id) => id && s.planets[id].colony?.owner === s.playerId).length
 
 /** Ruins: how many ruins each side has found. */
 const foundRuins = (s: GameState, by: 'player' | 'rival') => Array.from({ length: RUINS.sites }, (_, i) => s.campaign?.refs?.[`found${i}`]).filter((f) => f === by).length
@@ -1018,6 +1023,60 @@ export const MISSIONS: Record<string, Mission> = {
       const at = home.surface.findIndex((t) => !t.building && t.terrain !== 'rough')
       const surface = home.surface.map((t, i) => (i === at ? { ...t, building: 'researchLab' as const } : t))
       return { ...s, planets: { ...s.planets, [home.id]: { ...home, surface, colony: { ...home.colony!, population: WAKING.start } } } }
+    },
+  },
+  // Megaprojects come in: three sleeping Dominion colonies to take, their vaults to fund the Aegis.
+  voicesInTheDark: {
+    id: 'voicesInTheDark',
+    campaign: 'choir',
+    species: 'choir',
+    color: 0xc084fc,
+    seed: 'campaign-voices-in-the-dark',
+    galaxySize: 'small',
+    rivals: 1,
+    locks: ['superweapons'],
+    options: { megaprojects: true },
+    speaker: 'cantorSeven',
+    goals: [
+      { id: 'takeHalls', hint: 'fleet-invade', done: (s) => hallsTaken(s) >= VOICES.halls },
+      { id: 'startAegis', hint: 'start-aegis', done: (s) => s.megaprojects.some((m) => m.project === 'aegis' && siteOwner(s, m) === s.playerId) },
+    ],
+    // Each hall: its planet, and its system for the goal tracker.
+    refs: (s) =>
+      Object.fromEntries(coloniesOf(s, s.empireOrder[1]).slice(0, VOICES.halls).flatMap((p, i) => [[`halls${i}`, p.id], [`hallsSystem${i}`, p.systemId]])),
+    targets: (refs) =>
+      Array.from({ length: VOICES.halls }, (_, i) => ({ systemId: refs[`hallsSystem${i}`] as SystemId, by: refs[`vault${i}`] ? ('player' as const) : undefined })).filter((t) => t.systemId),
+    update: (state) => {
+      let s = state
+      // The first time a hall is ours, its vault opens.
+      for (let i = 0; i < VOICES.halls; i++) {
+        const planetId = s.campaign?.refs?.[`halls${i}`] as PlanetId | undefined
+        if (!planetId || s.campaign?.refs?.[`vault${i}`] || s.planets[planetId].colony?.owner !== s.playerId) continue
+        const me = s.empires[s.playerId]
+        s = withRef({ ...s, empires: { ...s.empires, [s.playerId]: { ...me, credits: me.credits + VOICES.vault.credits, alloys: me.alloys + VOICES.vault.alloys } } }, `vault${i}`, 'open')
+        s = logEvent(s, s.playerId, { key: 'log.vaultOpened', params: { planet: planetId, credits: VOICES.vault.credits, alloys: VOICES.vault.alloys } }, s.planets[planetId].systemId)
+      }
+      return s
+    },
+    setup: (state, names) => {
+      const halls = state.empireOrder[1]
+      let s = asRival(state, halls, 'choir', names.rival, 'peaceful', true)
+      const player = s.empires[s.playerId]
+      s = { ...s, empires: { ...s.empires, [s.playerId]: { ...player, credits: VOICES.credits, alloys: VOICES.alloys, techs: [...VOICES.techs] } } }
+      // The Silent Halls: their homeworld and two more next to it, sleeping, a few minds each.
+      const hallsHome = s.empires[halls].homeSystemId
+      const hallsWorld = coloniesOf(s, halls)[0]
+      s = { ...s, planets: { ...s.planets, [hallsWorld.id]: { ...hallsWorld, colony: { ...hallsWorld.colony!, population: VOICES.minds } } } }
+      const free = s.systems[hallsHome].neighbours.filter((id) => !s.systems[id].planetIds.some((p) => s.planets[p].colony)).sort()
+      for (const id of free.slice(0, VOICES.halls - 1)) s = placeColony(s, id, halls, 'barren', VOICES.minds, ['habitatDome', 'researchLab'])
+      const knowledge = { ...s.empires[s.playerId].knowledge }
+      for (const p of coloniesOf(s, halls)) knowledge[p.systemId] = knowledge[p.systemId] === 'visible' ? 'visible' : 'explored'
+      s = { ...s, empires: { ...s.empires, [s.playerId]: { ...s.empires[s.playerId], knowledge } } }
+      // Cantor-Seven's own: a second world, a Shipyard, Frigates.
+      const home = s.empires[s.playerId].homeSystemId
+      const next = s.systems[home].neighbours.find((id) => !s.systems[id].planetIds.some((p) => s.planets[p].colony))
+      if (next) s = placeColony(s, next, s.playerId, 'barren', 6, ['mine', 'tradeHub', 'researchLab', 'habitatDome'])
+      return placeFleet(s, s.playerId, home, 'frigate', VOICES.frigates)
     },
   },
 }

@@ -754,14 +754,15 @@ A fifth research branch; rules in `superweapons.ts`, limits in `data/ships.ts`.
 engine's first pieces, the campaign screen, the Thorn Brood's five missions (Hatching, the
 tutorial, The Hunger, First Blood, The Cage and Over the Wall), and the Tidebound's five (Low Tide, Pages
 in the Deep, Strangers, Stolen Pages and What the Water Kept), and the Lithari's five (Deep Roots,
-Slow Fire, The Long Siege, Ruins and The Last to Fall), and the Choir's under way (Waking). Rules in `campaign/`, their numbers in `data/campaign.ts`.
+Slow Fire, The Long Siege, Ruins and The Last to Fall), and the Choir's under way (Waking, Voices
+in the Dark). Rules in `campaign/`, their numbers in `data/campaign.ts`.
 
 - **Missions** (`campaign/missions.ts`): `CAMPAIGNS` lists every campaign's missions in playing
   order (`MISSION_ORDER`, 25), built or not; `MISSIONS` holds those built. A `Mission` is a seed and
   a size, a species and colour, the features it locks, a speaker, its goals, and a `setup` run on the
   new game. `createMission(id, difficulty, names)` (`campaign.ts`) makes it with the ordinary
   `createGame` (no random events, diplomacy or megaprojects, unless its `options` bring diplomacy,
-  random events or unrest in),
+  random events, unrest or megaprojects in),
   then the setup, and starts it with
   its briefing. A campaign's first mission (`opensCampaign`) starts with the campaign's prologue
   before it (`intro`: the story so far and the background, `campaign.prologue.<campaign>`, one for
@@ -808,7 +809,7 @@ Slow Fire, The Long Siege, Ruins and The Last to Fall), and the Choir's under wa
   panel, the Mine, the Habitat Dome, the speed buttons, the Colony Ship, the Frigate, the Troop Transport,
   Colonise, Invade, the Fleets button, the rally point, the build mode switch, the
   Research Lab, the research counter, the research panel's Queue buttons, the Diplomacy button,
-  Patrol…, Defend area, the Defense Battery). The end screen becomes Mission
+  Patrol…, Defend area, the Defense Battery, the Aegis's Start). The end screen becomes Mission
   complete / failed, with Try again, Campaign, and after a win Next (the next mission, if built).
 - **Progress** (`loadCampaignProgress`, `markMissionDone` in `persistence.ts`;
   `sovereign-expanse.campaign`): missions won and the difficulty, kept apart from the saved game. A
@@ -900,6 +901,11 @@ Slow Fire, The Long Siege, Ruins and The Last to Fall), and the Choir's under wa
 - **Waking** (the Choir's first, after their prologue; speaker: Cantor-Seven): superweapons locked; a
   dead homeworld with 2 people and a Research Lab (`WAKING`), a dormant Loyal Choir far away. Goals:
   build a Habitat Dome, research Reclamation, have 30 population.
+- **Voices in the Dark:** megaprojects on; the Silent Halls (dormant Choir) hold three colonies of 3
+  minds each (their homeworld and two next to it; `refs.halls*`, charted, listed as targets), each
+  with a vault its `update` opens the first time it is the player's (`VOICES`: 2,000 credits and
+  alloys; `log.vaultOpened`); the player has Planetary Shields. Goals: take the three halls, start
+  the Aegis.
 
 ### Victory and defeat
 

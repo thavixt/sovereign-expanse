@@ -87,7 +87,7 @@ export default function MegaprojectSection({ game }: { game: GameState }) {
                           {RESEARCH_ICON} {def.cost}
                         </span>{' '}
                       </span>
-                      <button type="button" disabled={blocker !== null} aria-haspopup="dialog" onClick={() => setPicking(project)} className={`${button} ${idle}`}>
+                      <button type="button" disabled={blocker !== null} aria-haspopup="dialog" onClick={() => setPicking(project)} className={`${button} ${idle}`} data-hint={`start-${project}`}>
                         {t('megaprojects.start')}
                       </button>
                     </div>
