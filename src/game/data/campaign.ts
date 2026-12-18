@@ -98,3 +98,13 @@ export const LONG_SIEGE = {
   frigates: 4,
   destroyers: 2,
 } as const
+
+/** Ruins: the ruin sites, how many the player must find, the scripted events (by day), the truce with the Concord, and the start. */
+export const RUINS = {
+  sites: 4,
+  needed: 3,
+  events: { ancientRuins: 3, derelictShip: 10, merchant: 18 } as const,
+  truceDays: 300,
+  credits: 350,
+  alloys: 250,
+} as const

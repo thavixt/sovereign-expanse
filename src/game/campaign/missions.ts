@@ -8,9 +8,10 @@ import { firstRelation } from '../diplomacy/diplomacy'
 import { maxDefense } from '../combat/combat'
 import { colonyReport, neighbourTiles } from '../economy/economy'
 import { BASE_DEFENSE } from '../data/combat'
-import { CAGE_START, CAGE_TRANSPORTS, CAGE_WARDEN, FIRST_BLOOD_SENTINELS, LOW_TIDE, PAGES_IN_THE_DEEP, STOLEN_PAGES, STRANGERS, WATER_KEPT, DEEP_ROOTS, LONG_SIEGE, SLOW_FIRE, OVER_THE_WALL_GUARD, OVER_THE_WALL_START } from '../data/campaign'
+import { CAGE_START, CAGE_TRANSPORTS, CAGE_WARDEN, FIRST_BLOOD_SENTINELS, LOW_TIDE, PAGES_IN_THE_DEEP, STOLEN_PAGES, STRANGERS, WATER_KEPT, DEEP_ROOTS, LONG_SIEGE, RUINS, SLOW_FIRE, OVER_THE_WALL_GUARD, OVER_THE_WALL_START } from '../data/campaign'
 import { addSentinels, sentinelsLeft } from './sentinels'
 import { addRaiders, sendRaid } from '../events/pirates'
+import { applyEvent, possibleEvents } from '../events/events'
 import { PIRATE_ID } from '../data/pirates'
 import { hopDistances } from '../galaxy/graph'
 import { knowledgeOf } from '../galaxy/visibility'
@@ -18,7 +19,7 @@ import type { SpeciesId } from '../data/species'
 import { generateSurface } from '../galaxy/generate'
 import { Rng, seedFromString } from '../rng'
 import { SHIPS } from '../data/ships'
-import type { BuildingType, CampaignLock, Fleet, ShipType, CampaignSignal, EmpireId, GalaxySize, GameOptions, GameState, PlanetId, PlanetType, SystemId, Temperament } from '../types'
+import type { BuildingType, CampaignLock, Fleet, RandomEvent, ShipType, CampaignSignal, EmpireId, GalaxySize, GameOptions, GameState, PlanetId, PlanetType, SystemId, Temperament } from '../types'
 import { SPECIES } from '../data/species'
 import { TICKS_PER_DAY } from '../data/time'
 
@@ -86,7 +87,9 @@ export interface Mission {
   /** What it keeps track of by id (`CampaignState.refs`), found once its setup is done. */
   refs?: (state: GameState) => Record<string, string>
   /** New-game options it brings in (all off otherwise: random events, diplomacy, megaprojects). */
-  options?: Partial<Pick<GameOptions, 'diplomacy' | 'unrest'>>
+  options?: Partial<Pick<GameOptions, 'diplomacy' | 'unrest' | 'randomEvents'>>
+  /** Places on the map it asks for, read from its `refs`: the goal tracker lists them (✓ the player's, ✗ lost). */
+  targets?: (refs: Readonly<Record<string, string>>) => { systemId: SystemId; by?: 'player' | 'rival' }[]
   /** Its own changes to the new game. */
   setup: (state: GameState, names: MissionNames) => GameState
 }
@@ -175,6 +178,28 @@ const dayOfTick = (tick: number) => Math.floor(tick / TICKS_PER_DAY) + 1
 export const withRef = (s: GameState, key: string, value: string): GameState =>
   s.campaign ? { ...s, campaign: { ...s.campaign, refs: { ...s.campaign.refs, [key]: value } } } : s
 
+/** A random event made to happen to the player now, as the story wants (nothing if it can't happen now). */
+function scriptedEvent(s: GameState, event: RandomEvent): GameState {
+  if (!possibleEvents(s, s.playerId).has(event)) return s
+  const rng = new Rng(s.rng)
+  return { ...applyEvent(s, s.playerId, event, rng), rng: rng.state }
+}
+
+/** Ruins: the systems holding Dominion ruins, a contest between the player and the rival. */
+export function ruinSystems(s: GameState): SystemId[] {
+  const homeworlds = new Set(s.empireOrder.map((id) => s.empires[id].homeSystemId))
+  const fromPlayer = hopDistances(s.systems, s.empires[s.playerId].homeSystemId)
+  const fromRival = hopDistances(s.systems, s.empires[s.empireOrder[1]].homeSystemId)
+  // Two to four lanes from home, and a lane or two nearer to us than to the rival: a race we win
+  // only by moving at once.
+  return [...fromPlayer]
+    .filter(([id, d]) => d >= 2 && d <= 4 && !homeworlds.has(id))
+    .map(([id, d]) => ({ id, gap: Math.abs(d - fromRival.get(id)! + 1.5) }))
+    .sort((a, b) => a.gap - b.gap || a.id.localeCompare(b.id))
+    .slice(0, RUINS.sites)
+    .map((r) => r.id)
+}
+
 /** The player's buildings (finished) on a planet. */
 const buildingsOn = (s: GameState, planetId: PlanetId) => s.planets[planetId].surface.filter((t) => t.building).length
 
@@ -237,6 +262,9 @@ const escortFleet = (s: GameState): Fleet | undefined => {
   const id = s.campaign?.refs?.escort
   return id ? Object.values(s.fleets).find((f) => f.owner === s.playerId && f.ships.some((x) => x.id === id)) : undefined
 }
+
+/** Ruins: how many ruins each side has found. */
+const foundRuins = (s: GameState, by: 'player' | 'rival') => Array.from({ length: RUINS.sites }, (_, i) => s.campaign?.refs?.[`found${i}`]).filter((f) => f === by).length
 
 /** The Long Siege: the world under siege. */
 const besiegedWorld = (s: GameState) => s.planets[s.campaign!.refs!.besieged as PlanetId]
@@ -830,6 +858,57 @@ export const MISSIONS: Record<string, Mission> = {
       s = placeFleet(s, s.playerId, home, 'frigate', LONG_SIEGE.frigates)
       const [destroyers, s1] = newShips(s, Array(LONG_SIEGE.destroyers).fill('destroyer'), s.playerId)
       return addFleet(s1, s.playerId, home, destroyers)[1]
+    },
+  },
+  // Random events come in, scripted first; then a race with the Concord for the Dominion's ruins.
+  ruins: {
+    id: 'ruins',
+    campaign: 'lithari',
+    species: 'lithari',
+    color: 0xd4a373,
+    seed: 'campaign-ruins',
+    galaxySize: 'small',
+    rivals: 1,
+    locks: [],
+    options: { diplomacy: true, randomEvents: true },
+    speaker: 'witness',
+    goals: [
+      // The merchant came and went (a deal made or refused, or it left).
+      { id: 'merchant', done: (s) => !!s.campaign?.refs?.merchant && !s.offers.some((o) => o.empireId === s.playerId) },
+      { id: 'findRuins', hint: 'fleet-list', done: (s) => foundRuins(s, 'player') >= RUINS.needed },
+    ],
+    // The Concord found too many: three of four can't be ours any more.
+    fail: (s) => foundRuins(s, 'rival') > RUINS.sites - RUINS.needed,
+    refs: (s) => Object.fromEntries(ruinSystems(s).map((id, i) => [`ruin${i}`, id])),
+    targets: (refs) =>
+      Array.from({ length: RUINS.sites }, (_, i) => ({ systemId: refs[`ruin${i}`] as SystemId, by: refs[`found${i}`] as 'player' | 'rival' | undefined })).filter((t) => t.systemId),
+    update: (state) => {
+      let s = state
+      // The scripted events, one after another.
+      for (const [event, day] of Object.entries(RUINS.events) as [RandomEvent, number][]) {
+        if (dayOfTick(s.tick) >= day && !s.campaign?.refs?.[event]) s = withRef(scriptedEvent(s, event), event, 'done')
+      }
+      // A ruin is found by whoever first stops a fleet there.
+      for (let i = 0; i < RUINS.sites; i++) {
+        const systemId = s.campaign?.refs?.[`ruin${i}`]
+        if (!systemId || s.campaign?.refs?.[`found${i}`]) continue
+        const here = Object.values(s.fleets).filter((f) => f.systemId === systemId && f.path.length === 0)
+        const by = here.some((f) => f.owner === s.playerId) ? 'player' : here.some((f) => f.owner === s.empireOrder[1]) ? 'rival' : null
+        if (by) s = withRef(s, `found${i}`, by)
+      }
+      return s
+    },
+    setup: (state, names) => {
+      const concord = state.empireOrder[1]
+      let s = asRival(state, concord, 'concord', names.rival, 'balanced')
+      // At peace since Slow Fire, under a truce: a race, not a war.
+      s = { ...s, relations: { ...s.relations, [pairKey(s.playerId, concord)]: { ...firstRelation(0), treaty: true, truceUntil: RUINS.truceDays * TICKS_PER_DAY } } }
+      const player = s.empires[s.playerId]
+      s = { ...s, empires: { ...s.empires, [s.playerId]: { ...player, credits: RUINS.credits, alloys: RUINS.alloys } } }
+      const home = s.empires[s.playerId].homeSystemId
+      const next = s.systems[home].neighbours.find((id) => !s.systems[id].planetIds.some((p) => s.planets[p].colony))
+      if (next) s = placeColony(s, next, s.playerId, 'barren', 4, ['mine', 'tradeHub'])
+      return placeFleet(s, s.playerId, home, 'frigate', 2)
     },
   },
 }

@@ -16,6 +16,9 @@ export default function GoalTracker() {
   const story = useGameStore((s) => s.game?.campaign?.story ?? null)
   const over = useGameStore((s) => s.game?.outcome !== null)
   const day = useGameStore((s) => (s.game ? dayOf(s.game.tick) : 1))
+  // The mission's places on the map come from its refs, which change rarely (not every tick).
+  const refs = useGameStore((s) => s.game?.campaign?.refs)
+  const systems = useGameStore((s) => s.game?.systems)
   const mission = missionId ? MISSIONS[missionId] : undefined
   const current = mission?.goals[goal]
   const [hintOpen, setHintOpen] = useState(true)
@@ -52,6 +55,23 @@ export default function GoalTracker() {
         )}
         {current.until !== undefined && <span className="shrink-0 text-xs text-emerald-300 tabular-nums">{t('campaign.tracker.deadline', { day, deadline: current.until })}</span>}
       </p>
+      {mission.targets && refs && systems && (
+        <ul className="mt-1 flex flex-wrap gap-1">
+          {mission.targets(refs).map(({ systemId, by }) => (
+            <li key={systemId}>
+              <button
+                type="button"
+                onClick={() => useGameStore.getState().focusSystem(systemId)}
+                title={t('campaign.tracker.showOnMap')}
+                className={`rounded-full border px-2 py-0.5 text-xs ${by === 'player' ? 'border-emerald-500/60 text-emerald-200' : by === 'rival' ? 'border-red-500/60 text-red-300 line-through' : 'border-slate-600 text-slate-200 hover:border-amber-400'}`}
+              >
+                {by === 'player' ? '✓ ' : by === 'rival' ? '✗ ' : ''}
+                {systems[systemId]?.name}
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
       {mission.fail && <p className="mt-0.5 text-xs font-semibold text-red-300">⚠ {t(`campaign.${mission.id}.fail`)}</p>}
       {hintOpen && <p className="mt-0.5 text-slate-300">{t(`campaign.${mission.id}.hint.${current.id}`)}</p>}
     </section>

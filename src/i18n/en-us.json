@@ -1375,7 +1375,8 @@
       "goal": "Goal {{number}} of {{count}}",
       "hide": "Hide the hint",
       "show": "Show the hint",
-      "deadline": "Day {{day}} of {{deadline}}"
+      "deadline": "Day {{day}} of {{deadline}}",
+      "showOnMap": "Show it on the map"
     },
     "end": {
       "won": "Mission complete",
@@ -1655,6 +1656,24 @@
         "calm": "With the siege gone its morale recovers, and unrest falls a little every day. An armed fleet of yours in orbit stops it breaking away meanwhile."
       },
       "fail": "Don’t lose the besieged world"
+    },
+    "ruins": {
+      "summary": "Things happen now: windfalls, wrecks, merchants. And Dominion ruins to find before the Concord do.",
+      "empire": "The Lithari",
+      "rival": "The Aurel Concord",
+      "story": {
+        "briefing": "The galaxy is not quiet any more. Old things surface: ruins under our soil, wrecks drifting in from the dark, traders who smell a profit. Some days bring luck, and some bring trouble. That is how it will be from now on.\n\nThe little scholar has a list. Four places near us where the Dominion built something, and where something may still remain. The Concord have the same list; they bought it from someone who sold it to her.\n\nI would like three of the four. Send ships to stop at each, before the traders get there.",
+        "debriefing": "Three ruins are ours. In each, the same thing: a hall, and a chair, and a machine that once held a mind.\n\nThe chairs are empty. The machines are cold. All but one, which turned a single light on as I came near, and spoke a name I had not heard in a thousand years.\n\nMine.\n\nI remember now. I remember all of it. The scholar should sit down."
+      },
+      "goal": {
+        "merchant": "Deal with the merchant",
+        "findRuins": "Find three of the four Dominion ruins"
+      },
+      "hint": {
+        "merchant": "Random events now strike every empire. A merchant has docked at one of your colonies: accept or decline its offer in the event dialog or in that planet view (it leaves on its own after a while).",
+        "findRuins": "The ruins are listed here: click one to see it on the map. Stop any ship there to find it (Scouts are fastest). Whoever stops there first finds it; the Concord are looking too."
+      },
+      "fail": "Don’t let the Concord find two ruins"
     }
   }
 }

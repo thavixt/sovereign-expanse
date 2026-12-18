@@ -754,13 +754,14 @@ A fifth research branch; rules in `superweapons.ts`, limits in `data/ships.ts`.
 engine's first pieces, the campaign screen, the Thorn Brood's five missions (Hatching, the
 tutorial, The Hunger, First Blood, The Cage and Over the Wall), and the Tidebound's five (Low Tide, Pages
 in the Deep, Strangers, Stolen Pages and What the Water Kept), and the Lithari's under way (Deep
-Roots, Slow Fire, The Long Siege). Rules in `campaign/`, their numbers in `data/campaign.ts`.
+Roots, Slow Fire, The Long Siege, Ruins). Rules in `campaign/`, their numbers in `data/campaign.ts`.
 
 - **Missions** (`campaign/missions.ts`): `CAMPAIGNS` lists every campaign's missions in playing
   order (`MISSION_ORDER`, 25), built or not; `MISSIONS` holds those built. A `Mission` is a seed and
   a size, a species and colour, the features it locks, a speaker, its goals, and a `setup` run on the
   new game. `createMission(id, difficulty, names)` (`campaign.ts`) makes it with the ordinary
-  `createGame` (no random events, diplomacy or megaprojects, unless its `options` bring diplomacy in),
+  `createGame` (no random events, diplomacy or megaprojects, unless its `options` bring diplomacy,
+  random events or unrest in),
   then the setup, and starts it with
   its briefing. A campaign's first mission (`opensCampaign`) starts with the campaign's prologue
   before it (`intro`: the story so far and the background, `campaign.prologue.<campaign>`, one for
@@ -800,7 +801,8 @@ Roots, Slow Fire, The Long Siege). Rules in `campaign/`, their numbers in `data/
   `CampaignScreen` (the campaigns in order, each mission done, next, locked or "coming soon", a
   difficulty, Play or Play again); `StoryDialog` (the speaker and their words, or for the prologue and the epilogue the
   campaign's name and a narrator's text; Continue or Space);
-  `GoalTracker` (bottom centre: the goal and a hint, which can be hidden) sets `data-hint` on the
+  `GoalTracker` (bottom centre: the goal and a hint, which can be hidden, the days left or held, what
+  not to do, and the mission's `targets` as chips that centre the map on them) sets `data-hint` on the
   page, and `index.css` rings the element marked with the same `data-hint` (the planet in the system
   panel, the Mine, the Habitat Dome, the speed buttons, the Colony Ship, the Frigate, the Troop Transport,
   Colonise, Invade, the Fleets button, the rally point, the build mode switch, the
@@ -878,6 +880,13 @@ Roots, Slow Fire, The Long Siege). Rules in `campaign/`, their numbers in `data/
   besieged by a dormant Brood fleet (`LONG_SIEGE`: 4 / 6 / 8 Frigates), its morale below 15. Goals:
   open it (`planetOpened`), break the siege, bring its unrest to 0; losing it (it breaks away to the
   Brood in its sky after 60 days) loses the mission.
+- **Ruins:** random events on (with diplomacy); the Concord at peace under a truce. Its `update`
+  makes the first events happen on set days (`scriptedEvent`: ancient ruins on day 3, a derelict
+  ship on day 10, a merchant on day 18; `RUINS`), and marks each of four ruin systems (`ruinSystems`:
+  two to four lanes out, a lane or two nearer the player than the Concord) found by whoever first
+  stops a fleet there. Its `targets` list them in the goal tracker (clickable, ✓ / ✗). Goals: deal
+  with the merchant, find three ruins; the Concord finding two loses it. (A player sending every
+  ship at once wins by day ~40; a passive one loses.)
 
 ### Victory and defeat
 

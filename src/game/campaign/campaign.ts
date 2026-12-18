@@ -33,7 +33,7 @@ export function createMission(missionId: string, difficulty: Difficulty, names: 
     difficulty,
     empireName: names.empire,
     empireColor: mission.color,
-    randomEvents: false,
+    randomEvents: mission.options?.randomEvents ?? false,
     diplomacy: mission.options?.diplomacy ?? false,
     megaprojects: false,
     species: mission.species,

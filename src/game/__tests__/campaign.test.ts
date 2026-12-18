@@ -14,7 +14,7 @@ import { coloniesOf, isBesieged } from '../state'
 import { colonyReport } from '../economy/economy'
 import { CAGE_TRANSPORTS, LOW_TIDE, PAGES_IN_THE_DEEP, STOLEN_PAGES } from '../data/campaign'
 import { step as realStep, stepMany as realStepMany } from '../step'
-import type { FleetId, GameState, SystemId } from '../types'
+import type { EmpireId, FleetId, GameState, SystemId } from '../types'
 import { edit, homeworld, playerFleets, run, stepMany } from './helpers'
 
 const NAMES = { empire: 'The Brood', rival: 'The Warden' }
@@ -750,6 +750,76 @@ describe('The Long Siege', () => {
     expect(goalId(s)).toBe('calm')
     for (let day = 0; day < 60 && !s.campaign!.story; day++) s = stepMany(s, TICKS_PER_DAY)
     expect(world(s).colony!.unrest).toBe(0)
+    expect(s.campaign!.story).toBe('debriefing')
+  })
+})
+
+describe('Ruins', () => {
+  const ruins = () => read(createMission('ruins', 'normal', NAMES))
+  const ruinAt = (s: GameState, i: number) => s.campaign!.refs![`ruin${i}`] as SystemId
+  const parkAt = (s: GameState, owner: EmpireId, systemId: SystemId) =>
+    edit(s, (d) => {
+      const fleet = Object.values(d.fleets).find((f) => f.owner === owner)!
+      fleet.systemId = systemId
+      fleet.path = []
+    })
+
+  it('brings in random events, four ruins two to four lanes out, and the Concord at peace', () => {
+    const s = ruins()
+    expect(s.options.randomEvents).toBe(true)
+    const sites = [0, 1, 2, 3].map((i) => ruinAt(s, i))
+    expect(new Set(sites).size).toBe(4)
+    const hops = hopDistances(s.systems, s.empires[s.playerId].homeSystemId)
+    for (const id of sites) expect(hops.get(id)).toBeGreaterThanOrEqual(2)
+    expect(MISSIONS.ruins.targets!(s.campaign!.refs!).map((t) => t.systemId)).toEqual(sites)
+    expect(relationOf(s, s.playerId, s.empireOrder[1])).toMatchObject({ status: 'peace', treaty: true })
+    expect(deserializeGame(serializeGame(s))).toEqual(s)
+  })
+
+  it('scripts the first events: ruins on day 3, a derelict on day 10, a merchant on day 18', () => {
+    let s = ruins()
+    const logged = (key: string) => s.log.some((e) => e.empireId === s.playerId && e.message.key === key)
+    s = checkCampaign(edit(s, (d) => void (d.tick = 2 * TICKS_PER_DAY)))
+    expect(s.campaign!.refs!.ancientRuins).toBe('done')
+    expect(s.campaign!.refs!.derelictShip).toBeUndefined()
+    s = checkCampaign(edit(s, (d) => void (d.tick = 9 * TICKS_PER_DAY)))
+    expect(logged('log.event.derelictShip')).toBe(true)
+    s = checkCampaign(edit(s, (d) => void (d.tick = 17 * TICKS_PER_DAY)))
+    expect(s.offers.some((o) => o.empireId === s.playerId)).toBe(true)
+    expect(goalId(s)).toBe('merchant')
+    s = run(s, { type: 'declineOffer', empireId: s.playerId, offerId: s.offers.find((o) => o.empireId === s.playerId)!.id })
+    expect(goalId(s)).toBe('findRuins')
+  })
+
+  it.each([true, false])('is a race: a player sending every ship at once wins it, a passive one loses (active: %s)', (active) => {
+    let s = ruins()
+    const sites = [0, 1, 2, 3].map((i) => ruinAt(s, i))
+    for (let i = 0; i < 200 * TICKS_PER_DAY && !s.outcome && s.campaign!.story !== 'debriefing'; i++) {
+      if (s.campaign!.story) s = read(s)
+      // Every idle ship sails for the nearest ruin nobody has found or is heading for.
+      const heading = new Set(playerFleets(s).filter((f) => f.path.length > 0).map((f) => f.path.at(-1)))
+      for (const f of active ? playerFleets(s).filter((f) => f.path.length === 0) : []) {
+        const hops = hopDistances(s.systems, f.systemId)
+        const open = sites.filter((id, k) => !s.campaign!.refs![`found${k}`] && !heading.has(id) && id !== f.systemId).sort((a, b) => hops.get(a)! - hops.get(b)!)
+        if (!open[0] || validateCommand(s, { type: 'moveFleet', empireId: s.playerId, fleetId: f.id, to: open[0] })) continue
+        s = run(s, { type: 'moveFleet', empireId: s.playerId, fleetId: f.id, to: open[0] })
+        heading.add(open[0])
+      }
+      s = realStep(s)
+    }
+    if (active) expect(s.campaign!.story).toBe('debriefing')
+    else expect(s.outcome?.result).toBe('defeat')
+  })
+
+  it('a ruin is found by whoever stops there first: three for the player wins, two for the Concord loses', () => {
+    let s = edit(ruins(), (d) => void (d.campaign!.goal = 1))
+    for (const i of [0, 1]) s = checkCampaign(parkAt(s, s.playerId, ruinAt(s, i)))
+    // Found already: the Concord stopping there later changes nothing.
+    s = checkCampaign(parkAt(s, s.empireOrder[1], ruinAt(s, 0)))
+    expect(MISSIONS.ruins.targets!(s.campaign!.refs!).map((t) => t.by)).toEqual(['player', 'player', undefined, undefined])
+    const lost = checkCampaign(parkAt(checkCampaign(parkAt(s, s.empireOrder[1], ruinAt(s, 2))), s.empireOrder[1], ruinAt(s, 3)))
+    expect(lost.outcome?.result).toBe('defeat')
+    s = checkCampaign(parkAt(s, s.playerId, ruinAt(s, 3)))
     expect(s.campaign!.story).toBe('debriefing')
   })
 })

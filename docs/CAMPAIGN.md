@@ -157,7 +157,8 @@ come later.
    by itself; goals open the world, break the siege, unrest back to 0; losing the world loses it.)
 4. **Ruins** (~12 min). Random events unlock, with scripted ones first: ancient ruins, a derelict
    Dominion ship, a merchant. Find three Dominion ruins before a rival does. Introduces random
-   events and merchants.
+   events and merchants. (Built: the three scripted events, then four ruins listed in the goal
+   tracker; goals deal with the merchant, find three ruins; the Concord finding two loses it.)
 5. **The Last to Fall** (~20 min, a longer one). The Witness remembers the Quieting itself, told in
    story beats as you play: the night the machines went silent. Hold the line against a Choir fleet
    until it breaks off. The debriefing: one of the Choir minds answers the Witness.
@@ -343,7 +344,7 @@ change them mid-mission ("the rival's patience runs out on day 200").
 > 1 to 5, the Brood's whole campaign: Hatching (the tutorial), The Hunger, First Blood, The Cage
 > and Over the Wall, with prologues and epilogues; then the Tidebound's: Low Tide and
 > Pages in the Deep, Strangers, Stolen Pages and What the Water Kept (the whole campaign);
-> then the Lithari's: Deep Roots, Slow Fire, The Long Siege (with a mission `update` hook for scripted arrivals). Also: per-mission options (diplomacy), failure conditions, goals
+> then the Lithari's: Deep Roots, Slow Fire, The Long Siege, Ruins (with a mission `update` hook for scripted arrivals). Also: per-mission options (diplomacy), failure conditions, goals
 > held until a day, the espionage lock and a second rival's name. Not yet: triggers beyond goals and
 > the two story beats, directives other than dormant, closed systems. See AGENTS.md →
 > Campaign for how it is built.
