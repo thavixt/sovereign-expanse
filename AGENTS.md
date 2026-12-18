@@ -758,9 +758,11 @@ The Hunger, First Blood and The Cage). Rules in `campaign/`, their numbers in `d
   a size, a species and colour, the features it locks, a speaker, its goals, and a `setup` run on the
   new game. `createMission(id, difficulty, names)` (`campaign.ts`) makes it with the ordinary
   `createGame` (no random events, diplomacy or megaprojects), then the setup, and starts it with
-  its briefing. Names come from the interface (`campaign.<mission>.empire` / `.rival`).
+  its briefing. A campaign's first mission (`opensCampaign`) starts with the campaign's prologue
+  before it (`intro`: the story so far and the background, `campaign.prologue.<campaign>`, one for
+  each of the five, built or not). Names come from the interface (`campaign.<mission>.empire` / `.rival`).
 - **State:** `GameState.campaign` (optional, so skirmish saves are unchanged): the mission, the goal
-  being worked on, the story beat waiting to be read (`briefing`, `debriefing`) and the locks.
+  being worked on, the story beat waiting to be read (`intro`, `briefing`, `debriefing`) and the locks.
 - **Goals,** one after another: each is met by a signal from the interface (`campaignSignal`:
   `planetOpened`, `timeRunning`; the store sends them when a planet is opened or time started) or
   when its `done(state)` holds. `checkCampaign` (after every tick and command, after
@@ -781,7 +783,8 @@ The Hunger, First Blood and The Cage). Rules in `campaign/`, their numbers in `d
   and it holds it and fights whoever comes.
 - **Interface** (`components/campaign/`): a Campaign button next to Start new game opens
   `CampaignScreen` (the campaigns in order, each mission done, next, locked or "coming soon", a
-  difficulty, Play or Play again); `StoryDialog` (the speaker and their words; Continue or Space);
+  difficulty, Play or Play again); `StoryDialog` (the speaker and their words, or for the prologue the campaign's name and a
+  narrator's text; Continue or Space);
   `GoalTracker` (bottom centre: the goal and a hint, which can be hidden) sets `data-hint` on the
   page, and `index.css` rings the element marked with the same `data-hint` (the planet in the system
   panel, the Mine, the Habitat Dome, the speed buttons, the Colony Ship, the Frigate, the Troop Transport,
@@ -794,7 +797,7 @@ The Hunger, First Blood and The Cage). Rules in `campaign/`, their numbers in `d
   with its plan, read from `docs/CAMPAIGN.md` (each mission's numbered item, matched by its English
   name, and the finale's section), and for those built their goals, hints, story texts and setup,
   with a badge: ready (built, every text there), WIP (built, a text missing) or missing (not built).
-  Each mission folds open on a click, closed at first; the open ones are kept in localStorage
+  Each campaign shows its prologue, and each mission folds open on a click, closed at first; the open ones are kept in localStorage
   (`sovereign-expanse.devGallery.openMissions`).
 - **Hatching:** the Thorn Brood on a desert world in a tiny galaxy, a dormant rival (the Warden),
   two desert and barren worlds next door; goals: open the planet, build a Mine, start time, build a

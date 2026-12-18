@@ -668,7 +668,7 @@ export interface CampaignState {
   mission: string
   /** The goal being worked on: the goals come one after another; all done when it reaches their count. */
   goal: number
-  /** A story beat waiting to be read ('briefing', 'debriefing'), or null. The game waits for it. */
+  /** A story beat waiting to be read ('intro': the campaign's prologue, 'briefing', 'debriefing'), or null. The game waits for it. */
   story: string | null
   locks: CampaignLock[]
 }

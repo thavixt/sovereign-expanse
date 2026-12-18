@@ -1,12 +1,14 @@
 import { useTranslation } from 'react-i18next'
-import { MISSIONS } from '../../game/campaign/missions'
+import { CAMPAIGN_IDS, MISSIONS } from '../../game/campaign/missions'
 import { useGameStore } from '../../store/gameStore'
 import { SPECIES_ICON } from '../icons'
 import Kbd from '../ui/Kbd'
 
 /**
- * A campaign story beat (the briefing, the debriefing): the speaker, their words, and Continue
- * (or Space). The game waits until it is read; after the debriefing the mission is won.
+ * A campaign story beat: the prologue that opens a species' campaign (the story so far, told by a
+ * narrator under the campaign's name), or the briefing and the debriefing (the speaker and their
+ * words), with Continue (or Space). The game waits until it is read; after the debriefing the mission
+ * is won.
  */
 export default function StoryDialog() {
   const { t } = useTranslation()
@@ -19,7 +21,8 @@ export default function StoryDialog() {
     const game = useGameStore.getState().game
     if (game) issue({ type: 'campaignContinue', empireId: game.playerId })
   }
-  const paragraphs = t(`campaign.${mission.id}.story.${story}`).split('\n\n')
+  const intro = story === 'intro'
+  const paragraphs = t(intro ? `campaign.prologue.${mission.campaign}` : `campaign.${mission.id}.story.${story}`).split('\n\n')
 
   return (
     <div className="pointer-events-auto fixed inset-x-0 bottom-0 top-(--top-bar-h) z-35 flex items-center justify-center bg-slate-950/60 pad-safe-4">
@@ -27,21 +30,24 @@ export default function StoryDialog() {
         role="dialog"
         aria-modal="true"
         aria-labelledby="story-title"
-        className="w-full max-w-lg rounded-2xl border border-amber-400/40 bg-slate-900 p-6 shadow-2xl"
+        className={`flex max-h-full w-full flex-col rounded-2xl border border-amber-400/40 bg-slate-900 p-6 shadow-2xl ${intro ? 'max-w-xl' : 'max-w-lg'}`}
       >
         <p className="text-xs font-semibold tracking-wider text-amber-300/80 uppercase">
-          {t(`campaign.missions.${mission.id}`)} · {t(`campaign.story.${story === 'debriefing' ? 'debriefing' : 'briefing'}`)}
+          {intro
+            ? t('campaign.story.prologue', { number: CAMPAIGN_IDS.indexOf(mission.campaign) + 1 })
+            : `${t(`campaign.missions.${mission.id}`)} · ${t(`campaign.story.${story === 'debriefing' ? 'debriefing' : 'briefing'}`)}`}
         </p>
         <h2 id="story-title" className="mt-2 flex items-center gap-2 text-lg font-semibold text-slate-100">
           <span aria-hidden="true">{SPECIES_ICON[mission.species]}</span>
-          {t(`campaign.speaker.${mission.speaker}`)}
+          {intro ? t(`campaign.names.${mission.campaign}`) : t(`campaign.speaker.${mission.speaker}`)}
         </h2>
-        <div className="mt-3 space-y-3 text-[15px] leading-relaxed text-slate-300 italic">
+        {/* The prologue is a narrator's (upright); the speakers' words are in italics. A long text scrolls. */}
+        <div className={`mt-3 min-h-0 space-y-3 overflow-y-auto text-[15px] leading-relaxed text-slate-300 ${intro ? '' : 'italic'}`}>
           {paragraphs.map((p, i) => (
             <p key={i}>{p}</p>
           ))}
         </div>
-        <div className="mt-6 flex justify-end">
+        <div className="mt-6 flex shrink-0 justify-end">
           <button
             type="button"
             autoFocus

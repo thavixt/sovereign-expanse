@@ -5,10 +5,13 @@ import { createGame } from '../galaxy/setup'
 import { updateVisibility } from '../galaxy/visibility'
 import { TICKS_PER_DAY } from '../data/time'
 import type { CampaignLock, CampaignSignal, Difficulty, GameState } from '../types'
-import { MISSIONS, type Mission } from './missions'
+import { CAMPAIGNS, MISSIONS, type Mission } from './missions'
 
 /** The mission being played, if any. */
 export const missionOf = (state: GameState): Mission | undefined => (state.campaign ? MISSIONS[state.campaign.mission] : undefined)
+
+/** Whether a mission opens its campaign (its species' first): it starts with the campaign's prologue. */
+export const opensCampaign = (mission: Mission): boolean => CAMPAIGNS[mission.campaign].missions[0] === mission.id
 
 /** Whether a mission keeps this feature out of the game. */
 export const isLocked = (state: GameState, lock: CampaignLock): boolean => state.campaign?.locks.includes(lock) ?? false
@@ -16,7 +19,7 @@ export const isLocked = (state: GameState, lock: CampaignLock): boolean => state
 /**
  * A new game of a mission: its seed and size, its species and colour, no random events,
  * diplomacy or megaprojects (unless a mission brings them in), then its own setup. It starts with
- * its briefing. `names`: the player's empire and the rivals', in the player's language.
+ * its briefing, after the campaign's prologue (`intro`: the story so far) if it opens its campaign. `names`: the player's empire and the rivals', in the player's language.
  */
 export function createMission(missionId: string, difficulty: Difficulty, names: { empire: string; rival: string }): GameState {
   const mission = MISSIONS[missionId]
@@ -33,7 +36,7 @@ export function createMission(missionId: string, difficulty: Difficulty, names: 
     species: mission.species,
   })
   const s = mission.setup(game, names)
-  return updateVisibility({ ...s, campaign: { mission: mission.id, goal: 0, story: 'briefing', locks: [...mission.locks] } })
+  return updateVisibility({ ...s, campaign: { mission: mission.id, goal: 0, story: opensCampaign(mission) ? 'intro' : 'briefing', locks: [...mission.locks] } })
 }
 
 /** Moves on past every goal already met; after the last, the debriefing. Nothing moves while a story beat waits. */
@@ -59,10 +62,11 @@ export function campaignSignal(state: GameState, signal: CampaignSignal): GameSt
   return checkCampaign({ ...state, campaign: { ...campaign, goal, story: goal >= mission.goals.length ? 'debriefing' : null } })
 }
 
-/** The story beat was read: after the debriefing the mission is won. */
+/** The story beat was read: after the prologue comes the briefing; after the debriefing the mission is won. */
 export function campaignContinue(state: GameState): GameState {
   const campaign = state.campaign
   if (!campaign?.story) return state
+  if (campaign.story === 'intro') return { ...state, campaign: { ...campaign, story: 'briefing' } }
   const read = { ...state, campaign: { ...campaign, story: null } }
   return campaign.story === 'debriefing' ? { ...read, outcome: { result: 'victory', tick: state.tick } } : checkCampaign(read)
 }

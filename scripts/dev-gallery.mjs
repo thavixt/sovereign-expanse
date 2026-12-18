@@ -74,6 +74,8 @@ await devPage({
   #campaign .story { font-style: italic; border-left: 2px solid #fbbf24; padding-left: 8px; }
   #campaign .cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px; border-top: 1px solid #334155; margin-top: 8px; }
   #campaign .bad { color: #fca5a5; }
+  #campaign .mission.prologue { border-left-color: #fbbf24; }
+  #campaign .story.narrator { font-style: normal; }
   #campaign code { font-size: 12px; color: #fcd34d; }
   .badge { display: inline-block; font-size: 11px; font-weight: 600; border-radius: 999px; padding: 1px 8px; vertical-align: 1px; }
   .badge.ready { background: #064e3b; color: #6ee7b7; }

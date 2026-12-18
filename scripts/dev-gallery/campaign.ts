@@ -95,6 +95,8 @@ function missingTexts(mission: Mission): string[] {
     `campaign.${mission.id}.story.briefing`,
     `campaign.${mission.id}.story.debriefing`,
     `campaign.speaker.${mission.speaker}`,
+    // The campaign's first mission opens with its prologue.
+    ...(CAMPAIGNS[mission.campaign].missions[0] === mission.id ? [`campaign.prologue.${mission.campaign}`] : []),
     ...mission.goals.flatMap((g) => [`campaign.${mission.id}.goal.${g.id}`, `campaign.${mission.id}.hint.${g.id}`]),
   ]
   return keys.filter((key) => text(key) === undefined)
@@ -171,6 +173,10 @@ export function mountCampaign(bar: HTMLElement, root: HTMLElement) {
       <section>
         <h2>${SPECIES_ICON[species]} ${ci + 1}. ${escape(text(`campaign.names.${campaign}`) ?? campaign)} <small>${escape(text(`species.name.${species}`) ?? species)}</small></h2>
         <p class="blurb">${escape(text(`campaign.blurbs.${campaign}`) ?? '')}</p>
+        <details class="mission prologue" data-mission="intro:${campaign}"${open.has(`intro:${campaign}`) ? ' open' : ''}>
+          <summary><h3>Prologue <small>shown before the first mission</small></h3></summary>
+          <div class="story narrator">${paragraphs(text(`campaign.prologue.${campaign}`) ?? '—')}</div>
+        </details>
         ${cards}
       </section>`
   }).join('')

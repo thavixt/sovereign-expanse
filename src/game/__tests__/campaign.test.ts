@@ -1,7 +1,7 @@
 ﻿import { describe, expect, it } from 'vitest'
 import { SPECIES } from '../data/species'
 import { TICKS_PER_DAY } from '../data/time'
-import { checkCampaign, createMission, isLocked } from '../campaign/campaign'
+import { checkCampaign, createMission, isLocked, opensCampaign } from '../campaign/campaign'
 import { hopDistances } from '../galaxy/graph'
 import { CAMPAIGNS, controlWorld, firstBloodSystems, MISSION_ORDER, MISSIONS } from '../campaign/missions'
 import { SENTINEL_ID } from '../data/sentinels'
@@ -40,8 +40,21 @@ describe('Hatching (the tutorial)', () => {
     for (const systemId of s.systems[player.homeSystemId].neighbours.slice(0, 2)) {
       for (const pid of s.systems[systemId].planetIds) expect(SPECIES.brood.habitability[s.planets[pid].type]).toBeGreaterThanOrEqual(0.8)
     }
-    expect(s.campaign).toEqual({ mission: 'hatching', goal: 0, story: 'briefing', locks: ['research', 'buildModes'] })
+    expect(s.campaign).toEqual({ mission: 'hatching', goal: 0, story: 'intro', locks: ['research', 'buildModes'] })
     expect(deserializeGame(serializeGame(s))).toEqual(s)
+  })
+
+  it('opens the campaign with its prologue, then the briefing', () => {
+    let s = hatching()
+    expect(s.campaign!.story).toBe('intro')
+    s = read(s)
+    expect(s.campaign).toMatchObject({ story: 'briefing', goal: 0 })
+    s = read(s)
+    expect(s.campaign!.story).toBeNull()
+    expect(s.outcome).toBeNull()
+    // Later missions start with their briefing.
+    expect(createMission('hunger', 'normal', NAMES).campaign!.story).toBe('briefing')
+    expect(Object.values(MISSIONS).filter((m) => opensCampaign(m)).map((m) => m.id)).toEqual(['hatching'])
   })
 
   it('waits while a story beat is unread, and locks research', () => {
@@ -54,7 +67,7 @@ describe('Hatching (the tutorial)', () => {
   })
 
   it('is played goal by goal to the debriefing, which wins it', () => {
-    let s = read(hatching())
+    let s = read(read(hatching()))
     expect(goalId(s)).toBe('openPlanet')
     // A signal for another goal does nothing.
     s = run(s, { type: 'campaignSignal', empireId: s.playerId, signal: 'timeRunning' })
@@ -87,7 +100,7 @@ describe('Hatching (the tutorial)', () => {
   })
 
   it('the warden sleeps: no AI turns for a dormant rival', () => {
-    const s = read(hatching())
+    const s = read(read(hatching()))
     const rival = s.empireOrder[1]
     const later = Array.from({ length: 30 * TICKS_PER_DAY }).reduce<GameState>((state) => realStep(state), s)
     expect(coloniesOf(later, rival)[0].colony!.construction).toEqual([])

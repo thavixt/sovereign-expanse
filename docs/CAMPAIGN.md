@@ -303,7 +303,7 @@ change them mid-mission ("the rival's patience runs out on day 200").
 - **Start screen:** a **Campaign** button next to New game, opening a campaign screen: the five
   campaigns in order (locked until the one before is done), each with its missions: locked, next
   or done (with stars), and Play with a difficulty choice. A short "story so far" opens each
-  campaign.
+  campaign: a prologue dialog before its first mission's briefing (built, with all five texts).
 - **Progress** in localStorage (`sovereign-expanse.campaign`, through `persistence.ts`): the
   missions finished, their stars and difficulty. Kept apart from the saved game.
 - **Saving:** a mission saves in the one save slot like any game, so Continue resumes it. Losing

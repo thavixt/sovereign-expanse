@@ -12,6 +12,7 @@ import {
   TERRAINS,
 } from '../../game/types'
 import { AUTO_PAUSE_OPTIONS } from '../../settings'
+import { CAMPAIGN_IDS, MISSIONS } from '../../game/campaign/missions'
 import enUS from '../en-us.json'
 import { romanNumeral } from '../message'
 
@@ -62,6 +63,15 @@ describe('en-us dictionary', () => {
     ])
     expect(used.length).toBeGreaterThan(25)
     expect(used.filter((k) => !hasKey(k))).toEqual([])
+  })
+
+  it('has every campaign’s name, blurb and prologue, and every built mission’s texts', () => {
+    const wanted = CAMPAIGN_IDS.flatMap((c) => [`campaign.names.${c}`, `campaign.blurbs.${c}`, `campaign.prologue.${c}`])
+    for (const m of Object.values(MISSIONS)) {
+      wanted.push(`campaign.missions.${m.id}`, `campaign.${m.id}.story.briefing`, `campaign.${m.id}.story.debriefing`, `campaign.speaker.${m.speaker}`)
+      for (const g of m.goals) wanted.push(`campaign.${m.id}.goal.${g.id}`, `campaign.${m.id}.hint.${g.id}`)
+    }
+    expect(wanted.filter((k) => !hasKey(k))).toEqual([])
   })
 
   it('contains every literal key used in components', () => {
