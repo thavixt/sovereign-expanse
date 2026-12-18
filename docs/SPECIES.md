@@ -228,6 +228,9 @@ numbers until it holds.
 
 ## Later: a campaign for each species
 
+> Since planned in full in `docs/CAMPAIGN.md`: one story across all five species, played in order,
+> introducing the game's features as it goes. The sketch below is kept as it was.
+
 Species give a campaign something to stand on: each could have a short story of its own, told over
 a few missions. What it would take, beyond species:
 

@@ -1,114 +1,200 @@
 # Campaign: plan
 
-A campaign for each species: a short run of hand-built missions with a story, played on the same
-rules as a skirmish game. Each campaign plays to its species' trait, and all five tell one shared
-history from different sides, ending in a finale.
+One story told across five species, played in order: each species' campaign picks up where the
+last one left off, and the Aurel Concord's closes the whole story with a big final mission. The
+missions are hand-built games on the same rules as a skirmish, and they bring in the game's
+features one by one as the story needs them, so the campaign is also how a new player learns to
+play.
 
 It should give the game what random galaxies can't:
-- **A way in.** The first mission doubles as the tutorial the game doesn't have yet.
-- **A reason to try every species.** Each campaign is built around what its species does best and
-  what it lacks.
-- **Situations a random galaxy never makes:** a last stand, a race, a rescue, a war won without
-  firing a shot.
+- **A way in.** The very first mission is the tutorial, and every later feature (research,
+  diplomacy, spies, megaprojects…) is introduced by a mission built around it.
+- **A reason to play every species,** each in the part of the story that suits it.
+- **Situations a random galaxy never makes:** a breakout, a race, a last stand, a war won without
+  firing a shot, and a finale with the whole galaxy at stake.
 
 All names, places and story are **original to this project** (see AGENTS.md). All numbers are
 starting points.
 
 **Words used here:**
-- **Campaign:** one species' missions, in order.
+- **Campaign:** one species' five missions, in order. **The campaign** (singular): all 25.
 - **Mission:** one game with a fixed setup, goals and story.
 - **Goal:** what wins (or loses) a mission, instead of "take every rival's last colony".
 - **Trigger:** a story beat: when something happens, something else does.
-- **Directive:** an order a mission gives a computer rival (attack here, hold back).
+- **Directive:** an order a mission gives a computer rival (attack here, hold back, help the player).
+- **Lock:** a feature a mission keeps out of the game until the story introduces it.
+
+## Decisions
+
+- **Maps:** a seed per mission, with overrides (planet types and sizes at named systems, colonies,
+  fleets, systems revealed). No hand-drawn maps.
+- **Difficulty:** chosen when starting a mission (easy / normal / hard), as in a skirmish: rivals'
+  production and aggression, and the size of scripted fleets.
+- **Nothing carries over** from one mission to the next (for now): every mission starts from its
+  own setup.
+- **The tutorial is the first mission** of the first campaign, not a separate entry.
+- **Length:** the first missions take a couple of minutes, and they grow as the campaign goes on,
+  with some longer ones where the story calls for it. The finale is the longest.
+- **Features match the species:** each campaign introduces the features its species' trait shows
+  off (the Tidebound's research bonus comes with research, the Lithari's defense with defense), so
+  the trait matters from its first mission.
+- **No checkpoints** (for now): a lost mission starts over, the finale too.
+- **The ending is a story choice only:** a dialog when the player takes the Choirhall, which changes
+  the conclusion's text and nothing else (see the finale).
+- **Strictly in order:** mission after mission, campaign after campaign. Each campaign leads into the
+  next, and the Aurel Concord's comes last, as the conclusion.
+- **Features come with the story:** a mission locks what hasn't been introduced yet (no research
+  panel in the first missions, no diplomacy before the story meets another empire), and the mission
+  that introduces a feature is built around it, with hints the first time.
 
 ## The story
 
 ### The Pale Dominion
 
-A thousand years ago one empire ruled the whole galaxy: the **Pale Dominion**. It built the
-machines the megaprojects are based on (the Aegis, the Deep-Space Array and the rest are
-rediscovered Dominion designs). Its end, the **Quieting**, came from within: its rulers uploaded
-themselves into their machines to live forever, and the machines went silent. The galaxy fell dark,
-and the young species grew up in its ruins.
+A thousand years ago one empire ruled the whole galaxy: the **Pale Dominion**. It built the machines
+the megaprojects are based on (the Aegis, the Deep-Space Array and the rest are rediscovered
+Dominion designs). Its end, the **Quieting**, came from within: its rulers poured their minds into
+their machines to live forever, and the machines went silent. The galaxy fell dark, and the young
+species grew up in its ruins.
 
-- **The Ashen Choir** are what is left of the Dominion's minds: machines that woke up again,
-  remembering pieces of what they were.
-- **The Aurel Concord** grew rich trading in Dominion relics, and believe the Dominion fell
-  because it stopped talking to anyone.
-- **The Thorn Brood** were a Dominion experiment: a living weapon that outlived its makers.
-- **The Lithari** were there when the Dominion fell. They remember, slowly.
-- **The Tidebound** found the Dominion's archives sunk in their oceans, and want to read them
-  first.
+In the galactic core stands the **Choirhall**, the Dominion's last machine, where those minds
+sleep. The campaign is the story of it waking up.
 
-### What the campaigns tell
+### The order, and why
 
-Each campaign is one species' road to the same discovery: the Quieting isn't over. Something in the
-galactic core (the **Choirhall**, the Dominion's last machine) is waking up, and it means to finish
-what the Dominion began. The finale is the same final mission from every species' side, unlocked
-by finishing any campaign.
+| # | Campaign | The species' part in the story | What it introduces |
+| --- | --- | --- | --- |
+| 1 | **Thorn Brood:** The Swarm Breaks Free | A Dominion weapon, still caged in a Dominion lab, wakes up and breaks out. | The basics: building, colonising, exploring, warships, battles, invasion |
+| 2 | **Tidebound:** The Drowned Archive | The Brood's breakout lands on Tidebound worlds. Rebuilding, the Tidebound find the Dominion's archive sunk in their seas. | Research, special research, first contact, spies |
+| 3 | **Lithari:** What the Stone Remembers | The archive names the Lithari as the Quieting's only living witnesses. They remember, and dig in. | Defense, sieges, morale and unrest, war and peace, random events |
+| 4 | **Ashen Choir:** Echoes of the Dominion | The Lithari's memory leads to the Choir: the Dominion's minds that woke up outside the Choirhall. The player is one of them, and must choose. | Megaprojects, superweapons, bombardment |
+| 5 | **Aurel Concord:** The Concord of Worlds | The Choirhall wakes. Only the Concord can talk the young species into standing together. | Trade, gifts, many-sided diplomacy, then everything at once in the finale |
 
-## The campaigns
+Each campaign ends with the hook for the next: its last mission's debriefing is the next campaign's
+first briefing, seen from the other side.
 
-Five missions each, about 30–60 minutes a mission. The first species (the Aurel Concord, the
-closest to the plain rules) also teaches the game.
+### The speakers
 
-### Aurel Concord: The Silver Road (the prologue)
+Each campaign has a voice: one character who briefs, comments and reacts (the story dialog shows the
+species' symbol and their name).
 
-1. **First Light** (the tutorial). A tiny galaxy, one far-off rival that stays put (a directive),
-   pirates later. Goals one after another, each with a short story beat and a hint: build a
-   Research Lab, choose a tech, build a Colony Ship and settle a planet, build three warships and
-   beat a pirate raid. Every pause-worthy screen is explained the first time it opens.
-2. **Silver Tongues** (diplomacy). Two rivals, one aggressive and soon considering war. Win by
-   having a trade agreement with both, or peace with both for 200 days, without losing a colony.
-   Bonus goal: never declare war. Teaches attitudes, gifts, trade and spies.
-3. **The Relic Market** (a race). A rival starts the Deep-Space Array. Finish it first, or take
-   their site. The machine shows something moving in the core: the first glimpse of the Choirhall.
-4. **No Shots Fired** (espionage). A stronger rival masses fleets on the border. Keep every
-   colony for 300 days; it backs down if its attitude rises above neutral. Spies, gifts, a trade
-   offer at the right moment.
-5. **The Concord of Worlds**. Bring three empires to peace with each other (relations between AI
-   empires) before the Choirhall wakes its first machine.
+- **Thorn Brood:** the **Brood-Mother**, many voices speaking as one; blunt, hungry, curious.
+- **Tidebound:** **Archivist Nauleth**, careful and quietly funny, more at home with books than war.
+- **Lithari:** **the Witness**, an elder who remembers the Quieting. Slow, sad, very sure.
+- **Ashen Choir:** **Cantor-Seven**, a Choir mind remembering what it was one fragment at a time.
+- **Aurel Concord:** **Envoy Ilen Sarou**, a trader turned diplomat, charming and stubborn.
 
-### Thorn Brood: The Swarm Remembers
+The speakers meet: the Witness talks to the Tidebound in their campaign, Nauleth and the
+Brood-Mother come back in the Concord's, and all of them speak in the finale.
 
-1. **Hatching**: grow from one desert world to six colonies before day 250.
-2. **Fortress World**: take a heavily defended colony before its megaproject is finished
-   (a deadline goal).
-3. **No Masters**: the Choir claims the Brood as their property and demands they stand down;
-   defeat their fleet.
-4. **Living Tide**: invade three colonies in one war, never stopping for peace.
-5. **The Maker's Lab**: find the Dominion lab where the Brood were made, and destroy it.
+## The missions
 
-### Lithari: What the Stone Remembers
+Times are rough playing times at normal speed.
 
-1. **Deep Roots**: hold three colonies through four waves of attacks (scripted fleets).
-2. **Slow Fire**: with slow ships, win a war by holding a chokepoint system.
-3. **The Witness**: escort a Lithari elder (a Colony Ship) across the galaxy to the core's edge.
-4. **Lattice**: build Defense Batteries on five colonies and survive a siege of each.
-5. **The Last to Fall**: remember the Quieting; hold the line while the others arrive.
+### 1. Thorn Brood: The Swarm Breaks Free
 
-### Tidebound: The Drowned Archive
+The tutorial campaign: small maps, few choices at a time, one feature at a mission. The Brood suit
+it well: their trait is simple (grow fast, swarm), and they have no use for trade or spies, which
+come later.
 
-1. **Low Tide**: settle the ocean worlds around your home before your rival does.
-2. **The Race to Read**: research five techs before a stronger rival does.
-3. **Stolen Pages**: steal a rival's research twice without being caught more than once.
-4. **The Archive Opens**: finish a megaproject while at war, defending its site.
-5. **What the Water Kept**: decode the Choirhall's location: hold three relay systems at once.
+1. **Hatching** (the tutorial, ~3 min). A tiny map: one desert homeworld inside the lab's walls and
+   two free planets. Step by step, each step a goal with a hint pointing at the screen: open the
+   planet, drag a Mine onto a tile, start time and speed it up, build a Colony Ship, send it and
+   settle the next world. Locked: research, diplomacy, spies, megaprojects, random events.
+2. **The Hunger** (~4 min). Grow to four colonies by day 150. Introduces Scouts and fog of war,
+   habitability (why desert and barren worlds), Habitat Domes, and Page Up / Down through colonies.
+3. **First Blood** (~5 min). Dominion **sentinels** (a guard faction, like the pirates) block the
+   way out. Build Frigates, merge them, and win a 2D battle. Introduces warships, fleets, the fleet
+   list and the 2D battle controls.
+4. **The Cage** (~7 min). Take the lab's control world: wear down its defense, then land Troop
+   Transports (8 troops each: the Brood's trait). Introduces sieges, invasion and ground battles.
+5. **Over the Wall** (~10 min). Out of the lab and into the stars, straight into a Tidebound
+   outpost. Take its colony. Introduces rally points, build modes and several fleets at once. The
+   debriefing: in the outpost's data, a word the Brood-Mother half remembers: *Dominion*.
 
-### Ashen Choir: Echoes of the Dominion
+### 2. Tidebound: The Drowned Archive
 
-1. **Waking**: from one colony and no natural growth, build Habitat Domes to reach 30 population.
-2. **Voices in the Dark**: find and take three dormant Dominion colonies (fixed planets).
-3. **The Remnant War**: other Choir factions want you to join the Choirhall; defeat one.
-4. **Remnant Protocols**: take an enemy capital and keep every person in it.
-5. **Refusal**: turn against the Choirhall's call: destroy its relay in your own space.
+1. **Low Tide** (~6 min). After the Brood raid: rebuild two damaged colonies. Introduces Research
+   Labs, choosing a tech and the research queue (the research panel unlocks here).
+2. **Pages in the Deep** (~8 min). The archive is under one of your oceans: research three techs
+   before the Brood return. Introduces the species' special research (Tidal Archives) and how the
+   trait shapes play (research ×1.25, ocean worlds).
+3. **Strangers** (~10 min). A Lithari ship arrives. Diplomacy unlocks: first contact, attitude,
+   peace and war. Goal: keep the peace for 150 days while a third empire probes your borders.
+4. **Stolen Pages** (~12 min). A rival took part of the archive. Spies unlock: fund a network, reach
+   40 strength, and steal research back without being caught twice. Introduces espionage and
+   counter-intelligence.
+5. **What the Water Kept** (~15 min, a longer one). The decoded archive names the Lithari as the
+   Quieting's witnesses. Escort Nauleth (a Colony Ship) across a war zone to Lithari space.
+   Introduces Defend area and patrols.
+
+### 3. Lithari: What the Stone Remembers
+
+1. **Deep Roots** (~8 min). The Witness wakes. Build Defense Batteries (adjacency bonuses, the
+   Defense build mode) and hold three colonies through two waves of attacks.
+2. **Slow Fire** (~10 min). War on two sides, with slow ships. Make peace with one neighbour (war
+   weariness, truces) to win against the other. Introduces war and peace in depth.
+3. **The Long Siege** (~12 min). Your second world is besieged for 100 days. Keep its morale up
+   (morale, unrest, secession) and break the siege. Introduces morale and unrest.
+4. **Ruins** (~12 min). Random events unlock, with scripted ones first: ancient ruins, a derelict
+   Dominion ship, a merchant. Find three Dominion ruins before a rival does. Introduces random
+   events and merchants.
+5. **The Last to Fall** (~20 min, a longer one). The Witness remembers the Quieting itself, told in
+   story beats as you play: the night the machines went silent. Hold the line against a Choir fleet
+   until it breaks off. The debriefing: one of the Choir minds answers the Witness.
+
+### 4. Ashen Choir: Echoes of the Dominion
+
+1. **Waking** (~8 min). Cantor-Seven wakes on a dead world. No natural growth: reach 30 population
+   with Habitat Domes (the trait), and Reclamation. Introduces the Choir's way of growing.
+2. **Voices in the Dark** (~12 min). Find and take three dormant Dominion colonies. Megaprojects
+   unlock: start the Aegis, a Dominion design you remember. Introduces megaprojects.
+3. **The Loyal** (~15 min). Choir minds loyal to the Choirhall want you back. Defeat them. The
+   Orbital Lances and superweapons unlock (atomic bombs, the Planet Cracker): Dominion weapons.
+   Introduces bombardment and superweapons.
+4. **The Ledger of the Dead** (~15 min). Race the loyalists to finish Cryptocurrency, the
+   Dominion's economy machine, or take their site. Introduces racing for a megaproject and
+   capturing sites.
+5. **Refusal** (~20 min, a longer one). The Choirhall calls every Choir mind home. Cantor-Seven
+   refuses: destroy the Choirhall's relay in your space. The debriefing: the Choirhall wakes
+   fully, and its call reaches every species at once.
+
+### 5. Aurel Concord: The Concord of Worlds
+
+1. **Silver Tongues** (~10 min). The Concord hears the call too, and sees the young species turning
+   on each other in fear. Trade and gifts unlock: sign trade agreements with two empires. Introduces
+   trade, gifts, Grand Embassy and the Concord's dislike of war.
+2. **No Shots Fired** (~15 min). The Brood mass on your border. Win them over (gifts, trade, the
+   embassy, spies watching their fleets) until their attitude is friendly, without declaring war.
+3. **The Envoys** (~15 min). Bring the Lithari and the Tidebound to peace with each other (goals on
+   relations between other empires), while the Choirhall's first machines appear in the core.
+4. **The Gathering Storm** (~20 min). The Choirhall's machines spread from the core, turning systems
+   as they go. Hold the line with three allies (rivals told to fight beside you) and finish the
+   Deep-Space Array to see the Choirhall.
+5. **The Quieting** (the finale, ~45–60 min). See below.
 
 ### The finale: The Quieting
 
-One mission, from the side of the species whose campaign unlocked it: every empire faces the
-Choirhall's machines spreading from the core. Win by destroying the Choirhall (a fixed planet,
-heavily defended), with or without the other species as allies depending on choices in your
-campaign (optional, later).
+The biggest map of the campaign, the whole galaxy at stake, every feature unlocked, and every
+species on stage.
+
+- **Act 1: The Tide.** The Choirhall's machines (a faction of their own, like the pirates) spread out
+  from the core, taking a system every few days. Your allies (the Brood-Mother, Nauleth, the Witness
+  and Cantor-Seven's Choir) each hold a front. Goal: lose no allied capital for 150 days, while
+  their speakers call for help where the line breaks.
+- **Act 2: The Lance.** The Concord's answer: the **Concord Lance**, a megaproject only in this
+  mission, built with research from every ally. Goal: finish it while the machines go for its site.
+- **Act 3: The Choirhall.** The Lance cracks the Choirhall's shield. Goal: take the Choirhall itself,
+  a fortress world with huge defense, guarded by the **Cantor's Throne**, a colossal Dominion ship.
+  The last 2D battle is against it, with every ally's fleet arriving through the fight.
+- **The ending:** taking the Choirhall opens a last dialog: Cantor-Seven asks what to do with the
+  minds asleep inside. **Silence them** (the Quieting finished for good) or **wake them free** (the
+  Dominion's minds join the young species). The choice changes only the conclusion's text: a
+  different last word from every speaker. Either way the mission is won, and the young species
+  have their first concord.
+
+Spectacle to aim for: a finale music piece, the Throne's own silhouette and size, the map lighting
+up in the allies' colours as the line holds, and story beats from every species as the acts change.
 
 ## How a mission is built
 
@@ -119,120 +205,167 @@ so a mission replays the same from the same orders, and saves and loads like any
 
 A mission is a typed constant in `src/game/campaign/missions/` (one file per campaign):
 
-- **Galaxy:** a seed and a size, plus overrides: planet types and sizes at named systems, extra
-  lanes, systems revealed at the start. Hand-drawn maps are left for later (see Open questions).
+- **Galaxy:** a seed and a size, plus overrides: planet types and sizes at named systems, systems
+  revealed at the start, systems the player can't enter yet (the lab's walls).
 - **Empires:** for each (the player first): species, name, colour, temperament, credits, alloys,
   techs, colonies (system, population, buildings), fleets, and directives for rivals.
 - **Relations:** who starts at war, at peace, trading.
-- **Options:** random events, diplomacy, megaprojects on or off; difficulty fixed per mission.
-- **Goals, triggers and the briefing text** (keys into `en-us.json`).
+- **Locks:** the features not introduced yet (research, diplomacy, espionage, trade, megaprojects,
+  superweapons, random events, build modes, 2D battles), which hide their buttons and panels and
+  make their commands refused.
+- **Goals, triggers, hints, briefing and debriefing** (keys into `en-us.json`).
+- **Difficulty** comes from the player's choice, not the mission.
 
-`createMission(mission)` builds the GameState from it with the same setup code as a new game
-(`setup.ts`), then applies the overrides.
+`createMission(mission, difficulty)` builds the GameState from it with the same setup code as a new
+game (`setup.ts`), then applies the overrides.
 
 ### Goals
 
-`GameState.campaign` (optional, so saves without it load) holds the mission's id, each goal's
-state and the triggers already fired. Kinds of goal:
+`GameState.campaign` (optional, so saves without it load) holds the mission's id, its locks, each
+goal's state and the triggers already fired. Kinds of goal:
 
-- `eliminate` an empire, `hold` a colony (at a day, or for N days), `own` N colonies or N
-  population, `research` techs, `finishMegaproject`, `reach` a system with a fleet, `peace` or
-  `trade` with an empire, `relationBetween` two AI empires, `survive` N days.
-- **Failure goals:** lose a named colony, a deadline passes, the player is eliminated.
+- `build` a building or ship, `own` N colonies or N population, `research` techs, `eliminate` an
+  empire, `take` or `hold` a colony (at a day, or for N days), `reach` a system with a fleet,
+  `winBattle`, `finishMegaproject`, `peace` or `trade` with an empire, `attitude` of an empire,
+  `relationBetween` two AI empires, `survive` N days, `spy` (a network's strength, a mission done).
+- **Failure goals:** lose a named colony, a deadline passes, an escorted ship is lost, the player
+  is eliminated.
 - **Optional goals:** bonus stars on the campaign screen.
+- **In order or all at once:** the tutorial's goals come one after another; later missions show
+  them together.
 
-`checkGoals` runs daily after `checkVictory`, and the mission ends with an `outcome` like any game
-(victory once every required goal is met). `victory.ts`' rule (take every rival's last colony)
-becomes the default goal list of a skirmish.
+A goal tracker on the screen lists them (with a countdown for deadlines). `checkGoals` runs daily
+after `checkVictory`, and the mission ends with an `outcome` like any game (victory once every
+required goal is met). `victory.ts`' rule becomes the default goal list of a skirmish.
 
 ### Triggers
 
 A trigger is a condition and a list of effects, fired once (or every time, if marked):
 
-- **When:** a day, a goal done, a colony changing hands, a fleet of the player's arriving in a
-  system, a relation changing, a tech researched, another trigger fired (chains).
-- **Then:** show a story beat, spawn a fleet for an empire, set a relation or declare war, give
-  credits, alloys or techs, reveal systems, add a goal, change a directive.
+- **When:** a day, a goal done, a colony changing hands, a fleet of the player's reaching a system,
+  a battle won, a relation changing, a tech researched, a panel opened for the first time, another
+  trigger fired (chains).
+- **Then:** show a story beat or a hint, spawn a fleet, set a relation or declare war, give credits,
+  alloys or techs, reveal systems, add a goal, change a directive, lift a lock.
 
 Triggers run daily in `step`, before the AI. Their effects use the same helpers as commands
 (`addFleet`, `declareWar`, `logEvent`, …), so the AI sees their results like anything else.
 
-### Story beats
+### Story beats and hints
 
-A story beat is a log entry (`campaign.<mission>.<beat>`) marked as story. With it the store pauses
-the game and opens a **story dialog** like the random event dialog: the speaker's species symbol
-and name, the text, and Continue (or Space). Long texts can be paged. The briefing before a mission
-and the debriefing after it use the same dialog.
+- **Story beats** are log entries (`campaign.<mission>.<beat>`) marked as story: the store pauses
+  and opens a **story dialog** like the random event dialog, with the speaker's symbol and name,
+  the text (paged if long) and Continue (or Space). The briefing and debriefing use the same dialog.
+- **A choice:** a story beat can offer two answers instead of Continue (the finale's ending). The
+  answer is a command, kept as a flag in `GameState.campaign`, and later texts pick their wording
+  by it.
+- **Hints** point at the screen: a short line by the thing to use (the planet in the system panel,
+  the Mine in the build palette, the speed buttons), with a ring around it. They come with goals
+  and with locks being lifted, and go once done. Purely UI, read from the current goal.
 
 ### Directives for computer rivals
 
-The AI decides everything by itself; a mission needs to steer it without rewriting it.
-`Empire.directives` (optional) holds a few switches the AI respects:
+The AI decides everything itself; a mission steers it without rewriting it. `Empire.directives`
+(optional) holds switches the AI respects:
 
 - `hold`: don't attack anyone (it still defends);
 - `target`: attack this colony when ready (instead of the cheapest);
 - `attackOn`: attack on this day, whatever its strength;
 - `noPeace` / `noWar`: never accept or offer peace, never declare war;
-- `stay`: its fleets don't leave their systems.
+- `stay`: its fleets don't leave their systems;
+- `ally`: never at war with the player, at war with whoever the player fights, and shares its
+  sight with the player (the finale's allies; the start of real alliances, an idea in
+  docs/DIPLOMACY.md).
 
 They are read in `ai/diplomacy.ts` and `ai/fleets.ts` where those decisions are made. Triggers can
 change them mid-mission ("the rival's patience runs out on day 200").
 
+### New pieces only missions use
+
+- **The sentinels and the Choirhall's machines:** guard factions like the pirates (a pseudo-empire
+  outside `empireOrder`), with fixed defenses and fleets, and (the machines) a slow spread from
+  system to system.
+- **Closed systems:** systems the player's fleets can't enter until a trigger opens them.
+- **Gas clouds** (if the gas cloud mission is picked): systems inside a cloud, where every sensor
+  range is 0 (only the system itself is seen), drawn as a haze on the map.
+- **The Concord Lance** (a mission-only megaproject) and **the Cantor's Throne** (a unique ship:
+  its own size, silhouette and numbers, only in the finale).
+- **Music cues:** a piece per campaign (the species' key and tempo) and one for the finale.
+
 ### Campaign screen and progress
 
 - **Start screen:** a **Campaign** button next to New game, opening a campaign screen: the five
-  species (with their symbols and a line each), and each one's missions: locked, open or done
-  (with its stars). The finale appears once any campaign is finished.
-- **Progress** in localStorage (`sovereign-expanse.campaign`, through `persistence.ts`): the missions
-  finished and their stars. Kept apart from the saved game.
-- **Saving:** a mission saves in the one save slot like any game, so Continue resumes it. Losing a
-  mission offers Retry (start it again) on the end screen; winning offers Next mission.
+  campaigns in order (locked until the one before is done), each with its missions: locked, next
+  or done (with stars), and Play with a difficulty choice. A short "story so far" opens each
+  campaign.
+- **Progress** in localStorage (`sovereign-expanse.campaign`, through `persistence.ts`): the
+  missions finished, their stars and difficulty. Kept apart from the saved game.
+- **Saving:** a mission saves in the one save slot like any game, so Continue resumes it. Losing
+  offers Retry (start again) on the end screen; winning offers Next mission.
+- **Replaying:** finished missions can be played again, at any difficulty.
 
 ### Tests
 
-- Every mission builds, round-trips through a save, and plays 300 days with the AI in the player's
+- Every mission builds, round-trips through a save, and plays its length with the AI in the player's
   seat without errors (like the bot simulations).
-- Each goal and trigger kind has unit tests.
-- The tutorial has a scripted run: the commands a new player would give, checking each goal is met
-  and each story beat appears.
-- `npm run simulate` can play a mission (`--mission <id>`) to see how often the AI wins it from the
-  player's seat: a rough check that it can be won.
+- Each goal, trigger, lock and directive kind has unit tests.
+- The tutorial has a scripted run: the commands a new player would give, checking each goal and
+  hint in turn.
+- `npm run simulate -- --mission <id>` plays a mission with the AI in the player's seat, as a rough
+  check that it can be won at each difficulty.
 
 ## Stages
 
-1. **The engine and the prologue's first three missions:** scenarios, goals, triggers, story
-   dialogs, directives, the campaign screen and progress; First Light, Silver Tongues and The Relic
-   Market. Then play them and decide whether the approach works before writing more.
-2. **The Concord's last two missions.**
-3. **The other four campaigns,** one species at a time (one commit each).
-4. **The finale.**
+1. **The engine and the first campaign's first three missions:** scenarios, goals, triggers, locks,
+   story dialogs, hints, directives, the sentinels, the campaign screen and progress; Hatching, The
+   Hunger and First Blood. Then play them and decide whether the approach works.
+2. **The rest of the Brood's campaign.**
+3. **The Tidebound, Lithari and Ashen Choir campaigns,** one per stage.
+4. **The Concord's campaign and the finale** (the machines' spread, allies, the Lance, the Throne).
+
+## Ideas pool
+
+Not decided; for picking from as missions get written.
+
+**Missions**
+- A mission played with no Shipyard at all (only what you start with, and merchants).
+- A rescue: colonists stranded on a world about to be bombarded, Colony Ships against the clock.
+- A mission from the defender's side of a ground battle, holding a capital in 2D.
+- A Brood mission where your swarm can't stop growing: too many colonies and the administration
+  cost bankrupts you (learning administration the hard way).
+- A Tidebound mission in a galaxy of ocean worlds, against a species that can't live on them.
+- A Lithari "last stand" with no way to win but to survive to a set day.
+- A Choir mission where your own colonies slowly answer the Choirhall's call (rising unrest) unless
+  you keep them busy.
+- The Concord brokering peace between two empires at war, by trading with both.
+- **A gas cloud mission:** an interstellar gas cloud over part of the map (or all of it), where
+  sensors see only the system they are in: no Long-Range Sensors bonus, no Deep-Space Array, no spy
+  sight. Fleets run into each other without warning, and Scouts matter again.
+
+**Mechanics for the campaign**
+- **Stars:** one for winning, one for the optional goal, one for winning on hard.
+- **A codex:** lore entries unlocked by missions (the Dominion, each species, the Quieting),
+  readable from the campaign screen.
+- **Story choices with small effects** inside a mission (spare the sentinels or not), even if the
+  campaign stays linear.
+- **Speakers' reactions** to how you play (the Concord's envoy grumbling at every war you declare).
+- **The map tells the story:** Dominion ruins marked on the map, the core glowing as the Choirhall
+  wakes.
+- **Skirmish rewards:** the Cantor's Throne or the Dominion's ship shapes unlocked for skirmish games
+  after the finale.
 
 ## Open questions
 
-- **Maps:** seeds with overrides (cheap, but each mission's map is only as good as its seed), or
-  hand-drawn maps (systems and lanes listed by hand: more control, more work)?
-- **Difficulty:** fixed per mission, or chosen (easy / normal / hard) when starting one?
-- **Carry-over:** does anything carry from one mission to the next (techs, a ship)? Simplest: no,
-  every mission stands alone.
-- **The tutorial:** part of the Concord's campaign (as planned), or a separate "Learn to play"
-  entry on the start screen that is also the Concord's first mission?
-- **Length:** 30–60 minutes a mission, or shorter ones?
-- **Order:** must the campaigns be played in a certain order, or all open from the start (with the
-  Concord suggested first)?
-- **Choices:** should missions branch (a choice in one changing the next), or stay linear?
-  Linear is far less work.
+- **Names:** the speakers, the Dominion, the Choirhall, the Concord Lance and the Cantor's Throne are
+  working names.
+- **The finale's allies:** computer-controlled with directives (as planned), or partly the player's
+  to command?
+- **Skipping:** may a player who knows the game skip the Brood's tutorial missions?
 
 ## Size of the work
 
-- **Engine:** goals, triggers, directives, the story dialog, the campaign screen and progress, about
-  the size of the espionage feature.
-- **Writing:** 26 missions, each with a briefing, 5–10 story beats and a debriefing: roughly 300
-  texts in `en-us.json`, doubled by a second language later.
-- **Tuning:** each mission needs a few play-throughs and simulator runs.
-
-## Later ideas (not in this plan)
-
-- Branching campaigns and a choice-driven finale.
-- A mission editor (a dev page like the dev gallery) for building scenarios.
-- Achievements across missions (win a mission without losing a ship…).
-- Skirmish "scenarios": single missions with no story, as challenges.
+- **Engine:** goals, triggers, locks, directives (allies too), the story dialog and hints, the guard
+  factions, the campaign screen and progress: bigger than the espionage feature.
+- **Writing:** 25 missions, each with a briefing, 5–10 story beats, hints where features come in,
+  and a debriefing: roughly 350 texts in `en-us.json`, doubled by a second language later.
+- **Tuning:** each mission needs a few play-throughs at each difficulty, and simulator runs.

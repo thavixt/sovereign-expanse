@@ -1455,7 +1455,8 @@ Commented out lines are reserved for later consideration, skip for now.
 <!-- 2. **Sound and music**, especially cues for the events that pause the game. -->
 
 1. **Species and traits** (`docs/SPECIES.md`): stages 1–3 (species, traits, habitability, looks,
-   special research) are built; a balance pass (stage 4) and a campaign are later.
+   special research) are built; a balance pass (stage 4) is later. A campaign, one story across
+   all five species, is planned in `docs/CAMPAIGN.md`.
 2. **Diplomacy:** peace, war, trade agreements, alliances with AI empires (in progress:
 `docs/DIPLOMACY.md`; all three stages are built; alliances and more are
 later ideas there). Espionage (`docs/ESPIONAGE.md`) is built.
