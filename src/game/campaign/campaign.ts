@@ -3,6 +3,7 @@
 // own rule (take every rival's last colony) doesn't apply to a mission: its goals win it.
 import { createGame } from '../galaxy/setup'
 import { updateVisibility } from '../galaxy/visibility'
+import { TICKS_PER_DAY } from '../data/time'
 import type { CampaignLock, CampaignSignal, Difficulty, GameState } from '../types'
 import { MISSIONS, type Mission } from './missions'
 
@@ -42,6 +43,9 @@ export function checkCampaign(state: GameState): GameState {
   if (!mission || !campaign || state.outcome || campaign.story !== null || campaign.goal >= mission.goals.length) return state
   let goal = campaign.goal
   while (goal < mission.goals.length && mission.goals[goal].done?.(state)) goal++
+  // A goal still open past its deadline loses the mission.
+  const deadline = mission.goals[goal]?.deadline
+  if (deadline !== undefined && dayOf(state.tick) > deadline) return { ...state, campaign: { ...campaign, goal }, outcome: { result: 'defeat', tick: state.tick } }
   if (goal === campaign.goal) return state
   return { ...state, campaign: { ...campaign, goal, story: goal >= mission.goals.length ? 'debriefing' : null } }
 }
@@ -62,3 +66,6 @@ export function campaignContinue(state: GameState): GameState {
   const read = { ...state, campaign: { ...campaign, story: null } }
   return campaign.story === 'debriefing' ? { ...read, outcome: { result: 'victory', tick: state.tick } } : checkCampaign(read)
 }
+
+/** 1-based day number of a tick (as step.ts's dayOf, which can't be imported here without a cycle). */
+const dayOf = (tick: number) => Math.floor(tick / TICKS_PER_DAY) + 1

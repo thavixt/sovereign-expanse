@@ -1352,15 +1352,17 @@
     "tracker": {
       "goal": "Goal {{number}} of {{count}}",
       "hide": "Hide the hint",
-      "show": "Show the hint"
+      "show": "Show the hint",
+      "deadline": "Day {{day}} of {{deadline}}"
     },
     "end": {
       "won": "Mission complete",
       "lost": "Mission failed",
-      "wonText": "{{mission}} is done. The campaign screen shows what comes next.",
+      "wonText": "{{mission}} is done.",
       "lostText": "{{mission}} is lost. Try it again, at any difficulty.",
       "retry": "Try again",
-      "toCampaign": "Campaign"
+      "toCampaign": "Campaign",
+      "next": "Next: {{mission}}"
     },
     "hatching": {
       "summary": "The tutorial. Wake, feed your world and spread to a second one.",
@@ -1385,6 +1387,27 @@
         "colonyShip": "Open your planet again and click the Colony Ship in the shipyard. It takes a few days to build.",
         "sendShip": "Select the new ship's fleet (above your star, or in the Fleets list), then right-click a star next door (on a touch screen, hold your finger on it). The desert and barren worlds there suit you.",
         "settle": "When it arrives, press Colonise in its fleet panel."
+      }
+    },
+    "hunger": {
+      "summary": "Spread out: send the Scout to find worlds worth settling, and have four colonies by day 150.",
+      "empire": "The Thorn Brood",
+      "rival": "The Warden",
+      "story": {
+        "briefing": "Two worlds are not enough. We are hungry again.\n\nThe worlds next to us are cold and wet: we can live there, barely. Somewhere beyond, the sand is warm. We do not know where.\n\nSend the little ship that sees far. Find the warm worlds. Then fill them, before the hunger turns on us.",
+        "debriefing": "Four worlds. The hunger is quiet, for now.\n\nWhile we spread we heard something new: a hum in the dark, from beyond the lab's last wall. Not the sleeping voice. Something awake, and watching us."
+      },
+      "goal": {
+        "explore": "Chart 8 systems",
+        "buildDome": "Build a Habitat Dome",
+        "secondColony": "Found a second colony",
+        "fourColonies": "Have four colonies"
+      },
+      "hint": {
+        "explore": "Select your Scout (above your star, or in the Fleets list, L) and right-click a star you haven't seen yet: the dashed ones. Scouts see two lanes around them. Keep sending it on.",
+        "buildDome": "A Habitat Dome makes room for more people, so your world can grow past its limit. Open your homeworld and place one.",
+        "secondColony": "Build a Colony Ship and settle a world. Each world shows its habitability: how many people it can hold for you. The Brood love desert and barren worlds, and barely live on ice and ocean ones. Page Up / Page Down step through your colonies.",
+        "fourColonies": "Keep building Colony Ships and settle the best worlds you have found, before the day runs out."
       }
     }
   }

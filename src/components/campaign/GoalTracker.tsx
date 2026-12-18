@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { MISSIONS } from '../../game/campaign/missions'
+import { dayOf } from '../../game/step'
 import { useGameStore } from '../../store/gameStore'
 
 /**
@@ -14,6 +15,7 @@ export default function GoalTracker() {
   const goal = useGameStore((s) => s.game?.campaign?.goal ?? 0)
   const story = useGameStore((s) => s.game?.campaign?.story ?? null)
   const over = useGameStore((s) => s.game?.outcome !== null)
+  const day = useGameStore((s) => (s.game ? dayOf(s.game.tick) : 1))
   const mission = missionId ? MISSIONS[missionId] : undefined
   const current = mission?.goals[goal]
   const [hintOpen, setHintOpen] = useState(true)
@@ -41,7 +43,14 @@ export default function GoalTracker() {
           {hintOpen ? t('campaign.tracker.hide') : t('campaign.tracker.show')}
         </button>
       </div>
-      <p className="mt-0.5 font-semibold text-slate-100">{t(`campaign.${mission.id}.goal.${current.id}`)}</p>
+      <p className="mt-0.5 flex items-baseline justify-between gap-3 font-semibold text-slate-100">
+        <span>{t(`campaign.${mission.id}.goal.${current.id}`)}</span>
+        {current.deadline !== undefined && (
+          <span className={`shrink-0 text-xs tabular-nums ${current.deadline - day < 20 ? 'text-red-300' : 'text-amber-200'}`}>
+            {t('campaign.tracker.deadline', { day, deadline: current.deadline })}
+          </span>
+        )}
+      </p>
       {hintOpen && <p className="mt-0.5 text-slate-300">{t(`campaign.${mission.id}.hint.${current.id}`)}</p>}
     </section>
   )

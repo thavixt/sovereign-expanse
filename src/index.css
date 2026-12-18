@@ -35,6 +35,7 @@
 }
 html[data-hint='system-planet'] [data-hint='system-planet'],
 html[data-hint='build-mine'] [data-hint='build-mine'],
+html[data-hint='build-dome'] [data-hint='build-dome'],
 html[data-hint='speed'] [data-hint='speed'],
 html[data-hint='shipyard-colony'] [data-hint='shipyard-colony'],
 html[data-hint='fleet-colonise'] [data-hint='fleet-colonise'] {

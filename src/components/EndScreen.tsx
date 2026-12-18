@@ -4,6 +4,7 @@ import { empireSummary } from '../game/victory'
 import { cssColor, empireName } from '../i18n/message'
 import { useGameStore } from '../store/gameStore'
 import { speciesLabel } from './speciesText'
+import { MISSION_ORDER, MISSIONS } from '../game/campaign/missions'
 
 /** Victory or defeat (or a campaign mission won or lost): the player's summary and how every empire ended up. */
 export default function EndScreen() {
@@ -13,7 +14,11 @@ export default function EndScreen() {
   if (!game?.outcome) return null
   const mission = game.campaign?.mission
   const missionName = mission ? t(`campaign.missions.${mission}`) : ''
-  const retry = () => mission && startMission(mission, game.options.difficulty, { empire: t(`campaign.${mission}.empire`), rival: t(`campaign.${mission}.rival`) })
+  const play = (id: string) => startMission(id, game.options.difficulty, { empire: t(`campaign.${id}.empire`), rival: t(`campaign.${id}.rival`) })
+  const retry = () => mission && play(mission)
+  // After a win, the next mission (if it is built) is a click away.
+  const nextIndex = MISSION_ORDER.findIndex((m) => m.id === mission) + 1
+  const nextMission = mission && game.outcome.result === 'victory' && nextIndex > 0 && MISSION_ORDER[nextIndex]?.id in MISSIONS ? MISSION_ORDER[nextIndex].id : null
   const toCampaign = () => {
     quitToMenu()
     setCampaignScreenOpen(true)
@@ -124,6 +129,11 @@ export default function EndScreen() {
               >
                 🎖️ {t('campaign.end.toCampaign')}
               </button>
+              {nextMission && (
+                <button type="button" onClick={() => play(nextMission)} className="rounded-lg bg-sky-500 px-4 py-2 font-semibold text-slate-950 hover:bg-sky-400">
+                  {t('campaign.end.next', { mission: t(`campaign.missions.${nextMission}`) })} →
+                </button>
+              )}
             </>
           ) : (
             <button

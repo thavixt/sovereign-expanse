@@ -750,8 +750,8 @@ A fifth research branch; rules in `superweapons.ts`, limits in `data/ships.ts`.
 ### Campaign
 
 `docs/CAMPAIGN.md`: one story across the five species, played in order. Built so far: the
-engine's first pieces, the campaign screen, and the first mission (Hatching, the tutorial). Rules
-in `campaign/`.
+engine's first pieces, the campaign screen, and the first two missions (Hatching, the tutorial, and
+The Hunger). Rules in `campaign/`.
 
 - **Missions** (`campaign/missions.ts`): `CAMPAIGNS` lists every campaign's missions in playing
   order (`MISSION_ORDER`, 25), built or not; `MISSIONS` holds those built. A `Mission` is a seed and
@@ -766,7 +766,8 @@ in `campaign/`.
   when its `done(state)` holds. `checkCampaign` (after every tick and command, after
   `checkVictory`) moves past every goal met; after the last comes the debriefing, and reading it
   (`campaignContinue`) wins the mission. While a story beat waits, time stands still (`step`), and
-  the store pauses for it. `checkVictory` gives no victory for taking every rival's last colony in a
+  the store pauses for it. A goal can have a `deadline` (a day): still open after it, the mission is
+  lost (the tracker counts the days). `checkVictory` gives no victory for taking every rival's last colony in a
   mission (defeat still counts).
 - **Locks** (`CAMPAIGN_LOCKS`, `isLocked`): `research` (the research panel, R, Research Labs and
   research commands: `error.locked`) and `buildModes` (the planet view's switch, `setBuildMode`).
@@ -778,7 +779,7 @@ in `campaign/`.
   `GoalTracker` (bottom centre: the goal and a hint, which can be hidden) sets `data-hint` on the
   page, and `index.css` rings the element marked with the same `data-hint` (the planet in the system
   panel, the Mine, the speed buttons, the Colony Ship, Colonise). The end screen becomes Mission
-  complete / failed, with Try again and Campaign.
+  complete / failed, with Try again, Campaign, and after a win Next (the next mission, if built).
 - **Progress** (`loadCampaignProgress`, `markMissionDone` in `persistence.ts`;
   `sovereign-expanse.campaign`): missions won and the difficulty, kept apart from the saved game. A
   mission is open once the one before it is done. A mission saves in the one save slot like any game.
@@ -789,6 +790,9 @@ in `campaign/`.
 - **Hatching:** the Thorn Brood on a desert world in a tiny galaxy, a dormant rival (the Warden),
   two desert and barren worlds next door; goals: open the planet, build a Mine, start time, build a
   Colony Ship, send it, settle. Research and build modes locked.
+- **The Hunger:** a small galaxy, the Warden dormant; 320 credits and 220 alloys; the worlds next
+  door ice and ocean (poor for the Brood), six desert and barren ones two and three lanes out; goals:
+  chart 8 systems, build a Habitat Dome, found a second colony, have four colonies by day 150.
 
 ### Victory and defeat
 
