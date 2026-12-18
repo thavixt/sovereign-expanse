@@ -126,3 +126,6 @@ export const LAST_TO_FALL = {
 
 /** Deep Roots, The Last to Fall: how long a colony may stay besieged before the mission is lost (slow Lithari fleets need time to come). */
 export const SIEGE_GRACE_DAYS = 10
+
+/** Waking: the minds awake at the start, the population to reach, and the start. */
+export const WAKING = { start: 2, population: 30, credits: 450, alloys: 300 } as const

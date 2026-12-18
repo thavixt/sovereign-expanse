@@ -657,7 +657,7 @@ export type Command =
 export type CommandType = Command['type']
 
 /** Features a campaign mission keeps out of the game until the story brings them in. */
-export const CAMPAIGN_LOCKS = ['research', 'buildModes', 'espionage'] as const
+export const CAMPAIGN_LOCKS = ['research', 'buildModes', 'espionage', 'superweapons'] as const
 export type CampaignLock = (typeof CAMPAIGN_LOCKS)[number]
 
 /** Things the player does in the interface that a campaign goal can wait for. */

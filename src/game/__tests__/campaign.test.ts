@@ -12,7 +12,7 @@ import { validateCommand } from '../commands'
 import { deserializeGame, serializeGame } from '../save'
 import { coloniesOf, isBesieged } from '../state'
 import { colonyReport } from '../economy/economy'
-import { CAGE_TRANSPORTS, LOW_TIDE, PAGES_IN_THE_DEEP, SIEGE_GRACE_DAYS, STOLEN_PAGES } from '../data/campaign'
+import { CAGE_TRANSPORTS, LOW_TIDE, PAGES_IN_THE_DEEP, SIEGE_GRACE_DAYS, STOLEN_PAGES, WAKING } from '../data/campaign'
 import { step as realStep, stepMany as realStepMany } from '../step'
 import type { Command, EmpireId, FleetId, GameState, SystemId } from '../types'
 import { edit, homeworld, playerFleets, run, step, stepMany } from './helpers'
@@ -913,5 +913,38 @@ describe('The Last to Fall', () => {
     s = checkCampaign(s)
     expect(s.outcome).toBeNull()
     expect(checkCampaign(edit(s, (d) => void (d.tick += SIEGE_GRACE_DAYS * TICKS_PER_DAY))).outcome?.result).toBe('defeat')
+  })
+})
+
+describe('Waking', () => {
+  const waking = () => read(read(createMission('waking', 'normal', NAMES)))
+
+  it('opens the Choir campaign on a dead world, superweapons locked', () => {
+    const s = createMission('waking', 'normal', NAMES)
+    expect(s.campaign).toMatchObject({ story: 'intro', locks: ['superweapons'] })
+    expect(homeworld(s).colony!.population).toBe(WAKING.start)
+    expect(s.empires[s.playerId].species).toBe('choir')
+    expect(validateCommand(s, { type: 'setResearch', empireId: s.playerId, tech: 'suicideBomber' })?.key).toBe('error.locked')
+    expect(validateCommand(s, { type: 'queueResearch', empireId: s.playerId, tech: 'atomicBomb' })?.key).toBe('error.locked')
+    expect(validateCommand(s, { type: 'setResearch', empireId: s.playerId, tech: 'reclamation' })).toBeNull()
+    expect(deserializeGame(serializeGame(s))).toEqual(s)
+  })
+
+  it('can be played to thirty minds: domes, and Reclamation researched', () => {
+    let s = waking()
+    const home = homeworld(s)
+    s = run(s, { type: 'setResearch', empireId: s.playerId, tech: 'reclamation' })
+    for (let day = 0; day < 300 && !s.campaign!.story; day++) {
+      // A dome whenever nothing is being built and it can be paid for.
+      const planet = homeworld(s)
+      const tile = planet.surface.findIndex((t) => !t.building && t.terrain !== 'rough')
+      if (planet.colony!.construction.length === 0 && tile >= 0) {
+        const cmd = { type: 'build', empireId: s.playerId, planetId: home.id, tile, building: 'habitatDome' } as const
+        if (!validateCommand(s, cmd)) s = run(s, cmd)
+      }
+      s = stepMany(s, TICKS_PER_DAY)
+    }
+    expect(s.empires[s.playerId].techs).toContain('reclamation')
+    expect(s.campaign!.story).toBe('debriefing')
   })
 })

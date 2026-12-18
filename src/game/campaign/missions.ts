@@ -8,7 +8,7 @@ import { firstRelation } from '../diplomacy/diplomacy'
 import { maxDefense } from '../combat/combat'
 import { colonyReport, neighbourTiles } from '../economy/economy'
 import { BASE_DEFENSE } from '../data/combat'
-import { CAGE_START, CAGE_TRANSPORTS, CAGE_WARDEN, FIRST_BLOOD_SENTINELS, LOW_TIDE, PAGES_IN_THE_DEEP, STOLEN_PAGES, STRANGERS, WATER_KEPT, DEEP_ROOTS, LAST_TO_FALL, LONG_SIEGE, RUINS, SIEGE_GRACE_DAYS, SLOW_FIRE, OVER_THE_WALL_GUARD, OVER_THE_WALL_START } from '../data/campaign'
+import { CAGE_START, CAGE_TRANSPORTS, CAGE_WARDEN, FIRST_BLOOD_SENTINELS, LOW_TIDE, PAGES_IN_THE_DEEP, STOLEN_PAGES, STRANGERS, WATER_KEPT, DEEP_ROOTS, LAST_TO_FALL, LONG_SIEGE, RUINS, SIEGE_GRACE_DAYS, SLOW_FIRE, WAKING, OVER_THE_WALL_GUARD, OVER_THE_WALL_START } from '../data/campaign'
 import { addSentinels, sentinelsLeft } from './sentinels'
 import { addRaiders, sendRaid } from '../events/pirates'
 import { applyEvent, possibleEvents } from '../events/events'
@@ -987,6 +987,37 @@ export const MISSIONS: Record<string, Mission> = {
         s = addFleet(s1, s.playerId, home, ships)[1]
       }
       return s
+    },
+  },
+  // Cantor-Seven wakes on a dead world: no growth but what it assembles. Domes, Reclamation, thirty minds.
+  waking: {
+    id: 'waking',
+    campaign: 'choir',
+    species: 'choir',
+    color: 0xc084fc,
+    seed: 'campaign-waking',
+    galaxySize: 'small',
+    rivals: 1,
+    locks: ['superweapons'],
+    speaker: 'cantorSeven',
+    goals: [
+      {
+        id: 'buildDome',
+        hint: 'build-dome',
+        done: (s) => coloniesOf(s, s.playerId).some((p) => p.colony!.construction.some((o) => o.building === 'habitatDome') || p.surface.filter((t) => t.building === 'habitatDome').length > 1),
+      },
+      { id: 'reclamation', hint: 'research', done: (s) => s.empires[s.playerId].techs.includes('reclamation') },
+      { id: 'thirtyMinds', done: (s) => coloniesOf(s, s.playerId).reduce((n, p) => n + p.colony!.population, 0) >= WAKING.population },
+    ],
+    setup: (state, names) => {
+      let s = asRival(state, state.empireOrder[1], 'choir', names.rival, 'aggressive', true)
+      const player = s.empires[s.playerId]
+      s = { ...s, empires: { ...s.empires, [s.playerId]: { ...player, credits: WAKING.credits, alloys: WAKING.alloys } } }
+      // A dead world: two minds awake, and one Research Lab still humming.
+      const home = coloniesOf(s, s.playerId)[0]
+      const at = home.surface.findIndex((t) => !t.building && t.terrain !== 'rough')
+      const surface = home.surface.map((t, i) => (i === at ? { ...t, building: 'researchLab' as const } : t))
+      return { ...s, planets: { ...s.planets, [home.id]: { ...home, surface, colony: { ...home.colony!, population: WAKING.start } } } }
     },
   },
 }

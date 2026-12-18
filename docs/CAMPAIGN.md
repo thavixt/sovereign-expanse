@@ -168,7 +168,8 @@ come later.
 ### 4. Ashen Choir: Echoes of the Dominion
 
 1. **Waking** (~8 min). Cantor-Seven wakes on a dead world. No natural growth: reach 30 population
-   with Habitat Domes (the trait), and Reclamation. Introduces the Choir's way of growing.
+   with Habitat Domes (the trait), and Reclamation. Introduces the Choir's way of growing. (Built:
+   goals a dome, Reclamation, 30 population; superweapons locked.)
 2. **Voices in the Dark** (~12 min). Find and take three dormant Dominion colonies. Megaprojects
    unlock: start the Aegis, a Dominion design you remember. Introduces megaprojects.
 3. **The Loyal** (~15 min). Choir minds loyal to the Choirhall want you back. Defeat them. The
@@ -347,7 +348,7 @@ change them mid-mission ("the rival's patience runs out on day 200").
 > and Over the Wall, with prologues and epilogues; then the Tidebound's: Low Tide and
 > Pages in the Deep, Strangers, Stolen Pages and What the Water Kept (the whole campaign);
 > then the Lithari's: Deep Roots, Slow Fire, The Long Siege, Ruins and The Last to Fall (the whole
-> campaign). Also: a mission `update` hook (scripted arrivals and events, interludes: the
+> campaign); then the Choir's: Waking. Also: a mission `update` hook (scripted arrivals and events, interludes: the
 > triggers), per-mission options (diplomacy, random events, unrest), failure conditions, goals held
 > until a day, map targets in the goal tracker, the espionage lock and a second rival's name. Not yet:
 > directives other than dormant, closed systems. See AGENTS.md →

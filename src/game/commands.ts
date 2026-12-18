@@ -190,11 +190,13 @@ export function validateCommand(state: GameState, cmd: Command): GameMessage | n
     case 'setResearch': {
       if (isLocked(state, 'research')) return err('locked')
       if (cmd.tech === null) return null
+      if (TECHS[cmd.tech]?.branch === 'superweapons' && isLocked(state, 'superweapons')) return err('locked')
       const blocker = researchBlocker(empire, cmd.tech)
       return blocker ? err(blocker, blocker === 'techLocked' ? { tech: TECHS[cmd.tech].requires! } : { tech: cmd.tech }) : null
     }
     case 'queueResearch': {
       if (isLocked(state, 'research')) return err('locked')
+      if (TECHS[cmd.tech]?.branch === 'superweapons' && isLocked(state, 'superweapons')) return err('locked')
       if (!TECHS[cmd.tech]) return err('unknownTech')
       if (empire.techs.includes(cmd.tech)) return err('techResearched', { tech: cmd.tech })
       if (empire.researching === cmd.tech || empire.researchQueue.includes(cmd.tech)) return err('techQueued', { tech: cmd.tech })

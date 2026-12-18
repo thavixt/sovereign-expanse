@@ -43,7 +43,7 @@ text from any published game.
   screen.
 - **Campaign** (`docs/CAMPAIGN.md`, begun): the campaign screen, the engine's first pieces (missions,
   goals, story beats, hints, locks, the sentinels) the Thorn Brood's, the Tidebound's and the Lithari's whole campaigns (fifteen
-  missions, the tutorial first).
+  missions, the tutorial first), and the Ashen Choir's under way.
 - **Screens:** start screen (with Continue, Campaign, How to play, version), galaxy map, top bar,
   system panel, fleet panel, fleet list, planet view, research panel, diplomacy panel, event log, battle report, atomic
   bomb targeting, random event dialog, notices for rejected orders, options and the end
@@ -754,7 +754,7 @@ A fifth research branch; rules in `superweapons.ts`, limits in `data/ships.ts`.
 engine's first pieces, the campaign screen, the Thorn Brood's five missions (Hatching, the
 tutorial, The Hunger, First Blood, The Cage and Over the Wall), and the Tidebound's five (Low Tide, Pages
 in the Deep, Strangers, Stolen Pages and What the Water Kept), and the Lithari's five (Deep Roots,
-Slow Fire, The Long Siege, Ruins and The Last to Fall). Rules in `campaign/`, their numbers in `data/campaign.ts`.
+Slow Fire, The Long Siege, Ruins and The Last to Fall), and the Choir's under way (Waking). Rules in `campaign/`, their numbers in `data/campaign.ts`.
 
 - **Missions** (`campaign/missions.ts`): `CAMPAIGNS` lists every campaign's missions in playing
   order (`MISSION_ORDER`, 25), built or not; `MISSIONS` holds those built. A `Mission` is a seed and
@@ -788,7 +788,8 @@ Slow Fire, The Long Siege, Ruins and The Last to Fall). Rules in `campaign/`, th
   mission (defeat still counts).
 - **Locks** (`CAMPAIGN_LOCKS`, `isLocked`): `research` (the research panel, R, Research Labs and
   research commands: `error.locked`), `buildModes` (the planet view's switch, `setBuildMode`) and
-  `espionage` (the Diplomacy panel's spy sections and the spy commands, for every empire).
+  `espionage` (the Diplomacy panel's spy sections and the spy commands, for every empire) and
+  `superweapons` (researching that branch).
   New colonies in a mission start manual, without asking.
 - **Dormant rivals** (`Empire.dormant`, optional): `runAi` skips them.
 - **Sentinels** (`campaign/sentinels.ts`, `data/sentinels.ts`): the Dominion's guard faction, one
@@ -896,6 +897,9 @@ Slow Fire, The Long Siege, Ruins and The Last to Fall). Rules in `campaign/`, th
   orders move them, the Choir's AI sleeps; `log.raidSighted` / `raidPlunder` / `raidLeft` name it).
   Goals: a Defense Battery on every colony, every assault gone; a colony besieged for 10 days loses
   it. (A defender sending its fleet to each assault's target holds on hard.)
+- **Waking** (the Choir's first, after their prologue; speaker: Cantor-Seven): superweapons locked; a
+  dead homeworld with 2 people and a Research Lab (`WAKING`), a dormant Loyal Choir far away. Goals:
+  build a Habitat Dome, research Reclamation, have 30 population.
 
 ### Victory and defeat
 
@@ -1635,7 +1639,8 @@ Commented out lines are reserved for later consideration, skip for now.
 
 1. **Species and traits** (`docs/SPECIES.md`): stages 1–3 (species, traits, habitability, looks,
    special research) are built; a balance pass (stage 4) is later. A campaign, one story across
-   all five species (`docs/CAMPAIGN.md`), is begun: the campaign screen and the first three campaigns (Brood, Tidebound, Lithari).
+   all five species (`docs/CAMPAIGN.md`), is begun: the campaign screen, the first three campaigns (Brood, Tidebound, Lithari) and
+   the Choir's first mission.
 2. **Diplomacy:** peace, war, trade agreements, alliances with AI empires (in progress:
 `docs/DIPLOMACY.md`; all three stages are built; alliances and more are
 later ideas there). Espionage (`docs/ESPIONAGE.md`) is built.

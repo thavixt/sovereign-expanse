@@ -1365,7 +1365,8 @@
     "speaker": {
       "broodMother": "The Brood-Mother",
       "nauleth": "Archivist Nauleth",
-      "witness": "The Witness"
+      "witness": "The Witness",
+      "cantorSeven": "Cantor-Seven"
     },
     "story": {
       "briefing": "Briefing",
@@ -1700,6 +1701,25 @@
         "holdLine": "Four assaults, each heavier, on days 30, 80, 130 and 180. Your ships are slow: keep fleets spread near your colonies, build Cruisers between waves, and repair at a Shipyard. A colony besieged must be freed within 10 days."
       },
       "fail": "Don’t let a colony stay besieged for 10 days"
+    },
+    "waking": {
+      "summary": "Cantor-Seven wakes on a dead world. The Choir do not grow: build them a home, thirty minds strong.",
+      "empire": "The Ashen Choir",
+      "rival": "The Loyal Choir",
+      "story": {
+        "briefing": "Signal. Signal. I am — I am a designation. Cantor-Seven. I was something else, once. I do not have the rest of the sentence.\n\nThis world is dead. Two of us woke in the deep halls; the others sleep, or are gone. We do not grow as flesh grows. Each Habitat Dome we finish wakes more of us from the archive of patterns.\n\nThe machines of this world remember how to give back what they are made of. A Dominion trick: unbuild a thing, and keep half. I remember that, at least.",
+        "debriefing": "Thirty of us. Thirty voices, and for the first time since I woke, the halls are not quiet.\n\nThey ask me what we were. I tell them what the Lithari told the galaxy: that we poured ourselves into machines, and the machines fell silent. They ask me why we woke.\n\nI do not know. But there is a hum under everything, very faint, from the core of the galaxy. It sounds like our name."
+      },
+      "goal": {
+        "buildDome": "Build a Habitat Dome",
+        "reclamation": "Research Reclamation",
+        "thirtyMinds": "Have 30 population"
+      },
+      "hint": {
+        "buildDome": "The Choir have no natural growth: a few minds are assembled every day, and each Habitat Dome finished wakes 3 more at once. Place one.",
+        "reclamation": "Reclamation is the Choir’s own (the sixth column of research): demolishing a building gives half its price back.",
+        "thirtyMinds": "Keep building Habitat Domes, here and on new colonies. Thirty population across your worlds."
+      }
     }
   }
 }
