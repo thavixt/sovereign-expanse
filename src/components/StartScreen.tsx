@@ -43,7 +43,8 @@ export default function StartScreen() {
   }
   const [seed, setSeed] = useState(randomSeed)
   // Read once when the start screen opens (quitting to the menu saves first).
-  const [saved] = useState(loadSavedGame)
+  const [saved] = useState(() => loadSavedGame('custom'))
+  const [savedMission] = useState(() => loadSavedGame('mission'))
   const [rulesOpen, setRulesOpen] = useState(false)
   const closeRules = () => setRulesOpen(false)
 
@@ -88,9 +89,10 @@ export default function StartScreen() {
           </button>
         </header>
 
-        {saved && (
+        {(saved || savedMission) && (
           <>
-            <ContinueCard saved={saved} />
+            {saved && <ContinueCard saved={saved} />}
+            {savedMission && <ContinueCard saved={savedMission} />}
             <h2 className="border-t border-slate-700/70 pt-4 md:border-0 md:pt-0 text-sm font-semibold text-slate-300">{t('start.newGame')}</h2>
           </>
         )}

@@ -10,7 +10,24 @@ import { DIFFICULTIES, GALAXY_SIZES, type Difficulty, type GameOptions, type Gam
 import { DEFAULT_SETTINGS, parseSettings, type Settings } from './settings'
 import { DEFAULT_SPECIES, SPECIES_IDS } from './game/data/species'
 
-const KEY = 'sovereign-expanse.savedGame'
+/**
+ * Two save slots: custom games and campaign missions, so starting one never overwrites the other.
+ * A game goes to the slot of its kind (`slotOf`).
+ */
+export type SaveSlot = 'custom' | 'mission'
+const KEYS: Record<SaveSlot, string> = { custom: 'sovereign-expanse.savedGame', mission: 'sovereign-expanse.missionSave' }
+export const slotOf = (state: GameState): SaveSlot => (state.campaign ? 'mission' : 'custom')
+
+/** A mission saved before missions had a slot of their own sits in the custom slot: moved over once. */
+function moveOldMissionSave() {
+  const text = localStorage.getItem(KEYS.custom)
+  if (!text) return
+  const state = deserializeGame(text)
+  if (!state?.campaign) return
+  if (!localStorage.getItem(KEYS.mission)) localStorage.setItem(KEYS.mission, text)
+  localStorage.removeItem(KEYS.custom)
+  gameLog('info', 'Moved a saved mission to the mission slot')
+}
 
 /** True if a step from `before` to `after` crossed an autosave point (every `days` game days, an option). */
 export const isAutosaveDue = (before: GameState, after: GameState, days: number): boolean => {
@@ -20,10 +37,11 @@ export const isAutosaveDue = (before: GameState, after: GameState, days: number)
 
 const summary = (s: GameState) => `day ${dayOf(s.tick)}, seed "${s.options.seed}", ${s.options.galaxySize} galaxy`
 
-/** The saved game, or null if there is none, it is outdated or invalid, or storage is unavailable. */
-export function loadSavedGame(): GameState | null {
+/** The game saved in a slot, or null if there is none, it is outdated or invalid, or storage is unavailable. */
+export function loadSavedGame(slot: SaveSlot = 'custom'): GameState | null {
   try {
-    const text = localStorage.getItem(KEY)
+    moveOldMissionSave()
+    const text = localStorage.getItem(KEYS[slot])
     const state = deserializeGame(text)
     if (state) gameLog('info', `Loaded saved game (${summary(state)})`)
     else if (text) gameLog('warn', `Ignored saved game: outdated or invalid (expects save version ${SAVE_VERSION})`)
@@ -36,16 +54,17 @@ export function loadSavedGame(): GameState | null {
 
 /**
  * `reason` only labels the debug log line (e.g. "autosave"). Returns false if it failed.
- * A finished game is not kept: saving one clears the save, so "Continue" never offers it.
+ * Saved in the slot of its kind (a custom game or a mission). A finished game is not kept: saving
+ * one clears its slot, so "Continue" never offers it.
  */
 export function saveGame(state: GameState, reason?: string): boolean {
   if (state.outcome) {
-    clearSavedGame()
+    clearSavedGame(slotOf(state))
     return true
   }
   try {
     const text = serializeGame(state)
-    localStorage.setItem(KEY, text)
+    localStorage.setItem(KEYS[slotOf(state)], text)
     gameLog('info', `Saved game${reason ? ` (${reason})` : ''}: ${summary(state)}, ${(text.length / 1024).toFixed(0)} KB`)
     return true
   } catch (e) {
@@ -153,10 +172,10 @@ export function markMissionDone(missionId: string, difficulty: Difficulty): void
   }
 }
 
-export function clearSavedGame(): void {
+export function clearSavedGame(slot: SaveSlot = 'custom'): void {
   try {
-    localStorage.removeItem(KEY)
-    gameLog('info', 'Cleared saved game')
+    localStorage.removeItem(KEYS[slot])
+    gameLog('info', `Cleared saved game (${slot})`)
   } catch {
     // nothing to clear
   }

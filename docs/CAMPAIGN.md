@@ -306,7 +306,8 @@ change them mid-mission ("the rival's patience runs out on day 200").
   campaign: a prologue dialog before its first mission's briefing (built, with all five texts).
 - **Progress** in localStorage (`sovereign-expanse.campaign`, through `persistence.ts`): the
   missions finished, their stars and difficulty. Kept apart from the saved game.
-- **Saving:** a mission saves in the one save slot like any game, so Continue resumes it. Losing
+- **Saving:** a mission saves in a slot of its own, apart from custom games, so Continue (a card of
+  its own on the start screen) resumes it. Losing
   offers Retry (start again) on the end screen; winning offers Next mission.
 - **Replaying:** finished missions can be played again, at any difficulty.
 

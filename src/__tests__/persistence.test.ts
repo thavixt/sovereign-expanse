@@ -19,6 +19,8 @@ import {
 } from '../persistence'
 import { DEFAULT_SETTINGS } from '../settings'
 import { useGameStore } from '../store/gameStore'
+import { createMission } from '../game/campaign/campaign'
+import { serializeGame } from '../game/save'
 
 const KEY = 'sovereign-expanse.savedGame'
 
@@ -67,6 +69,29 @@ describe('persistence', () => {
     saveGame(game)
     expect(saveGame({ ...game, outcome: { result: 'victory', tick: 0 } })).toBe(true)
     expect(loadSavedGame()).toBeNull()
+  })
+
+  it('keeps custom games and campaign missions in separate slots', () => {
+    const custom = stepMany(newGame(), 25)
+    const mission = createMission('hunger', 'normal', { empire: 'Brood', rival: 'Warden' })
+    saveGame(custom)
+    saveGame(mission)
+    expect(loadSavedGame('custom')).toEqual(custom)
+    expect(loadSavedGame('mission')).toEqual(mission)
+    // A finished mission clears its own slot only.
+    saveGame({ ...mission, outcome: { result: 'victory', tick: 0 } })
+    expect(loadSavedGame('mission')).toBeNull()
+    expect(loadSavedGame('custom')).toEqual(custom)
+    clearSavedGame('custom')
+    expect(loadSavedGame()).toBeNull()
+  })
+
+  it('moves a mission saved in the old single slot to the mission slot', () => {
+    const mission = createMission('hunger', 'normal', { empire: 'Brood', rival: 'Warden' })
+    storage.setItem(KEY, serializeGame(mission))
+    expect(loadSavedGame('custom')).toBeNull()
+    expect(loadSavedGame('mission')).toEqual(mission)
+    expect(storage.getItem(KEY)).toBeNull()
   })
 
   it('ignores a damaged save', () => {

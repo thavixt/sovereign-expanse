@@ -792,7 +792,8 @@ The Hunger, First Blood and The Cage). Rules in `campaign/`, their numbers in `d
   complete / failed, with Try again, Campaign, and after a win Next (the next mission, if built).
 - **Progress** (`loadCampaignProgress`, `markMissionDone` in `persistence.ts`;
   `sovereign-expanse.campaign`): missions won and the difficulty, kept apart from the saved game. A
-  mission is open once the one before it is done. A mission saves in the one save slot like any game.
+  mission is open once the one before it is done. A mission saves in a slot of its own (see Persistence), so it
+  never replaces a custom game's save, nor a custom game a mission's.
 - **Dev gallery:** its Campaign tab (`scripts/dev-gallery/campaign.ts`) lists every mission in order
   with its plan, read from `docs/CAMPAIGN.md` (each mission's numbered item, matched by its English
   name, and the finale's section), and for those built their goals, hints, story texts and setup,
@@ -1306,7 +1307,7 @@ inline in logic.
   at the top, a fullscreen button top right (browser tabs only: hidden in the installed app,
   which opens full screen anyway; `fullscreen.ts`, `FullscreenButton`), new game (empire name, colour, galaxy size, number of rivals, difficulty,
   species (with a card describing it), seed: random or typed, random events on or off, diplomacy on or off; megaprojects on or off; all of it but the seed is remembered in localStorage as it was last left,
-  `sovereign-expanse.startOptions`, via `loadStartOptions` / `saveStartOptions`), Options, continue the saved game, and "How to play": a tabbed
+  `sovereign-expanse.startOptions`, via `loadStartOptions` / `saveStartOptions`), Options, continue the saved custom game or campaign mission (a card each), and "How to play": a tabbed
   rules dialog (`components/rules/`) covering the goal and flow of a game, resources and
   research, colonies, fleets, combat and controls. Its numbers and the building and ship
   tables come from `src/game/data/`, so it stays in step with the rules: when a rule
@@ -1407,23 +1408,26 @@ on both. A dedicated phone layout is a later goal.
   (same seed + same commands → identical state after N ticks) and the bot simulation tests
   (AI vs AI games run without errors) passing.
 - **Persistence:** `src/persistence.ts` is the only code touching storage for saves and
-  options, and every call is wrapped in try/catch. The game is saved to `localStorage`
-  (`sovereign-expanse.savedGame`). If saves outgrow localStorage, move to IndexedDB (a
+  options, and every call is wrapped in try/catch. The game is saved to `localStorage`, in
+  one of two slots by its kind (`slotOf`): custom games in `sovereign-expanse.savedGame`, campaign
+  missions in `sovereign-expanse.missionSave` (a mission found in the first, saved before missions had
+  a slot, is moved over when saves are read). If saves outgrow localStorage, move to IndexedDB (a
   medium galaxy is about 115 KB; a test keeps a large one under 1 MB).
   - `src/game/save.ts` owns the format `{ version: SAVE_VERSION, state }`;
     **bump `SAVE_VERSION` whenever `GameState`'s shape changes**. Older saves are then
     ignored (no migrations yet). Loading validates the structure and every id reference
     (`deserializeGame` returns null for anything wrong); extend the checks in `save.ts`
     together with `GameState`.
-  - There is one save slot. The store saves when a game starts (so a new game replaces
-    the old save), every `settings.autosaveDays` game days in `advance` (in idle time,
+  - One save per slot. The store saves when a game starts (so a new game replaces the old
+    save of its kind), every `settings.autosaveDays` game days in `advance` (in idle time,
     `scheduleAutosave`: it saves the game as it is by then, or nothing if the player has
     left it), and on "Main menu", which needs no confirmation because it saves.
     `GameScreen` installs `saveWhenLeaving` (`visibilitychange` → hidden, `pagehide`, and
     `blur` if the option is on).
-  - The start screen reads the save once and offers Continue. A continued game opens
+  - The start screen reads both slots once and offers Continue for each (`ContinueCard`; a mission's
+    names the mission). A continued game opens
     paused on the homeworld.
-  - A finished game is never kept: `saveGame` clears the save instead when
+  - A finished game is never kept: `saveGame` clears its slot instead when
     `state.outcome` is set. The store does this as soon as the game ends, and every later
     save attempt (leaving the page, "Main menu") does the same.
 - **Debug logging:** a silent logger hook in `src/game/logger.ts`, connected to the

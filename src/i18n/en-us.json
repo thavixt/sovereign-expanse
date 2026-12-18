@@ -20,6 +20,7 @@
     "continue": "Continue",
     "savedSummary_one": "Day {{day}} · {{size}} galaxy · {{count}} colony",
     "savedSummary_other": "Day {{day}} · {{size}} galaxy · {{count}} colonies",
+    "savedMission": "Campaign mission · Day {{day}} · {{difficulty}}",
     "tooManyRivals": "Too many rivals for a galaxy this size",
     "options": "Options",
     "randomEvents": "Random events",
