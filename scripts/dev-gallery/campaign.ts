@@ -100,6 +100,8 @@ function missingTexts(mission: Mission): string[] {
     // …and its last closes with the epilogue.
     ...(CAMPAIGNS[mission.campaign].missions.at(-1) === mission.id ? [`campaign.epilogue.${mission.campaign}`] : []),
     ...mission.goals.flatMap((g) => [`campaign.${mission.id}.goal.${g.id}`, `campaign.${mission.id}.hint.${g.id}`]),
+    ...(mission.beats ?? []).map((beat) => `campaign.${mission.id}.story.${beat}`),
+    ...(mission.fail ? [`campaign.${mission.id}.fail`] : []),
   ]
   return keys.filter((key) => text(key) === undefined)
 }
@@ -144,6 +146,7 @@ function builtDetails(mission: Mission): string {
       </div>
       <div>
         <h4>Briefing</h4><div class="story">${story('briefing')}</div>
+        ${(mission.beats ?? []).map((beat) => `<h4>Interlude: <code>${beat}</code></h4><div class="story">${story(beat)}</div>`).join('')}
         <h4>Debriefing</h4><div class="story">${story('debriefing')}</div>
       </div>
     </div>`

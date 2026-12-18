@@ -161,7 +161,9 @@ come later.
    tracker; goals deal with the merchant, find three ruins; the Concord finding two loses it.)
 5. **The Last to Fall** (~20 min, a longer one). The Witness remembers the Quieting itself, told in
    story beats as you play: the night the machines went silent. Hold the line against a Choir fleet
-   until it breaks off. The debriefing: one of the Choir minds answers the Witness.
+   until it breaks off. The debriefing: one of the Choir minds answers the Witness. (Built: four
+   memories as interludes, four Choir assaults; goals a battery on every colony, every assault gone;
+   a colony besieged for 10 days loses it.)
 
 ### 4. Ashen Choir: Echoes of the Dominion
 
@@ -344,9 +346,11 @@ change them mid-mission ("the rival's patience runs out on day 200").
 > 1 to 5, the Brood's whole campaign: Hatching (the tutorial), The Hunger, First Blood, The Cage
 > and Over the Wall, with prologues and epilogues; then the Tidebound's: Low Tide and
 > Pages in the Deep, Strangers, Stolen Pages and What the Water Kept (the whole campaign);
-> then the Lithari's: Deep Roots, Slow Fire, The Long Siege, Ruins (with a mission `update` hook for scripted arrivals). Also: per-mission options (diplomacy), failure conditions, goals
-> held until a day, the espionage lock and a second rival's name. Not yet: triggers beyond goals and
-> the two story beats, directives other than dormant, closed systems. See AGENTS.md →
+> then the Lithari's: Deep Roots, Slow Fire, The Long Siege, Ruins and The Last to Fall (the whole
+> campaign). Also: a mission `update` hook (scripted arrivals and events, interludes: the
+> triggers), per-mission options (diplomacy, random events, unrest), failure conditions, goals held
+> until a day, map targets in the goal tracker, the espionage lock and a second rival's name. Not yet:
+> directives other than dormant, closed systems. See AGENTS.md →
 > Campaign for how it is built.
 
 1. **The engine and the first campaign's first three missions:** scenarios, goals, triggers, locks,

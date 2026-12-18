@@ -25,6 +25,8 @@ const WARNING_KEYS = new Set([
   'log.colonyUnrest',
   'log.colonySeceded',
   'log.piratesPlunder',
+  'log.raidPlunder',
+  'log.raidSighted',
   'log.spiesCaught',
   'log.ourSpiesCaught',
   'log.agentsSuspected',

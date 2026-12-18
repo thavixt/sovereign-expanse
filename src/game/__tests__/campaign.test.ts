@@ -12,10 +12,10 @@ import { validateCommand } from '../commands'
 import { deserializeGame, serializeGame } from '../save'
 import { coloniesOf, isBesieged } from '../state'
 import { colonyReport } from '../economy/economy'
-import { CAGE_TRANSPORTS, LOW_TIDE, PAGES_IN_THE_DEEP, STOLEN_PAGES } from '../data/campaign'
+import { CAGE_TRANSPORTS, LOW_TIDE, PAGES_IN_THE_DEEP, SIEGE_GRACE_DAYS, STOLEN_PAGES } from '../data/campaign'
 import { step as realStep, stepMany as realStepMany } from '../step'
-import type { EmpireId, FleetId, GameState, SystemId } from '../types'
-import { edit, homeworld, playerFleets, run, stepMany } from './helpers'
+import type { Command, EmpireId, FleetId, GameState, SystemId } from '../types'
+import { edit, homeworld, playerFleets, run, step, stepMany } from './helpers'
 
 const NAMES = { empire: 'The Brood', rival: 'The Warden' }
 const hatching = () => createMission('hatching', 'normal', NAMES)
@@ -661,16 +661,21 @@ describe('Deep Roots', () => {
     expect(s.campaign!.story).toBe('debriefing')
   })
 
-  it('is lost when a colony is besieged', () => {
+  it('is lost when a colony stays besieged for 10 days', () => {
     let s = edit(deepRoots(), (d) => void (d.tick = 60 * TICKS_PER_DAY))
     s = checkCampaign(s)
     const raid = raiders(s)[0]
     const victim = coloniesOf(s, s.playerId)[1]
     s = edit(s, (d) => {
       d.fleets[raid.id].systemId = victim.systemId
+      d.fleets[raid.id].path = []
       d.planets[victim.id].colony!.defense = 0
     })
-    expect(checkCampaign(s).outcome?.result).toBe('defeat')
+    // Besieged: not lost yet, while help may still come.
+    s = checkCampaign(s)
+    expect(s.outcome).toBeNull()
+    expect(checkCampaign(edit(s, (d) => void (d.tick += (SIEGE_GRACE_DAYS - 1) * TICKS_PER_DAY))).outcome).toBeNull()
+    expect(checkCampaign(edit(s, (d) => void (d.tick += SIEGE_GRACE_DAYS * TICKS_PER_DAY))).outcome?.result).toBe('defeat')
   })
 })
 
@@ -821,5 +826,92 @@ describe('Ruins', () => {
     expect(lost.outcome?.result).toBe('defeat')
     s = checkCampaign(parkAt(s, s.playerId, ruinAt(s, 3)))
     expect(s.campaign!.story).toBe('debriefing')
+  })
+})
+
+describe('The Last to Fall', () => {
+  const last = (difficulty: 'easy' | 'normal' | 'hard' = 'normal') => read(createMission('lastToFall', difficulty, NAMES))
+  const choirFleets = (s: GameState) => Object.values(s.fleets).filter((f) => f.owner === s.empireOrder[1] && s.pirates[f.id])
+  const atDay = (s: GameState, day: number) => checkCampaign(edit(s, (d) => void (d.tick = (day - 1) * TICKS_PER_DAY)))
+
+  it('sets up four colonies, a strong fleet, and the Choir asleep', () => {
+    const s = last()
+    expect(coloniesOf(s, s.playerId)).toHaveLength(4)
+    expect(s.empires[s.empireOrder[1]]).toMatchObject({ species: 'choir', dormant: true })
+    expect(s.empires[s.playerId].techs).toContain('resonantLattice')
+    expect(MISSIONS.lastToFall.beats).toEqual(['memory1', 'memory2', 'memory3', 'memory4'])
+    expect(deserializeGame(serializeGame(s))).toEqual(s)
+  })
+
+  it('tells the Witness’s memories on their days, the game waiting for each', () => {
+    let s = atDay(last(), 24)
+    expect(s.campaign!.story).toBeNull()
+    s = atDay(s, 25)
+    expect(s.campaign!.story).toBe('memory1')
+    expect(stepMany(s, 10)).toBe(s)
+    s = read(s)
+    expect(s.campaign!.story).toBeNull()
+    // Told once.
+    expect(checkCampaign(s).campaign!.story).toBeNull()
+  })
+
+  it('sends the Choir’s assaults under its own flag, with raid orders', () => {
+    let s = read(atDay(last(), 25))
+    s = atDay(s, 30)
+    expect(choirFleets(s).map((f) => f.ships.length)).toEqual([4])
+    expect(s.log.some((e) => e.empireId === s.playerId && e.message.key === 'log.raidSighted')).toBe(true)
+    // They sail for a colony on their own.
+    s = stepMany(s, 3 * TICKS_PER_DAY)
+    expect(choirFleets(s)[0].path.length + (s.pirates[choirFleets(s)[0].id].target ? 1 : 0)).toBeGreaterThan(0)
+  })
+
+  it('is won once every wave came and none is left, then the Lithari’s epilogue', () => {
+    let s = edit(last(), (d) => {
+      d.campaign!.goal = 1
+      d.campaign!.refs = { memory1: 'told', memory2: 'told', memory3: 'told', memory4: 'told', wave0: 'sent', wave1: 'sent', wave2: 'sent', wave3: 'sent' }
+    })
+    s = checkCampaign(s)
+    expect(s.campaign!.story).toBe('debriefing')
+    expect(read(s).campaign!.story).toBe('outro')
+  })
+
+  it('can be held on hard: a battery on every colony, Cruisers queued, the fleet sent to whichever colony the Choir go for', () => {
+    let s = last('hard')
+    const order = (c: Command) => {
+      if (!validateCommand(s, c)) s = run(s, c)
+    }
+    for (const p of coloniesOf(s, s.playerId)) {
+      order({ type: 'build', empireId: s.playerId, planetId: p.id, tile: p.surface.findIndex((t) => !t.building && t.terrain !== 'rough'), building: 'defenseBattery' })
+    }
+    const home = coloniesOf(s, s.playerId).find((p) => p.systemId === s.empires[s.playerId].homeSystemId)!
+    order({ type: 'setRepeatShip', empireId: s.playerId, planetId: home.id, ship: 'cruiser' })
+    for (let i = 0; i < 260 * TICKS_PER_DAY && !s.outcome && s.campaign!.story !== 'debriefing'; i++) {
+      if (s.campaign!.story) s = read(s)
+      if (i % TICKS_PER_DAY === 0) {
+        const docked = playerFleets(s).filter((f) => f.path.length === 0)
+        for (const f of docked.slice(1)) if (f.systemId === docked[0].systemId) order({ type: 'mergeFleets', empireId: s.playerId, fleetId: docked[0].id, otherFleetId: f.id })
+        const target = Object.values(s.pirates).map((o) => o.target).find(Boolean)
+        const where = target ? s.planets[target].systemId : s.empires[s.playerId].homeSystemId
+        for (const f of playerFleets(s).filter((f) => f.path.length === 0 && f.systemId !== where && !s.battles[f.systemId])) order({ type: 'moveFleet', empireId: s.playerId, fleetId: f.id, to: where })
+      }
+      s = step(s)
+    }
+    expect(s.outcome).toBeNull()
+    expect(s.campaign!.story).toBe('debriefing')
+  })
+
+  it('is lost when a colony stays besieged by the Choir for 10 days', () => {
+    let s = read(atDay(last(), 25))
+    s = atDay(s, 30)
+    const victim = coloniesOf(s, s.playerId)[1]
+    s = edit(s, (d) => {
+      const fleet = Object.values(d.fleets).find((f) => f.owner === d.empireOrder[1] && d.pirates[f.id])!
+      fleet.systemId = victim.systemId
+      fleet.path = []
+      d.planets[victim.id].colony!.defense = 0
+    })
+    s = checkCampaign(s)
+    expect(s.outcome).toBeNull()
+    expect(checkCampaign(edit(s, (d) => void (d.tick += SIEGE_GRACE_DAYS * TICKS_PER_DAY))).outcome?.result).toBe('defeat')
   })
 })

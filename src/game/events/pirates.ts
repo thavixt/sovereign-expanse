@@ -25,7 +25,7 @@ import { routeTo } from '../fleets/movement'
 import type { Rng } from '../rng'
 import { earn, funds } from '../economy/money'
 import { addFleet, coloniesOf, outsiderEmpire, isBesieged, isDocked, logEvent, newShips, withFleet, withoutFleet } from '../state'
-import type { EmpireId, Fleet, FleetId, GameState, PirateOrders, PlanetId, ShipType, SystemId } from '../types'
+import type { EmpireId, Fleet, FleetId, GameMessage, GameState, PirateOrders, PlanetId, ShipType, SystemId } from '../types'
 
 const dayOfTick = (tick: number) => Math.floor(tick / TICKS_PER_DAY)
 
@@ -90,21 +90,24 @@ export function spawnRaid(state: GameState, victim: EmpireId, rng: Rng): GameSta
 
 /**
  * A raid of these ships on the victim, scripted (campaign missions): at the first of its raid
- * systems, otherwise as the `pirateRaid` event's. Nothing if there is no free system for it.
+ * systems, otherwise as the `pirateRaid` event's. `owner`: the pirates, or an empire whose fleet
+ * follows raid orders all the same (keep it dormant, or its AI orders the fleet too); its log entries
+ * name it. Nothing if there is no free system for it.
  */
-export function sendRaid(state: GameState, victim: EmpireId, types: readonly ShipType[]): GameState {
+export function sendRaid(state: GameState, victim: EmpireId, types: readonly ShipType[], owner: EmpireId = PIRATE_ID): GameState {
   const systemId = raidSystems(state, victim)[0]
-  return systemId ? raidAt(state, victim, systemId, types) : state
+  return systemId ? raidAt(state, victim, systemId, types, owner) : state
 }
 
-function raidAt(state: GameState, victim: EmpireId, systemId: SystemId, types: readonly ShipType[]): GameState {
-  let s = withPirates(state, systemId)
-  const [ships, s1] = newShips(s, types, PIRATE_ID)
-  const [fleetId, s2] = addFleet(s1, PIRATE_ID, systemId, ships)
+function raidAt(state: GameState, victim: EmpireId, systemId: SystemId, types: readonly ShipType[], owner: EmpireId = PIRATE_ID): GameState {
+  let s = owner === PIRATE_ID ? withPirates(state, systemId) : state
+  const [ships, s1] = newShips(s, types, owner)
+  const [fleetId, s2] = addFleet(s1, owner, systemId, ships)
   const orders: PirateOrders = { victim, target: null, leavesAt: s2.tick + PIRATE_STAY_DAYS * TICKS_PER_DAY, plundered: false }
   s = { ...s2, pirates: { ...s2.pirates, [fleetId]: orders } }
   // A sighting report: the victim hears of it even without sight of the system.
-  return logEvent(s, victim, { key: 'log.event.pirateRaid', params: { system: systemId, ships: ships.length } }, systemId)
+  const sighting: GameMessage = owner === PIRATE_ID ? { key: 'log.event.pirateRaid', params: { system: systemId, ships: ships.length } } : { key: 'log.raidSighted', params: { empire: owner, system: systemId, ships: ships.length } }
+  return logEvent(s, victim, sighting, systemId)
 }
 
 /** The victim's colony with the lowest defense within PIRATE_RANGE lanes of the fleet (nearer first on a tie), or null. */
@@ -140,7 +143,8 @@ export function dailyPirates(state: GameState): GameState {
     if (s.tick >= orders.leavesAt) {
       const seen = s.empires[orders.victim]?.knowledge[fleet.systemId] === 'visible'
       s = withOrders(withoutFleet(s, id), id, null)
-      if (seen) s = logEvent(s, orders.victim, { key: 'log.piratesLeft', params: { system: fleet.systemId } }, fleet.systemId)
+      const left: GameMessage = fleet.owner === PIRATE_ID ? { key: 'log.piratesLeft', params: { system: fleet.systemId } } : { key: 'log.raidLeft', params: { empire: fleet.owner, system: fleet.systemId } }
+      if (seen) s = logEvent(s, orders.victim, left, fleet.systemId)
       continue
     }
     if (!isDocked(fleet)) continue
@@ -159,7 +163,8 @@ export function dailyPirates(state: GameState): GameState {
       const owner = s.empires[orders.victim]
       const loot = Math.min(Math.max(0, funds(owner)), PLUNDER_PER_POP * planet.colony!.population)
       s = earn(s, owner.id, -loot)
-      if (!orders.plundered) s = logEvent(s, owner.id, { key: 'log.piratesPlunder', params: { planet: target } }, planet.systemId)
+      const plunder: GameMessage = fleet.owner === PIRATE_ID ? { key: 'log.piratesPlunder', params: { planet: target } } : { key: 'log.raidPlunder', params: { empire: fleet.owner, planet: target } }
+      if (!orders.plundered) s = logEvent(s, owner.id, plunder, planet.systemId)
       next = { ...next, plundered: true }
     }
     s = withOrders(s, id, next)

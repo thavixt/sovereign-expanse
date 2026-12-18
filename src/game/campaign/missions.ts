@@ -8,7 +8,7 @@ import { firstRelation } from '../diplomacy/diplomacy'
 import { maxDefense } from '../combat/combat'
 import { colonyReport, neighbourTiles } from '../economy/economy'
 import { BASE_DEFENSE } from '../data/combat'
-import { CAGE_START, CAGE_TRANSPORTS, CAGE_WARDEN, FIRST_BLOOD_SENTINELS, LOW_TIDE, PAGES_IN_THE_DEEP, STOLEN_PAGES, STRANGERS, WATER_KEPT, DEEP_ROOTS, LONG_SIEGE, RUINS, SLOW_FIRE, OVER_THE_WALL_GUARD, OVER_THE_WALL_START } from '../data/campaign'
+import { CAGE_START, CAGE_TRANSPORTS, CAGE_WARDEN, FIRST_BLOOD_SENTINELS, LOW_TIDE, PAGES_IN_THE_DEEP, STOLEN_PAGES, STRANGERS, WATER_KEPT, DEEP_ROOTS, LAST_TO_FALL, LONG_SIEGE, RUINS, SIEGE_GRACE_DAYS, SLOW_FIRE, OVER_THE_WALL_GUARD, OVER_THE_WALL_START } from '../data/campaign'
 import { addSentinels, sentinelsLeft } from './sentinels'
 import { addRaiders, sendRaid } from '../events/pirates'
 import { applyEvent, possibleEvents } from '../events/events'
@@ -74,6 +74,8 @@ export interface Mission {
   galaxySize: GalaxySize
   rivals: number
   locks: CampaignLock[]
+  /** Story beats it shows during play, set by its `update` (texts `campaign.<mission>.story.<id>`). */
+  beats?: string[]
   /** Who speaks in its story (`campaign.speaker.<id>`). */
   speaker: string
   goals: Goal[]
@@ -199,6 +201,29 @@ export function ruinSystems(s: GameState): SystemId[] {
     .slice(0, RUINS.sites)
     .map((r) => r.id)
 }
+
+/** A mission's note taken out of `CampaignState.refs`. */
+const withoutRef = (s: GameState, key: string): GameState => {
+  if (!s.campaign?.refs || !(key in s.campaign.refs)) return s
+  const refs = { ...s.campaign.refs }
+  delete refs[key]
+  return { ...s, campaign: { ...s.campaign, refs } }
+}
+
+/** Notes (in refs, `siege:<planet>`) since when each of the player's colonies has been besieged. */
+function noteSieges(state: GameState): GameState {
+  let s = state
+  for (const planet of coloniesOf(s, s.playerId)) {
+    const key = `siege:${planet.id}`
+    if (isBesieged(s, planet)) s = s.campaign?.refs?.[key] ? s : withRef(s, key, String(s.tick))
+    else s = withoutRef(s, key)
+  }
+  return s
+}
+
+/** Whether a colony of the player's has been besieged for this many days (see noteSieges). */
+const besiegedFor = (s: GameState, days: number): boolean =>
+  Object.entries(s.campaign?.refs ?? {}).some(([key, since]) => key.startsWith('siege:') && s.planets[key.slice(6) as PlanetId]?.colony?.owner === s.playerId && s.tick - Number(since) >= days * TICKS_PER_DAY)
 
 /** The player's buildings (finished) on a planet. */
 const buildingsOn = (s: GameState, planetId: PlanetId) => s.planets[planetId].surface.filter((t) => t.building).length
@@ -751,10 +776,10 @@ export const MISSIONS: Record<string, Mission> = {
         done: (s) => DEEP_ROOTS.waves.every((_, i) => s.campaign?.refs?.[`wave${i}`]) && !Object.values(s.fleets).some((f) => f.owner === PIRATE_ID),
       },
     ],
-    // A colony besieged by the raiders.
-    fail: (s) => coloniesOf(s, s.playerId).some((p) => isBesieged(s, p)),
+    // A colony besieged by the raiders for too long.
+    fail: (s) => besiegedFor(s, SIEGE_GRACE_DAYS),
     update: (state) => {
-      let s = state
+      let s = noteSieges(state)
       DEEP_ROOTS.waves.forEach((wave, i) => {
         if (dayOfTick(s.tick) < wave.day || s.campaign?.refs?.[`wave${i}`]) return
         s = withRef(sendRaid(s, s.playerId, Array<ShipType>(wave.frigates[s.options.difficulty]).fill('frigate')), `wave${i}`, 'sent')
@@ -909,6 +934,59 @@ export const MISSIONS: Record<string, Mission> = {
       const next = s.systems[home].neighbours.find((id) => !s.systems[id].planetIds.some((p) => s.planets[p].colony))
       if (next) s = placeColony(s, next, s.playerId, 'barren', 4, ['mine', 'tradeHub'])
       return placeFleet(s, s.playerId, home, 'frigate', 2)
+    },
+  },
+  // The Witness remembers the Quieting while the Choir's fleets come in waves: hold the line.
+  lastToFall: {
+    id: 'lastToFall',
+    campaign: 'lithari',
+    species: 'lithari',
+    color: 0xd4a373,
+    seed: 'campaign-last-to-fall',
+    galaxySize: 'small',
+    rivals: 1,
+    locks: [],
+    speaker: 'witness',
+    beats: LAST_TO_FALL.memories.map((_, i) => `memory${i + 1}`),
+    goals: [
+      { id: 'fortify', hint: 'build-battery', done: (s) => coloniesOf(s, s.playerId).every((p) => p.surface.some((t) => t.building === 'defenseBattery')) },
+      // Every wave came, and none is left (destroyed, or pulled back).
+      { id: 'holdLine', done: (s) => LAST_TO_FALL.waves.every((_, i) => s.campaign?.refs?.[`wave${i}`]) && Object.keys(s.pirates).length === 0 },
+    ],
+    // A colony besieged by the Choir for too long.
+    fail: (s) => besiegedFor(s, SIEGE_GRACE_DAYS),
+    update: (state) => {
+      let s = noteSieges(state)
+      const day = dayOfTick(s.tick)
+      // The Witness's memories, each a story beat on its day (the game waits while it is read).
+      for (const [i, memoryDay] of LAST_TO_FALL.memories.entries()) {
+        const key = `memory${i + 1}`
+        if (day < memoryDay || s.campaign?.refs?.[key]) continue
+        const told = withRef(s, key, 'told')
+        return { ...told, campaign: { ...told.campaign!, story: key } }
+      }
+      // The Choir's assaults: raids under its own flag (the Choir sleeps, so only the raid orders move them).
+      LAST_TO_FALL.waves.forEach((wave, i) => {
+        if (day < wave.day || s.campaign?.refs?.[`wave${i}`]) return
+        s = withRef(sendRaid(s, s.playerId, wave.ships[s.options.difficulty], s.empireOrder[1]), `wave${i}`, 'sent')
+      })
+      return s
+    },
+    setup: (state, names) => {
+      let s = asRival(state, state.empireOrder[1], 'choir', names.rival, 'aggressive', true)
+      const player = s.empires[s.playerId]
+      s = { ...s, empires: { ...s.empires, [s.playerId]: { ...player, credits: LAST_TO_FALL.credits, alloys: LAST_TO_FALL.alloys, techs: [...LAST_TO_FALL.techs] } } }
+      const home = s.empires[s.playerId].homeSystemId
+      // Three more colonies: next door, then two lanes out if there is no more room.
+      const homeworlds = new Set(s.empireOrder.map((id) => s.empires[id].homeSystemId))
+      const free = [...lanesFromHome(s, 1).sort(), ...lanesFromHome(s, 2).sort()].filter((id) => !homeworlds.has(id as SystemId)) as SystemId[]
+      for (const id of free.slice(0, 3)) s = placeColony(s, id, s.playerId, 'barren', 5, ['mine', 'tradeHub'])
+      s = placeFleet(s, s.playerId, home, 'frigate', LAST_TO_FALL.fleet.frigate)
+      for (const type of ['destroyer', 'cruiser'] as const) {
+        const [ships, s1] = newShips(s, Array(LAST_TO_FALL.fleet[type]).fill(type), s.playerId)
+        s = addFleet(s1, s.playerId, home, ships)[1]
+      }
+      return s
     },
   },
 }

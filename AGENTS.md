@@ -42,8 +42,8 @@ text from any published game.
   and homeworld type, its own ships and ground units, and two techs of its own, chosen on the start
   screen.
 - **Campaign** (`docs/CAMPAIGN.md`, begun): the campaign screen, the engine's first pieces (missions,
-  goals, story beats, hints, locks, the sentinels) the Thorn Brood's and the Tidebound's whole campaigns (ten missions, the tutorial
-  first), and the Lithari's under way.
+  goals, story beats, hints, locks, the sentinels) the Thorn Brood's, the Tidebound's and the Lithari's whole campaigns (fifteen
+  missions, the tutorial first).
 - **Screens:** start screen (with Continue, Campaign, How to play, version), galaxy map, top bar,
   system panel, fleet panel, fleet list, planet view, research panel, diplomacy panel, event log, battle report, atomic
   bomb targeting, random event dialog, notices for rejected orders, options and the end
@@ -753,8 +753,8 @@ A fifth research branch; rules in `superweapons.ts`, limits in `data/ships.ts`.
 `docs/CAMPAIGN.md`: one story across the five species, played in order. Built so far: the
 engine's first pieces, the campaign screen, the Thorn Brood's five missions (Hatching, the
 tutorial, The Hunger, First Blood, The Cage and Over the Wall), and the Tidebound's five (Low Tide, Pages
-in the Deep, Strangers, Stolen Pages and What the Water Kept), and the Lithari's under way (Deep
-Roots, Slow Fire, The Long Siege, Ruins). Rules in `campaign/`, their numbers in `data/campaign.ts`.
+in the Deep, Strangers, Stolen Pages and What the Water Kept), and the Lithari's five (Deep Roots,
+Slow Fire, The Long Siege, Ruins and The Last to Fall). Rules in `campaign/`, their numbers in `data/campaign.ts`.
 
 - **Missions** (`campaign/missions.ts`): `CAMPAIGNS` lists every campaign's missions in playing
   order (`MISSION_ORDER`, 25), built or not; `MISSIONS` holds those built. A `Mission` is a seed and
@@ -784,7 +784,7 @@ Roots, Slow Fire, The Long Siege, Ruins). Rules in `campaign/`, their numbers in
   to a day (the tracker counts the days). A mission's `fail` loses it at once whenever it holds (the
   tracker shows what not to do, `campaign.<mission>.fail`). A mission's `update` runs first in
   `checkCampaign` (while no story beat waits): its scripted doings, noted in `refs` (`withRef`) so each
-  happens once. `checkVictory` gives no victory for taking every rival's last colony in a
+  happens once; setting `story` to one of its `beats` shows an interlude. `checkVictory` gives no victory for taking every rival's last colony in a
   mission (defeat still counts).
 - **Locks** (`CAMPAIGN_LOCKS`, `isLocked`): `research` (the research panel, R, Research Labs and
   research commands: `error.locked`), `buildModes` (the planet view's switch, `setBuildMode`) and
@@ -870,7 +870,8 @@ Roots, Slow Fire, The Long Siege, Ruins). Rules in `campaign/`, their numbers in
   the Brood dormant; three colonies and 4 Frigates (`DEEP_ROOTS`). Its `update` sends two raider waves
   (`sendRaid` in `pirates.ts`: a pirate raid of given ships at the first raid system, with the usual
   raid orders) on days 60 and 120 (3 and 5 Frigates on normal). Goals: two Defense Batteries side
-  by side, a colony in the Defense build mode, both waves gone; a colony besieged loses it.
+  by side, a colony in the Defense build mode, both waves gone; a colony besieged for
+  `SIEGE_GRACE_DAYS` (10; `noteSieges` keeps since when in refs) loses it.
 - **Slow Fire:** diplomacy on; at war since the start with the Aurel Concord (balanced) and the Brood
   (aggressive, with extra Frigates: `SLOW_FIRE`), who are at peace with each other; three colonies,
   Frigates, Destroyers. Goals: peace with the Concord (in AI runs they accept after day 90), take a
@@ -887,6 +888,14 @@ Roots, Slow Fire, The Long Siege, Ruins). Rules in `campaign/`, their numbers in
   stops a fleet there. Its `targets` list them in the goal tracker (clickable, ✓ / ✗). Goals: deal
   with the merchant, find three ruins; the Concord finding two loses it. (A player sending every
   ship at once wins by day ~40; a passive one loses.)
+- **The Last to Fall** (the Lithari's last, then their epilogue): the Choir dormant; four colonies
+  (two lanes out if there is no room next door), a fleet with Cruisers, Resonant Lattice
+  (`LAST_TO_FALL`). Its `update` tells the Witness's four memories as story beats on days 25, 75,
+  125 and 175 (`beats`: an interlude each, the game waiting for it), and sends four Choir assaults on
+  days 30, 80, 130 and 180: raids under the Choir's own flag (`sendRaid` with an owner: the raid
+  orders move them, the Choir's AI sleeps; `log.raidSighted` / `raidPlunder` / `raidLeft` name it).
+  Goals: a Defense Battery on every colony, every assault gone; a colony besieged for 10 days loses
+  it. (A defender sending its fleet to each assault's target holds on hard.)
 
 ### Victory and defeat
 
@@ -1626,7 +1635,7 @@ Commented out lines are reserved for later consideration, skip for now.
 
 1. **Species and traits** (`docs/SPECIES.md`): stages 1–3 (species, traits, habitability, looks,
    special research) are built; a balance pass (stage 4) is later. A campaign, one story across
-   all five species (`docs/CAMPAIGN.md`), is begun: the campaign screen, the Thorn Brood's and the Tidebound's campaigns.
+   all five species (`docs/CAMPAIGN.md`), is begun: the campaign screen and the first three campaigns (Brood, Tidebound, Lithari).
 2. **Diplomacy:** peace, war, trade agreements, alliances with AI empires (in progress:
 `docs/DIPLOMACY.md`; all three stages are built; alliances and more are
 later ideas there). Espionage (`docs/ESPIONAGE.md`) is built.

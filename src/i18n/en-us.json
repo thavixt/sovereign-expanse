@@ -377,6 +377,9 @@
     "giftReceived": "{{empire}} sent us a gift of {{amount}} credits.",
     "piratesLeft": "The pirates at {{system}} have slipped away.",
     "piratesPlunder": "Pirates are plundering {{planet}}! Every day of the siege costs us credits.",
+    "raidSighted": "A fleet of {{empire}} ({{ships}} ships) has appeared at {{system}}, not far from our colonies.",
+    "raidPlunder": "{{empire}} are plundering {{planet}}! Every day of the siege costs us credits.",
+    "raidLeft": "The fleet of {{empire}} at {{system}} has pulled back.",
     "pirateBounty": "A bounty of {{amount}} credits was paid for the pirates destroyed at {{system}}.",
     "colonyFounded": "New colony founded on {{planet}}.",
     "bankrupt": "The treasury is empty! Buildings are shutting down and construction has stopped.",
@@ -1369,7 +1372,8 @@
       "debriefing": "Mission complete",
       "continue": "Continue",
       "prologue": "Campaign {{number}} · Prologue",
-      "epilogue": "Campaign {{number}} · Epilogue"
+      "epilogue": "Campaign {{number}} · Epilogue",
+      "interlude": "Interlude"
     },
     "tracker": {
       "goal": "Goal {{number}} of {{count}}",
@@ -1614,9 +1618,9 @@
       "hint": {
         "pairBatteries": "A Defense Battery next to another Defense Battery adds 10 more defense (✦ on the surface). Place two on neighbouring tiles of one world.",
         "defenseMode": "In a colony’s planet view, switch its build mode to Defense: it puts up batteries first, then builds the rest on its own.",
-        "holdOut": "Raiders come on day 60 and day 120, and go for your weakest colony. Batteries slow them down; your Frigates finish them. Not one colony may be besieged."
+        "holdOut": "Raiders come on day 60 and day 120, and go for your weakest colony. Batteries slow them down; your Frigates finish them. A colony besieged must be freed within 10 days."
       },
-      "fail": "Don’t let the raiders besiege a colony"
+      "fail": "Don’t let a colony stay besieged for 10 days"
     },
     "slowFire": {
       "summary": "At war on two sides, with slow ships. Make peace with the Concord, and take a colony from the Brood.",
@@ -1674,6 +1678,28 @@
         "findRuins": "The ruins are listed here: click one to see it on the map. Stop any ship there to find it (Scouts are fastest). Whoever stops there first finds it; the Concord are looking too."
       },
       "fail": "Don’t let the Concord find two ruins"
+    },
+    "lastToFall": {
+      "summary": "The Choir comes, wave after wave. Hold the line, while the Witness remembers the night the Dominion fell.",
+      "empire": "The Lithari",
+      "rival": "The Ashen Choir",
+      "story": {
+        "briefing": "They are coming. Ships with no crews, only minds: the same minds that sat in the chairs of the ruins, and left them.\n\nThey will come in waves, each heavier than the last. Put a battery on every world. Keep the fleets close. Let no world fall under siege.\n\nAnd while we wait, little scholar, I will tell you what I saw. You have been patient. It is time.",
+        "memory1": "The first thing I remember is the music.\n\nThe Dominion sang to its machines. Every world had a choir of them, humming in the deep halls, and the sound came up through the stone. We felt it in our roots. We thought it was beautiful. We did not know it was a door.",
+        "memory2": "Then the rulers went in.\n\nNot all at once. One world, then ten, then a thousand. They walked into the halls, and sat in the chairs, and the music grew louder, until it was all there was. Their bodies stayed outside, empty, smiling.\n\nWe asked what they were doing. They said: living forever. They said it with one voice.",
+        "memory3": "And then, one night, the music stopped.\n\nEvery world at once. Every hall. Every chair. The lights went out across the whole sky, and the silence came down through the stone, and we felt it in our roots, and it was colder than anything.\n\nThat was the Quieting. Not a war. Not a plague. A door, closed from the inside.",
+        "memory4": "We waited a thousand years for the door to open again. We stopped expecting it after the first hundred.\n\nThe ships at our worlds now: they are the minds that went in, or pieces of them. Something woke them. Something calls them home, to a hall at the heart of the galaxy where the rest still sleep.\n\nI do not know what they want with us. I know I will not let them have it.",
+        "debriefing": "The last wave broke on our batteries and pulled back into the dark. The line held. Stone holds.\n\nAs they went, one of their ships stopped, alone, just out of range. It did not fire. It spoke, on a frequency nobody has used in a thousand years, in a language I had almost forgotten I knew.\n\nIt said my name. Then it said: I remember you too. I am Cantor-Seven. I do not want to go home."
+      },
+      "goal": {
+        "fortify": "Put a Defense Battery on every colony",
+        "holdLine": "Hold the line until the Choir pulls back"
+      },
+      "hint": {
+        "fortify": "Every world needs a gun of its own: the Choir go for the weakest. Your Resonant Lattice makes batteries half as strong again.",
+        "holdLine": "Four assaults, each heavier, on days 30, 80, 130 and 180. Your ships are slow: keep fleets spread near your colonies, build Cruisers between waves, and repair at a Shipyard. A colony besieged must be freed within 10 days."
+      },
+      "fail": "Don’t let a colony stay besieged for 10 days"
     }
   }
 }

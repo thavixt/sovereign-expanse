@@ -38,7 +38,7 @@ export default function StoryDialog() {
         <p className="text-xs font-semibold tracking-wider text-amber-300/80 uppercase">
           {narrated
             ? t(`campaign.story.${story === 'intro' ? 'prologue' : 'epilogue'}`, { number: CAMPAIGN_IDS.indexOf(mission.campaign) + 1 })
-            : `${t(`campaign.missions.${mission.id}`)} · ${t(`campaign.story.${story === 'debriefing' ? 'debriefing' : 'briefing'}`)}`}
+            : `${t(`campaign.missions.${mission.id}`)} · ${t(`campaign.story.${story === 'debriefing' || story === 'briefing' ? story : 'interlude'}`)}`}
         </p>
         <h2 id="story-title" className="mt-2 flex items-center gap-2 text-lg font-semibold text-slate-100">
           <span aria-hidden="true">{SPECIES_ICON[mission.species]}</span>

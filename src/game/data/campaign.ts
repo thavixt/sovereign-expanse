@@ -108,3 +108,21 @@ export const RUINS = {
   credits: 350,
   alloys: 250,
 } as const
+
+/** The Last to Fall: the Choir's assaults (by day, their ships by difficulty), the days of the Witness's memories, and the start. */
+export const LAST_TO_FALL = {
+  waves: [
+    { day: 30, ships: { easy: ['frigate', 'frigate', 'frigate'], normal: ['frigate', 'frigate', 'frigate', 'frigate'], hard: ['frigate', 'frigate', 'frigate', 'frigate', 'frigate', 'destroyer'] } as Record<Difficulty, ShipType[]> },
+    { day: 80, ships: { easy: ['frigate', 'frigate', 'frigate', 'frigate'], normal: ['frigate', 'frigate', 'frigate', 'frigate', 'destroyer', 'destroyer'], hard: ['frigate', 'frigate', 'frigate', 'frigate', 'destroyer', 'destroyer', 'destroyer', 'destroyer'] } as Record<Difficulty, ShipType[]> },
+    { day: 130, ships: { easy: ['frigate', 'frigate', 'frigate', 'destroyer', 'destroyer'], normal: ['destroyer', 'destroyer', 'destroyer', 'destroyer', 'cruiser', 'cruiser'], hard: ['destroyer', 'destroyer', 'destroyer', 'destroyer', 'destroyer', 'cruiser', 'cruiser', 'cruiser'] } as Record<Difficulty, ShipType[]> },
+    { day: 180, ships: { easy: ['frigate', 'frigate', 'frigate', 'frigate', 'destroyer', 'destroyer', 'cruiser'], normal: ['destroyer', 'destroyer', 'destroyer', 'destroyer', 'cruiser', 'cruiser', 'cruiser', 'cruiser'], hard: ['destroyer', 'destroyer', 'destroyer', 'destroyer', 'destroyer', 'destroyer', 'cruiser', 'cruiser', 'cruiser', 'cruiser', 'cruiser'] } as Record<Difficulty, ShipType[]> },
+  ],
+  memories: [25, 75, 125, 175],
+  credits: 600,
+  alloys: 600,
+  techs: ['hardenedHulls', 'destroyerDesign', 'cruiserDesign', 'targetingComputers', 'resonantLattice'] as TechId[],
+  fleet: { frigate: 4, destroyer: 3, cruiser: 2 },
+} as const
+
+/** Deep Roots, The Last to Fall: how long a colony may stay besieged before the mission is lost (slow Lithari fleets need time to come). */
+export const SIEGE_GRACE_DAYS = 10

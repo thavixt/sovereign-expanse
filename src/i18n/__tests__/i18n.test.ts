@@ -69,6 +69,8 @@ describe('en-us dictionary', () => {
     const wanted = CAMPAIGN_IDS.flatMap((c) => [`campaign.names.${c}`, `campaign.blurbs.${c}`, `campaign.prologue.${c}`, `campaign.epilogue.${c}`])
     for (const m of Object.values(MISSIONS)) {
       wanted.push(`campaign.missions.${m.id}`, `campaign.${m.id}.story.briefing`, `campaign.${m.id}.story.debriefing`, `campaign.speaker.${m.speaker}`)
+      for (const beat of m.beats ?? []) wanted.push(`campaign.${m.id}.story.${beat}`)
+      if (m.fail) wanted.push(`campaign.${m.id}.fail`)
       for (const g of m.goals) wanted.push(`campaign.${m.id}.goal.${g.id}`, `campaign.${m.id}.hint.${g.id}`)
     }
     expect(wanted.filter((k) => !hasKey(k))).toEqual([])
