@@ -6,10 +6,12 @@ import { INTEL_LEVELS, SPY_FUNDINGS } from './data/espionage'
 import { MAX_RIVALS_BY_SIZE, MIN_RIVALS } from './data/empires'
 import { MEGAPROJECT_IDS } from './data/megaprojects'
 import { SPECIES_IDS } from './data/species'
+import { MISSIONS } from './campaign/missions'
 import { PLANET_SIZE_SIDE } from './data/planets'
 import {
   BUILDING_TYPES,
   BUILD_MODES,
+  CAMPAIGN_LOCKS,
   DIFFICULTIES,
   EMPIRE_TITLES,
   GALAXY_SIZES,
@@ -131,6 +133,7 @@ function isGameState(s: unknown): s is GameState {
     typeof e.isPlayer === 'boolean' &&
     typeof e.pirate === 'boolean' &&
     isOneOf(TEMPERAMENTS)(e.temperament) &&
+    (e.dormant === undefined || typeof e.dormant === 'boolean') &&
     (e.species === undefined || isOneOf(SPECIES_IDS)(e.species)) &&
     isSystemId(e.homeSystemId) &&
     isNumber(e.credits) &&
@@ -325,6 +328,13 @@ function isGameState(s: unknown): s is GameState {
         isNumber(m.paid.alloys),
     ) &&
     isArrayOf(s.lostMegaprojects, isOneOf(MEGAPROJECT_IDS)) &&
+    (s.campaign === undefined ||
+      (isObject(s.campaign) &&
+        typeof s.campaign.mission === 'string' &&
+        s.campaign.mission in MISSIONS &&
+        isCount(s.campaign.goal) &&
+        (s.campaign.story === null || typeof s.campaign.story === 'string') &&
+        isArrayOf(s.campaign.locks, isOneOf(CAMPAIGN_LOCKS)))) &&
     (s.lostColonies === undefined ||
       (isObject(s.lostColonies) &&
         Object.entries(s.lostColonies).every(

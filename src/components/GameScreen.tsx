@@ -22,6 +22,8 @@ import AtomicBombDialog from './AtomicBombDialog'
 import RandomEventDialog from './RandomEventDialog'
 import BuildModeDialog from './BuildModeDialog'
 import WarWarningDialog from './WarWarningDialog'
+import GoalTracker from './campaign/GoalTracker'
+import StoryDialog from './campaign/StoryDialog'
 import ProposalDialog from './ProposalDialog'
 import TacticalBattleView from './battle/TacticalBattleView'
 import PatrolPickBanner from './PatrolPickBanner'
@@ -30,6 +32,7 @@ import SystemPanel from './SystemPanel'
 import TopBar from './TopBar'
 import FpsCounter from './FpsCounter'
 import { debugEnabled } from '../debug'
+import { isLocked } from '../game/campaign/campaign'
 
 /** Read once: the FPS counter shows in debug mode. */
 const SHOW_FPS = debugEnabled()
@@ -102,7 +105,7 @@ export default function GameScreen() {
       const gameOver = Boolean(store.game?.outcome)
       if (e.key in SPEED_KEYS) {
         if (!gameOver) store.setSpeed(SPEED_KEYS[e.key])
-      } else if (e.key === 'r' || e.key === 'R') {
+      } else if ((e.key === 'r' || e.key === 'R') && !(store.game && isLocked(store.game, 'research'))) {
         store.setResearchOpen(!store.researchOpen)
       } else if ((e.key === 't' || e.key === 'T') && store.game?.options.diplomacy) {
         store.setDiplomacyOpen(!store.diplomacyOpen)
@@ -168,6 +171,9 @@ export default function GameScreen() {
         <GroundBattleView key={`${pendingInvasion.fleetId}-${pendingInvasion.planetId}`} invasion={pendingInvasion} />
       )}
       <Notice />
+      {/* A campaign mission: its goal and hint, and its story beats. */}
+      <GoalTracker />
+      <StoryDialog />
       {SHOW_FPS && <FpsCounter />}
       {endScreenOpen && <EndScreen />}
     </div>

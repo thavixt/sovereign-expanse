@@ -11,6 +11,7 @@ import FullscreenButton from './FullscreenButton'
 import MuteButton from './MuteButton'
 import OptionsDialog from './OptionsDialog'
 import RulesModal from './rules/RulesModal'
+import CampaignScreen from './campaign/CampaignScreen'
 import StarfieldBackground from './StarfieldBackground'
 import SegmentedControl from './ui/SegmentedControl'
 import Toggle from './ui/Toggle'
@@ -30,6 +31,8 @@ export default function StartScreen() {
   const newGame = useGameStore((s) => s.newGame)
   const optionsOpen = useGameStore((s) => s.optionsOpen)
   const setOptionsOpen = useGameStore((s) => s.setOptionsOpen)
+  const campaignOpen = useGameStore((s) => s.campaignScreenOpen)
+  const setCampaignScreenOpen = useGameStore((s) => s.setCampaignScreenOpen)
   // Everything but the seed is remembered between visits.
   const [options, setOptions] = useState(loadStartOptions)
   const { empireName, empireColor, galaxySize, rivals, difficulty, randomEvents, diplomacy, megaprojects, species } = options
@@ -76,13 +79,22 @@ export default function StartScreen() {
             <h1 className="text-3xl font-bold tracking-wide text-sky-300">{t('app.title')}</h1>
             <p className="mt-1 text-sm text-slate-400">{t('app.tagline')}</p>
           </div>
-          <button
-            type="button"
-            onClick={() => setRulesOpen(true)}
-            className="mt-3 shrink-0 rounded-full md:mt-0 border border-sky-500/40 px-3 py-1 text-sm text-sky-300 hover:border-sky-400 hover:bg-sky-500/10"
-          >
-            📖 {t('rules.open')}
-          </button>
+          <div className="mt-3 flex shrink-0 justify-center gap-2 md:mt-0">
+            <button
+              type="button"
+              onClick={() => setCampaignScreenOpen(true)}
+              className="rounded-full border border-amber-400/60 bg-amber-400/10 px-3 py-1 text-sm font-semibold text-amber-200 hover:border-amber-300 hover:bg-amber-400/20"
+            >
+              🎖️ {t('campaign.open')}
+            </button>
+            <button
+              type="button"
+              onClick={() => setRulesOpen(true)}
+              className="rounded-full border border-sky-500/40 px-3 py-1 text-sm text-sky-300 hover:border-sky-400 hover:bg-sky-500/10"
+            >
+              📖 {t('rules.open')}
+            </button>
+          </div>
         </header>
 
         {saved && (
@@ -243,6 +255,7 @@ export default function StartScreen() {
         </div>
       </form>
       {rulesOpen && <RulesModal onClose={closeRules} />}
+      {campaignOpen && <CampaignScreen />}
       {optionsOpen && <OptionsDialog />}
     </div>
   )

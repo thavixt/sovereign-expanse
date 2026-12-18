@@ -91,6 +91,7 @@ export default function SystemPanel({ systemId }: { systemId: SystemId }) {
                   <button
                     type="button"
                     onClick={() => openPlanet(pid)}
+                    data-hint="system-planet"
                     title={t('system.openPlanetHint')}
                     aria-keyshortcuts={pid === system.planetIds[0] ? 'P' : undefined}
                     className="flex w-full items-center gap-3 rounded-lg px-2 py-2 text-left hover:bg-slate-800"

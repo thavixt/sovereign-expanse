@@ -1,0 +1,64 @@
+// A campaign mission while it is played: its goals, one after another, its story beats, and the
+// features it locks. Checked after every tick and every command, like victory (victory.ts), whose
+// own rule (take every rival's last colony) doesn't apply to a mission: its goals win it.
+import { createGame } from '../galaxy/setup'
+import { updateVisibility } from '../galaxy/visibility'
+import type { CampaignLock, CampaignSignal, Difficulty, GameState } from '../types'
+import { MISSIONS, type Mission } from './missions'
+
+/** The mission being played, if any. */
+export const missionOf = (state: GameState): Mission | undefined => (state.campaign ? MISSIONS[state.campaign.mission] : undefined)
+
+/** Whether a mission keeps this feature out of the game. */
+export const isLocked = (state: GameState, lock: CampaignLock): boolean => state.campaign?.locks.includes(lock) ?? false
+
+/**
+ * A new game of a mission: its seed and size, its species and colour, no random events,
+ * diplomacy or megaprojects (unless a mission brings them in), then its own setup. It starts with
+ * its briefing. `names`: the player's empire and the rivals', in the player's language.
+ */
+export function createMission(missionId: string, difficulty: Difficulty, names: { empire: string; rival: string }): GameState {
+  const mission = MISSIONS[missionId]
+  const game = createGame({
+    seed: mission.seed,
+    galaxySize: mission.galaxySize,
+    rivals: mission.rivals,
+    difficulty,
+    empireName: names.empire,
+    empireColor: mission.color,
+    randomEvents: false,
+    diplomacy: false,
+    megaprojects: false,
+    species: mission.species,
+  })
+  const s = mission.setup(game, names)
+  return updateVisibility({ ...s, campaign: { mission: mission.id, goal: 0, story: 'briefing', locks: [...mission.locks] } })
+}
+
+/** Moves on past every goal already met; after the last, the debriefing. Nothing moves while a story beat waits. */
+export function checkCampaign(state: GameState): GameState {
+  const mission = missionOf(state)
+  const campaign = state.campaign
+  if (!mission || !campaign || state.outcome || campaign.story !== null || campaign.goal >= mission.goals.length) return state
+  let goal = campaign.goal
+  while (goal < mission.goals.length && mission.goals[goal].done?.(state)) goal++
+  if (goal === campaign.goal) return state
+  return { ...state, campaign: { ...campaign, goal, story: goal >= mission.goals.length ? 'debriefing' : null } }
+}
+
+/** The player did something in the interface: the goal waiting for it is met. */
+export function campaignSignal(state: GameState, signal: CampaignSignal): GameState {
+  const mission = missionOf(state)
+  const campaign = state.campaign
+  if (!mission || !campaign || campaign.story !== null || mission.goals[campaign.goal]?.signal !== signal) return state
+  const goal = campaign.goal + 1
+  return checkCampaign({ ...state, campaign: { ...campaign, goal, story: goal >= mission.goals.length ? 'debriefing' : null } })
+}
+
+/** The story beat was read: after the debriefing the mission is won. */
+export function campaignContinue(state: GameState): GameState {
+  const campaign = state.campaign
+  if (!campaign?.story) return state
+  const read = { ...state, campaign: { ...campaign, story: null } }
+  return campaign.story === 'debriefing' ? { ...read, outcome: { result: 'victory', tick: state.tick } } : checkCampaign(read)
+}

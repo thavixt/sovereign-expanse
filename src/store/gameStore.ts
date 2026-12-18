@@ -5,7 +5,8 @@ import { applyCommand, validateCommand } from '../game/commands'
 import { describeMessage, gameLog } from '../game/logger'
 import { createGame } from '../game/galaxy/setup'
 import { isWaiting, stepMany } from '../game/step'
-import { isAutosaveDue, loadSettings, saveGame, saveSettings } from '../persistence'
+import { isAutosaveDue, loadSettings, markMissionDone, saveGame, saveSettings } from '../persistence'
+import { createMission } from '../game/campaign/campaign'
 import { autoInvasions } from '../game/fleets/autoInvade'
 import { arrivalMerges, newShipMerges } from '../game/fleets/autoMerge'
 import { hopDistances } from '../game/galaxy/graph'
@@ -15,7 +16,7 @@ import { cycleTarget } from './cycle'
 import { knowledgeOf } from '../game/galaxy/visibility'
 import { AUTO_PAUSE_EVENTS, AUTO_PAUSE_OPTIONS, type Settings } from '../settings'
 import { playOrderSounds } from '../audio/orders'
-import type { BuildMode, Command, FleetId, GameMessage, GameOptions, GameSpeed, GameState, PlanetId, ShipId, SystemId } from '../game/types'
+import type { BuildMode, CampaignSignal, Command, Difficulty, FleetId, GameMessage, GameOptions, GameSpeed, GameState, PlanetId, ShipId, SystemId } from '../game/types'
 import { FX_DURATION, FX_OF_LOG } from '../render/superweaponFx'
 
 export interface GameStore extends FleetSelection {
@@ -42,6 +43,11 @@ export interface GameStore extends FleetSelection {
   logSeenId: number
   /** The victory / defeat screen is showing (it opens when the game ends; "View the galaxy" hides it). */
   endScreenOpen: boolean
+  /** The start screen's campaign screen is open. */
+  campaignScreenOpen: boolean
+  setCampaignScreenOpen: (open: boolean) => void
+  /** Starts a campaign mission (`names`: the empires' names in the player's language). */
+  startMission: (missionId: string, difficulty: Difficulty, names: { empire: string; rival: string }) => void
   /** The research panel is open. */
   researchOpen: boolean
   /** The diplomacy panel is open. */
@@ -229,6 +235,15 @@ export function newRandomEvent(before: GameState, after: GameState): number | nu
 
 const gameJustEnded = (before: GameState, after: GameState) => before.outcome === null && after.outcome !== null
 
+/** A campaign story beat has come up to be read (the game pauses for it). */
+const storyArrived = (before: GameState, after: GameState) => !before.campaign?.story && !!after.campaign?.story
+
+/** Something the player did in the interface that a campaign goal may be waiting for (nothing outside a mission). */
+function signal(name: CampaignSignal): void {
+  const { game, issue } = useGameStore.getState()
+  if (game?.campaign && !game.outcome) issue({ type: 'campaignSignal', empireId: game.playerId, signal: name })
+}
+
 /**
  * When the game ends: stop, drop the save (a finished game isn't kept), show the end screen. If a
  * superweapon ended it, the end screen waits until its blast has played on the map.
@@ -236,6 +251,8 @@ const gameJustEnded = (before: GameState, after: GameState) => before.outcome ==
 function endGame(game: GameState, before: GameState): Partial<GameStore> {
   gameLog('info', `Game over: ${game.outcome!.result} on tick ${game.outcome!.tick}`)
   saveGame(game, 'game over')
+  // A campaign mission won opens the next one.
+  if (game.campaign && game.outcome!.result === 'victory') markMissionDone(game.campaign.mission, game.options.difficulty)
   const blasts = game.log.filter((e) => e.id >= before.nextId && e.empireId === game.playerId && FX_OF_LOG[e.message.key])
   const wait = Math.max(0, ...blasts.map((e) => FX_DURATION[FX_OF_LOG[e.message.key]] * 1000))
   if (wait > 0) setTimeout(() => useGameStore.getState().game === game && useGameStore.setState({ endScreenOpen: true }), wait)
@@ -285,6 +302,15 @@ export const useGameStore = create<GameStore>()((set, get) => ({
   eventLogOpen: false,
   logSeenId: -1,
   endScreenOpen: false,
+  campaignScreenOpen: false,
+  setCampaignScreenOpen: (open) => set({ campaignScreenOpen: open }),
+
+  startMission: (missionId, difficulty, names) => {
+    const game = createMission(missionId, difficulty, names)
+    gameLog('info', `Campaign mission "${missionId}" (${difficulty})`)
+    saveGame(game, 'new mission')
+    set({ ...openGame(game), campaignScreenOpen: false })
+  },
   researchOpen: false,
   diplomacyOpen: false,
   fleetListOpen: false,
@@ -336,11 +362,15 @@ export const useGameStore = create<GameStore>()((set, get) => ({
     })
   },
 
-  setSpeed: (speed) => set(speed === 0 ? { speed } : { speed, resumeSpeed: speed }),
+  setSpeed: (speed) => {
+    set(speed === 0 ? { speed } : { speed, resumeSpeed: speed })
+    if (speed > 0) signal('timeRunning')
+  },
 
   togglePause: () => {
     const { speed, resumeSpeed } = get()
     set({ speed: speed === 0 ? resumeSpeed : 0 })
+    if (speed === 0) signal('timeRunning')
   },
 
   advance: (ticks) => {
@@ -370,7 +400,7 @@ export const useGameStore = create<GameStore>()((set, get) => ({
       for (const invasion of autoInvasions(next, next.playerId, !settings.simulatedGroundBattles)) next = applyCommand(next, invasion)
     }
     // New colonies (founded or taken) get the build mode from the options, or are asked about.
-    const modes = newColonyModes(game, next, settings.newColonyBuildMode)
+    const modes = newColonyModes(game, next, game.campaign ? 'manual' : settings.newColonyBuildMode)
     for (const order of modes.orders) next = applyCommand(next, order)
     if (isAutosaveDue(game, next, settings.autosaveDays)) scheduleAutosave()
     const pause = shouldAutoPause(game, next, settings.autoPause)
@@ -385,7 +415,7 @@ export const useGameStore = create<GameStore>()((set, get) => ({
     // Selected fleets can disappear (colony ship used up, destroyed in battle).
     set({
       game: next,
-      ...(pause || isWaiting(next) || modes.ask.length > 0 ? { speed: 0 } : {}),
+      ...(pause || isWaiting(next) || modes.ask.length > 0 || storyArrived(game, next) ? { speed: 0 } : {}),
       ...(modes.ask.length > 0 ? { buildModeQueue: [...get().buildModeQueue, ...modes.ask] } : {}),
       ...(bombsArrived ? { bombTargetingOpen: true, researchOpen: false } : {}),
       ...(randomEvent !== null ? { randomEventId: randomEvent } : {}),
@@ -424,11 +454,12 @@ export const useGameStore = create<GameStore>()((set, get) => ({
     }
     playOrderSounds(applied)
     // A colony just founded (or taken) gets its build mode, or is asked about.
-    const modes = newColonyModes(game, next, get().settings.newColonyBuildMode)
+    const modes = newColonyModes(game, next, game.campaign ? 'manual' : get().settings.newColonyBuildMode)
     for (const order of modes.orders) next = applyCommand(next, order)
     set({
       game: next,
       ...(modes.ask.length > 0 ? { speed: 0, buildModeQueue: [...get().buildModeQueue, ...modes.ask] } : {}),
+      ...(storyArrived(game, next) ? { speed: 0 } : {}),
       ...(gameJustEnded(game, next) ? endGame(next, game) : {}),
       ...refreshSelection(get(), next, merged),
     })
@@ -463,7 +494,10 @@ export const useGameStore = create<GameStore>()((set, get) => ({
     issueAll(ownSelected(game, get()).map((f) => ({ type: 'moveFleet', empireId: game.playerId, fleetId: f.id, to })))
   },
 
-  openPlanet: (id) => set({ selectedPlanetId: id }),
+  openPlanet: (id) => {
+    set({ selectedPlanetId: id })
+    if (id) signal('planetOpened')
+  },
 
   setHoveredSystem: (id) => {
     if (get().hoveredSystemId !== id) set({ hoveredSystemId: id })
@@ -590,6 +624,7 @@ export const useGameStore = create<GameStore>()((set, get) => ({
   closeTopPanel: () => {
     const s = get()
     if (s.optionsOpen) s.setOptionsOpen(false)
+    else if (s.game?.campaign?.story) s.issue({ type: 'campaignContinue', empireId: s.game.playerId })
     else if (s.buildModeQueue.length > 0) s.chooseBuildMode('manual', false, true)
     else if (s.randomEventId !== null) s.closeRandomEvent(true)
     else if (s.proposalId !== null) s.closeProposal(true)

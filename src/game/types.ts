@@ -248,6 +248,8 @@ export interface Empire {
   pirate: boolean
   /** A computer rival's temperament (diplomacy): it shifts attitudes and readiness for war. */
   temperament: Temperament
+  /** A campaign mission's rival that does nothing at all (no AI turns); absent: false. */
+  dormant?: boolean
   /** Its species (data/species.ts); absent: the default species, as in older saves. */
   species?: SpeciesId
   homeSystemId: SystemId
@@ -425,6 +427,8 @@ export interface GameState {
   battleReports: BattleReport[]
   /** Set when the game ends; from then on the state no longer changes. */
   outcome: { result: GameResult; tick: number } | null
+  /** A campaign mission being played (campaign/); absent in a skirmish game. */
+  campaign?: CampaignState
   /** Memory of each computer-controlled empire. */
   ai: Record<EmpireId, AiMemory>
   /**
@@ -629,6 +633,10 @@ export type Command =
   | { type: 'setBuildMode'; empireId: EmpireId; planetId: PlanetId; mode: BuildMode }
   /** A new name for the empire, for credits (see rename.ts). */
   | { type: 'renameEmpire'; empireId: EmpireId; name: string }
+  /** Campaign: something the player did in the interface that a goal waits for (opening a planet, starting time). */
+  | { type: 'campaignSignal'; empireId: EmpireId; signal: CampaignSignal }
+  /** Campaign: the story beat shown was read (the debriefing ends the mission). */
+  | { type: 'campaignContinue'; empireId: EmpireId }
   /** Starts a megaproject at one of the empire's colonies. */
   | { type: 'startMegaproject'; empireId: EmpireId; project: MegaprojectId; planetId: PlanetId }
   /** Turns the empire's labs to its megaproject site, or back to its techs. */
@@ -643,3 +651,22 @@ export type Command =
   | { type: 'answerProposal'; empireId: EmpireId; proposalId: number; accept: boolean }
 
 export type CommandType = Command['type']
+
+/** Features a campaign mission keeps out of the game until the story brings them in. */
+export const CAMPAIGN_LOCKS = ['research', 'buildModes'] as const
+export type CampaignLock = (typeof CAMPAIGN_LOCKS)[number]
+
+/** Things the player does in the interface that a campaign goal can wait for. */
+export const CAMPAIGN_SIGNALS = ['planetOpened', 'timeRunning'] as const
+export type CampaignSignal = (typeof CAMPAIGN_SIGNALS)[number]
+
+/** A campaign mission in progress (see campaign/ and docs/CAMPAIGN.md). */
+export interface CampaignState {
+  /** Its id in MISSIONS (campaign/missions.ts). */
+  mission: string
+  /** The goal being worked on: the goals come one after another; all done when it reaches their count. */
+  goal: number
+  /** A story beat waiting to be read ('briefing', 'debriefing'), or null. The game waits for it. */
+  story: string | null
+  locks: CampaignLock[]
+}

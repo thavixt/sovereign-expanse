@@ -316,6 +316,12 @@ change them mid-mission ("the rival's patience runs out on day 200").
 
 ## Stages
 
+> **Begun:** the campaign screen (with difficulty and progress), the story dialog, the goal tracker
+> with hints that ring what to use, locks (research, build modes), dormant rivals, the campaign
+> end screen, and mission 1, Hatching (the tutorial). Not yet: triggers beyond goals and the two
+> story beats, directives other than dormant, the sentinels, closed systems. See AGENTS.md →
+> Campaign for how it is built.
+
 1. **The engine and the first campaign's first three missions:** scenarios, goals, triggers, locks,
    story dialogs, hints, directives, the sentinels, the campaign screen and progress; Hatching, The
    Hunger and First Blood. Then play them and decide whether the approach works.

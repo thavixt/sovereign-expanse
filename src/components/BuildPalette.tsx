@@ -6,6 +6,8 @@ import { BUILDING_TYPES, type BuildingType, type Empire } from '../game/types'
 import { BUILDING_ICON } from './icons'
 import Cost from './ui/Cost'
 import DraggableTool from './DraggableTool'
+import { isLocked } from '../game/campaign/campaign'
+import { useGameStore } from '../store/gameStore'
 
 /** What a click on a tile (or a drop on one) does: place a building, or demolish one. */
 export type SurfaceTool = BuildingType | 'demolish' | null
@@ -32,15 +34,17 @@ interface Props {
 export default function BuildPalette({ empire, tool, onToolChange }: Props) {
   const { t } = useTranslation()
   const params = effectParams(empire)
+  // A campaign mission may not have brought research in yet.
+  const researchLocked = useGameStore((s) => (s.game ? isLocked(s.game, 'research') : false))
   return (
     <div>
       <ul className="space-y-1">
-        {BUILDING_TYPES.map((b) => {
+        {BUILDING_TYPES.filter((b) => b !== 'researchLab' || !researchLocked).map((b) => {
           const def = BUILDINGS[b]
           const selected = tool === b
           const adjacency = ADJACENCY[b]
           return (
-            <li key={b}>
+            <li key={b} data-hint={b === 'mine' ? 'build-mine' : undefined}>
               <DraggableTool
                 tool={b}
                 selected={selected}

@@ -6,7 +6,7 @@ import { TICKS_PER_DAY } from './game/data/time'
 import { gameLog } from './game/logger'
 import { deserializeGame, SAVE_VERSION, serializeGame } from './game/save'
 import { dayOf } from './game/step'
-import { DIFFICULTIES, GALAXY_SIZES, type GameOptions, type GameState } from './game/types'
+import { DIFFICULTIES, GALAXY_SIZES, type Difficulty, type GameOptions, type GameState } from './game/types'
 import { DEFAULT_SETTINGS, parseSettings, type Settings } from './settings'
 import { DEFAULT_SPECIES, SPECIES_IDS } from './game/data/species'
 
@@ -121,6 +121,35 @@ export function saveStartOptions(options: StartOptions): void {
     localStorage.setItem(START_OPTIONS_KEY, JSON.stringify(options))
   } catch (e) {
     gameLog('warn', 'Could not save start options (storage unavailable or full)', e)
+  }
+}
+
+/** The campaign missions finished, with the difficulty last won at (kept apart from the saved game). */
+export interface CampaignProgress {
+  done: Record<string, Difficulty>
+}
+
+const CAMPAIGN_KEY = 'sovereign-expanse.campaign'
+
+/** What the player has done of the campaign; nothing for anything missing or invalid. */
+export function loadCampaignProgress(): CampaignProgress {
+  try {
+    const stored: unknown = JSON.parse(localStorage.getItem(CAMPAIGN_KEY) ?? '{}')
+    const done = typeof stored === 'object' && stored !== null ? (stored as { done?: unknown }).done : undefined
+    if (typeof done !== 'object' || done === null) return { done: {} }
+    return { done: Object.fromEntries(Object.entries(done).filter(([, d]) => (DIFFICULTIES as readonly unknown[]).includes(d))) as Record<string, Difficulty> }
+  } catch {
+    return { done: {} }
+  }
+}
+
+/** A mission won: it stays done, and the next one opens. */
+export function markMissionDone(missionId: string, difficulty: Difficulty): void {
+  try {
+    const progress = loadCampaignProgress()
+    localStorage.setItem(CAMPAIGN_KEY, JSON.stringify({ done: { ...progress.done, [missionId]: difficulty } }))
+  } catch (e) {
+    gameLog('warn', 'Could not save campaign progress (storage unavailable or full)', e)
   }
 }
 

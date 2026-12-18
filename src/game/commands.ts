@@ -38,6 +38,7 @@ import { countLimitedShip, dropAtomicBomb, firePlanetLaser, shipLimitReached } f
 import { addFleet, fleetAttack, fleetsAt, hostileArmedFleetAt, isBesieged, isDocked, logEvent, withFleet, withoutFleet, withPlanet } from './state'
 import type { Colony, Command, Empire, Fleet, GameMessage, GameState, Planet, ShipId } from './types'
 import { checkVictory } from './victory'
+import { campaignContinue, campaignSignal, checkCampaign, isLocked } from './campaign/campaign'
 import { updateVisibility } from './galaxy/visibility'
 
 const err = (code: string, params?: GameMessage['params']): GameMessage => ({ key: `error.${code}`, ...(params ? { params } : {}) })
@@ -80,6 +81,7 @@ export function validateCommand(state: GameState, cmd: Command): GameMessage | n
       if (!tile) return err('notFound')
       if (tile.terrain === 'rough') return err('roughTerrain')
       if (tile.building) return err('tileOccupied')
+      if (cmd.building === 'researchLab' && isLocked(state, 'research')) return err('locked')
       const queue = planet.colony!.construction
       if (queue.some((o) => o.tile === cmd.tile)) return err('tileQueued')
       const def = BUILDINGS[cmd.building]
@@ -128,6 +130,7 @@ export function validateCommand(state: GameState, cmd: Command): GameMessage | n
       return null
     }
     case 'setBuildMode': {
+      if (isLocked(state, 'buildModes')) return err('locked')
       const planet = ownColony(state, cmd)
       return isMessage(planet) ? planet : null
     }
@@ -185,11 +188,13 @@ export function validateCommand(state: GameState, cmd: Command): GameMessage | n
       return null
     }
     case 'setResearch': {
+      if (isLocked(state, 'research')) return err('locked')
       if (cmd.tech === null) return null
       const blocker = researchBlocker(empire, cmd.tech)
       return blocker ? err(blocker, blocker === 'techLocked' ? { tech: TECHS[cmd.tech].requires! } : { tech: cmd.tech }) : null
     }
     case 'queueResearch': {
+      if (isLocked(state, 'research')) return err('locked')
       if (!TECHS[cmd.tech]) return err('unknownTech')
       if (empire.techs.includes(cmd.tech)) return err('techResearched', { tech: cmd.tech })
       if (empire.researching === cmd.tech || empire.researchQueue.includes(cmd.tech)) return err('techQueued', { tech: cmd.tech })
@@ -307,6 +312,9 @@ export function validateCommand(state: GameState, cmd: Command): GameMessage | n
       return validateGiveCredits(state, cmd.empireId, cmd.target, cmd.credits)
     case 'renameEmpire':
       return validateRename(state, cmd.empireId, cmd.name)
+    case 'campaignSignal':
+    case 'campaignContinue':
+      return state.campaign && empire.isPlayer ? null : err('notFound')
     case 'fundNetwork':
       return diplomaticTarget(state, cmd.empireId, cmd.target)
     case 'startMegaproject':
@@ -481,6 +489,10 @@ function apply(state: GameState, cmd: Command): GameState {
       return giveCredits(state, cmd.empireId, cmd.target, cmd.credits)
     case 'renameEmpire':
       return renameEmpire(state, cmd.empireId, cmd.name)
+    case 'campaignSignal':
+      return campaignSignal(state, cmd.signal)
+    case 'campaignContinue':
+      return campaignContinue(state)
     case 'fundNetwork':
       return fundNetwork(state, cmd.empireId, cmd.target, cmd.funding)
     case 'startMegaproject':
@@ -498,5 +510,5 @@ function apply(state: GameState, cmd: Command): GameState {
 export function applyCommand(state: GameState, cmd: Command): GameState {
   if (validateCommand(state, cmd)) return state
   // An invasion can take a rival's last colony (or a colony can be the player's last).
-  return checkVictory(updateVisibility(syncMegaprojects(state, apply(state, cmd))))
+  return checkCampaign(checkVictory(updateVisibility(syncMegaprojects(state, apply(state, cmd)))))
 }

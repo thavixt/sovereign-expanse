@@ -40,7 +40,8 @@ export function runAi(
   const day = Math.floor(state.tick / TICKS_PER_DAY)
   state.empireOrder.forEach((id, index) => {
     const empire = s.empires[id]
-    if (!controlled(empire) || empire.eliminatedAt !== null || s.outcome) return
+    // A campaign's dormant rival does nothing.
+    if (!controlled(empire) || empire.eliminatedAt !== null || s.outcome || empire.dormant) return
     s = observe(s, id)
     // Spread the empires' turns over the cycle so they don't all act on the same day.
     if (day % AI_TURN_DAYS === index % AI_TURN_DAYS) s = aiTurn(s, id, groundEmpire)

@@ -21,6 +21,7 @@ import { dailyUnrest } from './events/unrest'
 import { dailyAutoBuild } from './economy/autoBuild'
 import type { Empire, EmpireId, GameState } from './types'
 import { checkVictory } from './victory'
+import { checkCampaign } from './campaign/campaign'
 import { updateVisibility, visibilityInputsChanged } from './galaxy/visibility'
 
 /** 1-based day number of a tick. */
@@ -42,7 +43,8 @@ export function step(
   tacticalEmpire: EmpireId | null = null,
   groundEmpire: EmpireId | null = null,
 ): GameState {
-  if (state.outcome || isWaiting(state)) return state
+  // A campaign's story beat waiting to be read holds time too.
+  if (state.outcome || isWaiting(state) || state.campaign?.story) return state
   let s: GameState = { ...state, tick: state.tick + 1 }
   // Stopped patrolling fleets set off on their next leg, then every fleet moves.
   s = engageOnLanes(state, moveFleets(patrolFleets(s)))
@@ -50,11 +52,11 @@ export function step(
     s = dailyCombat(s, tacticalEmpire)
     s = dailyAutoBuild(restoreOrders(dailyUnrest(dailyEvents(dailyWarWarnings(expireProposals(expireOffers(dailyEconomy(s))))))))
     // (The AI's commands keep megaprojects in line themselves.)
-    s = checkVictory(updateVisibility(syncMegaprojects(state, dailyEspionage(s))))
+    s = checkCampaign(checkVictory(updateVisibility(syncMegaprojects(state, dailyEspionage(s)))))
     s = dailyGuards(dailyPirates(runAi(s, aiControls, groundEmpire)), groundEmpire)
   }
   // Most ticks only move fleets along their lanes, which changes nobody's sight.
-  return checkVictory(visibilityInputsChanged(state, s) ? updateVisibility(s) : s)
+  return checkCampaign(checkVictory(visibilityInputsChanged(state, s) ? updateVisibility(s) : s))
 }
 
 export function stepMany(

@@ -23,7 +23,8 @@ export function checkVictory(state: GameState): GameState {
   const player = s.empires[s.playerId]
   if (player.eliminatedAt !== null) return { ...s, outcome: { result: 'defeat', tick: s.tick } }
   const rivalsLeft = s.empireOrder.some((id) => id !== s.playerId && s.empires[id].eliminatedAt === null)
-  if (!rivalsLeft) return { ...s, outcome: { result: 'victory', tick: s.tick } }
+  // A campaign mission is won by its goals (campaign/), not by taking every rival's last colony.
+  if (!rivalsLeft && !s.campaign) return { ...s, outcome: { result: 'victory', tick: s.tick } }
   return s
 }
 

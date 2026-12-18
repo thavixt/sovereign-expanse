@@ -15,6 +15,7 @@ import RenameEmpireDialog from './RenameEmpireDialog'
 import { ALLOYS_ICON, RESEARCH_ICON, SHIP_ICON } from './icons'
 import Resource from './ui/Resource'
 import Kbd from './ui/Kbd'
+import { isLocked } from '../game/campaign/campaign'
 
 const SPEEDS: Exclude<GameSpeed, 0>[] = [1, 2, 4]
 /** The key setting each speed (see GameScreen). */
@@ -37,6 +38,8 @@ export default function TopBar() {
   const speed = useGameStore((s) => s.speed)
   const revealMap = useGameStore((s) => s.revealMap)
   const diplomacy = useGameStore((s) => s.game?.options.diplomacy === true)
+  // A campaign mission may not have brought research in yet.
+  const researchLocked = useGameStore((s) => (s.game ? isLocked(s.game, 'research') : false))
   const fleetListOpen = useGameStore((s) => s.fleetListOpen)
   // During a 2D battle the panels would open behind it.
   const inBattle = useGameStore((s) => (s.game ? isWaiting(s.game) : false))
@@ -89,40 +92,42 @@ export default function TopBar() {
       <div className="flex gap-5 text-sm tabular-nums">
         <CreditsBreakdown />
         <Resource icon={ALLOYS_ICON} name={t('topBar.alloys')} value={player.alloys} rate={report.alloys} />
-        <button
-          type="button"
-          onClick={() => setResearchOpen(true)}
-          disabled={inBattle}
-          title={t('research.open')}
-          aria-keyshortcuts="R"
-          className="-my-1 flex items-center gap-1.5 rounded-md px-1.5 py-1 enabled:hover:bg-slate-800 disabled:opacity-40"
-        >
-          <span className="text-violet-300" role="img" aria-label={t('topBar.research')}>
-            {RESEARCH_ICON}
-          </span>
-          {t('topBar.perDay', { value: formatRate(report.research) })}
-          {site ? (
-            <span className="flex items-center gap-1.5 text-xs text-amber-200">
-              · {t(`megaproject.${site.project}`)}
-              <span className="h-1.5 w-10 rounded-full bg-slate-950">
-                <span className="block h-full rounded-full bg-amber-400" style={{ width: `${siteShare(site) * 100}%` }} />
-              </span>
+        {!researchLocked && (
+          <button
+            type="button"
+            onClick={() => setResearchOpen(true)}
+            disabled={inBattle}
+            title={t('research.open')}
+            aria-keyshortcuts="R"
+            className="-my-1 flex items-center gap-1.5 rounded-md px-1.5 py-1 enabled:hover:bg-slate-800 disabled:opacity-40"
+          >
+            <span className="text-violet-300" role="img" aria-label={t('topBar.research')}>
+              {RESEARCH_ICON}
             </span>
-          ) : player.researching ? (
-            <span className="flex items-center gap-1.5 text-xs text-slate-300">
-              · {t(`tech.${player.researching}`)}
-              <span className="h-1.5 w-10 rounded-full bg-slate-950">
-                <span
-                  className="block h-full rounded-full bg-violet-400"
-                  style={{ width: `${Math.min(1, researchProgress(player, player.researching) / TECHS[player.researching].cost) * 100}%` }}
-                />
+            {t('topBar.perDay', { value: formatRate(report.research) })}
+            {site ? (
+              <span className="flex items-center gap-1.5 text-xs text-amber-200">
+                · {t(`megaproject.${site.project}`)}
+                <span className="h-1.5 w-10 rounded-full bg-slate-950">
+                  <span className="block h-full rounded-full bg-amber-400" style={{ width: `${siteShare(site) * 100}%` }} />
+                </span>
               </span>
-            </span>
-          ) : (
-            <span className={`text-xs ${report.research > 0 ? 'font-semibold text-amber-300' : 'text-slate-500'}`}>· {t('research.topBarNone')}</span>
-          )}
-          <Kbd k="R" wideOnly />
-        </button>
+            ) : player.researching ? (
+              <span className="flex items-center gap-1.5 text-xs text-slate-300">
+                · {t(`tech.${player.researching}`)}
+                <span className="h-1.5 w-10 rounded-full bg-slate-950">
+                  <span
+                    className="block h-full rounded-full bg-violet-400"
+                    style={{ width: `${Math.min(1, researchProgress(player, player.researching) / TECHS[player.researching].cost) * 100}%` }}
+                  />
+                </span>
+              </span>
+            ) : (
+              <span className={`text-xs ${report.research > 0 ? 'font-semibold text-amber-300' : 'text-slate-500'}`}>· {t('research.topBarNone')}</span>
+            )}
+            <Kbd k="R" wideOnly />
+          </button>
+        )}
         <button
           type="button"
           onClick={() => setFleetListOpen(!fleetListOpen)}
@@ -184,7 +189,7 @@ export default function TopBar() {
             </button>
           </>
         ) : (
-          <div className="flex gap-1 rounded-lg bg-slate-950/70 p-0.5">
+          <div className="flex gap-1 rounded-lg bg-slate-950/70 p-0.5" data-hint="speed">
             <button
               type="button"
               onClick={() => setSpeed(0)}

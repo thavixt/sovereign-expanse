@@ -213,6 +213,7 @@ export default function FleetPanel({ fleetId }: { fleetId: FleetId }) {
                   key={planet.id}
                   type="button"
                   className={`${action} border-emerald-600/70 text-emerald-200 hover:border-emerald-400`}
+                  data-hint="fleet-colonise"
                   onClick={() => issue({ type: 'colonise', empireId, fleetId, planetId: planet.id })}
                 >
                   {t('fleet.colonise', { planet: `${planetName(game, planet)} (${t(`planetType.${planet.type}`)})` })}

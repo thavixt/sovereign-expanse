@@ -5,12 +5,19 @@ import { cssColor, empireName } from '../i18n/message'
 import { useGameStore } from '../store/gameStore'
 import { speciesLabel } from './speciesText'
 
-/** Victory or defeat: the player's summary and how every empire ended up. */
+/** Victory or defeat (or a campaign mission won or lost): the player's summary and how every empire ended up. */
 export default function EndScreen() {
   const { t } = useTranslation()
   const game = useGameStore((s) => s.game)
-  const { setEndScreenOpen, quitToMenu } = useGameStore.getState()
+  const { setEndScreenOpen, quitToMenu, startMission, setCampaignScreenOpen } = useGameStore.getState()
   if (!game?.outcome) return null
+  const mission = game.campaign?.mission
+  const missionName = mission ? t(`campaign.missions.${mission}`) : ''
+  const retry = () => mission && startMission(mission, game.options.difficulty, { empire: t(`campaign.${mission}.empire`), rival: t(`campaign.${mission}.rival`) })
+  const toCampaign = () => {
+    quitToMenu()
+    setCampaignScreenOpen(true)
+  }
 
   const won = game.outcome.result === 'victory'
   const player = game.empires[game.playerId]
@@ -37,9 +44,11 @@ export default function EndScreen() {
             {won ? '👑' : '🕯️'}
           </p>
           <h2 id="end-title" className={`mt-2 text-3xl font-bold tracking-wide ${won ? 'text-amber-300' : 'text-red-300'}`}>
-            {won ? t('end.victoryTitle') : t('end.defeatTitle')}
+            {mission ? t(won ? 'campaign.end.won' : 'campaign.end.lost') : won ? t('end.victoryTitle') : t('end.defeatTitle')}
           </h2>
-          <p className="mt-1 text-slate-300">{won ? t('end.victoryText') : t('end.defeatText')}</p>
+          <p className="mt-1 text-slate-300">
+            {mission ? t(won ? 'campaign.end.wonText' : 'campaign.end.lostText', { mission: missionName }) : won ? t('end.victoryText') : t('end.defeatText')}
+          </p>
           <p className="mt-2 flex items-center justify-center gap-2 text-sm text-slate-400">
             <span className="size-2.5 rounded-full" style={{ backgroundColor: cssColor(player.color) }} />
             {empireName(t, player)} · {t('end.when', { day: dayOf(game.outcome.tick) })}
@@ -99,13 +108,32 @@ export default function EndScreen() {
           >
             {t('end.viewGalaxy')}
           </button>
-          <button
-            type="button"
-            onClick={quitToMenu}
-            className={`rounded-lg px-4 py-2 font-semibold text-slate-950 ${won ? 'bg-amber-400 hover:bg-amber-300' : 'bg-sky-500 hover:bg-sky-400'}`}
-          >
-            {t('end.mainMenu')}
-          </button>
+          {mission ? (
+            <>
+              <button
+                type="button"
+                onClick={retry}
+                className={`rounded-lg px-4 py-2 ${won ? 'border border-slate-600 text-slate-200 hover:border-slate-400 hover:text-white' : 'bg-sky-500 font-semibold text-slate-950 hover:bg-sky-400'}`}
+              >
+                {t('campaign.end.retry')}
+              </button>
+              <button
+                type="button"
+                onClick={toCampaign}
+                className={`rounded-lg px-4 py-2 ${won ? 'bg-amber-400 font-semibold text-slate-950 hover:bg-amber-300' : 'border border-slate-600 text-slate-200 hover:border-slate-400 hover:text-white'}`}
+              >
+                🎖️ {t('campaign.end.toCampaign')}
+              </button>
+            </>
+          ) : (
+            <button
+              type="button"
+              onClick={quitToMenu}
+              className={`rounded-lg px-4 py-2 font-semibold text-slate-950 ${won ? 'bg-amber-400 hover:bg-amber-300' : 'bg-sky-500 hover:bg-sky-400'}`}
+            >
+              {t('end.mainMenu')}
+            </button>
+          )}
         </div>
       </div>
     </div>

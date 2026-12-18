@@ -41,7 +41,9 @@ text from any published game.
 - **Species** (`docs/SPECIES.md`, stages 1–3): five species, each with a trait, its own habitability
   and homeworld type, its own ships and ground units, and two techs of its own, chosen on the start
   screen.
-- **Screens:** start screen (with Continue, How to play, version), galaxy map, top bar,
+- **Campaign** (`docs/CAMPAIGN.md`, begun): the campaign screen, the engine's first pieces (missions,
+  goals, story beats, hints, locks) and the first mission, the tutorial.
+- **Screens:** start screen (with Continue, Campaign, How to play, version), galaxy map, top bar,
   system panel, fleet panel, fleet list, planet view, research panel, diplomacy panel, event log, battle report, atomic
   bomb targeting, random event dialog, notices for rejected orders, options and the end
   screen.
@@ -745,6 +747,45 @@ A fifth research branch; rules in `superweapons.ts`, limits in `data/ships.ts`.
 - **Ruins** can never be colonised (`error.planetRuined`; the AI skips them). Losing a
   last colony to either weapon eliminates the empire as usual.
 
+### Campaign
+
+`docs/CAMPAIGN.md`: one story across the five species, played in order. Built so far: the
+engine's first pieces, the campaign screen, and the first mission (Hatching, the tutorial). Rules
+in `campaign/`.
+
+- **Missions** (`campaign/missions.ts`): `CAMPAIGNS` lists every campaign's missions in playing
+  order (`MISSION_ORDER`, 25), built or not; `MISSIONS` holds those built. A `Mission` is a seed and
+  a size, a species and colour, the features it locks, a speaker, its goals, and a `setup` run on the
+  new game. `createMission(id, difficulty, names)` (`campaign.ts`) makes it with the ordinary
+  `createGame` (no random events, diplomacy or megaprojects), then the setup, and starts it with
+  its briefing. Names come from the interface (`campaign.<mission>.empire` / `.rival`).
+- **State:** `GameState.campaign` (optional, so skirmish saves are unchanged): the mission, the goal
+  being worked on, the story beat waiting to be read (`briefing`, `debriefing`) and the locks.
+- **Goals,** one after another: each is met by a signal from the interface (`campaignSignal`:
+  `planetOpened`, `timeRunning`; the store sends them when a planet is opened or time started) or
+  when its `done(state)` holds. `checkCampaign` (after every tick and command, after
+  `checkVictory`) moves past every goal met; after the last comes the debriefing, and reading it
+  (`campaignContinue`) wins the mission. While a story beat waits, time stands still (`step`), and
+  the store pauses for it. `checkVictory` gives no victory for taking every rival's last colony in a
+  mission (defeat still counts).
+- **Locks** (`CAMPAIGN_LOCKS`, `isLocked`): `research` (the research panel, R, Research Labs and
+  research commands: `error.locked`) and `buildModes` (the planet view's switch, `setBuildMode`).
+  New colonies in a mission start manual, without asking.
+- **Dormant rivals** (`Empire.dormant`, optional): `runAi` skips them.
+- **Interface** (`components/campaign/`): a Campaign button on the start screen opens
+  `CampaignScreen` (the campaigns in order, each mission done, next, locked or "coming soon", a
+  difficulty, Play or Play again); `StoryDialog` (the speaker and their words; Continue or Space);
+  `GoalTracker` (bottom centre: the goal and a hint, which can be hidden) sets `data-hint` on the
+  page, and `index.css` rings the element marked with the same `data-hint` (the planet in the system
+  panel, the Mine, the speed buttons, the Colony Ship, Colonise). The end screen becomes Mission
+  complete / failed, with Try again and Campaign.
+- **Progress** (`loadCampaignProgress`, `markMissionDone` in `persistence.ts`;
+  `sovereign-expanse.campaign`): missions won and the difficulty, kept apart from the saved game. A
+  mission is open once the one before it is done. A mission saves in the one save slot like any game.
+- **Hatching:** the Thorn Brood on a desert world in a tiny galaxy, a dormant rival (the Warden),
+  two desert and barren worlds next door; goals: open the planet, build a Mine, start time, build a
+  Colony Ship, send it, settle. Research and build modes locked.
+
 ### Victory and defeat
 
 `victory.ts`, checked after every tick and every command.
@@ -1423,6 +1464,9 @@ src/
       networks.ts          // pure lookups: costs, intelLevel, growth (used by the economy and sight)
       espionage.ts         // fundNetwork, fundCounterIntel, stopFunding, caughtSpying, dailyEspionage
       missions.ts          // spyMission, missionOdds, missionCost, missionBlocker
+    campaign/
+      missions.ts          // the campaigns in order, and the missions built (setup, goals, locks)
+      campaign.ts          // createMission, checkCampaign (goals), campaignSignal, campaignContinue, isLocked
     megaprojects/
       sites.ts             // lookups: siteOwner, siteAt, machineOf, activeSite
       megaprojects.ts      // startMegaproject, researchMegaproject, syncMegaprojects
@@ -1474,7 +1518,7 @@ Commented out lines are reserved for later consideration, skip for now.
 
 1. **Species and traits** (`docs/SPECIES.md`): stages 1–3 (species, traits, habitability, looks,
    special research) are built; a balance pass (stage 4) is later. A campaign, one story across
-   all five species, is planned in `docs/CAMPAIGN.md`.
+   all five species (`docs/CAMPAIGN.md`), is begun: the campaign screen and the tutorial.
 2. **Diplomacy:** peace, war, trade agreements, alliances with AI empires (in progress:
 `docs/DIPLOMACY.md`; all three stages are built; alliances and more are
 later ideas there). Espionage (`docs/ESPIONAGE.md`) is built.

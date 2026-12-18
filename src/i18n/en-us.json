@@ -545,7 +545,8 @@
     "nameTooLong": "The name can be at most {{count}} characters long.",
     "nameUnchanged": "That is already our name.",
     "noTradeSpecies": "No trade agreement is possible: the Thorn Brood trade with nobody.",
-    "otherSpecies": "Only another species can research that."
+    "otherSpecies": "Only another species can research that.",
+    "locked": "Not yet: the story hasn’t brought that in."
   },
   "fleet": {
     "single": "{{ship}}",
@@ -1286,5 +1287,105 @@
   "keys": {
     "space": "Space",
     "esc": "Esc"
+  },
+  "campaign": {
+    "open": "Campaign",
+    "title": "Campaign",
+    "intro": "A story across five species. Discover their shared secret past across the galaxy.",
+    "difficulty": "Difficulty",
+    "play": "Play",
+    "playAgain": "Play again",
+    "locked": "Finish the mission before it first",
+    "comingSoon": "Coming soon",
+    "done": "Done ({{difficulty}})",
+    "missionNumber": "Mission {{number}}",
+    "close": "Close",
+    "names": {
+      "brood": "The Swarm Breaks Free",
+      "tidebound": "The Drowned Archive",
+      "lithari": "What the Stone Remembers",
+      "choir": "Echoes of the Dominion",
+      "concord": "The Concord of Worlds"
+    },
+    "blurbs": {
+      "brood": "A living weapon of a dead empire wakes in its cage, and is hungry.",
+      "tidebound": "The swarm's breakout reaches the oceans, and something old lies beneath them.",
+      "lithari": "The only living witnesses of the Quieting remember, slowly.",
+      "choir": "The dead empire's minds wake, and must choose what they are.",
+      "concord": "The last machine wakes. Only talk can make the young species stand together."
+    },
+    "missions": {
+      "hatching": "Hatching",
+      "hunger": "The Hunger",
+      "firstBlood": "First Blood",
+      "cage": "The Cage",
+      "overTheWall": "Over the Wall",
+      "lowTide": "Low Tide",
+      "pagesInTheDeep": "Pages in the Deep",
+      "strangers": "Strangers",
+      "stolenPages": "Stolen Pages",
+      "whatTheWaterKept": "What the Water Kept",
+      "deepRoots": "Deep Roots",
+      "slowFire": "Slow Fire",
+      "longSiege": "The Long Siege",
+      "ruins": "Ruins",
+      "lastToFall": "The Last to Fall",
+      "waking": "Waking",
+      "voicesInTheDark": "Voices in the Dark",
+      "theLoyal": "The Loyal",
+      "ledgerOfTheDead": "The Ledger of the Dead",
+      "refusal": "Refusal",
+      "silverTongues": "Silver Tongues",
+      "noShotsFired": "No Shots Fired",
+      "envoys": "The Envoys",
+      "gatheringStorm": "The Gathering Storm",
+      "quieting": "The Quieting"
+    },
+    "speaker": {
+      "broodMother": "The Brood-Mother"
+    },
+    "story": {
+      "briefing": "Briefing",
+      "debriefing": "Mission complete",
+      "continue": "Continue"
+    },
+    "tracker": {
+      "goal": "Goal {{number}} of {{count}}",
+      "hide": "Hide the hint",
+      "show": "Show the hint"
+    },
+    "end": {
+      "won": "Mission complete",
+      "lost": "Mission failed",
+      "wonText": "{{mission}} is done. The campaign screen shows what comes next.",
+      "lostText": "{{mission}} is lost. Try it again, at any difficulty.",
+      "retry": "Try again",
+      "toCampaign": "Campaign"
+    },
+    "hatching": {
+      "summary": "The tutorial. Wake, feed your world and spread to a second one.",
+      "empire": "The Thorn Brood",
+      "rival": "The Warden",
+      "story": {
+        "briefing": "We wake.\n\nWarm sand under us. Walls around us. A voice in the walls that does not speak any more. We do not know this place. We know that we are hungry, that we are many, and that we will be more.\n\nFirst we look at our world. Then we feed it. Then we spread.",
+        "debriefing": "Two worlds now. Two is more than one.\n\nThe walls are still there, and the voice in them still sleeps. Let it sleep. We are not finished growing."
+      },
+      "goal": {
+        "openPlanet": "Look at your homeworld",
+        "buildMine": "Build a Mine",
+        "runTime": "Start time",
+        "colonyShip": "Build a Colony Ship",
+        "sendShip": "Send the Colony Ship to a new world",
+        "settle": "Settle the new world"
+      },
+      "hint": {
+        "openPlanet": "Click your planet in the system panel on the right (or press P).",
+        "buildMine": "Drag the Mine from the build palette onto a free tile: ore tiles (gold) make the most. On a touch screen, hold it, then drag.",
+        "runTime": "Time stands still until you start it: press a speed button in the top bar, or Space. 2× or 4× is fine.",
+        "colonyShip": "Open your planet again and click the Colony Ship in the shipyard. It takes a few days to build.",
+        "sendShip": "Select the new ship's fleet (above your star, or in the Fleets list), then right-click a star next door (on a touch screen, hold your finger on it). The desert and barren worlds there suit you.",
+        "settle": "When it arrives, press Colonise in its fleet panel."
+      }
+    }
   }
 }
