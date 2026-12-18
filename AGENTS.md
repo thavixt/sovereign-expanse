@@ -772,7 +772,7 @@ in `campaign/`.
   research commands: `error.locked`) and `buildModes` (the planet view's switch, `setBuildMode`).
   New colonies in a mission start manual, without asking.
 - **Dormant rivals** (`Empire.dormant`, optional): `runAi` skips them.
-- **Interface** (`components/campaign/`): a Campaign button on the start screen opens
+- **Interface** (`components/campaign/`): a Campaign button next to Start new game opens
   `CampaignScreen` (the campaigns in order, each mission done, next, locked or "coming soon", a
   difficulty, Play or Play again); `StoryDialog` (the speaker and their words; Continue or Space);
   `GoalTracker` (bottom centre: the goal and a hint, which can be hidden) sets `data-hint` on the
@@ -782,6 +782,10 @@ in `campaign/`.
 - **Progress** (`loadCampaignProgress`, `markMissionDone` in `persistence.ts`;
   `sovereign-expanse.campaign`): missions won and the difficulty, kept apart from the saved game. A
   mission is open once the one before it is done. A mission saves in the one save slot like any game.
+- **Dev gallery:** its Campaign tab (`scripts/dev-gallery/campaign.ts`) lists every mission in order
+  with its plan, read from `docs/CAMPAIGN.md` (each mission's numbered item, matched by its English
+  name, and the finale's section), and for those built their goals, hints, story texts and setup,
+  with a badge: ready (built, every text there), WIP (built, a text missing) or missing (not built).
 - **Hatching:** the Thorn Brood on a desert world in a tiny galaxy, a dormant rival (the Warden),
   two desert and barren worlds next door; goals: open the planet, build a Mine, start time, build a
   Colony Ship, send it, settle. Research and build modes locked.
@@ -1044,13 +1048,14 @@ Same base as the sibling project `../birdhouse`, plus PixiJS for the map:
 | `npm run lint`       | oxlint                                                            |
 | `npm run preview`    | Serve the production build (HTTPS)                                |
 | `npm run test`       | vitest: every `__tests__/*.test.ts` under `src/`                  |
-| `npm run dev:utils`  | Live dev gallery: ships, species, superweapon effects, sounds     |
+| `npm run dev:utils`  | Live dev gallery: ships, species, effects, campaign, sounds       |
 | `npm run simulate`   | Plays AI-vs-AI games and prints balance statistics                |
 
 Requires Node.js v26.
 
-The dev gallery (`scripts/dev-gallery.mjs`, one page with a tab each for ships, species, effects and
-sounds, kept in the address as `#ships` / `#species` / `#effects` / `#sounds`; served by `dev-page.mjs`) runs a small Vite dev server of its
+The dev gallery (`scripts/dev-gallery.mjs`, one page with a tab each for ships, species, effects,
+the campaign and sounds, kept in the address as `#ships` / `#species` / `#effects` / `#campaign` /
+`#sounds`; served by `dev-page.mjs`) runs a small Vite dev server of its
 own (from port 5180) and opens the page in the default browser; it reloads by itself when a file it
 uses changes. With `--file` (`npm run dev:utils -- --file`) it writes a standalone HTML file
 instead (`dev-gallery.html`, git-ignored).
@@ -1497,7 +1502,7 @@ src/
                            // (what makes which sound), battleSounds.ts, compose.ts + music.ts (music),
                            // useAudio.ts (hooks it all up)
   __tests__/               // store, persistence and wake lock tests
-scripts/                   // dev-gallery.mjs (npm run dev:utils: ships, species, effects and sounds tabs) and its page code
+scripts/                   // dev-gallery.mjs (npm run dev:utils: ships, species, effects, campaign and sounds tabs) and its page code
                            // in dev-gallery/, dev-page.mjs (serves such a page live, or writes it),
                            // simulate.mjs (npm run simulate: batches of AI-vs-AI games)
 public/                    // icon.svg: app icon source (PWA icons are generated from it)

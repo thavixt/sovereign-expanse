@@ -79,22 +79,13 @@ export default function StartScreen() {
             <h1 className="text-3xl font-bold tracking-wide text-sky-300">{t('app.title')}</h1>
             <p className="mt-1 text-sm text-slate-400">{t('app.tagline')}</p>
           </div>
-          <div className="mt-3 flex shrink-0 justify-center gap-2 md:mt-0">
-            <button
-              type="button"
-              onClick={() => setCampaignScreenOpen(true)}
-              className="rounded-full border border-amber-400/60 bg-amber-400/10 px-3 py-1 text-sm font-semibold text-amber-200 hover:border-amber-300 hover:bg-amber-400/20"
-            >
-              🎖️ {t('campaign.open')}
-            </button>
-            <button
-              type="button"
-              onClick={() => setRulesOpen(true)}
-              className="rounded-full border border-sky-500/40 px-3 py-1 text-sm text-sky-300 hover:border-sky-400 hover:bg-sky-500/10"
-            >
-              📖 {t('rules.open')}
-            </button>
-          </div>
+          <button
+            type="button"
+            onClick={() => setRulesOpen(true)}
+            className="mt-3 shrink-0 rounded-full md:mt-0 border border-sky-500/40 px-3 py-1 text-sm text-sky-300 hover:border-sky-400 hover:bg-sky-500/10"
+          >
+            📖 {t('rules.open')}
+          </button>
         </header>
 
         {saved && (
@@ -236,7 +227,7 @@ export default function StartScreen() {
           </div>
         </div>
 
-        <div className="flex justify-between mt-8">
+        <div className="mt-8 flex flex-wrap justify-between gap-2">
           <button
             type="button"
             onClick={() => setOptionsOpen(true)}
@@ -246,12 +237,22 @@ export default function StartScreen() {
             <span aria-hidden="true">⚙</span> {t('start.options')}
             <Kbd k="Escape" />
           </button>
-          <button
-            type="submit"
-            className="rounded-lg bg-sky-500 p-4 font-semibold text-slate-950 transition hover:bg-sky-400"
-          >
-            {t('start.begin')}
-          </button>
+          {/* On a narrow screen these two take a row of their own. */}
+          <div className="flex gap-2 max-sm:w-full">
+            <button
+              type="button"
+              onClick={() => setCampaignScreenOpen(true)}
+              className="whitespace-nowrap max-sm:flex-1 rounded-lg border border-amber-400/60 bg-amber-400/10 p-4 font-semibold text-amber-200 transition hover:border-amber-300 hover:bg-amber-400/20"
+            >
+              🎖️ {t('campaign.open')}
+            </button>
+            <button
+              type="submit"
+              className="whitespace-nowrap max-sm:flex-1 rounded-lg bg-sky-500 p-4 font-semibold text-slate-950 transition hover:bg-sky-400"
+            >
+              {t('start.begin')}
+            </button>
+          </div>
         </div>
       </form>
       {rulesOpen && <RulesModal onClose={closeRules} />}
