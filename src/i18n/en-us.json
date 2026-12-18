@@ -1616,6 +1616,25 @@
         "holdOut": "Raiders come on day 60 and day 120, and go for your weakest colony. Batteries slow them down; your Frigates finish them. Not one colony may be besieged."
       },
       "fail": "Don’t let the raiders besiege a colony"
+    },
+    "slowFire": {
+      "summary": "At war on two sides, with slow ships. Make peace with the Concord, and take a colony from the Brood.",
+      "empire": "The Lithari",
+      "rival": "The Aurel Concord",
+      "other": "The Thorn Brood",
+      "story": {
+        "briefing": "Two wars, as I feared. The Brood want our worlds to eat. The Aurel traders want them for their markets, and took our silence for an insult. We are slow to answer anyone; it is how we are made.\n\nWe cannot win both. Our ships are heavy and slow, and our worlds are far apart.\n\nSo we will make one war end. The Concord are traders: wars cost them, and they count every credit. Give them time to tire of it, and offer peace when they have. Then turn everything we have on the Brood, and take one of their worlds, so they learn we bite.",
+        "debriefing": "A Brood world is ours, and the Concord sell us ore again, at a price that offends me slightly less than their war did.\n\nThe little scholar watched the whole war from my halls, taking notes. She says she has never seen anyone fight so slowly, or so stubbornly.\n\nThe Brood have not given up. They are gathering around one of our worlds: the one we can least afford to lose."
+      },
+      "goal": {
+        "peaceConcord": "Make peace with the Concord",
+        "takeBroodColony": "Take a colony from the Brood"
+      },
+      "hint": {
+        "peaceConcord": "Offer peace in Diplomacy. A rival accepts only once it is weary of the war: after 90 days at least, and more readily if it is losing, has nothing left to fight for, or sees your fleets far stronger. Peace brings a truce: neither side may declare war again for a while.",
+        "takeBroodColony": "With the Concord at peace, turn on the Brood: break a colony’s defense, then land Troop Transports (5 troops each for the Lithari). Your ships are slow: plan your trips."
+      },
+      "fail": "Don’t lose your homeworld"
     }
   }
 }

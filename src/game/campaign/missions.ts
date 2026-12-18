@@ -8,7 +8,7 @@ import { firstRelation } from '../diplomacy/diplomacy'
 import { maxDefense } from '../combat/combat'
 import { colonyReport, neighbourTiles } from '../economy/economy'
 import { BASE_DEFENSE } from '../data/combat'
-import { CAGE_START, CAGE_TRANSPORTS, CAGE_WARDEN, FIRST_BLOOD_SENTINELS, LOW_TIDE, PAGES_IN_THE_DEEP, STOLEN_PAGES, STRANGERS, WATER_KEPT, DEEP_ROOTS, OVER_THE_WALL_GUARD, OVER_THE_WALL_START } from '../data/campaign'
+import { CAGE_START, CAGE_TRANSPORTS, CAGE_WARDEN, FIRST_BLOOD_SENTINELS, LOW_TIDE, PAGES_IN_THE_DEEP, STOLEN_PAGES, STRANGERS, WATER_KEPT, DEEP_ROOTS, SLOW_FIRE, OVER_THE_WALL_GUARD, OVER_THE_WALL_START } from '../data/campaign'
 import { addSentinels, sentinelsLeft } from './sentinels'
 import { addRaiders, sendRaid } from '../events/pirates'
 import { PIRATE_ID } from '../data/pirates'
@@ -739,6 +739,50 @@ export const MISSIONS: Record<string, Mission> = {
       const free = s.systems[home].neighbours.filter((id) => !s.systems[id].planetIds.some((p) => s.planets[p].colony))
       for (const id of free.slice(0, 2)) s = placeColony(s, id, s.playerId, 'barren', 4, ['mine', 'tradeHub'])
       return placeFleet(s, s.playerId, home, 'frigate', DEEP_ROOTS.frigates)
+    },
+  },
+  // War on two sides, with slow ships: make peace with the Concord, then take a colony from the Brood.
+  slowFire: {
+    id: 'slowFire',
+    campaign: 'lithari',
+    species: 'lithari',
+    color: 0xd4a373,
+    seed: 'campaign-slow-fire',
+    galaxySize: 'small',
+    rivals: 2,
+    locks: [],
+    options: { diplomacy: true },
+    speaker: 'witness',
+    goals: [
+      { id: 'peaceConcord', hint: 'diplomacy', done: (s) => relationOf(s, s.playerId, s.empireOrder[1])?.status === 'peace' },
+      { id: 'takeBroodColony', hint: 'fleet-invade', done: (s) => (relationOf(s, s.playerId, s.empireOrder[2])?.captured[s.playerId] ?? 0) >= 1 },
+    ],
+    // The homeworld lost.
+    fail: (s) => !coloniesOf(s, s.playerId).some((p) => p.systemId === s.empires[s.playerId].homeSystemId),
+    setup: (state, names) => {
+      const [, concord, brood] = state.empireOrder
+      let s = asRival(state, concord, 'concord', names.rival, 'balanced')
+      s = asRival(s, brood, 'brood', names.other ?? names.rival, 'aggressive')
+      // At war with both since the start; they are at peace with each other.
+      s = {
+        ...s,
+        relations: {
+          ...s.relations,
+          [pairKey(s.playerId, concord)]: { ...firstRelation(0), status: 'war' },
+          [pairKey(s.playerId, brood)]: { ...firstRelation(0), status: 'war' },
+          [pairKey(concord, brood)]: firstRelation(0),
+        },
+      }
+      const player = s.empires[s.playerId]
+      s = { ...s, empires: { ...s.empires, [s.playerId]: { ...player, credits: SLOW_FIRE.credits, alloys: SLOW_FIRE.alloys, techs: [...SLOW_FIRE.techs] } } }
+      const home = s.empires[s.playerId].homeSystemId
+      const free = s.systems[home].neighbours.filter((id) => !s.systems[id].planetIds.some((p) => s.planets[p].colony))
+      for (const id of free.slice(0, 2)) s = placeColony(s, id, s.playerId, 'barren', 5, ['mine', 'tradeHub', 'defenseBattery'])
+      s = placeFleet(s, s.playerId, home, 'frigate', SLOW_FIRE.frigates)
+      const [destroyers, s1] = newShips(s, Array(SLOW_FIRE.destroyers).fill('destroyer'), s.playerId)
+      s = addFleet(s1, s.playerId, home, destroyers)[1]
+      // The Brood came ready for war.
+      return placeFleet(s, brood, s.empires[brood].homeSystemId, 'frigate', SLOW_FIRE.broodFrigates[s.options.difficulty])
     },
   },
 }

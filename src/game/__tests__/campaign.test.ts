@@ -673,3 +673,43 @@ describe('Deep Roots', () => {
     expect(checkCampaign(s).outcome?.result).toBe('defeat')
   })
 })
+
+describe('Slow Fire', () => {
+  const names = { empire: 'The Lithari', rival: 'The Aurel Concord', other: 'The Brood' }
+  const slowFire = (difficulty: 'easy' | 'normal' | 'hard' = 'normal') => read(createMission('slowFire', difficulty, names))
+
+  it('starts at war with the Concord and the Brood, who are at peace with each other', () => {
+    const s = slowFire()
+    const [, concord, brood] = s.empireOrder
+    expect(relationOf(s, s.playerId, concord)!.status).toBe('war')
+    expect(relationOf(s, s.playerId, brood)!.status).toBe('war')
+    expect(relationOf(s, concord, brood)!.status).toBe('peace')
+    expect(s.empires[concord]).toMatchObject({ species: 'concord', name: names.rival })
+    expect(Object.values(s.fleets).filter((f) => f.owner === brood && f.ships.some((x) => x.type === 'frigate'))[0].ships).toHaveLength(4)
+    expect(deserializeGame(serializeGame(s))).toEqual(s)
+  })
+
+  it('goes from peace with the Concord to a Brood colony taken; losing the homeworld loses it', () => {
+    let s = slowFire()
+    const [, concord, brood] = s.empireOrder
+    s = checkCampaign(edit(s, (d) => void (d.relations[pairKey(d.playerId, concord)] = { ...firstRelation(d.tick), treaty: true })))
+    expect(goalId(s)).toBe('takeBroodColony')
+    s = checkCampaign(edit(s, (d) => void (d.relations[pairKey(d.playerId, brood)].captured = { [d.playerId]: 1 })))
+    expect(s.campaign!.story).toBe('debriefing')
+    const fresh = slowFire()
+    const home = coloniesOf(fresh, fresh.playerId).find((p) => p.systemId === fresh.empires[fresh.playerId].homeSystemId)!
+    expect(checkCampaign(edit(fresh, (d) => void (d.planets[home.id].colony!.owner = d.empireOrder[2]))).outcome?.result).toBe('defeat')
+  })
+
+  it('the Concord come to accept peace, with every rival awake', () => {
+    let s = slowFire()
+    const concord = s.empireOrder[1]
+    let day = 0
+    for (; day < 300 && relationOf(s, s.playerId, concord)!.status === 'war' && !s.outcome; day++) {
+      if (day % 10 === 0 && !validateCommand(s, { type: 'proposePeace', empireId: s.playerId, target: concord })) s = run(s, { type: 'proposePeace', empireId: s.playerId, target: concord })
+      for (let i = 0; i < TICKS_PER_DAY; i++) s = realStep(s)
+    }
+    expect(relationOf(s, s.playerId, concord)!.status).toBe('peace')
+    expect(day).toBeGreaterThanOrEqual(90)
+  })
+})

@@ -78,3 +78,13 @@ export const DEEP_ROOTS = {
   alloys: 350,
   frigates: 4,
 } as const
+
+/** Slow Fire: what the player starts with, and the Brood's head start in Frigates by difficulty. */
+export const SLOW_FIRE = {
+  credits: 500,
+  alloys: 450,
+  techs: ['hardenedHulls', 'destroyerDesign', 'targetingComputers'] as TechId[],
+  frigates: 4,
+  destroyers: 2,
+  broodFrigates: { easy: 2, normal: 4, hard: 6 } as Record<Difficulty, number>,
+} as const

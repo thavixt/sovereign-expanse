@@ -149,7 +149,9 @@ come later.
    60 and 120; goals two batteries side by side, the Defense build mode, both waves gone; a colony
    besieged loses it.)
 2. **Slow Fire** (~10 min). War on two sides, with slow ships. Make peace with one neighbour (war
-   weariness, truces) to win against the other. Introduces war and peace in depth.
+   weariness, truces) to win against the other. Introduces war and peace in depth. (Built: at war
+   with the Concord and the Brood; goals peace with the Concord, take a Brood colony; losing the
+   homeworld loses it.)
 3. **The Long Siege** (~12 min). Your second world is besieged for 100 days. Keep its morale up
    (morale, unrest, secession) and break the siege. Introduces morale and unrest.
 4. **Ruins** (~12 min). Random events unlock, with scripted ones first: ancient ruins, a derelict
@@ -340,7 +342,7 @@ change them mid-mission ("the rival's patience runs out on day 200").
 > 1 to 5, the Brood's whole campaign: Hatching (the tutorial), The Hunger, First Blood, The Cage
 > and Over the Wall, with prologues and epilogues; then the Tidebound's: Low Tide and
 > Pages in the Deep, Strangers, Stolen Pages and What the Water Kept (the whole campaign);
-> then the Lithari's: Deep Roots (with a mission `update` hook for scripted arrivals). Also: per-mission options (diplomacy), failure conditions, goals
+> then the Lithari's: Deep Roots, Slow Fire (with a mission `update` hook for scripted arrivals). Also: per-mission options (diplomacy), failure conditions, goals
 > held until a day, the espionage lock and a second rival's name. Not yet: triggers beyond goals and
 > the two story beats, directives other than dormant, closed systems. See AGENTS.md →
 > Campaign for how it is built.

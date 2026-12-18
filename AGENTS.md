@@ -754,7 +754,7 @@ A fifth research branch; rules in `superweapons.ts`, limits in `data/ships.ts`.
 engine's first pieces, the campaign screen, the Thorn Brood's five missions (Hatching, the
 tutorial, The Hunger, First Blood, The Cage and Over the Wall), and the Tidebound's five (Low Tide, Pages
 in the Deep, Strangers, Stolen Pages and What the Water Kept), and the Lithari's under way (Deep
-Roots). Rules in `campaign/`, their numbers in `data/campaign.ts`.
+Roots, Slow Fire). Rules in `campaign/`, their numbers in `data/campaign.ts`.
 
 - **Missions** (`campaign/missions.ts`): `CAMPAIGNS` lists every campaign's missions in playing
   order (`MISSION_ORDER`, 25), built or not; `MISSIONS` holds those built. A `Mission` is a seed and
@@ -869,6 +869,10 @@ Roots). Rules in `campaign/`, their numbers in `data/campaign.ts`.
   (`sendRaid` in `pirates.ts`: a pirate raid of given ships at the first raid system, with the usual
   raid orders) on days 60 and 120 (3 and 5 Frigates on normal). Goals: two Defense Batteries side
   by side, a colony in the Defense build mode, both waves gone; a colony besieged loses it.
+- **Slow Fire:** diplomacy on; at war since the start with the Aurel Concord (balanced) and the Brood
+  (aggressive, with extra Frigates: `SLOW_FIRE`), who are at peace with each other; three colonies,
+  Frigates, Destroyers. Goals: peace with the Concord (in AI runs they accept after day 90), take a
+  colony from the Brood (`Relation.captured`); losing the homeworld loses it.
 
 ### Victory and defeat
 
