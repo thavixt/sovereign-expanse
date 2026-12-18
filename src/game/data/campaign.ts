@@ -46,3 +46,13 @@ export const STRANGERS = {
   destroyers: 2,
   peaceUntil: 150,
 } as const
+
+/** Stolen Pages: the network strength to reach, how many times caught loses it, the truce with the Brood, what they know, and what the player starts with. */
+export const STOLEN_PAGES = {
+  strength: 40,
+  caught: 2,
+  truceDays: 250,
+  broodTechs: ['efficientMining', 'orbitalTrade', 'hardenedHulls', 'targetingComputers', 'improvedDrives'] as TechId[],
+  credits: 600,
+  alloys: 300,
+} as const

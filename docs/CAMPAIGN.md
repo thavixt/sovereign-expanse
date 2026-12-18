@@ -135,7 +135,8 @@ come later.
    loses it. The third empire is the Brood, awake.)
 4. **Stolen Pages** (~12 min). A rival took part of the archive. Spies unlock: fund a network, reach
    40 strength, and steal research back without being caught twice. Introduces espionage and
-   counter-intelligence.
+   counter-intelligence. (Built: the Brood took the pages; goals fund counter-intelligence, a
+   network, grow it to 40, steal research; caught twice loses it.)
 5. **What the Water Kept** (~15 min, a longer one). The decoded archive names the Lithari as the
    Quieting's witnesses. Escort Nauleth (a Colony Ship) across a war zone to Lithari space.
    Introduces Defend area and patrols.
@@ -335,7 +336,7 @@ change them mid-mission ("the rival's patience runs out on day 200").
 > end screen (with Next mission), goal deadlines, the sentinels (holding their post), and missions
 > 1 to 5, the Brood's whole campaign: Hatching (the tutorial), The Hunger, First Blood, The Cage
 > and Over the Wall, with prologues and epilogues; then the Tidebound's: Low Tide and
-> Pages in the Deep and Strangers. Also: per-mission options (diplomacy), failure conditions, goals
+> Pages in the Deep, Strangers and Stolen Pages. Also: per-mission options (diplomacy), failure conditions, goals
 > held until a day, the espionage lock and a second rival's name. Not yet: triggers beyond goals and
 > the two story beats, directives other than dormant, closed systems. See AGENTS.md →
 > Campaign for how it is built.

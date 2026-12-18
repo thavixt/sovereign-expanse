@@ -5,13 +5,13 @@ import { checkCampaign, closesCampaign, createMission, isLocked, opensCampaign }
 import { hopDistances } from '../galaxy/graph'
 import { CAMPAIGNS, controlWorld, firstBloodSystems, outpostPlanet, overTheWallSystems, MISSION_ORDER, MISSIONS } from '../campaign/missions'
 import { SENTINEL_ID } from '../data/sentinels'
-import { atWar, pairKey } from '../diplomacy/relations'
+import { atWar, pairKey, relationOf } from '../diplomacy/relations'
 import { firstRelation } from '../diplomacy/diplomacy'
 import { validateCommand } from '../commands'
 import { deserializeGame, serializeGame } from '../save'
 import { coloniesOf, isBesieged } from '../state'
 import { colonyReport } from '../economy/economy'
-import { CAGE_TRANSPORTS, LOW_TIDE, PAGES_IN_THE_DEEP } from '../data/campaign'
+import { CAGE_TRANSPORTS, LOW_TIDE, PAGES_IN_THE_DEEP, STOLEN_PAGES } from '../data/campaign'
 import { step as realStep, stepMany as realStepMany } from '../step'
 import type { FleetId, GameState, SystemId } from '../types'
 import { edit, homeworld, playerFleets, run, stepMany } from './helpers'
@@ -502,5 +502,46 @@ describe('Strangers', () => {
     let s = strangers()
     for (let i = 0; i < 150 * TICKS_PER_DAY && !s.outcome; i++) s = realStep(s)
     expect(deserializeGame(serializeGame(s))).toEqual(s)
+  })
+})
+
+describe('Stolen Pages', () => {
+  const stolen = () => read(createMission('stolenPages', 'normal', NAMES))
+
+  it('meets the Brood at peace under a truce, with the pages’ techs, and spies unlocked', () => {
+    const s = stolen()
+    const brood = s.empireOrder[1]
+    expect(relationOf(s, s.playerId, brood)).toMatchObject({ status: 'peace', treaty: true, truceUntil: STOLEN_PAGES.truceDays * TICKS_PER_DAY })
+    expect(s.empires[brood].techs).toEqual(STOLEN_PAGES.broodTechs)
+    expect(validateCommand(s, { type: 'fundCounterIntel', empireId: s.playerId, funding: 'low' })).toBeNull()
+    expect(coloniesOf(s, s.playerId)).toHaveLength(3)
+    expect(deserializeGame(serializeGame(s))).toEqual(s)
+  })
+
+  it('goes from counter-intelligence to a network of 40 to research stolen', () => {
+    let s = stolen()
+    const brood = s.empireOrder[1]
+    s = run(s, { type: 'fundCounterIntel', empireId: s.playerId, funding: 'low' })
+    expect(goalId(s)).toBe('fundNetwork')
+    s = run(s, { type: 'fundNetwork', empireId: s.playerId, target: brood, funding: 'high' })
+    expect(goalId(s)).toBe('network40')
+    for (let day = 0; day < 120 && goalId(s) === 'network40'; day++) s = stepMany(s, TICKS_PER_DAY)
+    expect(goalId(s)).toBe('stealResearch')
+    // Missions until one works (each may fail, or be caught).
+    for (let day = 0; day < 200 && goalId(s) === 'stealResearch' && !s.outcome; day++) {
+      if (!validateCommand(s, { type: 'spyMission', empireId: s.playerId, target: brood, mission: 'stealResearch' }))
+        s = run(s, { type: 'spyMission', empireId: s.playerId, target: brood, mission: 'stealResearch' })
+      else s = stepMany(s, TICKS_PER_DAY)
+    }
+    expect(s.outcome).toBeNull()
+    expect(s.campaign!.story).toBe('debriefing')
+  })
+
+  it('is lost when caught spying twice', () => {
+    const s = stolen()
+    const caught = (times: number) =>
+      edit(s, (d) => void (d.relations[pairKey(d.playerId, d.empireOrder[1])].incidents = Array.from({ length: times }, () => ({ by: d.playerId, tick: 0 }))))
+    expect(checkCampaign(caught(1)).outcome).toBeNull()
+    expect(checkCampaign(caught(2)).outcome?.result).toBe('defeat')
   })
 })

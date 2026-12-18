@@ -3,11 +3,12 @@
 // and its goals, worked through one after another. The texts are in en-us.json under
 // `campaign.<mission>.*`; the simulation knows only the ids.
 import { addFleet, coloniesOf, isBesieged, newShips } from '../state'
-import { atWar, relationOf } from '../diplomacy/relations'
+import { atWar, pairKey, relationOf } from '../diplomacy/relations'
+import { firstRelation } from '../diplomacy/diplomacy'
 import { maxDefense } from '../combat/combat'
 import { colonyReport, neighbourTiles } from '../economy/economy'
 import { BASE_DEFENSE } from '../data/combat'
-import { CAGE_START, CAGE_TRANSPORTS, CAGE_WARDEN, FIRST_BLOOD_SENTINELS, LOW_TIDE, PAGES_IN_THE_DEEP, STRANGERS, OVER_THE_WALL_GUARD, OVER_THE_WALL_START } from '../data/campaign'
+import { CAGE_START, CAGE_TRANSPORTS, CAGE_WARDEN, FIRST_BLOOD_SENTINELS, LOW_TIDE, PAGES_IN_THE_DEEP, STOLEN_PAGES, STRANGERS, OVER_THE_WALL_GUARD, OVER_THE_WALL_START } from '../data/campaign'
 import { addSentinels, sentinelsLeft } from './sentinels'
 import { hopDistances } from '../galaxy/graph'
 import { knowledgeOf } from '../galaxy/visibility'
@@ -563,6 +564,42 @@ export const MISSIONS: Record<string, Mission> = {
       s = placeFleet(s, s.playerId, home, 'frigate', STRANGERS.frigates)
       const [destroyers, s1] = newShips(s, Array(STRANGERS.destroyers).fill('destroyer'), s.playerId)
       return addFleet(s1, s.playerId, home, destroyers)[1]
+    },
+  },
+  // Spies come in: a network on the Brood, counter-intelligence at home, and the stolen pages stolen back.
+  stolenPages: {
+    id: 'stolenPages',
+    campaign: 'tidebound',
+    species: 'tidebound',
+    color: 0x2dd4bf,
+    seed: 'campaign-stolen-pages',
+    galaxySize: 'small',
+    rivals: 1,
+    locks: [],
+    options: { diplomacy: true },
+    speaker: 'nauleth',
+    goals: [
+      { id: 'counterIntel', hint: 'diplomacy', done: (s) => s.empires[s.playerId].counterIntel !== 'none' },
+      { id: 'fundNetwork', hint: 'diplomacy', done: (s) => (s.empires[s.playerId].networks[s.empireOrder[1]]?.funding ?? 'none') !== 'none' },
+      { id: 'network40', done: (s) => (s.empires[s.playerId].networks[s.empireOrder[1]]?.strength ?? 0) >= STOLEN_PAGES.strength },
+      // (Stealing needs that strength, so it can't happen before this goal is current.)
+      { id: 'stealResearch', done: (s) => s.log.some((e) => e.empireId === s.playerId && e.message.key === 'log.mission.stealResearch') },
+    ],
+    // Caught twice (recently) by the Brood.
+    fail: (s) => (relationOf(s, s.playerId, s.empireOrder[1])?.incidents.filter((i) => i.by === s.playerId).length ?? 0) >= STOLEN_PAGES.caught,
+    setup: (state, names) => {
+      const brood = state.empireOrder[1]
+      let s = asRival(state, brood, 'brood', names.rival, 'aggressive')
+      // The pages the Brood took: technologies they know and the Tidebound don't, yet.
+      s = { ...s, empires: { ...s.empires, [brood]: { ...s.empires[brood], techs: [...STOLEN_PAGES.broodTechs] } } }
+      // Met, and at peace under a truce: this is a war of spies, not of fleets.
+      s = { ...s, relations: { ...s.relations, [pairKey(s.playerId, brood)]: { ...firstRelation(0), treaty: true, truceUntil: STOLEN_PAGES.truceDays * TICKS_PER_DAY } } }
+      const player = s.empires[s.playerId]
+      s = { ...s, empires: { ...s.empires, [s.playerId]: { ...player, credits: STOLEN_PAGES.credits, alloys: STOLEN_PAGES.alloys, techs: ['tidalArchives'] } } }
+      const home = s.empires[s.playerId].homeSystemId
+      const free = s.systems[home].neighbours.filter((id) => !s.systems[id].planetIds.some((p) => s.planets[p].colony))
+      for (const [i, id] of free.slice(0, 2).entries()) s = placeColony(s, id, s.playerId, 'ocean', 5, i === 0 ? ['mine', 'tradeHub', 'researchLab'] : ['tradeHub', 'tradeHub'])
+      return placeFleet(s, s.playerId, home, 'frigate', 3)
     },
   },
 }

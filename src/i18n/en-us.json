@@ -1552,6 +1552,28 @@
         "keepPeace": "Watch the Lithari’s attitude in Diplomacy. Gifts of credits warm them; warships in their space sour them. Defend yourself against the Brood, but never go to war with the Lithari."
       },
       "fail": "Don’t go to war with the Lithari"
+    },
+    "stolenPages": {
+      "summary": "The Brood took the archive’s last shelf. Send spies to take it back, and don’t get caught twice.",
+      "empire": "The Tidebound",
+      "rival": "The Thorn Brood",
+      "story": {
+        "briefing": "We know who took the last shelf. The Brood, on their first raid, before any of us knew what lay under the silt. They do not read; they ate the binding and kept the rest because it was shiny.\n\nThey have learned from it, though. Things we do not know yet.\n\nWe have a truce with them, thin as it is, and I would like to keep it. So we will not take the pages back with ships. We will take them back with people: quiet, patient people, in their worlds, for as long as it takes. And we will guard our own worlds from theirs.",
+        "debriefing": "The pages are home. Most of them, anyway: some had teeth marks.\n\nThe last one is a map. Not of stars: of the Lithari’s oldest world, marked in the Dominion’s hand, with a single word beside it. Our best translation is “witness”.\n\nI have asked the Lithari what it means. They have not answered. They have, however, started moving their fleets."
+      },
+      "goal": {
+        "counterIntel": "Fund counter-intelligence",
+        "fundNetwork": "Fund a spy network on the Brood",
+        "network40": "Grow the network to 40 strength",
+        "stealResearch": "Steal research from the Brood"
+      },
+      "hint": {
+        "counterIntel": "Open Diplomacy: counter-intelligence is at the top. It slows foreign spy networks in your space, foils their missions and catches their agents. It costs credits every day.",
+        "fundNetwork": "In the Brood’s card in Diplomacy, fund a spy network. High funding grows it twice as fast, for three times the credits.",
+        "network40": "A network grows every day it is paid for. At 15 it shows their treasury and research, at 40 their colonies. Keep it funded: unpaid, it withers.",
+        "stealResearch": "Run Steal research from the Brood’s card. Every mission costs strength and credits, works or not, and agents may be caught: caught twice, and the mission is lost."
+      },
+      "fail": "Don’t get caught spying twice"
     }
   }
 }

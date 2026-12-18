@@ -753,7 +753,7 @@ A fifth research branch; rules in `superweapons.ts`, limits in `data/ships.ts`.
 `docs/CAMPAIGN.md`: one story across the five species, played in order. Built so far: the
 engine's first pieces, the campaign screen, the Thorn Brood's five missions (Hatching, the
 tutorial, The Hunger, First Blood, The Cage and Over the Wall), and the Tidebound's under way (Low
-Tide, Pages in the Deep, Strangers). Rules in `campaign/`, their numbers in `data/campaign.ts`.
+Tide, Pages in the Deep, Strangers, Stolen Pages). Rules in `campaign/`, their numbers in `data/campaign.ts`.
 
 - **Missions** (`campaign/missions.ts`): `CAMPAIGNS` lists every campaign's missions in playing
   order (`MISSION_ORDER`, 25), built or not; `MISSIONS` holds those built. A `Mission` is a seed and
@@ -848,6 +848,10 @@ Tide, Pages in the Deep, Strangers). Rules in `campaign/`, their numbers in `dat
   4 Frigates, 2 Destroyers and their techs (`STRANGERS`). Goals: meet the Lithari, open Diplomacy,
   keep the peace with them until day 150; at war with them, the mission is lost. (In AI runs the
   Brood go to war with the Lithari, not the player.)
+- **Stolen Pages:** diplomacy and spies on; the Brood awake, met at peace under a 250-day truce,
+  knowing five techs the player doesn't (`STOLEN_PAGES`); three colonies. Goals: fund
+  counter-intelligence, fund a network on the Brood, grow it to 40, steal research (a
+  `log.mission.stealResearch` entry); caught twice (recent incidents) loses it.
 
 ### Victory and defeat
 
