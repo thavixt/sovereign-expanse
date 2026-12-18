@@ -187,7 +187,7 @@
       "tidebound": "Dry worlds barely hold them, and each Troop Transport lands only {{troops}} troops",
       "choir": "No natural growth: {{minGrowth}} people a day, plus {{dome}} per Habitat Dome built"
     },
-    "thrives": "Thrives on {{types}}",
+    "thrives": "Thrives on {{types}} planets",
     "everywhere": "Can thrive on any planet",
     "label": "Species",
     "habitability": "Habitability",
