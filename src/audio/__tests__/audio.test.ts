@@ -35,6 +35,10 @@ describe('event sounds', () => {
     expect(soundOfEntry('log.event.alloyCache')).toBe('news')
     expect(soundOfEntry('log.mission.failed')).toBe('spy')
     expect(soundOfEntry('log.giftSent')).toBeNull()
+    // Each superweapon has its own blast.
+    expect(soundOfEntry('log.atomicBombDropped')).toBe('nuke')
+    expect(soundOfEntry('log.colonyShattered')).toBe('shatter')
+    expect(soundOfEntry('log.bomberDetonated')).toBe('bomberBlast')
   })
 
   it('play only the player’s entries, one per kind, the most important first, two at most', () => {

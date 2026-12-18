@@ -117,4 +117,4 @@ your system may ask for permission.
 | `npm run test` | Run the tests once |
 | `npm run lint` | Lint |
 | `npm run simulate` | Play AI-against-AI games and print balance statistics |
-| `npm run dev:utils` | A live page with every ship as 2D battles draw it, every species side by side, and every sound and piece of music |
+| `npm run dev:utils` | A live page with every ship as 2D battles draw it, every species side by side, the superweapon effects, and every sound and piece of music |

@@ -16,6 +16,7 @@ import { knowledgeOf } from '../game/galaxy/visibility'
 import { AUTO_PAUSE_EVENTS, AUTO_PAUSE_OPTIONS, type Settings } from '../settings'
 import { playOrderSounds } from '../audio/orders'
 import type { BuildMode, Command, FleetId, GameMessage, GameOptions, GameSpeed, GameState, PlanetId, ShipId, SystemId } from '../game/types'
+import { FX_DURATION, FX_OF_LOG } from '../render/superweaponFx'
 
 export interface GameStore extends FleetSelection {
   game: GameState | null
@@ -228,11 +229,17 @@ export function newRandomEvent(before: GameState, after: GameState): number | nu
 
 const gameJustEnded = (before: GameState, after: GameState) => before.outcome === null && after.outcome !== null
 
-/** When the game ends: stop, drop the save (a finished game isn't kept), show the end screen. */
-function endGame(game: GameState): Partial<GameStore> {
+/**
+ * When the game ends: stop, drop the save (a finished game isn't kept), show the end screen. If a
+ * superweapon ended it, the end screen waits until its blast has played on the map.
+ */
+function endGame(game: GameState, before: GameState): Partial<GameStore> {
   gameLog('info', `Game over: ${game.outcome!.result} on tick ${game.outcome!.tick}`)
   saveGame(game, 'game over')
-  return { speed: 0, endScreenOpen: true, selectedPlanetId: null, openReportId: null, researchOpen: false, diplomacyOpen: false, bombTargetingOpen: false, randomEventId: null, proposalId: null, warWarningId: null }
+  const blasts = game.log.filter((e) => e.id >= before.nextId && e.empireId === game.playerId && FX_OF_LOG[e.message.key])
+  const wait = Math.max(0, ...blasts.map((e) => FX_DURATION[FX_OF_LOG[e.message.key]] * 1000))
+  if (wait > 0) setTimeout(() => useGameStore.getState().game === game && useGameStore.setState({ endScreenOpen: true }), wait)
+  return { speed: 0, endScreenOpen: wait === 0, selectedPlanetId: null, openReportId: null, researchOpen: false, diplomacyOpen: false, bombTargetingOpen: false, randomEventId: null, proposalId: null, warWarningId: null }
 }
 
 /** Store state for showing `game` from the start: paused, home system selected and centred. */
@@ -384,7 +391,7 @@ export const useGameStore = create<GameStore>()((set, get) => ({
       ...(randomEvent !== null ? { randomEventId: randomEvent } : {}),
       ...(warWarning !== null ? { warWarningId: warWarning } : {}),
       ...(proposal ? { proposalId: proposal.id } : {}),
-      ...(gameJustEnded(game, next) ? endGame(next) : {}),
+      ...(gameJustEnded(game, next) ? endGame(next, game) : {}),
       ...refreshSelection(get(), next, merged),
       // So can the fleet a patrol is being picked for (or it is merged away).
       ...(patrolPick && !next.fleets[patrolPick.fleetId] ? { patrolPick: null } : {}),
@@ -422,7 +429,7 @@ export const useGameStore = create<GameStore>()((set, get) => ({
     set({
       game: next,
       ...(modes.ask.length > 0 ? { speed: 0, buildModeQueue: [...get().buildModeQueue, ...modes.ask] } : {}),
-      ...(gameJustEnded(game, next) ? endGame(next) : {}),
+      ...(gameJustEnded(game, next) ? endGame(next, game) : {}),
       ...refreshSelection(get(), next, merged),
     })
     return true

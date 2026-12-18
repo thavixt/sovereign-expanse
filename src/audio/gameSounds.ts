@@ -9,7 +9,10 @@ import type { SoundId } from './sounds'
  * start with it. Entries in no list (gifts sent, retreats…) are silent. Earlier sounds win when one update brings several.
  */
 export const EVENT_SOUNDS: [SoundId, readonly string[]][] = [
-  ['superweapon', ['log.planetShattered', 'log.colonyShattered', 'log.atomicBombDropped', 'log.colonyBombed', 'log.bomberDetonated']],
+  // Superweapons (each with its effect on the map, render/effectLayer.ts).
+  ['nuke', ['log.atomicBombDropped', 'log.colonyBombed']],
+  ['shatter', ['log.planetShattered', 'log.colonyShattered']],
+  ['bomberBlast', ['log.bomberDetonated']],
   ['loss', ['log.colonyLost', 'log.colonySeceded', 'log.battleLost', 'log.invasionFailed']],
   ['danger', [
     'log.colonyBesieged',
@@ -114,9 +117,6 @@ export function commandSound(command: Command): SoundId | null {
     case 'invade':
     case 'bombard':
       return command.type === 'bombard' && command.planetId === null ? null : 'invade'
-    case 'firePlanetLaser':
-    case 'dropAtomicBomb':
-      return 'superweapon'
     case 'colonise':
       return 'success'
     default:

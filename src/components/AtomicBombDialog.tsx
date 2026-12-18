@@ -35,8 +35,13 @@ export default function AtomicBombDialog() {
   }
   const fire = () => {
     if (target && issue({ type: 'dropAtomicBomb', empireId: game.playerId, planetId: target })) {
+      // Close, and show the blast on the map (render/effectLayer.ts).
+      const systemId = game.planets[target].systemId
       setTarget(null)
-      if (empire.atomicBombs <= 1) close()
+      close()
+      const store = useGameStore.getState()
+      store.setResearchOpen(false)
+      store.focusSystem(systemId)
     }
   }
   const selected = target ? game.planets[target] : null

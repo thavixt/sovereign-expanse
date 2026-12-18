@@ -1,13 +1,15 @@
-// The dev gallery page (bundled by scripts/dev-gallery.mjs): tabs for the ships, the species and
-// the sounds. The tab shown is kept in the address (#ships, #species, #sounds), so a reload after a
-// change stays on it.
+// The dev gallery page (bundled by scripts/dev-gallery.mjs): tabs for the ships, the species, the
+// superweapon effects and the sounds. The tab shown is kept in the address (#ships, #species,
+// #effects, #sounds), so a reload after a change stays on it.
 import { mountShips } from './ships'
 import { mountSounds } from './sounds'
 import { mountSpecies } from './species'
+import { mountEffects } from './effects'
 
 const TABS = [
   { id: 'ships', title: 'Ships', mount: mountShips },
   { id: 'species', title: 'Species', mount: mountSpecies },
+  { id: 'effects', title: 'Effects', mount: mountEffects },
   { id: 'sounds', title: 'Sounds and music', mount: mountSounds },
 ] as const
 

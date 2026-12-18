@@ -15,6 +15,7 @@ import { tickFraction } from '../loop'
 import { selectedIds } from '../store/selection'
 import { Camera } from './camera'
 import type { ScreenBox } from './input'
+import { LANE_BATTLE_SIDE } from './combatFx'
 
 const LANE_COLOR = 0x64748b
 const UNKNOWN_STAR_COLOR = 0x475569
@@ -89,6 +90,8 @@ export class GalaxyRenderer {
   private readonly fleetLayer = new Graphics()
   /** Screen positions of the fleets drawn last frame, for hit testing. */
   private fleetMarkers: { id: FleetId; x: number; y: number }[] = []
+  /** Where each fleet drawn was last drawn, in map units (for the effect layer's lasers). */
+  private fleetPoints = new Map<FleetId, { x: number; y: number }>()
   private views = new Map<SystemId, SystemView>()
   private time = 0
   hoveredSystemId: SystemId | null = null
@@ -285,12 +288,44 @@ export class GalaxyRenderer {
     const scale = this.bodyScale
     const zoom = this.camera.zoom
     const markers: { id: FleetId; x: number; y: number }[] = []
+    const points = new Map<FleetId, { x: number; y: number }>()
     const dockedCount = new Map<SystemId, number>()
     const dockedIndex = new Map<SystemId, number>()
     const fleets = Object.values(game.fleets).filter((f) => this.fleetVisible(game, f))
     // Fleets fighting on a lane stand still (no interpolation).
     const engaged = new Set(game.laneBattles.flatMap((b) => b.lane.fleetIds))
     for (const f of fleets) if (f.path.length === 0) dockedCount.set(f.systemId, (dockedCount.get(f.systemId) ?? 0) + 1)
+    // Fleets fighting each other face off: each side drawn back from a meeting point and a little to
+    // one side of the line (more of a side's fleets further out), facing it, so the sides face each
+    // other at a slight angle, and the markers and the lasers between them (effectLayer.ts) show.
+    // On a lane the meeting point is where they met (otherwise they'd sit on top of each other); in a
+    // system, above the star, where the row of docked fleets would be.
+    const battleSpots = new Map<FleetId, { x: number; y: number; angle: number }>()
+    const faceOff = (mx: number, my: number, along: number, ids: readonly FleetId[]) => {
+      const owners = [...new Set(ids.map((id) => game.fleets[id]?.owner).filter(Boolean))]
+      const placed = new Map<string, number>()
+      for (const id of ids) {
+        const fleet = game.fleets[id]
+        if (!fleet) continue
+        const side = owners.indexOf(fleet.owner) % 2 === 0 ? 1 : -1
+        const k = placed.get(fleet.owner) ?? 0
+        placed.set(fleet.owner, k + 1)
+        const out = (1 + k * 0.9) * FLEET_SIZE * scale
+        const x = mx + side * (Math.cos(along) * out * 1.6 + Math.cos(along + Math.PI / 2) * out * LANE_BATTLE_SIDE)
+        const y = my + side * (Math.sin(along) * out * 1.6 + Math.sin(along + Math.PI / 2) * out * LANE_BATTLE_SIDE)
+        battleSpots.set(id, { x, y, angle: Math.atan2(my - y, mx - x) })
+      }
+    }
+    for (const battle of game.laneBattles) {
+      const [a, b] = battle.lane.systems.map((id) => game.systems[id])
+      faceOff(a.x + (b.x - a.x) * battle.lane.at, a.y + (b.y - a.y) * battle.lane.at, Math.atan2(b.y - a.y, b.x - a.x), battle.lane.fleetIds)
+    }
+    for (const systemId of Object.keys(game.battles) as SystemId[]) {
+      const system = game.systems[systemId]
+      const docked = fleets.filter((f) => f.systemId === systemId && f.path.length === 0).map((f) => f.id)
+      // With one empire's fleets alone there (fighting a planet), the row stays as it is.
+      if (new Set(docked.map((id) => game.fleets[id].owner)).size > 1) faceOff(system.x, system.y - (17 + FLEET_SIZE * 1.4) * scale, 0, docked)
+    }
 
     for (const fleet of fleets) {
       const from = game.systems[fleet.systemId]
@@ -304,6 +339,9 @@ export class GalaxyRenderer {
         dockedIndex.set(fleet.systemId, i + 1)
         x = from.x + (i - (n - 1) / 2) * FLEET_SIZE * 1.9 * scale
         y = from.y - (17 + FLEET_SIZE * 1.4) * scale
+        // In a battle: facing the enemy instead.
+        const spot = battleSpots.get(fleet.id)
+        if (spot) ({ x, y, angle } = spot)
       } else {
         const to = game.systems[fleet.path[0]]
         const ahead = engaged.has(fleet.id) ? 0 : (fraction * fleetSpeed(fleet, game.empires[fleet.owner])) / TICKS_PER_DAY
@@ -311,6 +349,12 @@ export class GalaxyRenderer {
         x = from.x + (to.x - from.x) * t
         y = from.y + (to.y - from.y) * t
         angle = Math.atan2(to.y - from.y, to.x - from.x)
+        const spot = battleSpots.get(fleet.id)
+        if (spot) {
+          x = spot.x
+          y = spot.y
+          angle = spot.angle
+        }
         if (fleet.owner === game.playerId) {
           // The route ahead: dashes along each remaining lane.
           let [px, py] = [x, y]
@@ -336,8 +380,20 @@ export class GalaxyRenderer {
       }
       const screen = this.camera.worldToScreen(x, y)
       markers.push({ id: fleet.id, x: screen.x, y: screen.y })
+      points.set(fleet.id, { x, y })
     }
     this.fleetMarkers = markers
+    this.fleetPoints = points
+  }
+
+  /** Where a fleet's marker is on the map (map units), or undefined if it isn't drawn (out of sight). */
+  fleetPoint(id: FleetId): { x: number; y: number } | undefined {
+    return this.fleetPoints.get(id)
+  }
+
+  /** A fleet marker's size on screen, in pixels. */
+  get fleetMarkerSize(): number {
+    return FLEET_SIZE * this.bodyScale * this.camera.zoom
   }
 
   private dashedLine(g: Graphics, x1: number, y1: number, x2: number, y2: number, alpha: number, color: number): void {

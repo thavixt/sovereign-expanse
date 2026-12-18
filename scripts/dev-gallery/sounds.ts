@@ -10,7 +10,8 @@ import { DEFAULT_SETTINGS } from '../../src/settings'
 const GROUPS: [string, SoundId[]][] = [
   ['Interface', ['click', 'toggleOn', 'toggleOff', 'open', 'close', 'place', 'refused', 'cancel']],
   ['Events', ['alert', 'danger', 'loss', 'success', 'research', 'news', 'spy', 'megaproject']],
-  ['Orders', ['engage', 'arrive', 'build', 'rush', 'invade', 'superweapon']],
+  ['Orders', ['engage', 'arrive', 'build', 'rush', 'invade']],
+  ['Superweapons', ['nuke', 'shatter', 'bomberBlast']],
   ['2D battles', ['laserLight', 'laserHeavy', 'hitLight', 'hitHeavy', 'cannon', 'rifle', 'explosion', 'explosionBig', 'victory', 'defeat']],
 ]
 

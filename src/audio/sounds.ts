@@ -202,15 +202,52 @@ export const SOUNDS = {
     cooldown: 0.5,
     space: 0.35,
   },
-  superweapon: {
+  // Superweapons going off (with their effects on the map: render/superweaponFx.ts).
+  // An atomic bomb: a white crack, a huge low boom, and a rumble rolling on as the fireball sinks.
+  nuke: {
     voices: [
-      { wave: 'noise', attack: 0.03, decay: 2.8, gain: 1, drive: 3, filter: { type: 'lowpass', freq: 2400, to: 50 } },
-      { wave: 'sine', freq: 64, to: 22, attack: 0.02, decay: 2.6, gain: 1, drive: 2 },
-      { wave: 'sawtooth', freq: 2400, to: 90, sweep: 0.8, attack: 0.002, decay: 0.9, gain: 0.25, fm: { ratio: 1.41, depth: 3, to: 0.2 }, filter: { type: 'lowpass', freq: 5000, to: 300 } },
+      { wave: 'noise', attack: 0.001, decay: 0.25, gain: 0.8, filter: { type: 'highpass', freq: 1800 } },
+      { wave: 'sine', freq: 70, to: 14, attack: 0.005, decay: 3.4, gain: 1, drive: 3 },
+      { wave: 'noise', attack: 0.02, decay: 4, gain: 1, drive: 4, filter: { type: 'lowpass', freq: 1600, to: 30 } },
+      { wave: 'square', freq: 38, to: 18, attack: 0.02, decay: 3, gain: 0.35, filter: { type: 'lowpass', freq: 160, to: 40 } },
+      // The shockwave's roar, coming in late.
+      { wave: 'noise', delay: 0.35, attack: 0.4, decay: 2.2, gain: 0.35, filter: { type: 'bandpass', freq: 500, to: 120, q: 1.5 } },
     ],
-    volume: 0.7,
+    volume: 0.8,
     cooldown: 1,
     jitter: 0,
+    space: 0.8,
+  },
+  // A Planet Cracker: the lance charges in a rising whine, the planet cracks and bursts, and debris
+  // rattles away.
+  shatter: {
+    voices: [
+      { wave: 'sawtooth', freq: 160, to: 1400, sweep: 1.1, attack: 0.9, decay: 0.25, gain: 0.25, fm: { ratio: 2.01, depth: 0.6 }, filter: { type: 'lowpass', freq: 3000 } },
+      { wave: 'sine', freq: 220, to: 880, sweep: 1.1, attack: 1, decay: 0.15, gain: 0.3 },
+      { wave: 'noise', delay: 1.1, attack: 0.001, decay: 0.3, gain: 0.9, drive: 3, filter: { type: 'highpass', freq: 1200 } },
+      { wave: 'sine', delay: 1.1, freq: 58, to: 12, attack: 0.004, decay: 2.8, gain: 1, drive: 3 },
+      { wave: 'noise', delay: 1.1, attack: 0.01, decay: 2.6, gain: 0.9, drive: 4, filter: { type: 'lowpass', freq: 2200, to: 40 } },
+      // Rocks tumbling apart.
+      { wave: 'noise', delay: 1.35, attack: 0.002, decay: 0.12, gain: 0.35, filter: { type: 'bandpass', freq: 900, q: 4 } },
+      { wave: 'noise', delay: 1.55, attack: 0.002, decay: 0.15, gain: 0.3, filter: { type: 'bandpass', freq: 650, q: 4 } },
+      { wave: 'noise', delay: 1.8, attack: 0.002, decay: 0.2, gain: 0.25, filter: { type: 'bandpass', freq: 450, q: 4 } },
+    ],
+    volume: 0.8,
+    cooldown: 1,
+    jitter: 0,
+    space: 0.75,
+  },
+  // A Suicide Bomber: a sharp electric burst, a short plasma boom and crackling arcs.
+  bomberBlast: {
+    voices: [
+      { wave: 'sawtooth', freq: 2600, to: 120, sweep: 0.4, attack: 0.001, decay: 0.5, gain: 0.35, fm: { ratio: 1.41, depth: 4, to: 0.2 }, filter: { type: 'lowpass', freq: 7000, to: 500 } },
+      { wave: 'sine', freq: 90, to: 22, attack: 0.002, decay: 1.4, gain: 1, drive: 2.5 },
+      { wave: 'noise', attack: 0.002, decay: 1.2, gain: 0.8, drive: 3, filter: { type: 'lowpass', freq: 3500, to: 80 } },
+      { wave: 'square', delay: 0.08, freq: 1800, to: 600, attack: 0.001, decay: 0.6, gain: 0.08, fm: { ratio: 3.7, depth: 6 }, filter: { type: 'bandpass', freq: 2500, q: 2 } },
+    ],
+    volume: 0.72,
+    cooldown: 0.5,
+    jitter: 0.03,
     space: 0.6,
   },
 

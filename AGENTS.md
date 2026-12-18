@@ -724,7 +724,24 @@ A fifth research branch; rules in `superweapons.ts`, limits in `data/ships.ts`.
   `dropAtomicBomb` hits any enemy colony in a system the empire has charted: the colony
   and its buildings are gone, and the planet is `ruin: 'irradiated'`. The targeting
   dialog (`AtomicBombDialog`, a map of the charted systems plus a list) opens when the
-  research finishes, and later from the research panel.
+  research finishes, and later from the research panel. Dropping a bomb closes it (and the
+  research panel) and centres the map on the target, to show the blast.
+- **Effects** (`render/superweaponFx.ts`, drawn over the map by `render/effectLayer.ts`, a Canvas
+  2D layer above the Pixi canvas that follows the camera): each new log entry of the player's for
+  a superweapon going off (`FX_OF_LOG`) starts its effect at the entry's system, in real time
+  (paused or not): an atomic blast (flash, fireball, shockwave, a green glow of fallout), a planet
+  cracked into tumbling shards, a bomber's plasma burst with arcs. Each has its sound from the same
+  entry (`nuke`, `shatter`, `bomberBlast`). If one ends the game, the end screen waits until it has
+  played (`endGame` in the store). The dev gallery's Effects tab plays, slows and scrubs them.
+  The same layer draws lasers for as long as a fight lasts (`render/combatFx.ts`): fleets trading
+  fire in simulated battles (each armed fleet at one enemy, in a system's battle or a lane battle;
+  fighting fleets face off on the map (`faceOff` in `drawFleets`): each side back from a meeting
+  point and a little to one side, facing it, so they face each other at a slight angle
+  (`LANE_BATTLE_SIDE` in `combatFx.ts`), more of a side's fleets further out; on a lane around
+  where they met, in a system above the star instead of the row of docked fleets, while two or
+  more empires' fleets are there) and a fleet bombarding
+  a colony with the Orbital Lances (three golden beams and fires on the planet), at the fleets'
+  markers (`GalaxyRenderer.fleetPoint`), only for fleets the player sees.
 - **Ruins** can never be colonised (`error.planetRuined`; the AI skips them). Losing a
   last colony to either weapon eliminates the empire as usual.
 
@@ -893,7 +910,7 @@ audio files). Code in `src/audio/`; `src/game/` knows nothing of it.
     and their fleets reaching the end of a route (`fleetArrived`; patrolling and defending
     fleets don't count).
   - Orders (`commandSound`, played by the store's `issueAll` through `orders.ts`): moving,
-    building, cancelling, rushing, invading, superweapons.
+    building, cancelling, rushing, invading (superweapons sound with their blast, from the log).
   - 2D battles (`battleSounds.ts`, fed each frame by the battle views): lasers by ship size
     (`laserLight`, `laserHeavy` from `SHIP_SIZE` 16) and their hits at the target (`hitLight`,
     `hitHeavy`, also for tank shells), tank cannon, militia rifles, explosions,
@@ -986,13 +1003,13 @@ Same base as the sibling project `../birdhouse`, plus PixiJS for the map:
 | `npm run lint`       | oxlint                                                            |
 | `npm run preview`    | Serve the production build (HTTPS)                                |
 | `npm run test`       | vitest: every `__tests__/*.test.ts` under `src/`                  |
-| `npm run dev:utils`  | Live dev gallery: tabs for ships, species, sounds and music       |
+| `npm run dev:utils`  | Live dev gallery: ships, species, superweapon effects, sounds     |
 | `npm run simulate`   | Plays AI-vs-AI games and prints balance statistics                |
 
 Requires Node.js v26.
 
-The dev gallery (`scripts/dev-gallery.mjs`, one page with a tab each for ships, species and sounds,
-kept in the address as `#ships` / `#species` / `#sounds`; served by `dev-page.mjs`) runs a small Vite dev server of its
+The dev gallery (`scripts/dev-gallery.mjs`, one page with a tab each for ships, species, effects and
+sounds, kept in the address as `#ships` / `#species` / `#effects` / `#sounds`; served by `dev-page.mjs`) runs a small Vite dev server of its
 own (from port 5180) and opens the page in the default browser; it reloads by itself when a file it
 uses changes. With `--file` (`npm run dev:utils -- --file`) it writes a standalone HTML file
 instead (`dev-gallery.html`, git-ignored).
@@ -1414,7 +1431,8 @@ src/
                            // military), strength.ts (combat strength estimates)
     __tests__/             // every domain's tests side by side, and helpers.ts
   render/                  // Pixi: galaxyRenderer.ts (layers, render-on-change), camera.ts (pan/zoom),
-                           // input.ts (mouse, touch, keys), resolution.ts (Sharp graphics)
+                           // input.ts (mouse, touch, keys), resolution.ts (Sharp graphics), superweaponFx.ts +
+                           // combatFx.ts + effectLayer.ts (blasts and lasers over the map, Canvas 2D)
   tactical/                // 2D battles: engine.ts + draw.ts + shipShapes.ts + shapes/ (ships by species),
                            // ground.ts + groundDraw.ts + groundUnits.ts (invasions)
   components/              // React UI: GameScreen, GalaxyCanvas, TopBar, SystemPanel, FleetPanel, FleetGroupPanel,
@@ -1435,7 +1453,7 @@ src/
                            // (what makes which sound), battleSounds.ts, compose.ts + music.ts (music),
                            // useAudio.ts (hooks it all up)
   __tests__/               // store, persistence and wake lock tests
-scripts/                   // dev-gallery.mjs (npm run dev:utils: ships, species and sounds tabs) and its page code
+scripts/                   // dev-gallery.mjs (npm run dev:utils: ships, species, effects and sounds tabs) and its page code
                            // in dev-gallery/, dev-page.mjs (serves such a page live, or writes it),
                            // simulate.mjs (npm run simulate: batches of AI-vs-AI games)
 public/                    // icon.svg: app icon source (PWA icons are generated from it)

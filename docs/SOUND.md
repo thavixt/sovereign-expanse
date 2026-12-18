@@ -123,7 +123,7 @@ exists in `en-us.json`.
 | `build`                     | A ship is queued, a megaproject started                                         |
 | `rush`                      | A rush is bought                                                                |
 | `invade`                    | Troops are sent down                                                            |
-| `superweapon`               | A Planet Cracker fires, an atomic bomb falls (a long, heavy rumble)             |
+| `nuke`, `shatter`, `bomberBlast` | Since: an atomic bomb, a Planet Cracker, a Suicide Bomber going off, each with its effect on the map (was one `superweapon` sound) |
 
 ### 2D battles
 

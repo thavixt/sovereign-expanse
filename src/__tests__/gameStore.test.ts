@@ -214,3 +214,25 @@ describe('war warnings', () => {
     expect(useGameStore.getState()).toMatchObject({ warWarningId: null, speed: 2 })
   })
 })
+
+describe('the end of the game', () => {
+  it('waits for a superweapon’s blast before showing the end screen', () => {
+    vi.useFakeTimers()
+    try {
+      useGameStore.getState().newGame(options)
+      const game = structuredClone(useGameStore.getState().game!)
+      const rival = game.empireOrder[1]
+      const target = Object.values(game.planets).find((p) => p.colony?.owner === rival)!
+      game.empires[game.playerId].atomicBombs = 1
+      game.empires[game.playerId].knowledge[target.systemId] = 'visible'
+      useGameStore.setState({ game })
+      expect(useGameStore.getState().issue({ type: 'dropAtomicBomb', empireId: game.playerId, planetId: target.id })).toBe(true)
+      expect(useGameStore.getState().game!.outcome?.result).toBe('victory')
+      expect(useGameStore.getState().endScreenOpen).toBe(false)
+      vi.advanceTimersByTime(4000)
+      expect(useGameStore.getState().endScreenOpen).toBe(true)
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+})

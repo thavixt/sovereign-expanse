@@ -1,6 +1,8 @@
 // The dev gallery: one page, with a tab for each look at the game's own code without the game.
 // Ships: every ship type as the 2D battles draw it (src/tactical/shipShapes.ts). Species: every
-// species' numbers, trait, techs, names, ships and ground units (src/game/data/species.ts). Sounds: every
+// species' numbers, trait, techs, names, ships and ground units (src/game/data/species.ts). Effects:
+// the superweapons going off, with their sounds (src/render/superweaponFx.ts), and the lasers of
+// lance bombardments and simulated battles (src/render/combatFx.ts). Sounds: every
 // sound effect and piece of music, played by the game's audio code (src/audio/), for tuning by
 // ear. `npm run dev:utils` serves it live (see dev-page.mjs).
 import { devPage } from './dev-page.mjs'
@@ -43,6 +45,11 @@ await devPage({
   #species .bar i { display: block; height: 8px; border-radius: 4px; background: #38bdf8; }
   #species .bar b { text-align: right; font-weight: normal; color: #cbd5e1; }
   #species canvas { display: block; border-radius: 6px; max-width: 100%; }
+  #effects .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(480px, 1fr)); gap: 12px; }
+  #effects .card { background: #1e293b; border-radius: 8px; padding: 10px; display: flex; flex-direction: column; gap: 8px; }
+  #effects canvas { display: block; border-radius: 6px; max-width: 100%; }
+  #effects .scrub { display: flex; gap: 8px; align-items: center; font-size: 12px; color: #94a3b8; }
+  #effects .scrub input { flex: 1; }
   #sounds .grid { grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); }
   button.sound { text-align: left; background: #1e293b; color: inherit; border: 1px solid #334155; border-radius: 8px; padding: 8px 10px; cursor: pointer; font: inherit; }
   button.sound:hover { border-color: #38bdf8; }
@@ -59,6 +66,12 @@ await devPage({
 <section id="species" hidden>
 <h1>Species</h1>
 <p>Every species as the game's data and drawing code have it (src/game/data/species.ts, data/techs.ts, tactical/shapes/). Change one and save: the page reloads by itself.</p>
+<div class="controls"></div>
+<div class="gallery"></div>
+</section>
+<section id="effects" hidden>
+<h1>Effects on the map</h1>
+<p>Drawn by the map's own code (src/render/superweaponFx.ts), with their sounds (src/audio/sounds.ts: nuke, shatter, bomberBlast). Change one and save: the page reloads by itself. Speed slows the picture, not the sound; drag Time to look at one moment. Below them, the lasers of fights, which run as long as the fight does (src/render/combatFx.ts).</p>
 <div class="controls"></div>
 <div class="gallery"></div>
 </section>
