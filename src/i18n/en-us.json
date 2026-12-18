@@ -1431,6 +1431,25 @@
         "gatherFleet": "Your fleets are in the Fleets list (L). Send the new Frigates to your second colony, or the two Frigates home. Fleets that meet merge on their own (an option), or press Merge in the fleet panel.",
         "destroySentinels": "Send your fleet to the sentinels’ star, one lane past your second colony. You command the battle: drag to select ships, right-click an enemy to attack it (on a touch screen, tap it), Space pauses, A lets every ship fight on its own. If you lose, build more Frigates and try again."
       }
+    },
+    "cage": {
+      "summary": "Take the control world: wear down its defenses, then land your troops.",
+      "empire": "The Thorn Brood",
+      "rival": "The Warden",
+      "story": {
+        "briefing": "We found the heart of the cage. It is the world of the sleeping voice: the Warden, the one that watched us hatch.\n\nIt still sleeps, but its world does not. Guns on the ground, guard ships in the sky, and many little minds inside.\n\nGuns can be emptied. Break the ships, then hammer the world until it has nothing left to shoot. Then we land. Our carriers hold eight of us each, and we do not stop.",
+        "debriefing": "The control world is ours. The walls are going dark, one after another.\n\nThe Warden never woke. In its halls we found its records: rows of cages, rows of hatchings, and one word on every page we cannot read yet. The way out is open.\n\nBeyond the last wall there are stars, and worlds that smell of salt and water. Someone lives there."
+      },
+      "goal": {
+        "buildTransports": "Have three Troop Transports",
+        "siege": "Besiege the control world",
+        "invade": "Take the control world"
+      },
+      "hint": {
+        "buildTransports": "Troop Transports carry your troops: eight Brood to each. The control world is full, about twenty people, so three transports outnumber them, and a fourth makes it safer. Queue them at your homeworld’s Shipyard.",
+        "siege": "Send your Frigates to the Warden’s world (it is charted on your map) and leave the transports behind for now. Beat its guard ships, then stay in orbit: your ships wear its defense down to 0, and then it is besieged. If your Frigates can’t win, build more first.",
+        "invade": "Bring the transports into orbit, select their fleet and press Invade in the fleet panel. You command the landing: your tanks against its militia. Invade shows your troops against its defenders."
+      }
     }
   }
 }

@@ -42,7 +42,7 @@ text from any published game.
   and homeworld type, its own ships and ground units, and two techs of its own, chosen on the start
   screen.
 - **Campaign** (`docs/CAMPAIGN.md`, begun): the campaign screen, the engine's first pieces (missions,
-  goals, story beats, hints, locks, the sentinels) and the first three missions, the tutorial first.
+  goals, story beats, hints, locks, the sentinels) and the first four missions, the tutorial first.
 - **Screens:** start screen (with Continue, Campaign, How to play, version), galaxy map, top bar,
   system panel, fleet panel, fleet list, planet view, research panel, diplomacy panel, event log, battle report, atomic
   bomb targeting, random event dialog, notices for rejected orders, options and the end
@@ -750,8 +750,8 @@ A fifth research branch; rules in `superweapons.ts`, limits in `data/ships.ts`.
 ### Campaign
 
 `docs/CAMPAIGN.md`: one story across the five species, played in order. Built so far: the
-engine's first pieces, the campaign screen, and the first three missions (Hatching, the tutorial,
-The Hunger and First Blood). Rules in `campaign/`.
+engine's first pieces, the campaign screen, and the first four missions (Hatching, the tutorial,
+The Hunger, First Blood and The Cage). Rules in `campaign/`, their numbers in `data/campaign.ts`.
 
 - **Missions** (`campaign/missions.ts`): `CAMPAIGNS` lists every campaign's missions in playing
   order (`MISSION_ORDER`, 25), built or not; `MISSIONS` holds those built. A `Mission` is a seed and
@@ -784,8 +784,8 @@ The Hunger and First Blood). Rules in `campaign/`.
   difficulty, Play or Play again); `StoryDialog` (the speaker and their words; Continue or Space);
   `GoalTracker` (bottom centre: the goal and a hint, which can be hidden) sets `data-hint` on the
   page, and `index.css` rings the element marked with the same `data-hint` (the planet in the system
-  panel, the Mine, the Habitat Dome, the speed buttons, the Colony Ship, the Frigate, Colonise, the
-  Fleets button). The end screen becomes Mission
+  panel, the Mine, the Habitat Dome, the speed buttons, the Colony Ship, the Frigate, the Troop Transport,
+  Colonise, Invade, the Fleets button). The end screen becomes Mission
   complete / failed, with Try again, Campaign, and after a win Next (the next mission, if built).
 - **Progress** (`loadCampaignProgress`, `markMissionDone` in `persistence.ts`;
   `sovereign-expanse.campaign`): missions won and the difficulty, kept apart from the saved game. A
@@ -804,6 +804,12 @@ The Hunger and First Blood). Rules in `campaign/`.
   next door with a Mine and two Frigates, and sentinels one lane past it (`firstBloodSystems`; 2 / 3 / 4
   Frigates by difficulty, `FIRST_BLOOD_SENTINELS`); goals: have five Frigates (built or queued), gather
   five in one fleet, destroy the sentinels (in 2D unless Simulated fleet battles is on).
+- **The Cage:** a small galaxy; 300 credits, 250 alloys and 6 Frigates (`CAGE_START`); the control
+  world is the dormant Warden's homeworld (`controlWorld`), charted for the player, full of people (at
+  its cap, 21, so it doesn't grow), with Defense Batteries placed apart (no adjacency) and Frigates in
+  orbit, which its Shipyard repairs (`CAGE_WARDEN`: 2 / 3 / 4 Frigates, 1 / 2 / 2 batteries); goals:
+  have `CAGE_TRANSPORTS` (3) Troop Transports (24 Brood troops), besiege the control world, take it
+  (the landing in 2D unless Simulated ground battles is on). On hard the six Frigates need help.
 
 ### Victory and defeat
 
@@ -1446,7 +1452,8 @@ src/
     rng.ts                 // seeded PRNG (mulberry32)
     logger.ts
     data/                  // buildings (and adjacency), ships, techs, planet types, species, morale, random
-                           // events, unrest, pirates, AI tuning, name syllables (constants)
+                           // events, unrest, pirates, sentinels, campaign missions, AI tuning,
+                           // name syllables (constants)
     galaxy/                // the map and what each empire sees of it:
       generate.ts          //   stars, planets, surfaces (plus lanes.ts, names.ts)
       setup.ts             //   createGame(options) => GameState, homeworld placement

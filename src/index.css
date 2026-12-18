@@ -39,6 +39,8 @@ html[data-hint='build-dome'] [data-hint='build-dome'],
 html[data-hint='speed'] [data-hint='speed'],
 html[data-hint='shipyard-colony'] [data-hint='shipyard-colony'],
 html[data-hint='shipyard-frigate'] [data-hint='shipyard-frigate'],
+html[data-hint='shipyard-transport'] [data-hint='shipyard-transport'],
+html[data-hint='fleet-invade'] [data-hint='fleet-invade'],
 html[data-hint='fleet-list'] [data-hint='fleet-list'],
 html[data-hint='fleet-colonise'] [data-hint='fleet-colonise'] {
   position: relative;

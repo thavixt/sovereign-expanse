@@ -112,6 +112,8 @@ come later.
    sentinels.)
 4. **The Cage** (~7 min). Take the lab's control world: wear down its defense, then land Troop
    Transports (8 troops each: the Brood's trait). Introduces sieges, invasion and ground battles.
+   (Built: the control world is the Warden's homeworld, guarded by its Frigates and Defense
+   Batteries and full of people; goals have three transports, besiege it, take it.)
 5. **Over the Wall** (~10 min). Out of the lab and into the stars, straight into a Tidebound
    outpost. Take its colony. Introduces rally points, build modes and several fleets at once. The
    debriefing: in the outpost's data, a word the Brood-Mother half remembers: *Dominion*.
@@ -323,7 +325,7 @@ change them mid-mission ("the rival's patience runs out on day 200").
 > **Begun:** the campaign screen (with difficulty and progress), the story dialog, the goal tracker
 > with hints that ring what to use, locks (research, build modes), dormant rivals, the campaign
 > end screen (with Next mission), goal deadlines, the sentinels (holding their post), and missions
-> 1 to 3: Hatching (the tutorial), The Hunger and First Blood. Not yet: triggers beyond goals and
+> 1 to 4: Hatching (the tutorial), The Hunger, First Blood and The Cage. Not yet: triggers beyond goals and
 > the two story beats, directives other than dormant, closed systems. See AGENTS.md →
 > Campaign for how it is built.
 

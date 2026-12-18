@@ -225,6 +225,7 @@ export default function FleetPanel({ fleetId }: { fleetId: FleetId }) {
                   <button
                     key={planet.id}
                     type="button"
+                    data-hint="fleet-invade"
                     className={`${action} border-red-600/70 text-red-200 hover:border-red-400`}
                     onClick={() => issue({ type: 'invade', empireId, fleetId, planetId: planet.id, tactical: !settings.simulatedGroundBattles })}
                   >

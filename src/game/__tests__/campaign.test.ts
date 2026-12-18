@@ -3,12 +3,14 @@ import { SPECIES } from '../data/species'
 import { TICKS_PER_DAY } from '../data/time'
 import { checkCampaign, createMission, isLocked } from '../campaign/campaign'
 import { hopDistances } from '../galaxy/graph'
-import { CAMPAIGNS, firstBloodSystems, MISSION_ORDER, MISSIONS } from '../campaign/missions'
+import { CAMPAIGNS, controlWorld, firstBloodSystems, MISSION_ORDER, MISSIONS } from '../campaign/missions'
 import { SENTINEL_ID } from '../data/sentinels'
 import { atWar } from '../diplomacy/relations'
 import { validateCommand } from '../commands'
 import { deserializeGame, serializeGame } from '../save'
-import { coloniesOf } from '../state'
+import { coloniesOf, isBesieged } from '../state'
+import { colonyReport } from '../economy/economy'
+import { CAGE_TRANSPORTS } from '../data/campaign'
 import { step as realStep, stepMany as realStepMany } from '../step'
 import type { FleetId, GameState, SystemId } from '../types'
 import { edit, homeworld, playerFleets, run, stepMany } from './helpers'
@@ -198,6 +200,71 @@ describe('First Blood', () => {
     // â€¦and the simulated battle wins it.
     s = stepMany(s, 20 * TICKS_PER_DAY)
     expect(sentinelFleets(s)).toEqual([])
+    expect(s.campaign!.story).toBe('debriefing')
+    expect(read(s).outcome?.result).toBe('victory')
+  })
+})
+
+describe('The Cage', () => {
+  const cage = (difficulty: 'easy' | 'normal' | 'hard' = 'normal') => read(createMission('cage', difficulty, NAMES))
+  const wardenOf = (s: GameState) => s.empireOrder[1]
+  const homePlanet = (s: GameState) => coloniesOf(s, s.playerId).find((p) => p.systemId === s.empires[s.playerId].homeSystemId)!
+
+  it('fortifies the Warden’s world, guards it with Frigates, and charts it for the player', () => {
+    const s = cage()
+    const control = s.planets[controlWorld(s)]
+    expect(control.colony).toMatchObject({ owner: wardenOf(s), defense: 10 + 2 * 20 })
+    // Full, and the goal's transports outnumber it.
+    expect(control.colony!.population).toBe(colonyReport(s, control).housing)
+    expect(CAGE_TRANSPORTS * SPECIES.brood.trait.troopsPerTransport!).toBeGreaterThan(control.colony!.population)
+    expect(control.surface.filter((t) => t.building === 'defenseBattery')).toHaveLength(2)
+    const guard = Object.values(s.fleets).filter((f) => f.owner === wardenOf(s) && f.ships.some((ship) => ship.type === 'frigate'))
+    expect(guard.map((f) => [f.systemId, f.ships.length])).toEqual([[control.systemId, 3]])
+    expect(s.empires[s.playerId].knowledge[control.systemId]).not.toBe('unknown')
+    expect(playerFleets(s).find((f) => f.ships.some((ship) => ship.type === 'frigate'))!.ships).toHaveLength(6)
+    expect(deserializeGame(serializeGame(s))).toEqual(s)
+  })
+
+  it('sizes the guard and the batteries by difficulty', () => {
+    const easy = cage('easy')
+    const hard = cage('hard')
+    expect(easy.planets[controlWorld(easy)].colony!.defense).toBe(30)
+    expect(hard.planets[controlWorld(hard)].colony!.defense).toBe(50)
+  })
+
+  it('the batteries are staffed, and the Warden stays asleep with its guard in orbit', () => {
+    const s = cage()
+    const later = stepMany(s, 30 * TICKS_PER_DAY)
+    const control = later.planets[controlWorld(later)]
+    expect(control.colony!.defense).toBe(50)
+    expect(control.colony!.population).toBe(s.planets[controlWorld(s)].colony!.population)
+    expect(Object.values(later.fleets).filter((f) => f.owner === wardenOf(later))).toEqual(Object.values(s.fleets).filter((f) => f.owner === wardenOf(s)))
+  })
+
+  it.each(['normal', 'hard'] as const)('goes from transports to a siege to the control world taken (%s)', (difficulty) => {
+    let s = cage(difficulty)
+    const control = () => s.planets[controlWorld(s)]
+    expect(goalId(s)).toBe('buildTransports')
+    const home = homePlanet(s).id
+    // On hard the guard is too strong for the six Frigates alone: two more first.
+    const extra = difficulty === 'hard' ? 2 : 0
+    for (let i = 0; i < extra; i++) s = run(s, { type: 'buildShip', empireId: s.playerId, planetId: home, ship: 'frigate' })
+    for (let i = 0; i < CAGE_TRANSPORTS; i++) s = run(s, { type: 'buildShip', empireId: s.playerId, planetId: home, ship: 'troopTransport' })
+    expect(goalId(s)).toBe('siege')
+    s = stepMany(s, (extra * 10 + 1) * TICKS_PER_DAY)
+    const warships = playerFleets(s).filter((f) => f.ships.some((ship) => ship.type === 'frigate'))
+    for (const f of warships.slice(1)) s = run(s, { type: 'mergeFleets', empireId: s.playerId, fleetId: warships[0].id, otherFleetId: f.id })
+    s = run(s, { type: 'moveFleet', empireId: s.playerId, fleetId: warships[0].id, to: control().systemId })
+    // The warships break the guard and the defense; the transports follow once it is besieged.
+    for (let day = 0; day < 80 && !isBesieged(s, control()); day++) s = stepMany(s, TICKS_PER_DAY)
+    expect(isBesieged(s, control())).toBe(true)
+    expect(goalId(s)).toBe('invade')
+    const transports = playerFleets(s).filter((f) => f.ships.some((ship) => ship.type === 'troopTransport'))
+    for (const f of transports.slice(1)) s = run(s, { type: 'mergeFleets', empireId: s.playerId, fleetId: transports[0].id, otherFleetId: f.id })
+    s = run(s, { type: 'moveFleet', empireId: s.playerId, fleetId: transports[0].id, to: control().systemId })
+    for (let day = 0; day < 60 && s.fleets[transports[0].id]?.systemId !== control().systemId; day++) s = stepMany(s, TICKS_PER_DAY)
+    s = run(s, { type: 'invade', empireId: s.playerId, fleetId: transports[0].id, planetId: control().id })
+    expect(control().colony!.owner).toBe(s.playerId)
     expect(s.campaign!.story).toBe('debriefing')
     expect(read(s).outcome?.result).toBe('victory')
   })

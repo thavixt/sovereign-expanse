@@ -2,9 +2,11 @@
 // so far. A mission is a seed and a size, its own setup on top of a new game, the features it locks,
 // and its goals, worked through one after another. The texts are in en-us.json under
 // `campaign.<mission>.*`; the simulation knows only the ids.
-import { addFleet, coloniesOf, newShips } from '../state'
+import { addFleet, coloniesOf, isBesieged, newShips } from '../state'
+import { maxDefense } from '../combat/combat'
+import { colonyReport, neighbourTiles } from '../economy/economy'
 import { BASE_DEFENSE } from '../data/combat'
-import { FIRST_BLOOD_SENTINELS } from '../data/sentinels'
+import { CAGE_START, CAGE_TRANSPORTS, CAGE_WARDEN, FIRST_BLOOD_SENTINELS } from '../data/campaign'
 import { addSentinels, sentinelsLeft } from './sentinels'
 import { hopDistances } from '../galaxy/graph'
 import { knowledgeOf } from '../galaxy/visibility'
@@ -31,7 +33,7 @@ export const MISSION_ORDER: readonly { id: string; campaign: CampaignId }[] = CA
 )
 
 /** Where the interface can ring the thing a goal asks for (see GoalTracker). */
-export type HintTarget = 'system-planet' | 'build-mine' | 'build-dome' | 'speed' | 'shipyard-colony' | 'shipyard-frigate' | 'fleet-colonise' | 'fleet-list'
+export type HintTarget = 'system-planet' | 'build-mine' | 'build-dome' | 'speed' | 'shipyard-colony' | 'shipyard-frigate' | 'shipyard-transport' | 'fleet-colonise' | 'fleet-invade' | 'fleet-list'
 
 export interface Goal {
   id: string
@@ -100,6 +102,13 @@ export function firstBloodSystems(s: GameState): { colony: SystemId; sentinels: 
     if (sentinels) return { colony, sentinels }
   }
   throw new Error('First Blood: no place for the sentinels')
+}
+
+/** The Cage's control world: the Warden's homeworld. */
+export const controlWorld = (s: GameState): PlanetId => {
+  const warden = s.empireOrder[1]
+  const home = s.empires[warden].homeSystemId
+  return s.systems[home].planetIds.find((p) => [warden, s.playerId].includes(s.planets[p].colony?.owner as never))!
 }
 
 /** The missions built so far, by id. */
@@ -233,6 +242,67 @@ export const MISSIONS: Record<string, Mission> = {
       const [frigates, s1] = newShips(s, ['frigate', 'frigate'], s.playerId)
       s = addFleet(s1, s.playerId, colony, frigates)[1]
       return addSentinels(s, sentinels, FIRST_BLOOD_SENTINELS[s.options.difficulty])
+    },
+  },
+  // Sieges and invasion: the Warden's control world, guarded and fortified. Wear it down, then land troops.
+  cage: {
+    id: 'cage',
+    campaign: 'brood',
+    species: 'brood',
+    color: 0xa3e635,
+    seed: 'campaign-cage',
+    galaxySize: 'small',
+    rivals: 1,
+    locks: ['research', 'buildModes'],
+    speaker: 'broodMother',
+    goals: [
+      {
+        id: 'buildTransports',
+        hint: 'shipyard-transport',
+        // Enough transports for the Brood's troops to outnumber the control world's people.
+        done: (s) => shipsOfType(s, 'troopTransport') + coloniesOf(s, s.playerId).reduce((n, p) => n + p.colony!.shipQueue.filter((o) => o.ship === 'troopTransport').length, 0) >= CAGE_TRANSPORTS,
+      },
+      {
+        id: 'siege',
+        done: (s) => {
+          const planet = s.planets[controlWorld(s)]
+          return planet.colony?.owner === s.playerId || isBesieged(s, planet)
+        },
+      },
+      { id: 'invade', hint: 'fleet-invade', done: (s) => s.planets[controlWorld(s)].colony?.owner === s.playerId },
+    ],
+    setup: (state, names) => {
+      const rival = state.empireOrder[1]
+      const player = state.empires[state.playerId]
+      const warden = CAGE_WARDEN[state.options.difficulty]
+      let s: GameState = {
+        ...state,
+        empires: {
+          ...state.empires,
+          [rival]: { ...state.empires[rival], name: names.rival, title: null, dormant: true, species: 'choir' },
+          // The player knows where the control world is.
+          [state.playerId]: { ...player, credits: CAGE_START.credits, alloys: CAGE_START.alloys, knowledge: { ...player.knowledge, [state.empires[rival].homeSystemId]: 'explored' } },
+        },
+      }
+      // The control world: full of people (so it doesn't grow while the player gets ready), Defense
+      // Batteries (fully charged), and Frigates in orbit.
+      const planetId = controlWorld(s)
+      const planet = s.planets[planetId]
+      // Apart from each other (no adjacency bonus), so the defense is as CAGE_WARDEN says.
+      const free: number[] = []
+      planet.surface.forEach((t, i) => {
+        if (free.length < warden.batteries && !t.building && t.terrain !== 'rough' && !neighbourTiles(planet, i).some((n) => free.includes(n))) free.push(i)
+      })
+      const surface = planet.surface.map((t, i) => (free.includes(i) ? { ...t, building: 'defenseBattery' as const } : t))
+      s = { ...s, planets: { ...s.planets, [planetId]: { ...planet, surface } } }
+      const fortified = s.planets[planetId]
+      const colony = { ...fortified.colony!, population: colonyReport(s, fortified).housing, defense: maxDefense(s, fortified) }
+      s = { ...s, planets: { ...s.planets, [planetId]: { ...fortified, colony } } }
+      const [guard, s1] = newShips(s, Array(warden.frigates).fill('frigate'), rival)
+      s = addFleet(s1, rival, planet.systemId, guard)[1]
+      // The player's own Frigates, at home.
+      const [frigates, s2] = newShips(s, Array(CAGE_START.frigates).fill('frigate'), s.playerId)
+      return addFleet(s2, s.playerId, s.empires[s.playerId].homeSystemId, frigates)[1]
     },
   },
 }

@@ -22,7 +22,7 @@ The game is playable from start to finish, and still under active development.
 - **Real time, at your pace.** Pause whenever you like, give orders, and run time at 1×, 2× or
   4×. Important events pause the game for you; you choose which.
 - **A campaign** that starts with a short tutorial: one story told across all five species (the
-  first three missions are built; more are coming).
+  first four missions are built; more are coming).
 - **Five species.** Traders, a breeding hive, crystal minds, amphibious scholars and machine
   remnants, each with a bonus, a drawback, the worlds it thrives on, its own ships and two techs
   only it can research. Rivals get the others.
