@@ -50,7 +50,9 @@ export default function GoalTracker() {
             {t('campaign.tracker.deadline', { day, deadline: current.deadline })}
           </span>
         )}
+        {current.until !== undefined && <span className="shrink-0 text-xs text-emerald-300 tabular-nums">{t('campaign.tracker.deadline', { day, deadline: current.until })}</span>}
       </p>
+      {mission.fail && <p className="mt-0.5 text-xs font-semibold text-red-300">⚠ {t(`campaign.${mission.id}.fail`)}</p>}
       {hintOpen && <p className="mt-0.5 text-slate-300">{t(`campaign.${mission.id}.hint.${current.id}`)}</p>}
     </section>
   )

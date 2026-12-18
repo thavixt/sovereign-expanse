@@ -47,6 +47,7 @@ html[data-hint='build-mode'] [data-hint='build-mode'],
 html[data-hint='build-lab'] [data-hint='build-lab'],
 html[data-hint='research'] [data-hint='research'],
 html[data-hint='tech-queue'] [data-hint='tech-queue'],
+html[data-hint='diplomacy'] [data-hint='diplomacy'],
 html[data-hint='fleet-colonise'] [data-hint='fleet-colonise'] {
   position: relative;
   z-index: 1;

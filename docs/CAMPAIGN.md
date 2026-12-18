@@ -131,6 +131,8 @@ come later.
    research Tidal Archives, have three techs by day 140.)
 3. **Strangers** (~10 min). A Lithari ship arrives. Diplomacy unlocks: first contact, attitude,
    peace and war. Goal: keep the peace for 150 days while a third empire probes your borders.
+   (Built: goals meet the Lithari, open Diplomacy, keep the peace until day 150; war with them
+   loses it. The third empire is the Brood, awake.)
 4. **Stolen Pages** (~12 min). A rival took part of the archive. Spies unlock: fund a network, reach
    40 strength, and steal research back without being caught twice. Introduces espionage and
    counter-intelligence.
@@ -333,7 +335,8 @@ change them mid-mission ("the rival's patience runs out on day 200").
 > end screen (with Next mission), goal deadlines, the sentinels (holding their post), and missions
 > 1 to 5, the Brood's whole campaign: Hatching (the tutorial), The Hunger, First Blood, The Cage
 > and Over the Wall, with prologues and epilogues; then the Tidebound's: Low Tide and
-> Pages in the Deep. Not yet: triggers beyond goals and
+> Pages in the Deep and Strangers. Also: per-mission options (diplomacy), failure conditions, goals
+> held until a day, the espionage lock and a second rival's name. Not yet: triggers beyond goals and
 > the two story beats, directives other than dormant, closed systems. See AGENTS.md →
 > Campaign for how it is built.
 

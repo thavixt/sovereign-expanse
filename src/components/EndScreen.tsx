@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next'
+import { missionNames } from './campaign/missionNames'
 import { dayOf } from '../game/step'
 import { empireSummary } from '../game/victory'
 import { cssColor, empireName } from '../i18n/message'
@@ -14,7 +15,7 @@ export default function EndScreen() {
   if (!game?.outcome) return null
   const mission = game.campaign?.mission
   const missionName = mission ? t(`campaign.missions.${mission}`) : ''
-  const play = (id: string) => startMission(id, game.options.difficulty, { empire: t(`campaign.${id}.empire`), rival: t(`campaign.${id}.rival`) })
+  const play = (id: string) => startMission(id, game.options.difficulty, missionNames(t, id))
   const retry = () => mission && play(mission)
   // After a win, the next mission (if it is built) is a click away.
   const nextIndex = MISSION_ORDER.findIndex((m) => m.id === mission) + 1

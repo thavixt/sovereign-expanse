@@ -753,30 +753,37 @@ A fifth research branch; rules in `superweapons.ts`, limits in `data/ships.ts`.
 `docs/CAMPAIGN.md`: one story across the five species, played in order. Built so far: the
 engine's first pieces, the campaign screen, the Thorn Brood's five missions (Hatching, the
 tutorial, The Hunger, First Blood, The Cage and Over the Wall), and the Tidebound's under way (Low
-Tide, Pages in the Deep). Rules in `campaign/`, their numbers in `data/campaign.ts`.
+Tide, Pages in the Deep, Strangers). Rules in `campaign/`, their numbers in `data/campaign.ts`.
 
 - **Missions** (`campaign/missions.ts`): `CAMPAIGNS` lists every campaign's missions in playing
   order (`MISSION_ORDER`, 25), built or not; `MISSIONS` holds those built. A `Mission` is a seed and
   a size, a species and colour, the features it locks, a speaker, its goals, and a `setup` run on the
   new game. `createMission(id, difficulty, names)` (`campaign.ts`) makes it with the ordinary
-  `createGame` (no random events, diplomacy or megaprojects), then the setup, and starts it with
+  `createGame` (no random events, diplomacy or megaprojects, unless its `options` bring diplomacy in),
+  then the setup, and starts it with
   its briefing. A campaign's first mission (`opensCampaign`) starts with the campaign's prologue
   before it (`intro`: the story so far and the background, `campaign.prologue.<campaign>`, one for
   each of the five, built or not). Its last mission (`closesCampaign`) ends with the campaign's
   epilogue after the debriefing (`outro`, `campaign.epilogue.<campaign>`), and reading that wins it.
-  Names come from the interface (`campaign.<mission>.empire` / `.rival`).
+  Names come from the interface (`missionNames`: `campaign.<mission>.empire` / `.rival`, and
+  `.other` for a second rival). A rival made for the story (`asRival`) gets its species, name and
+  temperament, its homeworld retyped to match.
 - **State:** `GameState.campaign` (optional, so skirmish saves are unchanged): the mission, the goal
   being worked on, the story beat waiting to be read (`intro`, `briefing`, `debriefing`, `outro`) and the locks.
 - **Goals,** one after another: each is met by a signal from the interface (`campaignSignal`:
-  `planetOpened`, `timeRunning`; the store sends them when a planet is opened or time started) or
+  `planetOpened`, `timeRunning`, `diplomacyOpened`; the store sends them when a planet is opened,
+  time started or the Diplomacy panel opened) or
   when its `done(state)` holds. `checkCampaign` (after every tick and command, after
   `checkVictory`) moves past every goal met; after the last comes the debriefing, and reading it
   (`campaignContinue`) wins the mission. While a story beat waits, time stands still (`step`), and
   the store pauses for it. A goal can have a `deadline` (a day): still open after it, the mission is
-  lost (a later goal's deadline counts too, while an earlier goal is still open) (the tracker counts the days). `checkVictory` gives no victory for taking every rival's last colony in a
+  lost (a later goal's deadline counts too, while an earlier goal is still open); one with `until` holds out
+  to a day (the tracker counts the days). A mission's `fail` loses it at once whenever it holds (the
+  tracker shows what not to do, `campaign.<mission>.fail`) (the tracker counts the days). `checkVictory` gives no victory for taking every rival's last colony in a
   mission (defeat still counts).
 - **Locks** (`CAMPAIGN_LOCKS`, `isLocked`): `research` (the research panel, R, Research Labs and
-  research commands: `error.locked`) and `buildModes` (the planet view's switch, `setBuildMode`).
+  research commands: `error.locked`), `buildModes` (the planet view's switch, `setBuildMode`) and
+  `espionage` (the Diplomacy panel's spy sections and the spy commands, for every empire).
   New colonies in a mission start manual, without asking.
 - **Dormant rivals** (`Empire.dormant`, optional): `runAi` skips them.
 - **Sentinels** (`campaign/sentinels.ts`, `data/sentinels.ts`): the Dominion's guard faction, one
@@ -793,7 +800,7 @@ Tide, Pages in the Deep). Rules in `campaign/`, their numbers in `data/campaign.
   page, and `index.css` rings the element marked with the same `data-hint` (the planet in the system
   panel, the Mine, the Habitat Dome, the speed buttons, the Colony Ship, the Frigate, the Troop Transport,
   Colonise, Invade, the Fleets button, the rally point, the build mode switch, the
-  Research Lab, the research counter, the research panel's Queue buttons). The end screen becomes Mission
+  Research Lab, the research counter, the research panel's Queue buttons, the Diplomacy button). The end screen becomes Mission
   complete / failed, with Try again, Campaign, and after a win Next (the next mission, if built).
 - **Progress** (`loadCampaignProgress`, `markMissionDone` in `persistence.ts`;
   `sovereign-expanse.campaign`): missions won and the difficulty, kept apart from the saved game. A
@@ -836,6 +843,11 @@ Tide, Pages in the Deep). Rules in `campaign/`, their numbers in `data/campaign.
 - **Pages in the Deep:** a small galaxy, the Brood dormant; one Research Lab at home, a Colony Ship,
   an ocean world and a desert one next door (`PAGES_IN_THE_DEEP`). Goals: settle the ocean world,
   research Tidal Archives, have three technologies by day 140 (the Brood return).
+- **Strangers:** diplomacy on, espionage locked; a small galaxy with two awake rivals, the Lithari
+  (the Stone Assembly, peaceful, their homeworld charted) and the Brood (aggressive); a second colony,
+  4 Frigates, 2 Destroyers and their techs (`STRANGERS`). Goals: meet the Lithari, open Diplomacy,
+  keep the peace with them until day 150; at war with them, the mission is lost. (In AI runs the
+  Brood go to war with the Lithari, not the player.)
 
 ### Victory and defeat
 

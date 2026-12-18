@@ -316,14 +316,17 @@ export function validateCommand(state: GameState, cmd: Command): GameMessage | n
     case 'campaignContinue':
       return state.campaign && empire.isPlayer ? null : err('notFound')
     case 'fundNetwork':
+      if (isLocked(state, 'espionage')) return err('locked')
       return diplomaticTarget(state, cmd.empireId, cmd.target)
     case 'startMegaproject':
       return validateStartMegaproject(state, cmd.empireId, cmd.project, cmd.planetId)
     case 'focusMegaproject':
       return state.options.megaprojects ? null : err('noMegaprojects')
     case 'fundCounterIntel':
+      if (isLocked(state, 'espionage')) return err('locked')
       return diplomacyOn(state) ? null : err('noDiplomacy')
     case 'spyMission':
+      if (isLocked(state, 'espionage')) return err('locked')
       return validateSpyMission(state, cmd.empireId, cmd.target, cmd.mission, cmd.planetId)
   }
 }

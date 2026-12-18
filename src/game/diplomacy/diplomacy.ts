@@ -14,7 +14,7 @@ import { modifiersOf } from '../economy/modifiers'
 const err = (key: string, params?: GameMessage['params']): GameMessage => ({ key: `error.${key}`, ...(params ? { params } : {}) })
 
 /** A relation for two empires meeting now: at peace, no treaty, no history. */
-const firstRelation = (tick: number): Relation => ({
+export const firstRelation = (tick: number): Relation => ({
   status: 'peace',
   since: tick,
   truceUntil: null,

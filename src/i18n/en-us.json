@@ -1531,6 +1531,27 @@
         "tidalArchives": "Tidal Archives is the Tidebound’s own: the sixth column of the research panel. Once known, a fifth of every finished technology’s cost goes into the next one.",
         "threeTechs": "Three technologies before the Brood return. More Research Labs mean more points every day; your people need room to staff them."
       }
+    },
+    "strangers": {
+      "summary": "Strangers at the edge of our space. Meet the Lithari, and keep the peace with them until day 150.",
+      "empire": "The Tidebound",
+      "rival": "The Stone Assembly",
+      "other": "The Thorn Brood",
+      "story": {
+        "briefing": "A ship arrived at the edge of our space this morning. Not the raiders: something slow and heavy, grown rather than built, the colour of wet slate. It waited, and then it left.\n\nThe archive knows them. The Lithari, it calls them, and it says they were already old when its writers were young. Their worlds lie beyond ours. We should go and say hello, carefully.\n\nWhile we are being polite, the Brood are pressing on our other border. One war is more than enough. Whatever happens, do not let it become two.",
+        "debriefing": "A hundred and fifty days, and not one shot between us and the Lithari. They are hard to read. They answer a question a week later, and the answer is always longer than the question.\n\nBut they answered one I did not ask. When I mentioned the archive, their envoy went very still and said: we remember the night it was written about.\n\nAnd then, almost as an afterthought: so did someone else. Someone who took pages from your archive before you found it."
+      },
+      "goal": {
+        "meetLithari": "Meet the Lithari",
+        "openDiplomacy": "Open Diplomacy",
+        "keepPeace": "Keep the peace with the Lithari"
+      },
+      "hint": {
+        "meetLithari": "Their homeworld is charted on your map. Send a ship toward it: the first time you see one of theirs (or they see you), you have met.",
+        "openDiplomacy": "Press Diplomacy in the top bar (or T): every empire you have met, whether you are at war or peace, and what they think of you and why.",
+        "keepPeace": "Watch the Lithari’s attitude in Diplomacy. Gifts of credits warm them; warships in their space sour them. Defend yourself against the Brood, but never go to war with the Lithari."
+      },
+      "fail": "Don’t go to war with the Lithari"
     }
   }
 }

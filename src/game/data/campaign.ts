@@ -1,5 +1,5 @@
 // Numbers of the campaign's missions (campaign/missions.ts), by difficulty where it matters.
-import type { Difficulty, ShipType } from '../types'
+import type { Difficulty, ShipType, TechId } from '../types'
 
 /** First Blood: the sentinels guarding the way out. */
 export const FIRST_BLOOD_SENTINELS: Record<Difficulty, ShipType[]> = {
@@ -36,3 +36,13 @@ export const LOW_TIDE = { credits: 250, alloys: 150, population: 2, rebuilt: 4 }
 
 /** Pages in the Deep: what the player starts with, and the day the Brood return (three technologies by then). */
 export const PAGES_IN_THE_DEEP = { credits: 300, alloys: 200, deadline: 140 } as const
+
+/** Strangers: what the player starts with, and the day the peace with the Lithari must last to. */
+export const STRANGERS = {
+  credits: 400,
+  alloys: 300,
+  techs: ['hardenedHulls', 'destroyerDesign'] as TechId[],
+  frigates: 4,
+  destroyers: 2,
+  peaceUntil: 150,
+} as const

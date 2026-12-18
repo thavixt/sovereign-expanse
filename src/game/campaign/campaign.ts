@@ -5,7 +5,7 @@ import { createGame } from '../galaxy/setup'
 import { updateVisibility } from '../galaxy/visibility'
 import { TICKS_PER_DAY } from '../data/time'
 import type { CampaignLock, CampaignSignal, Difficulty, GameState } from '../types'
-import { CAMPAIGNS, MISSIONS, type Mission } from './missions'
+import { CAMPAIGNS, MISSIONS, type Mission, type MissionNames } from './missions'
 
 /** The mission being played, if any. */
 export const missionOf = (state: GameState): Mission | undefined => (state.campaign ? MISSIONS[state.campaign.mission] : undefined)
@@ -24,7 +24,7 @@ export const isLocked = (state: GameState, lock: CampaignLock): boolean => state
  * diplomacy or megaprojects (unless a mission brings them in), then its own setup. It starts with
  * its briefing, after the campaign's prologue (`intro`: the story so far) if it opens its campaign. `names`: the player's empire and the rivals', in the player's language.
  */
-export function createMission(missionId: string, difficulty: Difficulty, names: { empire: string; rival: string }): GameState {
+export function createMission(missionId: string, difficulty: Difficulty, names: MissionNames): GameState {
   const mission = MISSIONS[missionId]
   const game = createGame({
     seed: mission.seed,
@@ -34,7 +34,7 @@ export function createMission(missionId: string, difficulty: Difficulty, names: 
     empireName: names.empire,
     empireColor: mission.color,
     randomEvents: false,
-    diplomacy: false,
+    diplomacy: mission.options?.diplomacy ?? false,
     megaprojects: false,
     species: mission.species,
   })
@@ -47,6 +47,8 @@ export function checkCampaign(state: GameState): GameState {
   const mission = missionOf(state)
   const campaign = state.campaign
   if (!mission || !campaign || state.outcome || campaign.story !== null || campaign.goal >= mission.goals.length) return state
+  // A mission's failure condition loses it at once.
+  if (mission.fail?.(state)) return { ...state, outcome: { result: 'defeat', tick: state.tick } }
   let goal = campaign.goal
   while (goal < mission.goals.length && mission.goals[goal].done?.(state)) goal++
   // A goal still open past its deadline loses the mission (a later goal's too: it can't be met in time).

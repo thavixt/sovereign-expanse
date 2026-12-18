@@ -7,6 +7,7 @@ import { createGame } from '../game/galaxy/setup'
 import { isWaiting, stepMany } from '../game/step'
 import { isAutosaveDue, loadSettings, markMissionDone, saveGame, saveSettings } from '../persistence'
 import { createMission } from '../game/campaign/campaign'
+import type { MissionNames } from '../game/campaign/missions'
 import { autoInvasions } from '../game/fleets/autoInvade'
 import { arrivalMerges, newShipMerges } from '../game/fleets/autoMerge'
 import { hopDistances } from '../game/galaxy/graph'
@@ -47,7 +48,7 @@ export interface GameStore extends FleetSelection {
   campaignScreenOpen: boolean
   setCampaignScreenOpen: (open: boolean) => void
   /** Starts a campaign mission (`names`: the empires' names in the player's language). */
-  startMission: (missionId: string, difficulty: Difficulty, names: { empire: string; rival: string }) => void
+  startMission: (missionId: string, difficulty: Difficulty, names: MissionNames) => void
   /** The research panel is open. */
   researchOpen: boolean
   /** The diplomacy panel is open. */
@@ -554,7 +555,10 @@ export const useGameStore = create<GameStore>()((set, get) => ({
   setEndScreenOpen: (open) => set({ endScreenOpen: open }),
 
   setResearchOpen: (open) => set({ researchOpen: open }),
-  setDiplomacyOpen: (open) => set({ diplomacyOpen: open }),
+  setDiplomacyOpen: (open) => {
+    set({ diplomacyOpen: open })
+    if (open) signal('diplomacyOpened')
+  },
 
   setFleetListOpen: (open) => set({ fleetListOpen: open }),
   setOptionsOpen: (open) => set({ optionsOpen: open }),

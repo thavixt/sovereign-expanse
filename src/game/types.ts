@@ -655,11 +655,11 @@ export type Command =
 export type CommandType = Command['type']
 
 /** Features a campaign mission keeps out of the game until the story brings them in. */
-export const CAMPAIGN_LOCKS = ['research', 'buildModes'] as const
+export const CAMPAIGN_LOCKS = ['research', 'buildModes', 'espionage'] as const
 export type CampaignLock = (typeof CAMPAIGN_LOCKS)[number]
 
 /** Things the player does in the interface that a campaign goal can wait for. */
-export const CAMPAIGN_SIGNALS = ['planetOpened', 'timeRunning'] as const
+export const CAMPAIGN_SIGNALS = ['planetOpened', 'timeRunning', 'diplomacyOpened'] as const
 export type CampaignSignal = (typeof CAMPAIGN_SIGNALS)[number]
 
 /** A campaign mission in progress (see campaign/ and docs/CAMPAIGN.md). */

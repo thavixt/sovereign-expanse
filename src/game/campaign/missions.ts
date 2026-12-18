@@ -3,10 +3,11 @@
 // and its goals, worked through one after another. The texts are in en-us.json under
 // `campaign.<mission>.*`; the simulation knows only the ids.
 import { addFleet, coloniesOf, isBesieged, newShips } from '../state'
+import { atWar, relationOf } from '../diplomacy/relations'
 import { maxDefense } from '../combat/combat'
 import { colonyReport, neighbourTiles } from '../economy/economy'
 import { BASE_DEFENSE } from '../data/combat'
-import { CAGE_START, CAGE_TRANSPORTS, CAGE_WARDEN, FIRST_BLOOD_SENTINELS, LOW_TIDE, PAGES_IN_THE_DEEP, OVER_THE_WALL_GUARD, OVER_THE_WALL_START } from '../data/campaign'
+import { CAGE_START, CAGE_TRANSPORTS, CAGE_WARDEN, FIRST_BLOOD_SENTINELS, LOW_TIDE, PAGES_IN_THE_DEEP, STRANGERS, OVER_THE_WALL_GUARD, OVER_THE_WALL_START } from '../data/campaign'
 import { addSentinels, sentinelsLeft } from './sentinels'
 import { hopDistances } from '../galaxy/graph'
 import { knowledgeOf } from '../galaxy/visibility'
@@ -14,7 +15,9 @@ import type { SpeciesId } from '../data/species'
 import { generateSurface } from '../galaxy/generate'
 import { Rng, seedFromString } from '../rng'
 import { SHIPS } from '../data/ships'
-import type { BuildingType, CampaignLock, CampaignSignal, EmpireId, GalaxySize, GameState, PlanetId, PlanetType, SystemId } from '../types'
+import type { BuildingType, CampaignLock, CampaignSignal, EmpireId, GalaxySize, GameOptions, GameState, PlanetId, PlanetType, SystemId, Temperament } from '../types'
+import { SPECIES } from '../data/species'
+import { TICKS_PER_DAY } from '../data/time'
 
 export const CAMPAIGN_IDS = ['brood', 'tidebound', 'lithari', 'choir', 'concord'] as const
 export type CampaignId = (typeof CAMPAIGN_IDS)[number]
@@ -34,7 +37,15 @@ export const MISSION_ORDER: readonly { id: string; campaign: CampaignId }[] = CA
 )
 
 /** Where the interface can ring the thing a goal asks for (see GoalTracker). */
-export type HintTarget = 'system-planet' | 'build-mine' | 'build-dome' | 'speed' | 'shipyard-colony' | 'shipyard-frigate' | 'shipyard-transport' | 'fleet-colonise' | 'fleet-invade' | 'fleet-list' | 'rally-point' | 'build-mode' | 'build-lab' | 'research' | 'tech-queue'
+export type HintTarget = 'system-planet' | 'build-mine' | 'build-dome' | 'speed' | 'shipyard-colony' | 'shipyard-frigate' | 'shipyard-transport' | 'fleet-colonise' | 'fleet-invade' | 'fleet-list' | 'rally-point' | 'build-mode' | 'build-lab' | 'research' | 'tech-queue' | 'diplomacy'
+
+/** The empires' names, in the player's language (from `campaign.<mission>.empire` / `.rival` / `.other`). */
+export interface MissionNames {
+  empire: string
+  rival: string
+  /** A second rival's, for missions with two. */
+  other?: string
+}
 
 export interface Goal {
   id: string
@@ -45,6 +56,8 @@ export interface Goal {
   hint?: HintTarget
   /** It must be met by the end of this day, or the mission is lost. */
   deadline?: number
+  /** It holds out until this day (the tracker counts the days; its `done` checks the day). */
+  until?: number
 }
 
 export interface Mission {
@@ -60,8 +73,12 @@ export interface Mission {
   /** Who speaks in its story (`campaign.speaker.<id>`). */
   speaker: string
   goals: Goal[]
+  /** Once this holds, the mission is lost, whatever goal is being worked on (`campaign.<mission>.fail` says what not to do). */
+  fail?: (state: GameState) => boolean
+  /** New-game options it brings in (all off otherwise: random events, diplomacy, megaprojects). */
+  options?: Partial<Pick<GameOptions, 'diplomacy'>>
   /** Its own changes to the new game. */
-  setup: (state: GameState, names: { rival: string }) => GameState
+  setup: (state: GameState, names: MissionNames) => GameState
 }
 
 const home = (s: GameState) => coloniesOf(s, s.playerId).find((p) => p.systemId === s.empires[s.playerId].homeSystemId)
@@ -115,6 +132,20 @@ function placeFleet(state: GameState, owner: EmpireId, systemId: SystemId, type:
   const [ships, s] = newShips(state, Array(count).fill(type), owner)
   return addFleet(s, owner, systemId, ships)[1]
 }
+
+/**
+ * A rival as the story wants it: its species (its homeworld retyped to match, so it lives there as it
+ * should), name, temperament, and whether it sleeps.
+ */
+function asRival(state: GameState, empireId: EmpireId, species: SpeciesId, name: string, temperament: Temperament, dormant = false): GameState {
+  const empire = state.empires[empireId]
+  const home = coloniesOf(state, empireId)[0]
+  const s: GameState = { ...state, empires: { ...state.empires, [empireId]: { ...empire, name, title: null, species, temperament, ...(dormant ? { dormant: true } : {}) } } }
+  return home ? { ...s, planets: { ...s.planets, [home.id]: { ...home, type: SPECIES[species].homeworld } } } : s
+}
+
+/** The day number (from 1) of a tick, as the top bar shows it. */
+const dayOfTick = (tick: number) => Math.floor(tick / TICKS_PER_DAY) + 1
 
 /** The player's buildings (finished) on a planet. */
 const buildingsOn = (s: GameState, planetId: PlanetId) => s.planets[planetId].surface.filter((t) => t.building).length
@@ -497,6 +528,41 @@ export const MISSIONS: Record<string, Mission> = {
       s = livableNear(s, free.slice(0, 2), ['ocean', 'desert'])
       const [ship, s1] = newShips(s, ['colonyShip'], s.playerId)
       return addFleet(s1, s.playerId, home.systemId, ship)[1]
+    },
+  },
+  // Diplomacy comes in: meet the Lithari, and keep the peace with them while the Brood press on the border.
+  strangers: {
+    id: 'strangers',
+    campaign: 'tidebound',
+    species: 'tidebound',
+    color: 0x2dd4bf,
+    seed: 'campaign-strangers',
+    galaxySize: 'small',
+    rivals: 2,
+    locks: ['espionage'],
+    options: { diplomacy: true },
+    speaker: 'nauleth',
+    goals: [
+      { id: 'meetLithari', hint: 'fleet-list', done: (s) => !!relationOf(s, s.playerId, s.empireOrder[1]) },
+      { id: 'openDiplomacy', signal: 'diplomacyOpened', hint: 'diplomacy' },
+      { id: 'keepPeace', until: STRANGERS.peaceUntil, done: (s) => dayOfTick(s.tick) >= STRANGERS.peaceUntil && !atWar(s, s.playerId, s.empireOrder[1]) },
+    ],
+    // War with the Lithari, whoever starts it.
+    fail: (s) => relationOf(s, s.playerId, s.empireOrder[1])?.status === 'war',
+    setup: (state, names) => {
+      const [, lithari, brood] = state.empireOrder
+      let s = asRival(state, lithari, 'lithari', names.rival, 'peaceful')
+      s = asRival(s, brood, 'brood', names.other ?? names.rival, 'aggressive')
+      const player = s.empires[s.playerId]
+      // Where the Lithari are is known (the archive says so); meeting them is another matter.
+      const knowledge = { ...player.knowledge, [s.empires[lithari].homeSystemId]: 'explored' as const }
+      s = { ...s, empires: { ...s.empires, [s.playerId]: { ...player, credits: STRANGERS.credits, alloys: STRANGERS.alloys, techs: [...STRANGERS.techs], knowledge } } }
+      const home = s.empires[s.playerId].homeSystemId
+      const next = s.systems[home].neighbours.find((id) => !s.systems[id].planetIds.some((p) => s.planets[p].colony))
+      if (next) s = placeColony(s, next, s.playerId, 'ocean', 4, ['mine', 'researchLab', 'tradeHub'])
+      s = placeFleet(s, s.playerId, home, 'frigate', STRANGERS.frigates)
+      const [destroyers, s1] = newShips(s, Array(STRANGERS.destroyers).fill('destroyer'), s.playerId)
+      return addFleet(s1, s.playerId, home, destroyers)[1]
     },
   },
 }

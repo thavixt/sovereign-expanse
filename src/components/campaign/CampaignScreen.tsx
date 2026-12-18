@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { missionNames } from './missionNames'
 import { useTranslation } from 'react-i18next'
 import { CAMPAIGN_IDS, CAMPAIGNS, MISSION_ORDER, MISSIONS } from '../../game/campaign/missions'
 import { DIFFICULTIES, type Difficulty } from '../../game/types'
@@ -32,7 +33,7 @@ export default function CampaignScreen() {
     return () => window.removeEventListener('keydown', onKey)
   }, [])
 
-  const play = (missionId: string) => startMission(missionId, difficulty, { empire: t(`campaign.${missionId}.empire`), rival: t(`campaign.${missionId}.rival`) })
+  const play = (missionId: string) => startMission(missionId, difficulty, missionNames(t, missionId))
 
   return (
     <div className="fixed inset-0 z-30 flex items-center justify-center bg-slate-950/75 pad-safe-0 sm:pad-safe-4" onClick={close}>

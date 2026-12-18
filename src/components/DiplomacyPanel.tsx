@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { isLocked } from '../game/campaign/campaign'
 import { useTranslation } from 'react-i18next'
 import { TICKS_PER_DAY } from '../game/data/time'
 import { attitudeOf, attitudeWord } from '../game/diplomacy/attitude'
@@ -29,6 +30,8 @@ export default function DiplomacyPanel() {
   // The empire whose Declare war button was clicked once (a second click confirms).
   const [arming, setArming] = useState<EmpireId | null>(null)
   if (!game) return null
+  // A campaign mission may keep spies out until its story brings them in.
+  const spiesLocked = isLocked(game, 'espionage')
 
   const close = () => setDiplomacyOpen(false)
   const playerId = game.playerId
@@ -51,6 +54,8 @@ export default function DiplomacyPanel() {
               <span aria-hidden="true">🤝</span> {t('diplomacy.title')}
             </h2>
             <p className="text-sm text-slate-400">{t('diplomacy.subtitle')}</p>
+            {!spiesLocked && (
+            <>
             <FundingButtons
               label={t('espionage.counterIntel')}
               value={game.empires[playerId].counterIntel}
@@ -58,6 +63,8 @@ export default function DiplomacyPanel() {
               onChange={(funding) => issue({ type: 'fundCounterIntel', empireId: playerId, funding })}
             />
             <p className="mt-1 text-xs text-slate-400">{t('espionage.counterIntelHint')}</p>
+            </>
+            )}
           </div>
           <CloseButton onClick={close} label={t('system.close')} />
         </header>
@@ -120,7 +127,7 @@ export default function DiplomacyPanel() {
                       </ul>
                     </details>
                     {relation.trade && <p className="mt-2 text-xs text-amber-200">{t('diplomacy.trading', { value: formatRate(tradeIncome) })}</p>}
-                    <IntelSection game={game} target={id} />
+                    {!spiesLocked && <IntelSection game={game} target={id} />}
                     {offers.map((offer) => (
                       <div key={offer.id} className="mt-3 flex flex-wrap items-center gap-2 rounded-lg border border-emerald-700/60 bg-emerald-500/10 px-3 py-2 text-sm">
                         <span className="flex-1">{t(offer.kind === 'peace' ? 'diplomacy.offersPeace' : 'diplomacy.offersTrade', { count: days(offer.expiresAt - game.tick) })}</span>

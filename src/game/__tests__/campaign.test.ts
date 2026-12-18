@@ -5,7 +5,8 @@ import { checkCampaign, closesCampaign, createMission, isLocked, opensCampaign }
 import { hopDistances } from '../galaxy/graph'
 import { CAMPAIGNS, controlWorld, firstBloodSystems, outpostPlanet, overTheWallSystems, MISSION_ORDER, MISSIONS } from '../campaign/missions'
 import { SENTINEL_ID } from '../data/sentinels'
-import { atWar } from '../diplomacy/relations'
+import { atWar, pairKey } from '../diplomacy/relations'
+import { firstRelation } from '../diplomacy/diplomacy'
 import { validateCommand } from '../commands'
 import { deserializeGame, serializeGame } from '../save'
 import { coloniesOf, isBesieged } from '../state'
@@ -456,5 +457,50 @@ describe('Pages in the Deep', () => {
     expect(s.outcome).toBeNull()
     expect(s.campaign!.story).toBe('debriefing')
     expect(s.empires[s.playerId].techs).toContain('tidalArchives')
+  })
+})
+
+describe('Strangers', () => {
+  const names = { empire: 'The Tidebound', rival: 'The Stone Assembly', other: 'The Brood' }
+  const strangers = () => read(createMission('strangers', 'normal', names))
+  const meet = (s: GameState) =>
+    edit(s, (d) => {
+      d.relations[pairKey(d.playerId, d.empireOrder[1])] = firstRelation(d.tick)
+    })
+
+  it('brings in diplomacy with spies kept out, and two awake rivals: the Lithari and the Brood', () => {
+    const s = strangers()
+    const [, lithari, brood] = s.empireOrder
+    expect(s.options.diplomacy).toBe(true)
+    expect(s.empires[lithari]).toMatchObject({ name: names.rival, species: 'lithari', temperament: 'peaceful' })
+    expect(s.empires[brood]).toMatchObject({ name: names.other, species: 'brood', temperament: 'aggressive' })
+    expect(s.empires[lithari].dormant).toBeUndefined()
+    expect(homeworld(s, lithari).type).toBe(SPECIES.lithari.homeworld)
+    expect(s.empires[s.playerId].knowledge[s.empires[lithari].homeSystemId]).not.toBe('unknown')
+    expect(validateCommand(s, { type: 'fundCounterIntel', empireId: s.playerId, funding: 'low' })?.key).toBe('error.locked')
+    expect(deserializeGame(serializeGame(s))).toEqual(s)
+  })
+
+  it('goes from meeting the Lithari to Diplomacy to a peace kept until day 150', () => {
+    let s = strangers()
+    expect(goalId(s)).toBe('meetLithari')
+    s = checkCampaign(meet(s))
+    expect(goalId(s)).toBe('openDiplomacy')
+    s = run(s, { type: 'campaignSignal', empireId: s.playerId, signal: 'diplomacyOpened' })
+    expect(goalId(s)).toBe('keepPeace')
+    expect(checkCampaign(edit(s, (d) => void (d.tick = 148 * TICKS_PER_DAY))).campaign!.story).toBeNull()
+    expect(checkCampaign(edit(s, (d) => void (d.tick = 149 * TICKS_PER_DAY))).campaign!.story).toBe('debriefing')
+  })
+
+  it('is lost at war with the Lithari, whoever declares it', () => {
+    const s = meet(strangers())
+    const war = edit(s, (d) => void (d.relations[pairKey(d.playerId, d.empireOrder[1])].status = 'war'))
+    expect(checkCampaign(war).outcome?.result).toBe('defeat')
+  })
+
+  it('plays 150 days with both rivals awake without errors', () => {
+    let s = strangers()
+    for (let i = 0; i < 150 * TICKS_PER_DAY && !s.outcome; i++) s = realStep(s)
+    expect(deserializeGame(serializeGame(s))).toEqual(s)
   })
 })
