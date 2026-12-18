@@ -12,7 +12,7 @@ import { validateCommand } from '../commands'
 import { deserializeGame, serializeGame } from '../save'
 import { coloniesOf, isBesieged } from '../state'
 import { colonyReport } from '../economy/economy'
-import { CAGE_TRANSPORTS, LOW_TIDE, PAGES_IN_THE_DEEP, SIEGE_GRACE_DAYS, STOLEN_PAGES, VOICES, WAKING, LEDGER } from '../data/campaign'
+import { CAGE_TRANSPORTS, LOW_TIDE, PAGES_IN_THE_DEEP, SIEGE_GRACE_DAYS, STOLEN_PAGES, VOICES, WAKING, LEDGER, REFUSAL } from '../data/campaign'
 import { step as realStep, stepMany as realStepMany } from '../step'
 import type { Command, EmpireId, FleetId, GameState, SystemId } from '../types'
 import { edit, homeworld, playerFleets, run, step, stepMany } from './helpers'
@@ -1067,5 +1067,61 @@ describe('The Ledger of the Dead', () => {
     for (let day = 0; day < 120 && !s.campaign!.story; day++) s = stepMany(s, TICKS_PER_DAY)
     expect(site(s).finishedAt).not.toBeNull()
     expect(s.campaign!.story).toBe('debriefing')
+  })
+})
+
+describe('Refusal', () => {
+  const refusal = (difficulty: 'easy' | 'normal' | 'hard' = 'normal') => read(createMission('refusal', difficulty, NAMES))
+  const relay = (s: GameState) => s.planets[s.campaign!.refs!.relay as keyof GameState['planets']]
+  const sentinels = (s: GameState) => Object.values(s.fleets).filter((f) => f.owner === SENTINEL_ID)
+
+  it('puts the relay four lanes out, guarded there and half-way, charted', () => {
+    const s = refusal()
+    const hops = hopDistances(s.systems, s.empires[s.playerId].homeSystemId)
+    expect(hops.get(relay(s).systemId)).toBe(4)
+    expect(relay(s).colony).toBeNull()
+    expect(sentinels(s).map((f) => f.systemId)).toContain(relay(s).systemId)
+    expect(sentinels(s)).toHaveLength(2)
+    expect(s.empires[s.playerId].knowledge[relay(s).systemId]).not.toBe('unknown')
+    expect(deserializeGame(serializeGame(s))).toEqual(s)
+  })
+
+  it('sends the relay’s machines against us on their days, with raid orders', () => {
+    let s = refusal()
+    s = checkCampaign(edit(s, (d) => void (d.tick = 59 * TICKS_PER_DAY)))
+    const raid = sentinels(s).filter((f) => s.pirates[f.id])
+    expect(raid.map((f) => f.ships.length)).toEqual([5])
+  })
+
+  it.each(['normal', 'hard'] as const)('can be played through: the Cracker built, the way cleared, the relay shattered; then the Choir’s epilogue (%s)', (difficulty) => {
+    let s = refusal(difficulty)
+    const home = coloniesOf(s, s.playerId).find((p) => p.systemId === s.empires[s.playerId].homeSystemId)!
+    s = run(s, { type: 'buildShip', empireId: s.playerId, planetId: home.id, ship: 'planetCracker' })
+    expect(goalId(s)).toBe('destroyRelay')
+    const target = relay(s)
+    const warships = playerFleets(s)
+    for (const f of warships.slice(1)) s = run(s, { type: 'mergeFleets', empireId: s.playerId, fleetId: warships[0].id, otherFleetId: f.id })
+    const war = warships[0].id
+    for (let day = 0; day < REFUSAL.deadline && !s.outcome && !s.campaign!.story; day++) {
+      const fleet = s.fleets[war]
+      if (fleet && fleet.path.length === 0 && fleet.systemId !== target.systemId && !s.battles[fleet.systemId]) s = run(s, { type: 'moveFleet', empireId: s.playerId, fleetId: war, to: target.systemId })
+      // The Cracker sails once the guard at the relay is gone, and fires on arrival.
+      const cracker = playerFleets(s).find((f) => f.ships.some((x) => x.type === 'planetCracker'))
+      const guarded = sentinels(s).some((f) => f.systemId === target.systemId && !s.pirates[f.id])
+      if (cracker && cracker.path.length === 0) {
+        if (cracker.systemId === target.systemId) s = run(s, { type: 'firePlanetLaser', empireId: s.playerId, fleetId: cracker.id, planetId: target.id })
+        else if (!guarded && !s.battles[cracker.systemId]) s = run(s, { type: 'moveFleet', empireId: s.playerId, fleetId: cracker.id, to: target.systemId })
+      }
+      s = stepMany(s, TICKS_PER_DAY)
+    }
+    expect(s.outcome).toBeNull()
+    expect(relay(s).ruin).toBe('shattered')
+    expect(s.campaign!.story).toBe('debriefing')
+    expect(read(s).campaign!.story).toBe('outro')
+  })
+
+  it('is lost when day 240 passes with the relay standing', () => {
+    const s = edit(refusal(), (d) => void (d.campaign!.goal = 1))
+    expect(checkCampaign(edit(s, (d) => void (d.tick = REFUSAL.deadline * TICKS_PER_DAY))).outcome?.result).toBe('defeat')
   })
 })

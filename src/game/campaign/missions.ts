@@ -9,8 +9,9 @@ import { firstRelation } from '../diplomacy/diplomacy'
 import { maxDefense } from '../combat/combat'
 import { colonyReport, neighbourTiles } from '../economy/economy'
 import { BASE_DEFENSE } from '../data/combat'
-import { CAGE_START, CAGE_TRANSPORTS, CAGE_WARDEN, FIRST_BLOOD_SENTINELS, LOW_TIDE, PAGES_IN_THE_DEEP, STOLEN_PAGES, STRANGERS, WATER_KEPT, DEEP_ROOTS, LAST_TO_FALL, LONG_SIEGE, RUINS, SIEGE_GRACE_DAYS, SLOW_FIRE, THE_LOYAL, VOICES, WAKING, LEDGER, OVER_THE_WALL_GUARD, OVER_THE_WALL_START } from '../data/campaign'
+import { CAGE_START, CAGE_TRANSPORTS, CAGE_WARDEN, FIRST_BLOOD_SENTINELS, LOW_TIDE, PAGES_IN_THE_DEEP, STOLEN_PAGES, STRANGERS, WATER_KEPT, DEEP_ROOTS, LAST_TO_FALL, LONG_SIEGE, RUINS, SIEGE_GRACE_DAYS, SLOW_FIRE, THE_LOYAL, VOICES, WAKING, LEDGER, REFUSAL, OVER_THE_WALL_GUARD, OVER_THE_WALL_START } from '../data/campaign'
 import { addSentinels, sentinelsLeft } from './sentinels'
+import { SENTINEL_ID } from '../data/sentinels'
 import { addRaiders, sendRaid } from '../events/pirates'
 import { applyEvent, possibleEvents } from '../events/events'
 import { PIRATE_ID } from '../data/pirates'
@@ -43,7 +44,7 @@ export const MISSION_ORDER: readonly { id: string; campaign: CampaignId }[] = CA
 )
 
 /** Where the interface can ring the thing a goal asks for (see GoalTracker). */
-export type HintTarget = 'system-planet' | 'build-mine' | 'build-dome' | 'speed' | 'shipyard-colony' | 'shipyard-frigate' | 'shipyard-transport' | 'fleet-colonise' | 'fleet-invade' | 'fleet-list' | 'rally-point' | 'build-mode' | 'build-lab' | 'research' | 'tech-queue' | 'diplomacy' | 'fleet-patrol' | 'fleet-guard' | 'build-battery' | 'start-aegis' | 'fleet-bombard'
+export type HintTarget = 'system-planet' | 'build-mine' | 'build-dome' | 'speed' | 'shipyard-colony' | 'shipyard-frigate' | 'shipyard-transport' | 'fleet-colonise' | 'fleet-invade' | 'fleet-list' | 'rally-point' | 'build-mode' | 'build-lab' | 'research' | 'tech-queue' | 'diplomacy' | 'fleet-patrol' | 'fleet-guard' | 'build-battery' | 'start-aegis' | 'fleet-bombard' | 'shipyard-cracker'
 
 /** The empires' names, in the player's language (from `campaign.<mission>.empire` / `.rival` / `.other`). */
 export interface MissionNames {
@@ -296,6 +297,15 @@ const hallsTaken = (s: GameState) =>
 
 /** The Ledger of the Dead: the Cryptocurrency site (whoever holds it). */
 const ledgerSite = (s: GameState) => s.megaprojects.find((m) => m.project === 'cryptocurrency')
+
+/** Refusal: the relay's system, four lanes from home (or as far as there is), not a homeworld, uncolonised. */
+function relaySystem(s: GameState): SystemId {
+  const homeworlds = new Set(s.empireOrder.map((id) => s.empires[id].homeSystemId))
+  const hops = hopDistances(s.systems, s.empires[s.playerId].homeSystemId)
+  const options = [...hops].filter(([id]) => !homeworlds.has(id) && !s.systems[id].planetIds.some((p) => s.planets[p].colony))
+  options.sort(([a, da], [b, db]) => Math.abs(da - REFUSAL.distance) - Math.abs(db - REFUSAL.distance) || a.localeCompare(b))
+  return options[0][0]
+}
 
 /** Ruins: how many ruins each side has found. */
 const foundRuins = (s: GameState, by: 'player' | 'rival') => Array.from({ length: RUINS.sites }, (_, i) => s.campaign?.refs?.[`found${i}`]).filter((f) => f === by).length
@@ -1183,6 +1193,59 @@ export const MISSIONS: Record<string, Mission> = {
         s = addFleet(s1, s.playerId, home.systemId, ships)[1]
       }
       return s
+    },
+  },
+  // Cantor-Seven refuses the call: shatter the Choirhall's relay with a Planet Cracker, through its guards.
+  refusal: {
+    id: 'refusal',
+    campaign: 'choir',
+    species: 'choir',
+    color: 0xc084fc,
+    seed: 'campaign-refusal',
+    galaxySize: 'small',
+    rivals: 1,
+    locks: [],
+    options: { megaprojects: true },
+    speaker: 'cantorSeven',
+    goals: [
+      {
+        id: 'buildCracker',
+        hint: 'shipyard-cracker',
+        done: (s) => shipsOfType(s, 'planetCracker') > 0 || coloniesOf(s, s.playerId).some((p) => p.colony!.shipQueue.some((o) => o.ship === 'planetCracker')),
+      },
+      { id: 'destroyRelay', deadline: REFUSAL.deadline, done: (s) => s.planets[s.campaign!.refs!.relay as PlanetId].ruin === 'shattered' },
+    ],
+    fail: (s) => besiegedFor(s, SIEGE_GRACE_DAYS),
+    refs: (s) => ({ relay: s.systems[relaySystem(s)].planetIds[0], relaySystem: relaySystem(s) }),
+    targets: (refs) => (refs.relaySystem ? [{ systemId: refs.relaySystem as SystemId }] : []),
+    update: (state) => {
+      let s = noteSieges(state)
+      // The relay sends its machines against us, again and again.
+      REFUSAL.waves.forEach((day, i) => {
+        if (dayOfTick(s.tick) < day || s.campaign?.refs?.[`wave${i}`]) return
+        s = withRef(sendRaid(s, s.playerId, REFUSAL.waveShips[s.options.difficulty], SENTINEL_ID), `wave${i}`, 'sent')
+      })
+      return s
+    },
+    setup: (state, names) => {
+      let s = asRival(state, state.empireOrder[1], 'choir', names.rival, 'aggressive', true)
+      const player = s.empires[s.playerId]
+      s = { ...s, empires: { ...s.empires, [s.playerId]: { ...player, credits: REFUSAL.credits, alloys: REFUSAL.alloys, techs: [...REFUSAL.techs] } } }
+      const home = s.empires[s.playerId].homeSystemId
+      const next = s.systems[home].neighbours.filter((id) => !s.systems[id].planetIds.some((p) => s.planets[p].colony))
+      for (const id of next.slice(0, 2)) s = placeColony(s, id, s.playerId, 'barren', 7, ['mine', 'tradeHub', 'researchLab', 'defenseBattery'])
+      for (const [type, count] of Object.entries(REFUSAL.fleet) as [ShipType, number][]) {
+        const [ships, s1] = newShips(s, Array(count).fill(type), s.playerId)
+        s = addFleet(s1, s.playerId, home, ships)[1]
+      }
+      // The relay, its guard, and a guard half-way there; charted, as the call itself gives it away.
+      const relay = relaySystem(s)
+      const route = pathBetween(s, home, relay)
+      const guard = REFUSAL.guard[s.options.difficulty]
+      s = addSentinels(s, route[Math.floor(route.length / 2)], guard)
+      s = addSentinels(s, relay, guard)
+      const knowledge = { ...s.empires[s.playerId].knowledge, [relay]: 'explored' as const }
+      return { ...s, empires: { ...s.empires, [s.playerId]: { ...s.empires[s.playerId], knowledge } } }
     },
   },
 }

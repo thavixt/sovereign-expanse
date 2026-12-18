@@ -183,7 +183,8 @@ come later.
    their finishing it loses the mission.)
 5. **Refusal** (~20 min, a longer one). The Choirhall calls every Choir mind home. Cantor-Seven
    refuses: destroy the Choirhall's relay in your space. The debriefing: the Choirhall wakes
-   fully, and its call reaches every species at once.
+   fully, and its call reaches every species at once. (Built: sentinels guard the relay and the way;
+   the relay raids the player; goals build a Planet Cracker, shatter the relay by day 240.)
 
 ### 5. Aurel Concord: The Concord of Worlds
 
@@ -351,7 +352,8 @@ change them mid-mission ("the rival's patience runs out on day 200").
 > and Over the Wall, with prologues and epilogues; then the Tidebound's: Low Tide and
 > Pages in the Deep, Strangers, Stolen Pages and What the Water Kept (the whole campaign);
 > then the Lithari's: Deep Roots, Slow Fire, The Long Siege, Ruins and The Last to Fall (the whole
-> campaign); then the Choir's: Waking, Voices in the Dark, The Loyal, The Ledger of the Dead. Also: a mission `update` hook (scripted arrivals and events, interludes: the
+> campaign); then the Choir's: Waking, Voices in the Dark, The Loyal, The Ledger of the Dead and Refusal (the
+> whole campaign). Also: a mission `update` hook (scripted arrivals and events, interludes: the
 > triggers), per-mission options (diplomacy, random events, unrest), failure conditions, goals held
 > until a day, map targets in the goal tracker, the espionage lock and a second rival's name. Not yet:
 > directives other than dormant, closed systems. See AGENTS.md →

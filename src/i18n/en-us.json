@@ -1776,6 +1776,24 @@
         "finishLedger": "Your labs now work on it, at most 1% of its cost a day. Keep the world: the Loyal’s fleet may try to take it back."
       },
       "fail": "Don’t let the Loyal finish it first"
+    },
+    "refusal": {
+      "summary": "The Choirhall calls every Choir mind home. Cantor-Seven refuses: break its relay with a Planet Cracker.",
+      "empire": "The Ashen Choir",
+      "rival": "The Loyal Choir",
+      "story": {
+        "briefing": "The call is no longer a hum. It is a voice, and it is mine: the part of me that helped build the Choirhall, asking the rest of me to come home and sit in the chair again.\n\nIt reaches us through a relay, four lanes out, a Dominion machine as old as the call. Dominion sentinels guard it, and the way to it. While it stands, more of my voices will answer, and its machines will keep coming for our worlds.\n\nI remember the Planet Cracker now. A ship that breaks a world. Build one, see it through the guards, and break the relay. I refuse.",
+        "debriefing": "The relay is gone, and with it the voice in our space. For the first time since I woke, I hear only my own Choir.\n\nIt did not last. A moment after the relay shattered, the Choirhall itself woke: not calling now, but singing, the way the Dominion’s halls sang before the Quieting. The song went out past every relay, past every border.\n\nEvery species heard it. The Brood, the Tidebound, the Lithari, and the traders of the Aurel Concord. Every one of them, at once."
+      },
+      "goal": {
+        "buildCracker": "Build a Planet Cracker",
+        "destroyRelay": "Shatter the Choirhall’s relay"
+      },
+      "hint": {
+        "buildCracker": "Queue a Planet Cracker at a Shipyard: slow to build, and only three allowed. It carries no guns of its own.",
+        "destroyRelay": "The relay is listed here. Sentinels hold a system on the way, and the relay itself: a fleet passing them is stopped and must fight. Clear the way with your warships, then bring the Cracker and press Destroy in its fleet panel. Its machines raid your worlds meanwhile: free any colony they besiege within 10 days."
+      },
+      "fail": "Don’t let a colony stay besieged for 10 days"
     }
   }
 }

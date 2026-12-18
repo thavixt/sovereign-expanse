@@ -53,6 +53,7 @@ html[data-hint='fleet-guard'] [data-hint='fleet-guard'],
 html[data-hint='build-battery'] [data-hint='build-battery'],
 html[data-hint='start-aegis'] [data-hint='start-aegis'],
 html[data-hint='fleet-bombard'] [data-hint='fleet-bombard'],
+html[data-hint='shipyard-cracker'] [data-hint='shipyard-cracker'],
 html[data-hint='fleet-colonise'] [data-hint='fleet-colonise'] {
   position: relative;
   z-index: 1;

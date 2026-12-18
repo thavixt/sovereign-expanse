@@ -162,3 +162,16 @@ export const LEDGER = {
   techs: ['reclamation', 'hardenedHulls', 'targetingComputers', 'destroyerDesign', 'cruiserDesign'] as TechId[],
   fleet: { frigate: 4, destroyer: 4, cruiser: 3, troopTransport: 3 },
 } as const
+
+/** Refusal: how far the relay is, its two guards and the waves it sends (by difficulty, and their days), the deadline, and the start. */
+export const REFUSAL = {
+  distance: 4,
+  guard: { easy: ['frigate', 'frigate', 'frigate', 'destroyer'], normal: ['frigate', 'frigate', 'frigate', 'destroyer', 'destroyer', 'cruiser'], hard: ['frigate', 'frigate', 'frigate', 'frigate', 'destroyer', 'destroyer', 'destroyer', 'cruiser', 'cruiser'] } as Record<Difficulty, ShipType[]>,
+  waves: [60, 120, 180],
+  waveShips: { easy: ['frigate', 'frigate', 'frigate'], normal: ['frigate', 'frigate', 'frigate', 'destroyer', 'destroyer'], hard: ['frigate', 'frigate', 'frigate', 'frigate', 'destroyer', 'destroyer', 'destroyer'] } as Record<Difficulty, ShipType[]>,
+  deadline: 240,
+  credits: 800,
+  alloys: 800,
+  techs: ['reclamation', 'hardenedHulls', 'targetingComputers', 'destroyerDesign', 'cruiserDesign', 'suicideBomber', 'planetaryLaser'] as TechId[],
+  fleet: { frigate: 5, destroyer: 4, cruiser: 3 },
+} as const

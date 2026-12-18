@@ -42,8 +42,8 @@ text from any published game.
   and homeworld type, its own ships and ground units, and two techs of its own, chosen on the start
   screen.
 - **Campaign** (`docs/CAMPAIGN.md`, begun): the campaign screen, the engine's first pieces (missions,
-  goals, story beats, hints, locks, the sentinels) the Thorn Brood's, the Tidebound's and the Lithari's whole campaigns (fifteen
-  missions, the tutorial first), and the Ashen Choir's under way.
+  goals, story beats, hints, locks, the sentinels) the first four species' whole campaigns (Brood, Tidebound, Lithari, Ashen Choir:
+  twenty missions, the tutorial first).
 - **Screens:** start screen (with Continue, Campaign, How to play, version), galaxy map, top bar,
   system panel, fleet panel, fleet list, planet view, research panel, diplomacy panel, event log, battle report, atomic
   bomb targeting, random event dialog, notices for rejected orders, options and the end
@@ -754,8 +754,8 @@ A fifth research branch; rules in `superweapons.ts`, limits in `data/ships.ts`.
 engine's first pieces, the campaign screen, the Thorn Brood's five missions (Hatching, the
 tutorial, The Hunger, First Blood, The Cage and Over the Wall), and the Tidebound's five (Low Tide, Pages
 in the Deep, Strangers, Stolen Pages and What the Water Kept), and the Lithari's five (Deep Roots,
-Slow Fire, The Long Siege, Ruins and The Last to Fall), and the Choir's under way (Waking, Voices
-in the Dark, The Loyal, The Ledger of the Dead). Rules in `campaign/`, their numbers in `data/campaign.ts`.
+Slow Fire, The Long Siege, Ruins and The Last to Fall), and the Choir's five (Waking, Voices in
+the Dark, The Loyal, The Ledger of the Dead and Refusal). Rules in `campaign/`, their numbers in `data/campaign.ts`.
 
 - **Missions** (`campaign/missions.ts`): `CAMPAIGNS` lists every campaign's missions in playing
   order (`MISSION_ORDER`, 25), built or not; `MISSIONS` holds those built. A `Mission` is a seed and
@@ -809,7 +809,7 @@ in the Dark, The Loyal, The Ledger of the Dead). Rules in `campaign/`, their num
   panel, the Mine, the Habitat Dome, the speed buttons, the Colony Ship, the Frigate, the Troop Transport,
   Colonise, Invade, the Fleets button, the rally point, the build mode switch, the
   Research Lab, the research counter, the research panel's Queue buttons, the Diplomacy button,
-  Patrol…, Defend area, the Defense Battery, the Aegis's Start, Bombard). The end screen becomes Mission
+  Patrol…, Defend area, the Defense Battery, the Aegis's Start, Bombard, the Planet Cracker). The end screen becomes Mission
   complete / failed, with Try again, Campaign, and after a win Next (the next mission, if built).
 - **Progress** (`loadCampaignProgress`, `markMissionDone` in `persistence.ts`;
   `sovereign-expanse.campaign`): missions won and the difficulty, kept apart from the saved game. A
@@ -917,6 +917,12 @@ in the Dark, The Loyal, The Ledger of the Dead). Rules in `campaign/`, their num
   and a guard (`LEDGER`); left alone they finish it in ~100 days. The player has the Lances again,
   labs, a fleet and transports. Goals: take the site (a megaproject is its planet owner's, work and
   all), finish it; the Loyal finishing it loses the mission.
+- **Refusal** (the Choir's last, then their epilogue): the Choirhall's relay is a planet four lanes
+  out (`relaySystem`, uncolonised), charted; sentinels guard it and a system half-way there (a
+  Planet Cracker fires on arrival, so the guard on the way is what makes it fight); the relay's
+  machines raid the player on days 60, 120 and 180 (`sendRaid` with the sentinels as owner;
+  `REFUSAL`). Goals: build a Planet Cracker, shatter the relay by day 240; a colony besieged for 10
+  days loses it.
 
 ### Victory and defeat
 
@@ -1656,8 +1662,8 @@ Commented out lines are reserved for later consideration, skip for now.
 
 1. **Species and traits** (`docs/SPECIES.md`): stages 1–3 (species, traits, habitability, looks,
    special research) are built; a balance pass (stage 4) is later. A campaign, one story across
-   all five species (`docs/CAMPAIGN.md`), is begun: the campaign screen, the first three campaigns (Brood, Tidebound, Lithari) and
-   the Choir's first mission.
+   all five species (`docs/CAMPAIGN.md`), is begun: the campaign screen and the first four campaigns (Brood, Tidebound, Lithari,
+   Choir); the Aurel Concord's and the finale are left.
 2. **Diplomacy:** peace, war, trade agreements, alliances with AI empires (in progress:
 `docs/DIPLOMACY.md`; all three stages are built; alliances and more are
 later ideas there). Espionage (`docs/ESPIONAGE.md`) is built.
