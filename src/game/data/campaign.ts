@@ -88,3 +88,13 @@ export const SLOW_FIRE = {
   destroyers: 2,
   broodFrigates: { easy: 2, normal: 4, hard: 6 } as Record<Difficulty, number>,
 } as const
+
+/** The Long Siege: the besiegers (Frigates by difficulty) and what the player starts with. */
+export const LONG_SIEGE = {
+  besiegers: { easy: 4, normal: 6, hard: 8 } as Record<Difficulty, number>,
+  credits: 500,
+  alloys: 450,
+  techs: ['hardenedHulls', 'destroyerDesign', 'cruiserDesign'] as TechId[],
+  frigates: 4,
+  destroyers: 2,
+} as const

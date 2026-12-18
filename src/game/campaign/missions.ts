@@ -8,7 +8,7 @@ import { firstRelation } from '../diplomacy/diplomacy'
 import { maxDefense } from '../combat/combat'
 import { colonyReport, neighbourTiles } from '../economy/economy'
 import { BASE_DEFENSE } from '../data/combat'
-import { CAGE_START, CAGE_TRANSPORTS, CAGE_WARDEN, FIRST_BLOOD_SENTINELS, LOW_TIDE, PAGES_IN_THE_DEEP, STOLEN_PAGES, STRANGERS, WATER_KEPT, DEEP_ROOTS, SLOW_FIRE, OVER_THE_WALL_GUARD, OVER_THE_WALL_START } from '../data/campaign'
+import { CAGE_START, CAGE_TRANSPORTS, CAGE_WARDEN, FIRST_BLOOD_SENTINELS, LOW_TIDE, PAGES_IN_THE_DEEP, STOLEN_PAGES, STRANGERS, WATER_KEPT, DEEP_ROOTS, LONG_SIEGE, SLOW_FIRE, OVER_THE_WALL_GUARD, OVER_THE_WALL_START } from '../data/campaign'
 import { addSentinels, sentinelsLeft } from './sentinels'
 import { addRaiders, sendRaid } from '../events/pirates'
 import { PIRATE_ID } from '../data/pirates'
@@ -86,7 +86,7 @@ export interface Mission {
   /** What it keeps track of by id (`CampaignState.refs`), found once its setup is done. */
   refs?: (state: GameState) => Record<string, string>
   /** New-game options it brings in (all off otherwise: random events, diplomacy, megaprojects). */
-  options?: Partial<Pick<GameOptions, 'diplomacy'>>
+  options?: Partial<Pick<GameOptions, 'diplomacy' | 'unrest'>>
   /** Its own changes to the new game. */
   setup: (state: GameState, names: MissionNames) => GameState
 }
@@ -237,6 +237,9 @@ const escortFleet = (s: GameState): Fleet | undefined => {
   const id = s.campaign?.refs?.escort
   return id ? Object.values(s.fleets).find((f) => f.owner === s.playerId && f.ships.some((x) => x.id === id)) : undefined
 }
+
+/** The Long Siege: the world under siege. */
+const besiegedWorld = (s: GameState) => s.planets[s.campaign!.refs!.besieged as PlanetId]
 
 /** The Tidebound outpost's planet. */
 export const outpostPlanet = (s: GameState): PlanetId => s.systems[overTheWallSystems(s).outpost].planetIds[0] as PlanetId
@@ -783,6 +786,50 @@ export const MISSIONS: Record<string, Mission> = {
       s = addFleet(s1, s.playerId, home, destroyers)[1]
       // The Brood came ready for war.
       return placeFleet(s, brood, s.empires[brood].homeSystemId, 'frigate', SLOW_FIRE.broodFrigates[s.options.difficulty])
+    },
+  },
+  // The second world under siege: its morale falls, its unrest rises. Break the siege before it breaks away.
+  longSiege: {
+    id: 'longSiege',
+    campaign: 'lithari',
+    species: 'lithari',
+    color: 0xd4a373,
+    seed: 'campaign-long-siege',
+    galaxySize: 'small',
+    rivals: 1,
+    locks: [],
+    options: { unrest: true },
+    speaker: 'witness',
+    goals: [
+      { id: 'lookAtIt', signal: 'planetOpened', hint: 'system-planet' },
+      {
+        id: 'breakSiege',
+        done: (s) => {
+          const planet = besiegedWorld(s)
+          return planet.colony?.owner === s.playerId && !Object.values(s.fleets).some((f) => f.owner === s.empireOrder[1] && f.systemId === planet.systemId && f.ships.some((x) => SHIPS[x.type].attack > 0))
+        },
+      },
+      { id: 'calm', done: (s) => besiegedWorld(s).colony?.unrest === 0 && !isBesieged(s, besiegedWorld(s)) },
+    ],
+    // The world lost: broken away (to the besiegers), or taken.
+    fail: (s) => besiegedWorld(s).colony?.owner !== s.playerId,
+    refs: (s) => ({ besieged: coloniesOf(s, s.playerId).find((p) => p.systemId !== s.empires[s.playerId].homeSystemId)!.id }),
+    setup: (state, names) => {
+      const brood = state.empireOrder[1]
+      let s = asRival(state, brood, 'brood', names.rival, 'aggressive', true)
+      const player = s.empires[s.playerId]
+      s = { ...s, empires: { ...s.empires, [s.playerId]: { ...player, credits: LONG_SIEGE.credits, alloys: LONG_SIEGE.alloys, techs: [...LONG_SIEGE.techs] } } }
+      const home = s.empires[s.playerId].homeSystemId
+      const [world, other] = s.systems[home].neighbours.filter((id) => !s.systems[id].planetIds.some((p) => s.planets[p].colony))
+      // The besieged world: full of people with too little to do, its guns silenced, the Brood in orbit.
+      s = placeColony(s, world, s.playerId, 'barren', 'full', ['mine', 'tradeHub', 'habitatDome'])
+      const planetId = s.systems[world].planetIds[0] as PlanetId
+      s = { ...s, planets: { ...s.planets, [planetId]: { ...s.planets[planetId], colony: { ...s.planets[planetId].colony!, defense: 0 } } } }
+      s = placeFleet(s, brood, world, 'frigate', LONG_SIEGE.besiegers[s.options.difficulty])
+      if (other) s = placeColony(s, other, s.playerId, 'ice', 4, ['mine', 'tradeHub', 'shipyard'])
+      s = placeFleet(s, s.playerId, home, 'frigate', LONG_SIEGE.frigates)
+      const [destroyers, s1] = newShips(s, Array(LONG_SIEGE.destroyers).fill('destroyer'), s.playerId)
+      return addFleet(s1, s.playerId, home, destroyers)[1]
     },
   },
 }

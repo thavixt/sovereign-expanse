@@ -1,4 +1,5 @@
-// Unrest and secession (part of random events, GameOptions.randomEvents). Every day, after
+// Unrest and secession (part of random events, GameOptions.randomEvents, unless GameOptions.unrest
+// says otherwise). Every day, after
 // the economy: a colony whose morale is below UNREST_MORALE gains a day of unrest, others
 // lose UNREST_RECOVERY. After SECESSION_DAYS of unrest it may break away and join another
 // empire: the one with an armed fleet in its system, or else the nearest. A homeworld never
@@ -45,7 +46,7 @@ export function secede(state: GameState, planet: Planet, to: EmpireId): GameStat
 }
 
 export function dailyUnrest(state: GameState): GameState {
-  if (state.options.randomEvents === false) return state
+  if (!(state.options.unrest ?? state.options.randomEvents !== false)) return state
   const rng = new Rng(state.rng)
   let s = state
   for (const id of Object.keys(state.planets) as (keyof GameState['planets'])[]) {

@@ -309,6 +309,8 @@ export interface GameOptions {
   empireColor: number
   /** Random events (events.ts); on unless switched off. */
   randomEvents?: boolean
+  /** Unrest and secession (unrest.ts) on their own; absent: on with random events, as before. */
+  unrest?: boolean
   /** Diplomacy (relations.ts, diplomacy.ts); off (everyone always at war) unless switched on. */
   diplomacy?: boolean
   /** Megaprojects (megaprojects/); off unless switched on. */

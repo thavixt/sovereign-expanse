@@ -216,7 +216,7 @@ what they can spend.
     ships (before day 500, while only Frigates and Destroyers exist, up to ~35 small ones). The AI treats pirate
     fleets like any threat it has seen.
 - **Unrest and secession** (`unrest.ts`, numbers in `data/unrest.ts`; part of random
-  events, so off with them): `Colony.unrest` counts days of unrest. Each day after the
+  events, so off with them, unless `GameOptions.unrest` (a campaign mission's) says otherwise): `Colony.unrest` counts days of unrest. Each day after the
   events, it rises by 1 while the colony's morale is below `UNREST_MORALE` (15) and falls
   by `UNREST_RECOVERY` (2) otherwise. Reaching `UNREST_WARNING_DAYS` (30) logs
   `log.colonyUnrest` (a warning). From `SECESSION_DAYS` (60) on, it breaks away with a
@@ -754,7 +754,7 @@ A fifth research branch; rules in `superweapons.ts`, limits in `data/ships.ts`.
 engine's first pieces, the campaign screen, the Thorn Brood's five missions (Hatching, the
 tutorial, The Hunger, First Blood, The Cage and Over the Wall), and the Tidebound's five (Low Tide, Pages
 in the Deep, Strangers, Stolen Pages and What the Water Kept), and the Lithari's under way (Deep
-Roots, Slow Fire). Rules in `campaign/`, their numbers in `data/campaign.ts`.
+Roots, Slow Fire, The Long Siege). Rules in `campaign/`, their numbers in `data/campaign.ts`.
 
 - **Missions** (`campaign/missions.ts`): `CAMPAIGNS` lists every campaign's missions in playing
   order (`MISSION_ORDER`, 25), built or not; `MISSIONS` holds those built. A `Mission` is a seed and
@@ -873,6 +873,11 @@ Roots, Slow Fire). Rules in `campaign/`, their numbers in `data/campaign.ts`.
   (aggressive, with extra Frigates: `SLOW_FIRE`), who are at peace with each other; three colonies,
   Frigates, Destroyers. Goals: peace with the Concord (in AI runs they accept after day 90), take a
   colony from the Brood (`Relation.captured`); losing the homeworld loses it.
+- **The Long Siege:** unrest on without random events (`GameOptions.unrest`, a mission option; absent,
+  unrest follows random events as before); the second world (`refs.besieged`) starts full, idle and
+  besieged by a dormant Brood fleet (`LONG_SIEGE`: 4 / 6 / 8 Frigates), its morale below 15. Goals:
+  open it (`planetOpened`), break the siege, bring its unrest to 0; losing it (it breaks away to the
+  Brood in its sky after 60 days) loses the mission.
 
 ### Victory and defeat
 

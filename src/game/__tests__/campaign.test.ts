@@ -713,3 +713,43 @@ describe('Slow Fire', () => {
     expect(day).toBeGreaterThanOrEqual(90)
   })
 })
+
+describe('The Long Siege', () => {
+  const siege = (difficulty: 'easy' | 'normal' | 'hard' = 'normal') => read(createMission('longSiege', difficulty, NAMES))
+  const world = (s: GameState) => s.planets[s.campaign!.refs!.besieged as keyof typeof s.planets]
+  const besiegers = (s: GameState) => Object.values(s.fleets).filter((f) => f.owner === s.empireOrder[1] && f.systemId === world(s).systemId)
+
+  it('starts with the second world besieged and miserable, unrest switched on alone', () => {
+    const s = siege()
+    expect(s.options).toMatchObject({ unrest: true, randomEvents: false })
+    expect(isBesieged(s, world(s))).toBe(true)
+    expect(besiegers(s)[0].ships).toHaveLength(6)
+    expect(colonyReport(s, world(s)).morale).toBeLessThan(15)
+    expect(deserializeGame(serializeGame(s))).toEqual(s)
+  })
+
+  it('its unrest grows while the siege lasts, and in the end it breaks away: lost', () => {
+    let s = edit(siege(), (d) => void (d.campaign!.goal = 1))
+    s = stepMany(s, 30 * TICKS_PER_DAY)
+    expect(world(s).colony!.unrest).toBeGreaterThanOrEqual(25)
+    for (let day = 0; day < 200 && !s.outcome; day++) s = stepMany(s, TICKS_PER_DAY)
+    expect(world(s).colony?.owner).toBe(s.empireOrder[1])
+    expect(s.outcome?.result).toBe('defeat')
+  })
+
+  it('goes from opening the world to the siege broken to its people calm again', () => {
+    let s = siege()
+    s = run(s, { type: 'campaignSignal', empireId: s.playerId, signal: 'planetOpened' })
+    expect(goalId(s)).toBe('breakSiege')
+    s = stepMany(s, 20 * TICKS_PER_DAY)
+    expect(world(s).colony!.unrest).toBeGreaterThan(0)
+    // The besiegers destroyed (by hand here).
+    s = checkCampaign(edit(s, (d) => {
+      for (const f of besiegers(d)) delete d.fleets[f.id]
+    }))
+    expect(goalId(s)).toBe('calm')
+    for (let day = 0; day < 60 && !s.campaign!.story; day++) s = stepMany(s, TICKS_PER_DAY)
+    expect(world(s).colony!.unrest).toBe(0)
+    expect(s.campaign!.story).toBe('debriefing')
+  })
+})

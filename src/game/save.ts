@@ -78,6 +78,7 @@ function isGameState(s: unknown): s is GameState {
     isString(options.empireName) &&
     isCount(options.empireColor) &&
     (options.randomEvents === undefined || typeof options.randomEvents === 'boolean') &&
+    (options.unrest === undefined || typeof options.unrest === 'boolean') &&
     (options.diplomacy === undefined || typeof options.diplomacy === 'boolean') &&
     (options.megaprojects === undefined || typeof options.megaprojects === 'boolean') &&
     (options.species === undefined || isOneOf(SPECIES_IDS)(options.species))

@@ -1635,6 +1635,26 @@
         "takeBroodColony": "With the Concord at peace, turn on the Brood: break a colony’s defense, then land Troop Transports (5 troops each for the Lithari). Your ships are slow: plan your trips."
       },
       "fail": "Don’t lose your homeworld"
+    },
+    "longSiege": {
+      "summary": "Our second world is under siege. Its people lose heart; break the siege before they break away.",
+      "empire": "The Lithari",
+      "rival": "The Thorn Brood",
+      "story": {
+        "briefing": "The Brood found the world we could least afford to lose, and sat on it. Its guns are silent. Nothing comes in, nothing goes out, and its people sit in the dark with nothing to do but wait.\n\nStone is patient. People are not, even ours. Look at that world: its morale is falling, and unrest grows every day it stays low. Long enough, and it will give itself to whoever is in its sky.\n\nBuild a fleet that can break them. Then stay until its people believe it is over.",
+        "debriefing": "The siege is broken, and the world is calm again. Its people were angry with me for a long time. They were right.\n\nWhile the fleets fought, I found myself remembering. Not the siege: an older one. A night when every world went quiet at once, and nobody came to break that siege, because there was nobody left.\n\nThe little scholar heard me say it aloud. She is waiting, very politely, for the rest."
+      },
+      "goal": {
+        "lookAtIt": "Open the besieged world",
+        "breakSiege": "Break the siege",
+        "calm": "Bring its unrest back to nothing"
+      },
+      "hint": {
+        "lookAtIt": "Open your second world (next to your homeworld): see its morale (tap it for the reasons) and its unrest under it. Besieged, crowded and idle, it is miserable.",
+        "breakSiege": "Destroy the Brood fleet in its orbit. Theirs is strong: build Destroyers and Cruisers and attack together. Unrest grows while morale is below 15, and after 60 days the world may break away to the Brood.",
+        "calm": "With the siege gone its morale recovers, and unrest falls a little every day. An armed fleet of yours in orbit stops it breaking away meanwhile."
+      },
+      "fail": "Don’t lose the besieged world"
     }
   }
 }
