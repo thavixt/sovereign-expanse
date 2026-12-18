@@ -612,3 +612,64 @@ describe('What the Water Kept', () => {
     expect(deserializeGame(serializeGame(s))).toEqual(s)
   })
 })
+
+describe('Deep Roots', () => {
+  const deepRoots = (difficulty: 'easy' | 'normal' | 'hard' = 'normal') => read(read(createMission('deepRoots', difficulty, NAMES)))
+  const raiders = (s: GameState) => Object.values(s.fleets).filter((f) => f.owner === PIRATE_ID)
+
+  it('opens the Lithari campaign: three colonies to hold, raiders yet to come', () => {
+    const s = createMission('deepRoots', 'normal', NAMES)
+    expect(s.campaign!.story).toBe('intro')
+    expect(s.empires[s.playerId].species).toBe('lithari')
+    expect(coloniesOf(s, s.playerId)).toHaveLength(3)
+    expect(raiders(s)).toEqual([])
+    expect(deserializeGame(serializeGame(s))).toEqual(s)
+  })
+
+  it('goes from batteries side by side to the Defense build mode', () => {
+    let s = deepRoots()
+    const home = homeworld(s)
+    const side = Math.round(Math.sqrt(home.surface.length))
+    const pair = home.surface.findIndex((t, i) => !t.building && t.terrain !== 'rough' && i % side < side - 1 && !home.surface[i + 1].building && home.surface[i + 1].terrain !== 'rough')
+    s = edit(s, (d) => {
+      d.planets[home.id].surface[pair].building = 'defenseBattery'
+      d.planets[home.id].surface[pair + 1].building = 'defenseBattery'
+    })
+    s = checkCampaign(s)
+    expect(goalId(s)).toBe('defenseMode')
+    s = run(s, { type: 'setBuildMode', empireId: s.playerId, planetId: home.id, mode: 'defense' })
+    expect(goalId(s)).toBe('holdOut')
+  })
+
+  it('sends the waves on their days, by difficulty, and is won once both are gone', () => {
+    let s = edit(deepRoots(), (d) => void (d.campaign!.goal = 2))
+    // (Day 60 starts at tick 59 days: day numbers start at 1.)
+    s = checkCampaign(edit(s, (d) => void (d.tick = 58 * TICKS_PER_DAY)))
+    expect(raiders(s)).toEqual([])
+    s = checkCampaign(edit(s, (d) => void (d.tick = 59 * TICKS_PER_DAY)))
+    expect(raiders(s).map((f) => f.ships.length)).toEqual([3])
+    expect(s.campaign!.refs).toMatchObject({ wave0: 'sent' })
+    // Sent once only.
+    expect(raiders(checkCampaign(s))).toHaveLength(1)
+    s = checkCampaign(edit(s, (d) => void (d.tick = 119 * TICKS_PER_DAY)))
+    expect(raiders(s).map((f) => f.ships.length).sort()).toEqual([3, 5])
+    // Both gone (destroyed, or they left): won.
+    s = checkCampaign(edit(s, (d) => {
+      for (const f of Object.values(d.fleets)) if (f.owner === PIRATE_ID) delete d.fleets[f.id]
+      d.pirates = {}
+    }))
+    expect(s.campaign!.story).toBe('debriefing')
+  })
+
+  it('is lost when a colony is besieged', () => {
+    let s = edit(deepRoots(), (d) => void (d.tick = 60 * TICKS_PER_DAY))
+    s = checkCampaign(s)
+    const raid = raiders(s)[0]
+    const victim = coloniesOf(s, s.playerId)[1]
+    s = edit(s, (d) => {
+      d.fleets[raid.id].systemId = victim.systemId
+      d.planets[victim.id].colony!.defense = 0
+    })
+    expect(checkCampaign(s).outcome?.result).toBe('defeat')
+  })
+})

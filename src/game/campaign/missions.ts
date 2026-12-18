@@ -8,9 +8,10 @@ import { firstRelation } from '../diplomacy/diplomacy'
 import { maxDefense } from '../combat/combat'
 import { colonyReport, neighbourTiles } from '../economy/economy'
 import { BASE_DEFENSE } from '../data/combat'
-import { CAGE_START, CAGE_TRANSPORTS, CAGE_WARDEN, FIRST_BLOOD_SENTINELS, LOW_TIDE, PAGES_IN_THE_DEEP, STOLEN_PAGES, STRANGERS, WATER_KEPT, OVER_THE_WALL_GUARD, OVER_THE_WALL_START } from '../data/campaign'
+import { CAGE_START, CAGE_TRANSPORTS, CAGE_WARDEN, FIRST_BLOOD_SENTINELS, LOW_TIDE, PAGES_IN_THE_DEEP, STOLEN_PAGES, STRANGERS, WATER_KEPT, DEEP_ROOTS, OVER_THE_WALL_GUARD, OVER_THE_WALL_START } from '../data/campaign'
 import { addSentinels, sentinelsLeft } from './sentinels'
-import { addRaiders } from '../events/pirates'
+import { addRaiders, sendRaid } from '../events/pirates'
+import { PIRATE_ID } from '../data/pirates'
 import { hopDistances } from '../galaxy/graph'
 import { knowledgeOf } from '../galaxy/visibility'
 import type { SpeciesId } from '../data/species'
@@ -39,7 +40,7 @@ export const MISSION_ORDER: readonly { id: string; campaign: CampaignId }[] = CA
 )
 
 /** Where the interface can ring the thing a goal asks for (see GoalTracker). */
-export type HintTarget = 'system-planet' | 'build-mine' | 'build-dome' | 'speed' | 'shipyard-colony' | 'shipyard-frigate' | 'shipyard-transport' | 'fleet-colonise' | 'fleet-invade' | 'fleet-list' | 'rally-point' | 'build-mode' | 'build-lab' | 'research' | 'tech-queue' | 'diplomacy' | 'fleet-patrol' | 'fleet-guard'
+export type HintTarget = 'system-planet' | 'build-mine' | 'build-dome' | 'speed' | 'shipyard-colony' | 'shipyard-frigate' | 'shipyard-transport' | 'fleet-colonise' | 'fleet-invade' | 'fleet-list' | 'rally-point' | 'build-mode' | 'build-lab' | 'research' | 'tech-queue' | 'diplomacy' | 'fleet-patrol' | 'fleet-guard' | 'build-battery'
 
 /** The empires' names, in the player's language (from `campaign.<mission>.empire` / `.rival` / `.other`). */
 export interface MissionNames {
@@ -77,6 +78,11 @@ export interface Mission {
   goals: Goal[]
   /** Once this holds, the mission is lost, whatever goal is being worked on (`campaign.<mission>.fail` says what not to do). */
   fail?: (state: GameState) => boolean
+  /**
+   * Its own doings, after every tick and command while no story beat waits (scripted arrivals, story
+   * beats on a day…). Keep what it has done in `refs` (`withRef`), so it happens once.
+   */
+  update?: (state: GameState) => GameState
   /** What it keeps track of by id (`CampaignState.refs`), found once its setup is done. */
   refs?: (state: GameState) => Record<string, string>
   /** New-game options it brings in (all off otherwise: random events, diplomacy, megaprojects). */
@@ -164,6 +170,10 @@ export const escortRoute = (s: GameState): SystemId[] => pathBetween(s, s.empire
 
 /** The day number (from 1) of a tick, as the top bar shows it. */
 const dayOfTick = (tick: number) => Math.floor(tick / TICKS_PER_DAY) + 1
+
+/** A mission's note in `CampaignState.refs` (what its `update` has done, what it tracks). */
+export const withRef = (s: GameState, key: string, value: string): GameState =>
+  s.campaign ? { ...s, campaign: { ...s.campaign, refs: { ...s.campaign.refs, [key]: value } } } : s
 
 /** The player's buildings (finished) on a planet. */
 const buildingsOn = (s: GameState, planetId: PlanetId) => s.planets[planetId].surface.filter((t) => t.building).length
@@ -684,6 +694,51 @@ export const MISSIONS: Record<string, Mission> = {
       const raiders = Array<ShipType>(WATER_KEPT.raiders[s.options.difficulty]).fill('frigate')
       for (const at of new Set([route[Math.floor(route.length / 3)], route[Math.floor((2 * route.length) / 3)]])) if (at) s = addRaiders(s, at, raiders)
       return s
+    },
+  },
+  // The Witness wakes: Defense Batteries side by side, the Defense build mode, and two raider waves held off.
+  deepRoots: {
+    id: 'deepRoots',
+    campaign: 'lithari',
+    species: 'lithari',
+    color: 0xd4a373,
+    seed: 'campaign-deep-roots',
+    galaxySize: 'small',
+    rivals: 1,
+    locks: [],
+    speaker: 'witness',
+    goals: [
+      {
+        id: 'pairBatteries',
+        hint: 'build-battery',
+        done: (s) => coloniesOf(s, s.playerId).some((p) => p.surface.some((t, i) => t.building === 'defenseBattery' && neighbourTiles(p, i).some((n) => p.surface[n].building === 'defenseBattery'))),
+      },
+      { id: 'defenseMode', hint: 'build-mode', done: (s) => coloniesOf(s, s.playerId).some((p) => p.colony!.buildMode === 'defense') },
+      {
+        id: 'holdOut',
+        // Both waves came, and no raider is left.
+        done: (s) => DEEP_ROOTS.waves.every((_, i) => s.campaign?.refs?.[`wave${i}`]) && !Object.values(s.fleets).some((f) => f.owner === PIRATE_ID),
+      },
+    ],
+    // A colony besieged by the raiders.
+    fail: (s) => coloniesOf(s, s.playerId).some((p) => isBesieged(s, p)),
+    update: (state) => {
+      let s = state
+      DEEP_ROOTS.waves.forEach((wave, i) => {
+        if (dayOfTick(s.tick) < wave.day || s.campaign?.refs?.[`wave${i}`]) return
+        s = withRef(sendRaid(s, s.playerId, Array<ShipType>(wave.frigates[s.options.difficulty]).fill('frigate')), `wave${i}`, 'sent')
+      })
+      return s
+    },
+    setup: (state, names) => {
+      let s = asRival(state, state.empireOrder[1], 'brood', names.rival, 'aggressive', true)
+      const player = s.empires[s.playerId]
+      s = { ...s, empires: { ...s.empires, [s.playerId]: { ...player, credits: DEEP_ROOTS.credits, alloys: DEEP_ROOTS.alloys } } }
+      const home = s.empires[s.playerId].homeSystemId
+      // Three colonies to hold: the homeworld and two more next door.
+      const free = s.systems[home].neighbours.filter((id) => !s.systems[id].planetIds.some((p) => s.planets[p].colony))
+      for (const id of free.slice(0, 2)) s = placeColony(s, id, s.playerId, 'barren', 4, ['mine', 'tradeHub'])
+      return placeFleet(s, s.playerId, home, 'frigate', DEEP_ROOTS.frigates)
     },
   },
 }

@@ -43,7 +43,7 @@ text from any published game.
   screen.
 - **Campaign** (`docs/CAMPAIGN.md`, begun): the campaign screen, the engine's first pieces (missions,
   goals, story beats, hints, locks, the sentinels) the Thorn Brood's and the Tidebound's whole campaigns (ten missions, the tutorial
-  first).
+  first), and the Lithari's under way.
 - **Screens:** start screen (with Continue, Campaign, How to play, version), galaxy map, top bar,
   system panel, fleet panel, fleet list, planet view, research panel, diplomacy panel, event log, battle report, atomic
   bomb targeting, random event dialog, notices for rejected orders, options and the end
@@ -753,7 +753,8 @@ A fifth research branch; rules in `superweapons.ts`, limits in `data/ships.ts`.
 `docs/CAMPAIGN.md`: one story across the five species, played in order. Built so far: the
 engine's first pieces, the campaign screen, the Thorn Brood's five missions (Hatching, the
 tutorial, The Hunger, First Blood, The Cage and Over the Wall), and the Tidebound's five (Low Tide, Pages
-in the Deep, Strangers, Stolen Pages and What the Water Kept). Rules in `campaign/`, their numbers in `data/campaign.ts`.
+in the Deep, Strangers, Stolen Pages and What the Water Kept), and the Lithari's under way (Deep
+Roots). Rules in `campaign/`, their numbers in `data/campaign.ts`.
 
 - **Missions** (`campaign/missions.ts`): `CAMPAIGNS` lists every campaign's missions in playing
   order (`MISSION_ORDER`, 25), built or not; `MISSIONS` holds those built. A `Mission` is a seed and
@@ -780,7 +781,9 @@ in the Deep, Strangers, Stolen Pages and What the Water Kept). Rules in `campaig
   the store pauses for it. A goal can have a `deadline` (a day): still open after it, the mission is
   lost (a later goal's deadline counts too, while an earlier goal is still open); one with `until` holds out
   to a day (the tracker counts the days). A mission's `fail` loses it at once whenever it holds (the
-  tracker shows what not to do, `campaign.<mission>.fail`) (the tracker counts the days). `checkVictory` gives no victory for taking every rival's last colony in a
+  tracker shows what not to do, `campaign.<mission>.fail`). A mission's `update` runs first in
+  `checkCampaign` (while no story beat waits): its scripted doings, noted in `refs` (`withRef`) so each
+  happens once. `checkVictory` gives no victory for taking every rival's last colony in a
   mission (defeat still counts).
 - **Locks** (`CAMPAIGN_LOCKS`, `isLocked`): `research` (the research panel, R, Research Labs and
   research commands: `error.locked`), `buildModes` (the planet view's switch, `setBuildMode`) and
@@ -802,7 +805,7 @@ in the Deep, Strangers, Stolen Pages and What the Water Kept). Rules in `campaig
   panel, the Mine, the Habitat Dome, the speed buttons, the Colony Ship, the Frigate, the Troop Transport,
   Colonise, Invade, the Fleets button, the rally point, the build mode switch, the
   Research Lab, the research counter, the research panel's Queue buttons, the Diplomacy button,
-  Patrol…, Defend area). The end screen becomes Mission
+  Patrol…, Defend area, the Defense Battery). The end screen becomes Mission
   complete / failed, with Try again, Campaign, and after a win Next (the next mission, if built).
 - **Progress** (`loadCampaignProgress`, `markMissionDone` in `persistence.ts`;
   `sovereign-expanse.campaign`): missions won and the difficulty, kept apart from the saved game. A
@@ -861,6 +864,11 @@ in the Deep, Strangers, Stolen Pages and What the Water Kept). Rules in `campaig
   homeworld (`escortRoute`), raiders hold two systems: pirate fleets with no orders (`addRaiders` in
   `pirates.ts`; 2 / 3 / 4 Frigates each). Goals: set a patrol, set Defend area, bring the ship to the
   Lithari homeworld; losing it (or founding a colony with it) loses the mission.
+- **Deep Roots** (the Lithari's first, after their prologue; speaker: the Witness): a small galaxy,
+  the Brood dormant; three colonies and 4 Frigates (`DEEP_ROOTS`). Its `update` sends two raider waves
+  (`sendRaid` in `pirates.ts`: a pirate raid of given ships at the first raid system, with the usual
+  raid orders) on days 60 and 120 (3 and 5 Frigates on normal). Goals: two Defense Batteries side
+  by side, a colony in the Defense build mode, both waves gone; a colony besieged loses it.
 
 ### Victory and defeat
 

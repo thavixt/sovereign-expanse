@@ -44,7 +44,7 @@ export default function BuildPalette({ empire, tool, onToolChange }: Props) {
           const selected = tool === b
           const adjacency = ADJACENCY[b]
           return (
-            <li key={b} data-hint={b === 'mine' ? 'build-mine' : b === 'habitatDome' ? 'build-dome' : b === 'researchLab' ? 'build-lab' : undefined}>
+            <li key={b} data-hint={b === 'mine' ? 'build-mine' : b === 'habitatDome' ? 'build-dome' : b === 'researchLab' ? 'build-lab' : b === 'defenseBattery' ? 'build-battery' : undefined}>
               <DraggableTool
                 tool={b}
                 selected={selected}

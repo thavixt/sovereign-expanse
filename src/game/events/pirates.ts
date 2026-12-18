@@ -85,9 +85,21 @@ export function addRaiders(state: GameState, systemId: SystemId, ships: readonly
 
 /** The `pirateRaid` event (it must be possible: see raidSystems): a pirate fleet appears near the victim. */
 export function spawnRaid(state: GameState, victim: EmpireId, rng: Rng): GameState {
-  const systemId = rng.pick(raidSystems(state, victim))
+  return raidAt(state, victim, rng.pick(raidSystems(state, victim)), raidShips(raidPoints(state, victim), dayOfTick(state.tick), rng))
+}
+
+/**
+ * A raid of these ships on the victim, scripted (campaign missions): at the first of its raid
+ * systems, otherwise as the `pirateRaid` event's. Nothing if there is no free system for it.
+ */
+export function sendRaid(state: GameState, victim: EmpireId, types: readonly ShipType[]): GameState {
+  const systemId = raidSystems(state, victim)[0]
+  return systemId ? raidAt(state, victim, systemId, types) : state
+}
+
+function raidAt(state: GameState, victim: EmpireId, systemId: SystemId, types: readonly ShipType[]): GameState {
   let s = withPirates(state, systemId)
-  const [ships, s1] = newShips(s, raidShips(raidPoints(s, victim), dayOfTick(s.tick), rng), PIRATE_ID)
+  const [ships, s1] = newShips(s, types, PIRATE_ID)
   const [fleetId, s2] = addFleet(s1, PIRATE_ID, systemId, ships)
   const orders: PirateOrders = { victim, target: null, leavesAt: s2.tick + PIRATE_STAY_DAYS * TICKS_PER_DAY, plundered: false }
   s = { ...s2, pirates: { ...s2.pirates, [fleetId]: orders } }

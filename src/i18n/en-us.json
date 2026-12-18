@@ -1361,7 +1361,8 @@
     },
     "speaker": {
       "broodMother": "The Brood-Mother",
-      "nauleth": "Archivist Nauleth"
+      "nauleth": "Archivist Nauleth",
+      "witness": "The Witness"
     },
     "story": {
       "briefing": "Briefing",
@@ -1595,6 +1596,26 @@
         "escort": "Raiders hold two systems on the way. Clear them first, then send Nauleth’s Colony Ship to the Lithari homeworld (charted on your map). Keep it out of battles, and don’t found a colony with it."
       },
       "fail": "Don’t lose Nauleth’s ship"
+    },
+    "deepRoots": {
+      "summary": "The Witness wakes to raiders at the door. Dig in: batteries side by side, and hold all three colonies.",
+      "empire": "The Lithari",
+      "rival": "The Thorn Brood",
+      "story": {
+        "briefing": "I have slept a long time. A century, they tell me. It felt like an afternoon.\n\nA small, wet scholar came to ask me about a night I have tried not to remember. Before I could answer, the raiders came after her: ships with no flag, drawn by the war beyond our border.\n\nWe do not run. We are stone. We put our guns side by side, so each covers the other, and we let our worlds build their own defenses. Then we wait for the raiders to break on us.",
+        "debriefing": "They broke.\n\nThe little scholar is still here. She has been very patient, for someone who lives so quickly. She asked again, while the guns cooled: what did you see, that night?\n\nI told her I would answer when the war at our border is over. It is not over. It is, I think, about to become two wars."
+      },
+      "goal": {
+        "pairBatteries": "Build two Defense Batteries side by side",
+        "defenseMode": "Set a colony to the Defense build mode",
+        "holdOut": "Hold off both raider waves"
+      },
+      "hint": {
+        "pairBatteries": "A Defense Battery next to another Defense Battery adds 10 more defense (✦ on the surface). Place two on neighbouring tiles of one world.",
+        "defenseMode": "In a colony’s planet view, switch its build mode to Defense: it puts up batteries first, then builds the rest on its own.",
+        "holdOut": "Raiders come on day 60 and day 120, and go for your weakest colony. Batteries slow them down; your Frigates finish them. Not one colony may be besieged."
+      },
+      "fail": "Don’t let the raiders besiege a colony"
     }
   }
 }

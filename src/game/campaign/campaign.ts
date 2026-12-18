@@ -44,11 +44,14 @@ export function createMission(missionId: string, difficulty: Difficulty, names: 
 }
 
 /** Moves on past every goal already met; after the last, the debriefing. Nothing moves while a story beat waits. */
-export function checkCampaign(state: GameState): GameState {
-  const mission = missionOf(state)
-  const campaign = state.campaign
-  if (!mission || !campaign || state.outcome || campaign.story !== null || campaign.goal >= mission.goals.length) return state
-  // A mission's failure condition loses it at once.
+export function checkCampaign(given: GameState): GameState {
+  const mission = missionOf(given)
+  const before = given.campaign
+  if (!mission || !before || given.outcome || before.story !== null || before.goal >= mission.goals.length) return given
+  // The mission's own doings first (scripted arrivals, a story beat…), then its failure condition.
+  const state = mission.update ? mission.update(given) : given
+  const campaign = state.campaign!
+  if (campaign.story) return state
   if (mission.fail?.(state)) return { ...state, outcome: { result: 'defeat', tick: state.tick } }
   let goal = campaign.goal
   while (goal < mission.goals.length && mission.goals[goal].done?.(state)) goal++

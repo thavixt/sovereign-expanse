@@ -50,6 +50,7 @@ html[data-hint='tech-queue'] [data-hint='tech-queue'],
 html[data-hint='diplomacy'] [data-hint='diplomacy'],
 html[data-hint='fleet-patrol'] [data-hint='fleet-patrol'],
 html[data-hint='fleet-guard'] [data-hint='fleet-guard'],
+html[data-hint='build-battery'] [data-hint='build-battery'],
 html[data-hint='fleet-colonise'] [data-hint='fleet-colonise'] {
   position: relative;
   z-index: 1;

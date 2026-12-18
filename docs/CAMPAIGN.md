@@ -145,7 +145,9 @@ come later.
 ### 3. Lithari: What the Stone Remembers
 
 1. **Deep Roots** (~8 min). The Witness wakes. Build Defense Batteries (adjacency bonuses, the
-   Defense build mode) and hold three colonies through two waves of attacks.
+   Defense build mode) and hold three colonies through two waves of attacks. (Built: raiders on days
+   60 and 120; goals two batteries side by side, the Defense build mode, both waves gone; a colony
+   besieged loses it.)
 2. **Slow Fire** (~10 min). War on two sides, with slow ships. Make peace with one neighbour (war
    weariness, truces) to win against the other. Introduces war and peace in depth.
 3. **The Long Siege** (~12 min). Your second world is besieged for 100 days. Keep its morale up
@@ -337,7 +339,8 @@ change them mid-mission ("the rival's patience runs out on day 200").
 > end screen (with Next mission), goal deadlines, the sentinels (holding their post), and missions
 > 1 to 5, the Brood's whole campaign: Hatching (the tutorial), The Hunger, First Blood, The Cage
 > and Over the Wall, with prologues and epilogues; then the Tidebound's: Low Tide and
-> Pages in the Deep, Strangers, Stolen Pages and What the Water Kept (the whole campaign). Also: per-mission options (diplomacy), failure conditions, goals
+> Pages in the Deep, Strangers, Stolen Pages and What the Water Kept (the whole campaign);
+> then the Lithari's: Deep Roots (with a mission `update` hook for scripted arrivals). Also: per-mission options (diplomacy), failure conditions, goals
 > held until a day, the espionage lock and a second rival's name. Not yet: triggers beyond goals and
 > the two story beats, directives other than dormant, closed systems. See AGENTS.md →
 > Campaign for how it is built.

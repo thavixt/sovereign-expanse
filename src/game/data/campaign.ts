@@ -67,3 +67,14 @@ export const WATER_KEPT = {
   frigates: 4,
   destroyers: 3,
 } as const
+
+/** Deep Roots: the raider waves (the day each comes, its Frigates by difficulty) and what the player starts with. */
+export const DEEP_ROOTS = {
+  waves: [
+    { day: 60, frigates: { easy: 2, normal: 3, hard: 4 } as Record<Difficulty, number> },
+    { day: 120, frigates: { easy: 3, normal: 5, hard: 6 } as Record<Difficulty, number> },
+  ],
+  credits: 400,
+  alloys: 350,
+  frigates: 4,
+} as const
