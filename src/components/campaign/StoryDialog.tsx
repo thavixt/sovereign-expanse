@@ -50,7 +50,7 @@ export default function StoryDialog() {
             className="flex items-center gap-2 rounded-lg bg-amber-400 px-4 py-2 font-semibold text-slate-950 hover:bg-amber-300"
           >
             {t('campaign.story.continue')}
-            <Kbd k="Space" className="border-slate-900/40 bg-amber-200/60 text-slate-900" />
+            <Kbd k="Space" colors="border-slate-900/50 bg-amber-100 text-slate-950" />
           </button>
         </div>
       </div>

@@ -73,7 +73,7 @@ export default function SystemPanel({ systemId }: { systemId: SystemId }) {
             className="flex w-full items-center justify-center gap-2 rounded-lg bg-sky-600 px-3 py-2 text-sm font-semibold text-white hover:bg-sky-500"
           >
             {sendable.length === 1 ? t('system.sendFleet', { fleet: fleetLabel(t, sendable[0]) }) : t('system.sendFleets', { count: sendable.length })}
-            <Kbd k="F" className="border-sky-300/60 bg-sky-800/60 text-sky-100" />
+            <Kbd k="F" colors="border-sky-300/60 bg-sky-800/60 text-sky-100" />
           </button>
         </div>
       )}

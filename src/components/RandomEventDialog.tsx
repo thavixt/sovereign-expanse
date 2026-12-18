@@ -128,7 +128,7 @@ export default function RandomEventDialog({ entryId }: { entryId: number }) {
             className="flex items-center gap-2 rounded-lg bg-sky-500 px-4 py-2 text-sm font-semibold text-slate-950 transition hover:bg-sky-400"
           >
             {t(offer ? 'merchant.later' : 'randomEvent.continue')}
-            <Kbd k="Space" className="border-slate-900/40 bg-sky-300/60 text-slate-900" />
+            <Kbd k="Space" colors="border-slate-900/50 bg-sky-100 text-slate-950" />
           </button>
         </div>
       </div>
