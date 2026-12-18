@@ -39,7 +39,8 @@ export function createMission(missionId: string, difficulty: Difficulty, names: 
     species: mission.species,
   })
   const s = mission.setup(game, names)
-  return updateVisibility({ ...s, campaign: { mission: mission.id, goal: 0, story: opensCampaign(mission) ? 'intro' : 'briefing', locks: [...mission.locks] } })
+  const refs = mission.refs?.(s)
+  return updateVisibility({ ...s, campaign: { mission: mission.id, goal: 0, story: opensCampaign(mission) ? 'intro' : 'briefing', locks: [...mission.locks], ...(refs ? { refs } : {}) } })
 }
 
 /** Moves on past every goal already met; after the last, the debriefing. Nothing moves while a story beat waits. */

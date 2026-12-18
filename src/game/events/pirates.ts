@@ -72,6 +72,17 @@ function withPirates(state: GameState, systemId: SystemId): GameState {
   return { ...state, empires: { ...state.empires, [PIRATE_ID]: pirates } }
 }
 
+/**
+ * Raiders that hold a system (campaign missions): a pirate fleet with no orders, so it neither sails
+ * nor leaves, and fights whoever comes (the pirates are at war with everyone; each ship sunk pays
+ * the bounty).
+ */
+export function addRaiders(state: GameState, systemId: SystemId, ships: readonly ShipType[]): GameState {
+  const s = withPirates(state, systemId)
+  const [built, s1] = newShips(s, ships, PIRATE_ID)
+  return addFleet(s1, PIRATE_ID, systemId, built)[1]
+}
+
 /** The `pirateRaid` event (it must be possible: see raidSystems): a pirate fleet appears near the victim. */
 export function spawnRaid(state: GameState, victim: EmpireId, rng: Rng): GameState {
   const systemId = rng.pick(raidSystems(state, victim))

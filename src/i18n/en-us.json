@@ -1574,6 +1574,27 @@
         "stealResearch": "Run Steal research from the Brood’s card. Every mission costs strength and credits, works or not, and agents may be caught: caught twice, and the mission is lost."
       },
       "fail": "Don’t get caught spying twice"
+    },
+    "whatTheWaterKept": {
+      "summary": "The archive names the Lithari as witnesses. Take Nauleth to them, across a war zone.",
+      "empire": "The Tidebound",
+      "rival": "The Stone Assembly",
+      "other": "The Thorn Brood",
+      "story": {
+        "briefing": "The archive is whole, and it says one thing over and over: the Lithari saw the Quieting, and lived. Not their ancestors. Them. Some of the ones alive today were there.\n\nI am going to ask them about it myself. I would like to arrive.\n\nBetween us and the Lithari lies a war: the Brood are at war with them, and with us, and raiders have dug in along the way. Clear the way, keep it clear, and keep our own worlds safe while our fleets are busy. My ship is slow, and not built for any of this.",
+        "debriefing": "We made it. The Lithari’s oldest world is a mountain that thinks, and it has been listening to my ship since we crossed the war zone.\n\nI read them the archive’s last page. They were silent for a long time. Then the eldest of them, the one they call the Witness, said: yes. I was there. I remember the night it went quiet.\n\nAnd then, slowly, it began to wake up."
+      },
+      "goal": {
+        "patrol": "Set a fleet on patrol",
+        "defendArea": "Set a fleet to defend an area",
+        "escort": "Bring Nauleth’s ship to the Lithari homeworld"
+      },
+      "hint": {
+        "patrol": "Select a warship fleet and press Patrol… in its fleet panel, then click two systems on the map: it sails between them, fighting what it finds. A patrol along the way keeps it clear.",
+        "defendArea": "Select another warship fleet and press Defend area: it guards the area around where it is (or where it is heading), meets enemies there, retakes lost colonies, and goes for repairs on its own.",
+        "escort": "Raiders hold two systems on the way. Clear them first, then send Nauleth’s Colony Ship to the Lithari homeworld (charted on your map). Keep it out of battles, and don’t found a colony with it."
+      },
+      "fail": "Don’t lose Nauleth’s ship"
     }
   }
 }

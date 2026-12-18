@@ -42,8 +42,8 @@ text from any published game.
   and homeworld type, its own ships and ground units, and two techs of its own, chosen on the start
   screen.
 - **Campaign** (`docs/CAMPAIGN.md`, begun): the campaign screen, the engine's first pieces (missions,
-  goals, story beats, hints, locks, the sentinels) the Thorn Brood's whole campaign (five missions, the tutorial first) and the
-  Tidebound's, under way.
+  goals, story beats, hints, locks, the sentinels) the Thorn Brood's and the Tidebound's whole campaigns (ten missions, the tutorial
+  first).
 - **Screens:** start screen (with Continue, Campaign, How to play, version), galaxy map, top bar,
   system panel, fleet panel, fleet list, planet view, research panel, diplomacy panel, event log, battle report, atomic
   bomb targeting, random event dialog, notices for rejected orders, options and the end
@@ -752,8 +752,8 @@ A fifth research branch; rules in `superweapons.ts`, limits in `data/ships.ts`.
 
 `docs/CAMPAIGN.md`: one story across the five species, played in order. Built so far: the
 engine's first pieces, the campaign screen, the Thorn Brood's five missions (Hatching, the
-tutorial, The Hunger, First Blood, The Cage and Over the Wall), and the Tidebound's under way (Low
-Tide, Pages in the Deep, Strangers, Stolen Pages). Rules in `campaign/`, their numbers in `data/campaign.ts`.
+tutorial, The Hunger, First Blood, The Cage and Over the Wall), and the Tidebound's five (Low Tide, Pages
+in the Deep, Strangers, Stolen Pages and What the Water Kept). Rules in `campaign/`, their numbers in `data/campaign.ts`.
 
 - **Missions** (`campaign/missions.ts`): `CAMPAIGNS` lists every campaign's missions in playing
   order (`MISSION_ORDER`, 25), built or not; `MISSIONS` holds those built. A `Mission` is a seed and
@@ -769,7 +769,8 @@ Tide, Pages in the Deep, Strangers, Stolen Pages). Rules in `campaign/`, their n
   `.other` for a second rival). A rival made for the story (`asRival`) gets its species, name and
   temperament, its homeworld retyped to match.
 - **State:** `GameState.campaign` (optional, so skirmish saves are unchanged): the mission, the goal
-  being worked on, the story beat waiting to be read (`intro`, `briefing`, `debriefing`, `outro`) and the locks.
+  being worked on, the story beat waiting to be read (`intro`, `briefing`, `debriefing`, `outro`), the
+  locks, and `refs`: things it tracks by id (an escorted ship), from the mission's `refs` after setup.
 - **Goals,** one after another: each is met by a signal from the interface (`campaignSignal`:
   `planetOpened`, `timeRunning`, `diplomacyOpened`; the store sends them when a planet is opened,
   time started or the Diplomacy panel opened) or
@@ -800,7 +801,8 @@ Tide, Pages in the Deep, Strangers, Stolen Pages). Rules in `campaign/`, their n
   page, and `index.css` rings the element marked with the same `data-hint` (the planet in the system
   panel, the Mine, the Habitat Dome, the speed buttons, the Colony Ship, the Frigate, the Troop Transport,
   Colonise, Invade, the Fleets button, the rally point, the build mode switch, the
-  Research Lab, the research counter, the research panel's Queue buttons, the Diplomacy button). The end screen becomes Mission
+  Research Lab, the research counter, the research panel's Queue buttons, the Diplomacy button,
+  Patrol…, Defend area). The end screen becomes Mission
   complete / failed, with Try again, Campaign, and after a win Next (the next mission, if built).
 - **Progress** (`loadCampaignProgress`, `markMissionDone` in `persistence.ts`;
   `sovereign-expanse.campaign`): missions won and the difficulty, kept apart from the saved game. A
@@ -852,6 +854,13 @@ Tide, Pages in the Deep, Strangers, Stolen Pages). Rules in `campaign/`, their n
   knowing five techs the player doesn't (`STOLEN_PAGES`); three colonies. Goals: fund
   counter-intelligence, fund a network on the Brood, grow it to 40, steal research (a
   `log.mission.stealResearch` entry); caught twice (recent incidents) loses it.
+- **What the Water Kept** (the Tidebound's last, then their epilogue): diplomacy on; the Lithari
+  peaceful at peace (a treaty and truce) with the player and at war with the Brood, the Brood at war
+  with the player; a second colony with a Shipyard, 4 Frigates, 3 Destroyers and their techs
+  (`WATER_KEPT`); Nauleth's Colony Ship, tracked as `refs.escort`. On the way to the Lithari
+  homeworld (`escortRoute`), raiders hold two systems: pirate fleets with no orders (`addRaiders` in
+  `pirates.ts`; 2 / 3 / 4 Frigates each). Goals: set a patrol, set Defend area, bring the ship to the
+  Lithari homeworld; losing it (or founding a colony with it) loses the mission.
 
 ### Victory and defeat
 
@@ -1591,8 +1600,7 @@ Commented out lines are reserved for later consideration, skip for now.
 
 1. **Species and traits** (`docs/SPECIES.md`): stages 1–3 (species, traits, habitability, looks,
    special research) are built; a balance pass (stage 4) is later. A campaign, one story across
-   all five species (`docs/CAMPAIGN.md`), is begun: the campaign screen, the Thorn Brood's campaign and the Tidebound's first
-   missions.
+   all five species (`docs/CAMPAIGN.md`), is begun: the campaign screen, the Thorn Brood's and the Tidebound's campaigns.
 2. **Diplomacy:** peace, war, trade agreements, alliances with AI empires (in progress:
 `docs/DIPLOMACY.md`; all three stages are built; alliances and more are
 later ideas there). Espionage (`docs/ESPIONAGE.md`) is built.

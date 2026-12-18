@@ -671,4 +671,6 @@ export interface CampaignState {
   /** A story beat waiting to be read ('intro': the campaign's prologue, 'briefing', 'debriefing', 'outro': the campaign's epilogue, after its last mission's debriefing), or null. The game waits for it. */
   story: string | null
   locks: CampaignLock[]
+  /** Things the mission keeps track of by id (an escorted ship…), set up with it; absent: none. */
+  refs?: Record<string, string>
 }

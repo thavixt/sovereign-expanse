@@ -3,8 +3,9 @@ import { SPECIES } from '../data/species'
 import { TICKS_PER_DAY } from '../data/time'
 import { checkCampaign, closesCampaign, createMission, isLocked, opensCampaign } from '../campaign/campaign'
 import { hopDistances } from '../galaxy/graph'
-import { CAMPAIGNS, controlWorld, firstBloodSystems, outpostPlanet, overTheWallSystems, MISSION_ORDER, MISSIONS } from '../campaign/missions'
+import { CAMPAIGNS, controlWorld, escortRoute, firstBloodSystems, outpostPlanet, overTheWallSystems, MISSION_ORDER, MISSIONS } from '../campaign/missions'
 import { SENTINEL_ID } from '../data/sentinels'
+import { PIRATE_ID } from '../data/pirates'
 import { atWar, pairKey, relationOf } from '../diplomacy/relations'
 import { firstRelation } from '../diplomacy/diplomacy'
 import { validateCommand } from '../commands'
@@ -543,5 +544,71 @@ describe('Stolen Pages', () => {
       edit(s, (d) => void (d.relations[pairKey(d.playerId, d.empireOrder[1])].incidents = Array.from({ length: times }, () => ({ by: d.playerId, tick: 0 }))))
     expect(checkCampaign(caught(1)).outcome).toBeNull()
     expect(checkCampaign(caught(2)).outcome?.result).toBe('defeat')
+  })
+})
+
+describe('What the Water Kept', () => {
+  const names = { empire: 'The Tidebound', rival: 'The Stone Assembly', other: 'The Brood' }
+  const water = (difficulty: 'easy' | 'normal' | 'hard' = 'normal') => read(createMission('whatTheWaterKept', difficulty, names))
+  const raiders = (s: GameState) => Object.values(s.fleets).filter((f) => f.owner === PIRATE_ID)
+  const escortOf = (s: GameState) => Object.values(s.fleets).find((f) => f.ships.some((x) => x.id === s.campaign!.refs!.escort))
+
+  it('sets up the war zone: friends with the Lithari, at war with the Brood, raiders on the way, Nauleth’s ship tracked', () => {
+    const s = water()
+    const [, lithari, brood] = s.empireOrder
+    expect(relationOf(s, s.playerId, lithari)).toMatchObject({ status: 'peace', treaty: true })
+    expect(relationOf(s, s.playerId, brood)!.status).toBe('war')
+    expect(relationOf(s, lithari, brood)!.status).toBe('war')
+    const route = escortRoute(s)
+    expect(route[0]).toBe(s.empires[s.playerId].homeSystemId)
+    expect(route.at(-1)).toBe(s.empires[lithari].homeSystemId)
+    expect(raiders(s).length).toBeGreaterThanOrEqual(1)
+    for (const f of raiders(s)) {
+      expect(route).toContain(f.systemId)
+      expect(f.ships).toHaveLength(3)
+    }
+    expect(escortOf(s)).toMatchObject({ owner: s.playerId })
+    expect(escortOf(s)!.ships.find((x) => x.id === s.campaign!.refs!.escort)!.type).toBe('colonyShip')
+    expect(deserializeGame(serializeGame(s))).toEqual(s)
+  })
+
+  it('sizes the raiders by difficulty, and they hold their systems', () => {
+    expect(raiders(water('hard'))[0].ships).toHaveLength(4)
+    const s = water('easy')
+    expect(raiders(s)[0].ships).toHaveLength(2)
+    expect(raiders(stepMany(s, 20 * TICKS_PER_DAY)).map((f) => f.systemId)).toEqual(raiders(s).map((f) => f.systemId))
+  })
+
+  it('goes from a patrol to Defend area to Nauleth delivered, then the Tidebound’s epilogue', () => {
+    let s = water()
+    const [a, b] = escortRoute(s)
+    const warships = playerFleets(s).filter((f) => f.ships.some((x) => x.type === 'frigate' || x.type === 'destroyer'))
+    s = run(s, { type: 'setPatrol', empireId: s.playerId, fleetId: warships[0].id, systems: [a, b] })
+    expect(goalId(s)).toBe('defendArea')
+    s = run(s, { type: 'setGuard', empireId: s.playerId, fleetId: warships[1].id, guard: { post: a, retake: true } })
+    expect(goalId(s)).toBe('escort')
+    // Delivered (moved there by hand here).
+    const lithariHome = s.empires[s.empireOrder[1]].homeSystemId
+    s = checkCampaign(edit(s, (d) => void (d.fleets[escortOf(d)!.id].systemId = lithariHome)))
+    expect(s.campaign!.story).toBe('debriefing')
+    s = read(s)
+    expect(s.campaign!.story).toBe('outro')
+    expect(read(s).outcome?.result).toBe('victory')
+  })
+
+  it('is lost with Nauleth’s ship: destroyed, or spent on a colony', () => {
+    const s = water()
+    const gone = edit(s, (d) => {
+      const fleet = escortOf(d)!
+      fleet.ships = fleet.ships.filter((x) => x.id !== d.campaign!.refs!.escort)
+      if (fleet.ships.length === 0) delete d.fleets[fleet.id]
+    })
+    expect(checkCampaign(gone).outcome?.result).toBe('defeat')
+  })
+
+  it('plays 100 days with both rivals awake without errors', () => {
+    let s = water()
+    for (let i = 0; i < 100 * TICKS_PER_DAY && !s.outcome; i++) s = realStep(s)
+    expect(deserializeGame(serializeGame(s))).toEqual(s)
   })
 })

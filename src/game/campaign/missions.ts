@@ -8,15 +8,16 @@ import { firstRelation } from '../diplomacy/diplomacy'
 import { maxDefense } from '../combat/combat'
 import { colonyReport, neighbourTiles } from '../economy/economy'
 import { BASE_DEFENSE } from '../data/combat'
-import { CAGE_START, CAGE_TRANSPORTS, CAGE_WARDEN, FIRST_BLOOD_SENTINELS, LOW_TIDE, PAGES_IN_THE_DEEP, STOLEN_PAGES, STRANGERS, OVER_THE_WALL_GUARD, OVER_THE_WALL_START } from '../data/campaign'
+import { CAGE_START, CAGE_TRANSPORTS, CAGE_WARDEN, FIRST_BLOOD_SENTINELS, LOW_TIDE, PAGES_IN_THE_DEEP, STOLEN_PAGES, STRANGERS, WATER_KEPT, OVER_THE_WALL_GUARD, OVER_THE_WALL_START } from '../data/campaign'
 import { addSentinels, sentinelsLeft } from './sentinels'
+import { addRaiders } from '../events/pirates'
 import { hopDistances } from '../galaxy/graph'
 import { knowledgeOf } from '../galaxy/visibility'
 import type { SpeciesId } from '../data/species'
 import { generateSurface } from '../galaxy/generate'
 import { Rng, seedFromString } from '../rng'
 import { SHIPS } from '../data/ships'
-import type { BuildingType, CampaignLock, CampaignSignal, EmpireId, GalaxySize, GameOptions, GameState, PlanetId, PlanetType, SystemId, Temperament } from '../types'
+import type { BuildingType, CampaignLock, Fleet, ShipType, CampaignSignal, EmpireId, GalaxySize, GameOptions, GameState, PlanetId, PlanetType, SystemId, Temperament } from '../types'
 import { SPECIES } from '../data/species'
 import { TICKS_PER_DAY } from '../data/time'
 
@@ -38,7 +39,7 @@ export const MISSION_ORDER: readonly { id: string; campaign: CampaignId }[] = CA
 )
 
 /** Where the interface can ring the thing a goal asks for (see GoalTracker). */
-export type HintTarget = 'system-planet' | 'build-mine' | 'build-dome' | 'speed' | 'shipyard-colony' | 'shipyard-frigate' | 'shipyard-transport' | 'fleet-colonise' | 'fleet-invade' | 'fleet-list' | 'rally-point' | 'build-mode' | 'build-lab' | 'research' | 'tech-queue' | 'diplomacy'
+export type HintTarget = 'system-planet' | 'build-mine' | 'build-dome' | 'speed' | 'shipyard-colony' | 'shipyard-frigate' | 'shipyard-transport' | 'fleet-colonise' | 'fleet-invade' | 'fleet-list' | 'rally-point' | 'build-mode' | 'build-lab' | 'research' | 'tech-queue' | 'diplomacy' | 'fleet-patrol' | 'fleet-guard'
 
 /** The empires' names, in the player's language (from `campaign.<mission>.empire` / `.rival` / `.other`). */
 export interface MissionNames {
@@ -76,6 +77,8 @@ export interface Mission {
   goals: Goal[]
   /** Once this holds, the mission is lost, whatever goal is being worked on (`campaign.<mission>.fail` says what not to do). */
   fail?: (state: GameState) => boolean
+  /** What it keeps track of by id (`CampaignState.refs`), found once its setup is done. */
+  refs?: (state: GameState) => Record<string, string>
   /** New-game options it brings in (all off otherwise: random events, diplomacy, megaprojects). */
   options?: Partial<Pick<GameOptions, 'diplomacy'>>
   /** Its own changes to the new game. */
@@ -145,6 +148,20 @@ function asRival(state: GameState, empireId: EmpireId, species: SpeciesId, name:
   return home ? { ...s, planets: { ...s.planets, [home.id]: { ...home, type: SPECIES[species].homeworld } } } : s
 }
 
+/** The systems from `from` to `to` along the fewest lanes, both ends included (a stable choice on ties). */
+function pathBetween(s: GameState, from: SystemId, to: SystemId): SystemId[] {
+  const toEnd = hopDistances(s.systems, to)
+  const path = [from]
+  while (path.at(-1) !== to) {
+    const here = path.at(-1)!
+    path.push([...s.systems[here].neighbours].sort().find((id) => toEnd.get(id) === toEnd.get(here)! - 1)!)
+  }
+  return path
+}
+
+/** What the Water Kept: the escort's way from the player's homeworld to the Lithari's. */
+export const escortRoute = (s: GameState): SystemId[] => pathBetween(s, s.empires[s.playerId].homeSystemId, s.empires[s.empireOrder[1]].homeSystemId)
+
 /** The day number (from 1) of a tick, as the top bar shows it. */
 const dayOfTick = (tick: number) => Math.floor(tick / TICKS_PER_DAY) + 1
 
@@ -203,6 +220,12 @@ export function overTheWallSystems(s: GameState): { forward: SystemId; gate: Sys
     }
   }
   throw new Error('Over the Wall: no place for the outpost')
+}
+
+/** What the Water Kept: the fleet carrying Nauleth's ship, if it still exists. */
+const escortFleet = (s: GameState): Fleet | undefined => {
+  const id = s.campaign?.refs?.escort
+  return id ? Object.values(s.fleets).find((f) => f.owner === s.playerId && f.ships.some((x) => x.id === id)) : undefined
 }
 
 /** The Tidebound outpost's planet. */
@@ -600,6 +623,67 @@ export const MISSIONS: Record<string, Mission> = {
       const free = s.systems[home].neighbours.filter((id) => !s.systems[id].planetIds.some((p) => s.planets[p].colony))
       for (const [i, id] of free.slice(0, 2).entries()) s = placeColony(s, id, s.playerId, 'ocean', 5, i === 0 ? ['mine', 'tradeHub', 'researchLab'] : ['tradeHub', 'tradeHub'])
       return placeFleet(s, s.playerId, home, 'frigate', 3)
+    },
+  },
+  // Escort Nauleth's ship to the Lithari across a war zone: patrols and Defend area come in.
+  whatTheWaterKept: {
+    id: 'whatTheWaterKept',
+    campaign: 'tidebound',
+    species: 'tidebound',
+    color: 0x2dd4bf,
+    seed: 'campaign-what-the-water-kept',
+    galaxySize: 'small',
+    rivals: 2,
+    locks: [],
+    options: { diplomacy: true },
+    speaker: 'nauleth',
+    goals: [
+      { id: 'patrol', hint: 'fleet-patrol', done: (s) => Object.values(s.fleets).some((f) => f.owner === s.playerId && !!f.patrol) },
+      { id: 'defendArea', hint: 'fleet-guard', done: (s) => Object.values(s.fleets).some((f) => f.owner === s.playerId && !!f.guard) },
+      {
+        id: 'escort',
+        done: (s) => {
+          const fleet = escortFleet(s)
+          return !!fleet && fleet.path.length === 0 && fleet.systemId === s.empires[s.empireOrder[1]].homeSystemId
+        },
+      },
+    ],
+    // Nauleth's ship lost (destroyed, or used to found a colony).
+    fail: (s) => !escortFleet(s),
+    refs: (s) => ({ escort: Object.values(s.fleets).find((f) => f.owner === s.playerId && f.ships.some((x) => x.type === 'colonyShip'))!.ships.find((x) => x.type === 'colonyShip')!.id }),
+    setup: (state, names) => {
+      const [, lithari, brood] = state.empireOrder
+      let s = asRival(state, lithari, 'lithari', names.rival, 'peaceful')
+      s = asRival(s, brood, 'brood', names.other ?? names.rival, 'aggressive')
+      const truce = WATER_KEPT.truceDays * TICKS_PER_DAY
+      s = {
+        ...s,
+        relations: {
+          ...s.relations,
+          // Friends with the Lithari, at war with the Brood, and the Brood with the Lithari: the war zone.
+          [pairKey(s.playerId, lithari)]: { ...firstRelation(0), treaty: true, truceUntil: truce },
+          [pairKey(s.playerId, brood)]: { ...firstRelation(0), status: 'war' },
+          [pairKey(lithari, brood)]: { ...firstRelation(0), status: 'war' },
+        },
+      }
+      const player = s.empires[s.playerId]
+      const knowledge = { ...player.knowledge, [s.empires[lithari].homeSystemId]: 'explored' as const }
+      s = { ...s, empires: { ...s.empires, [s.playerId]: { ...player, credits: WATER_KEPT.credits, alloys: WATER_KEPT.alloys, techs: [...WATER_KEPT.techs], knowledge } } }
+      const home = s.empires[s.playerId].homeSystemId
+      const next = s.systems[home].neighbours.find((id) => !s.systems[id].planetIds.some((p) => s.planets[p].colony))
+      if (next) s = placeColony(s, next, s.playerId, 'ocean', 5, ['mine', 'tradeHub', 'shipyard'])
+      // Nauleth's ship, and the fleets to see it through.
+      const [ship, s1] = newShips(s, ['colonyShip'], s.playerId)
+      s = addFleet(s1, s.playerId, home, ship)[1]
+      s = placeFleet(s, s.playerId, home, 'frigate', WATER_KEPT.frigates)
+      const [destroyers, s2] = newShips(s, Array(WATER_KEPT.destroyers).fill('destroyer'), s.playerId)
+      s = addFleet(s2, s.playerId, home, destroyers)[1]
+      // Raiders holding two systems on the way (not a homeworld), a third and two thirds of the way along.
+      const homeworlds = new Set(s.empireOrder.map((id) => s.empires[id].homeSystemId))
+      const route = escortRoute(s).filter((id) => !homeworlds.has(id))
+      const raiders = Array<ShipType>(WATER_KEPT.raiders[s.options.difficulty]).fill('frigate')
+      for (const at of new Set([route[Math.floor(route.length / 3)], route[Math.floor((2 * route.length) / 3)]])) if (at) s = addRaiders(s, at, raiders)
+      return s
     },
   },
 }

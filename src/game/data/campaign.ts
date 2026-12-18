@@ -56,3 +56,14 @@ export const STOLEN_PAGES = {
   credits: 600,
   alloys: 300,
 } as const
+
+/** What the Water Kept: the raiders on the escort's way (Frigates in each of two fleets), the truce with the Lithari, and what the player starts with. */
+export const WATER_KEPT = {
+  raiders: { easy: 2, normal: 3, hard: 4 } as Record<Difficulty, number>,
+  truceDays: 300,
+  credits: 450,
+  alloys: 350,
+  techs: ['tidalArchives', 'hardenedHulls', 'destroyerDesign', 'improvedDrives'] as TechId[],
+  frigates: 4,
+  destroyers: 3,
+} as const

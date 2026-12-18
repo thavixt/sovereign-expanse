@@ -173,6 +173,7 @@ export default function FleetPanel({ fleetId }: { fleetId: FleetId }) {
                 type="button"
                 className={`${action} border-amber-600/70 text-amber-200 hover:border-amber-400`}
                 title={t('fleet.patrolHint')}
+                data-hint="fleet-patrol"
                 onClick={() => startPatrolPick(fleetId)}
               >
                 {t('fleet.patrol')}
@@ -192,6 +193,7 @@ export default function FleetPanel({ fleetId }: { fleetId: FleetId }) {
                     type="button"
                     className={`${action} border-amber-600/70 text-amber-200 hover:border-amber-400`}
                     title={t('fleet.guardHint', { range: GUARD_RANGE })}
+                    data-hint="fleet-guard"
                     onClick={() => issue({ type: 'setGuard', empireId, fleetId, guard: { post: destination ?? fleet.systemId, retake: true } })}
                   >
                     {t('fleet.guard')}

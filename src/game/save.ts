@@ -335,7 +335,8 @@ function isGameState(s: unknown): s is GameState {
         s.campaign.mission in MISSIONS &&
         isCount(s.campaign.goal) &&
         (s.campaign.story === null || typeof s.campaign.story === 'string') &&
-        isArrayOf(s.campaign.locks, isOneOf(CAMPAIGN_LOCKS)))) &&
+        isArrayOf(s.campaign.locks, isOneOf(CAMPAIGN_LOCKS)) &&
+        (s.campaign.refs === undefined || (isObject(s.campaign.refs) && Object.values(s.campaign.refs).every((v) => typeof v === 'string'))))) &&
     (s.lostColonies === undefined ||
       (isObject(s.lostColonies) &&
         Object.entries(s.lostColonies).every(
