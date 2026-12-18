@@ -133,6 +133,9 @@ function battle(): Piece {
   }
 }
 
+/** Softer the higher it goes, from C5 (72) up, down to half at about E6 (88), so high bells don't pierce. */
+const softHigh = (midi: number, velocity: number) => velocity * Math.max(0.35, 1 - Math.max(0, midi - 72) * 0.035)
+
 function title(): Piece {
   const melody = wander(D_LYDIAN)
   return {
@@ -146,9 +149,15 @@ function title(): Piece {
       if (step % 64 === 0) out.push(note('drone', [38, 45], 66, 0.45))
       if (chordStep === 0) out.push(note('pad', [chord[0] - 12, ...chord], 17, 0.4))
       // A gentle rising arpeggio of the chord, an octave up.
-      if (chordStep < 8 && rng() < 0.85) out.push(note('bell', [chord[chordStep % chord.length] + 12 + (chordStep >= chord.length ? 12 : 0)], 3, 0.18))
+      if (chordStep < 8 && rng() < 0.85) {
+        const pitch = chord[chordStep % chord.length] + 12 + (chordStep >= chord.length ? 12 : 0)
+        out.push(note('bell', [pitch], 3, softHigh(pitch, 0.18)))
+      }
       // The melody, in the second half of each chord, mostly rising.
-      if (chordStep >= 8 && chordStep % 2 === 0 && rng() < 0.55) out.push(note('bell', [melody(rng)], 4, 0.3))
+      if (chordStep >= 8 && chordStep % 2 === 0 && rng() < 0.55) {
+        const pitch = melody(rng)
+        out.push(note('bell', [pitch], 4, softHigh(pitch, 0.3)))
+      }
       return out
     },
   }
