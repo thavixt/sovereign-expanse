@@ -175,7 +175,8 @@ come later.
    hall's vault pays for the Aegis; goals take the three halls, start the Aegis.)
 3. **The Loyal** (~15 min). Choir minds loyal to the Choirhall want you back. Defeat them. The
    Orbital Lances and superweapons unlock (atomic bombs, the Planet Cracker): Dominion weapons.
-   Introduces bombardment and superweapons.
+   Introduces bombardment and superweapons. (Built: the Lances already turning; goals a world
+   yielding to them, the Atomic Bomb, the Loyal eliminated.)
 4. **The Ledger of the Dead** (~15 min). Race the loyalists to finish Cryptocurrency, the
    Dominion's economy machine, or take their site. Introduces racing for a megaproject and
    capturing sites.
@@ -349,7 +350,7 @@ change them mid-mission ("the rival's patience runs out on day 200").
 > and Over the Wall, with prologues and epilogues; then the Tidebound's: Low Tide and
 > Pages in the Deep, Strangers, Stolen Pages and What the Water Kept (the whole campaign);
 > then the Lithari's: Deep Roots, Slow Fire, The Long Siege, Ruins and The Last to Fall (the whole
-> campaign); then the Choir's: Waking, Voices in the Dark. Also: a mission `update` hook (scripted arrivals and events, interludes: the
+> campaign); then the Choir's: Waking, Voices in the Dark, The Loyal. Also: a mission `update` hook (scripted arrivals and events, interludes: the
 > triggers), per-mission options (diplomacy, random events, unrest), failure conditions, goals held
 > until a day, map targets in the goal tracker, the espionage lock and a second rival's name. Not yet:
 > directives other than dormant, closed systems. See AGENTS.md →

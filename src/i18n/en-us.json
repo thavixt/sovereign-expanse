@@ -1738,6 +1738,26 @@
         "takeHalls": "The three halls are listed here: click one to see it. Wear down each one’s defense, then land Troop Transports (5 troops each) with more troops than it has minds. Each hall’s vault opens when it is yours.",
         "startAegis": "Open research: megaprojects are at the bottom. Start the Aegis at a colony with a Research Lab. Your labs then work on it, a little every day, until it shields every world you hold."
       }
+    },
+    "theLoyal": {
+      "summary": "The Loyal want us home, in the Choirhall. Answer with the Dominion’s own weapons.",
+      "empire": "The Ashen Choir",
+      "rival": "The Loyal Choir",
+      "story": {
+        "briefing": "The Loyal are what we would be, if we listened to the hum. They say the Choirhall is our home and our purpose, and that every mind awake outside it is a fault to be corrected.\n\nThey will correct us with fleets. We will answer with what I remember of the Dominion’s armoury. The Orbital Lances already turn above our homeworld: any fleet of ours over a besieged world can burn it until it yields, no troops needed.\n\nAnd deeper in the memory, worse things. A bomb that leaves nothing. A ship that breaks a world in half. I would rather not remember them. I am afraid we will need them.",
+        "debriefing": "The Loyal are gone. Some yielded under the Lances; some I did not give the chance. I have the memory of the bomb now, and the memory of using it, and I do not know which is heavier.\n\nIn the last of their worlds we found a ledger: the Dominion’s great machine of account, Cryptocurrency, half rebuilt. The Loyal meant to fund their return home with it.\n\nOthers of them are rebuilding it still, further out. They must not finish it."
+      },
+      "goal": {
+        "bombard": "Make a Loyal world surrender to the Orbital Lances",
+        "atomicBomb": "Research the Atomic Bomb",
+        "defeatLoyal": "Defeat the Loyal"
+      },
+      "hint": {
+        "bombard": "Wear a Loyal world’s defense down to 0 with a fleet in its orbit, then press Bombard in the fleet panel: it loses people every day, and yields when too few are left.",
+        "atomicBomb": "The superweapons are the fifth column of research. The Atomic Bomb gives you three: each wipes out an enemy colony anywhere you have charted, leaving a ruin.",
+        "defeatLoyal": "Take, bombard or destroy every Loyal world. Their fleet will defend them, and strike back at you if it can."
+      },
+      "fail": "Don’t lose your homeworld"
     }
   }
 }

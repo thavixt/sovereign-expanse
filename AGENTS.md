@@ -755,7 +755,7 @@ engine's first pieces, the campaign screen, the Thorn Brood's five missions (Hat
 tutorial, The Hunger, First Blood, The Cage and Over the Wall), and the Tidebound's five (Low Tide, Pages
 in the Deep, Strangers, Stolen Pages and What the Water Kept), and the Lithari's five (Deep Roots,
 Slow Fire, The Long Siege, Ruins and The Last to Fall), and the Choir's under way (Waking, Voices
-in the Dark). Rules in `campaign/`, their numbers in `data/campaign.ts`.
+in the Dark, The Loyal). Rules in `campaign/`, their numbers in `data/campaign.ts`.
 
 - **Missions** (`campaign/missions.ts`): `CAMPAIGNS` lists every campaign's missions in playing
   order (`MISSION_ORDER`, 25), built or not; `MISSIONS` holds those built. A `Mission` is a seed and
@@ -809,7 +809,7 @@ in the Dark). Rules in `campaign/`, their numbers in `data/campaign.ts`.
   panel, the Mine, the Habitat Dome, the speed buttons, the Colony Ship, the Frigate, the Troop Transport,
   Colonise, Invade, the Fleets button, the rally point, the build mode switch, the
   Research Lab, the research counter, the research panel's Queue buttons, the Diplomacy button,
-  Patrol…, Defend area, the Defense Battery, the Aegis's Start). The end screen becomes Mission
+  Patrol…, Defend area, the Defense Battery, the Aegis's Start, Bombard). The end screen becomes Mission
   complete / failed, with Try again, Campaign, and after a win Next (the next mission, if built).
 - **Progress** (`loadCampaignProgress`, `markMissionDone` in `persistence.ts`;
   `sovereign-expanse.campaign`): missions won and the difficulty, kept apart from the saved game. A
@@ -906,6 +906,12 @@ in the Dark). Rules in `campaign/`, their numbers in `data/campaign.ts`.
   with a vault its `update` opens the first time it is the player's (`VOICES`: 2,000 credits and
   alloys; `log.vaultOpened`); the player has Planetary Shields. Goals: take the three halls, start
   the Aegis.
+- **The Loyal:** megaprojects on, superweapons open; the Orbital Lances already finished at the
+  player's homeworld (a machine put in `megaprojects`, `Empire.machines` set), superweapon techs up
+  to the Atomic Bomb's, a fleet with Cruisers (`THE_LOYAL`); the Loyal Choir awake (aggressive),
+  three worlds charted and a fleet (4 / 6 / 9 Frigates). Goals: a Loyal world surrendering to the
+  Lances (`log.colonySurrendered`), research the Atomic Bomb, eliminate the Loyal; losing the
+  homeworld loses it.
 
 ### Victory and defeat
 

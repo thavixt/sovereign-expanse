@@ -247,6 +247,7 @@ export default function FleetPanel({ fleetId }: { fleetId: FleetId }) {
                     key={planet.id}
                     type="button"
                     aria-pressed={on}
+                    data-hint="fleet-bombard"
                     className={`${action} border-orange-600/70 text-orange-200 hover:border-orange-400 ${on ? 'bg-orange-900/60' : ''}`}
                     title={t('fleet.bombardHint')}
                     onClick={() => issue({ type: 'bombard', empireId, fleetId, planetId: on ? null : planet.id })}

@@ -983,3 +983,51 @@ describe('Voices in the Dark', () => {
     expect(s.campaign!.story).toBe('debriefing')
   })
 })
+
+describe('The Loyal', () => {
+  const loyal = () => read(createMission('theLoyal', 'normal', NAMES))
+  const loyalId = (s: GameState) => s.empireOrder[1]
+
+  it('starts with the Orbital Lances turning at home, superweapons open, and three Loyal worlds', () => {
+    const s = loyal()
+    const home = coloniesOf(s, s.playerId).find((p) => p.systemId === s.empires[s.playerId].homeSystemId)!
+    expect(s.megaprojects).toEqual([expect.objectContaining({ project: 'orbitalLances', planetId: home.id, finishedAt: 0 })])
+    expect(s.empires[s.playerId].machines).toEqual(['orbitalLances'])
+    expect(s.campaign!.locks).toEqual([])
+    expect(coloniesOf(s, loyalId(s))).toHaveLength(3)
+    expect(s.empires[loyalId(s)].dormant).toBeUndefined()
+    expect(validateCommand(s, { type: 'setResearch', empireId: s.playerId, tech: 'atomicBomb' })).toBeNull()
+    expect(deserializeGame(serializeGame(s))).toEqual(s)
+  })
+
+  it('goes from a world yielding to the Lances to the Atomic Bomb to the Loyal destroyed', () => {
+    let s = loyal()
+    const [target, ...rest] = coloniesOf(s, loyalId(s)).filter((p) => p.systemId !== s.empires[loyalId(s)].homeSystemId).concat(coloniesOf(s, loyalId(s)).filter((p) => p.systemId === s.empires[loyalId(s)].homeSystemId))
+    const fleet = playerFleets(s).find((f) => f.ships.some((x) => x.type === 'cruiser'))!
+    // In orbit of a besieged Loyal world (placed there by hand), bombarding.
+    s = edit(s, (d) => {
+      d.fleets[fleet.id].systemId = target.systemId
+      d.planets[target.id].colony!.defense = 0
+      for (const f of Object.values(d.fleets)) if (f.owner === d.empireOrder[1]) delete d.fleets[f.id]
+    })
+    s = run(s, { type: 'bombard', empireId: s.playerId, fleetId: fleet.id, planetId: target.id })
+    for (let day = 0; day < 40 && goalId(s) === 'bombard'; day++) s = stepMany(s, TICKS_PER_DAY)
+    expect(s.planets[target.id].colony!.owner).toBe(s.playerId)
+    expect(goalId(s)).toBe('atomicBomb')
+    s = checkCampaign(edit(s, (d) => {
+      d.empires[d.playerId].techs.push('atomicBomb')
+      d.empires[d.playerId].atomicBombs = 3
+      for (const p of rest) d.empires[d.playerId].knowledge[p.systemId] = 'explored'
+    }))
+    expect(goalId(s)).toBe('defeatLoyal')
+    for (const p of rest) s = run(s, { type: 'dropAtomicBomb', empireId: s.playerId, planetId: p.id })
+    expect(s.empires[loyalId(s)].eliminatedAt).not.toBeNull()
+    expect(s.campaign!.story).toBe('debriefing')
+  })
+
+  it('plays 100 days with the Loyal awake without errors', () => {
+    let s = loyal()
+    for (let i = 0; i < 100 * TICKS_PER_DAY && !s.outcome; i++) s = realStep(s)
+    expect(deserializeGame(serializeGame(s))).toEqual(s)
+  })
+})

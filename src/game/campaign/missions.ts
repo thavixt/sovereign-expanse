@@ -9,7 +9,7 @@ import { firstRelation } from '../diplomacy/diplomacy'
 import { maxDefense } from '../combat/combat'
 import { colonyReport, neighbourTiles } from '../economy/economy'
 import { BASE_DEFENSE } from '../data/combat'
-import { CAGE_START, CAGE_TRANSPORTS, CAGE_WARDEN, FIRST_BLOOD_SENTINELS, LOW_TIDE, PAGES_IN_THE_DEEP, STOLEN_PAGES, STRANGERS, WATER_KEPT, DEEP_ROOTS, LAST_TO_FALL, LONG_SIEGE, RUINS, SIEGE_GRACE_DAYS, SLOW_FIRE, VOICES, WAKING, OVER_THE_WALL_GUARD, OVER_THE_WALL_START } from '../data/campaign'
+import { CAGE_START, CAGE_TRANSPORTS, CAGE_WARDEN, FIRST_BLOOD_SENTINELS, LOW_TIDE, PAGES_IN_THE_DEEP, STOLEN_PAGES, STRANGERS, WATER_KEPT, DEEP_ROOTS, LAST_TO_FALL, LONG_SIEGE, RUINS, SIEGE_GRACE_DAYS, SLOW_FIRE, THE_LOYAL, VOICES, WAKING, OVER_THE_WALL_GUARD, OVER_THE_WALL_START } from '../data/campaign'
 import { addSentinels, sentinelsLeft } from './sentinels'
 import { addRaiders, sendRaid } from '../events/pirates'
 import { applyEvent, possibleEvents } from '../events/events'
@@ -20,6 +20,7 @@ import type { SpeciesId } from '../data/species'
 import { generateSurface } from '../galaxy/generate'
 import { Rng, seedFromString } from '../rng'
 import { SHIPS } from '../data/ships'
+import { MEGAPROJECTS } from '../data/megaprojects'
 import type { BuildingType, CampaignLock, Fleet, RandomEvent, ShipType, CampaignSignal, EmpireId, GalaxySize, GameOptions, GameState, PlanetId, PlanetType, SystemId, Temperament } from '../types'
 import { SPECIES } from '../data/species'
 import { TICKS_PER_DAY } from '../data/time'
@@ -42,7 +43,7 @@ export const MISSION_ORDER: readonly { id: string; campaign: CampaignId }[] = CA
 )
 
 /** Where the interface can ring the thing a goal asks for (see GoalTracker). */
-export type HintTarget = 'system-planet' | 'build-mine' | 'build-dome' | 'speed' | 'shipyard-colony' | 'shipyard-frigate' | 'shipyard-transport' | 'fleet-colonise' | 'fleet-invade' | 'fleet-list' | 'rally-point' | 'build-mode' | 'build-lab' | 'research' | 'tech-queue' | 'diplomacy' | 'fleet-patrol' | 'fleet-guard' | 'build-battery' | 'start-aegis'
+export type HintTarget = 'system-planet' | 'build-mine' | 'build-dome' | 'speed' | 'shipyard-colony' | 'shipyard-frigate' | 'shipyard-transport' | 'fleet-colonise' | 'fleet-invade' | 'fleet-list' | 'rally-point' | 'build-mode' | 'build-lab' | 'research' | 'tech-queue' | 'diplomacy' | 'fleet-patrol' | 'fleet-guard' | 'build-battery' | 'start-aegis' | 'fleet-bombard'
 
 /** The empires' names, in the player's language (from `campaign.<mission>.empire` / `.rival` / `.other`). */
 export interface MissionNames {
@@ -1077,6 +1078,52 @@ export const MISSIONS: Record<string, Mission> = {
       const next = s.systems[home].neighbours.find((id) => !s.systems[id].planetIds.some((p) => s.planets[p].colony))
       if (next) s = placeColony(s, next, s.playerId, 'barren', 6, ['mine', 'tradeHub', 'researchLab', 'habitatDome'])
       return placeFleet(s, s.playerId, home, 'frigate', VOICES.frigates)
+    },
+  },
+  // Superweapons come in: the Orbital Lances, the Atomic Bomb, and the Loyal Choir to be defeated.
+  theLoyal: {
+    id: 'theLoyal',
+    campaign: 'choir',
+    species: 'choir',
+    color: 0xc084fc,
+    seed: 'campaign-the-loyal',
+    galaxySize: 'small',
+    rivals: 1,
+    locks: [],
+    options: { megaprojects: true },
+    speaker: 'cantorSeven',
+    goals: [
+      { id: 'bombard', hint: 'fleet-bombard', done: (s) => s.log.some((e) => e.empireId === s.playerId && e.message.key === 'log.colonySurrendered') },
+      { id: 'atomicBomb', hint: 'research', done: (s) => s.empires[s.playerId].techs.includes('atomicBomb') },
+      { id: 'defeatLoyal', done: (s) => s.empires[s.empireOrder[1]].eliminatedAt !== null },
+    ],
+    fail: (s) => !coloniesOf(s, s.playerId).some((p) => p.systemId === s.empires[s.playerId].homeSystemId),
+    setup: (state, names) => {
+      const loyal = state.empireOrder[1]
+      let s = asRival(state, loyal, 'choir', names.rival, 'aggressive')
+      const player = s.empires[s.playerId]
+      // The Orbital Lances, a Dominion machine Cantor-Seven remembered, already turning at home.
+      const home = coloniesOf(s, s.playerId)[0]
+      const lances = { project: 'orbitalLances' as const, planetId: home.id, progress: MEGAPROJECTS.orbitalLances.cost, startedAt: 0, finishedAt: 0, paid: { credits: 0, alloys: 0 } }
+      s = {
+        ...s,
+        megaprojects: [...s.megaprojects, lances],
+        empires: { ...s.empires, [s.playerId]: { ...player, credits: THE_LOYAL.credits, alloys: THE_LOYAL.alloys, techs: [...THE_LOYAL.techs], machines: ['orbitalLances'] } },
+      }
+      const free = s.systems[home.systemId].neighbours.filter((id) => !s.systems[id].planetIds.some((p) => s.planets[p].colony))
+      for (const id of free.slice(0, 2)) s = placeColony(s, id, s.playerId, 'barren', 6, ['mine', 'tradeHub', 'researchLab', 'researchLab'])
+      for (const [type, count] of Object.entries(THE_LOYAL.fleet) as [ShipType, number][]) {
+        const [ships, s1] = newShips(s, Array(count).fill(type), s.playerId)
+        s = addFleet(s1, s.playerId, home.systemId, ships)[1]
+      }
+      // The Loyal: three worlds, and a fleet of their own.
+      const loyalHome = s.empires[loyal].homeSystemId
+      const theirs = s.systems[loyalHome].neighbours.filter((id) => !s.systems[id].planetIds.some((p) => s.planets[p].colony)).sort()
+      for (const id of theirs.slice(0, 2)) s = placeColony(s, id, loyal, 'barren', 6, ['mine', 'tradeHub', 'defenseBattery'])
+      const knowledge = { ...s.empires[s.playerId].knowledge }
+      for (const p of coloniesOf(s, loyal)) if (knowledge[p.systemId] !== 'visible') knowledge[p.systemId] = 'explored'
+      s = { ...s, empires: { ...s.empires, [s.playerId]: { ...s.empires[s.playerId], knowledge } } }
+      return placeFleet(s, loyal, loyalHome, 'frigate', THE_LOYAL.loyalFrigates[s.options.difficulty])
     },
   },
 }

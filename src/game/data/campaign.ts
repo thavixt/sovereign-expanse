@@ -140,3 +140,12 @@ export const VOICES = {
   techs: ['reclamation', 'hardenedHulls', 'planetaryShields', 'targetingComputers'] as TechId[],
   frigates: 4,
 } as const
+
+/** The Loyal: what the player starts with (superweapon techs up to the Atomic Bomb's), and the Loyal's fleet by difficulty. */
+export const THE_LOYAL = {
+  credits: 800,
+  alloys: 700,
+  techs: ['reclamation', 'hardenedHulls', 'targetingComputers', 'destroyerDesign', 'cruiserDesign', 'suicideBomber', 'planetaryLaser'] as TechId[],
+  fleet: { frigate: 6, destroyer: 4, cruiser: 2 },
+  loyalFrigates: { easy: 4, normal: 6, hard: 9 } as Record<Difficulty, number>,
+} as const
