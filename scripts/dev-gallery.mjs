@@ -59,7 +59,13 @@ await devPage({
   #campaign .mission.ready { border-left-color: #34d399; }
   #campaign .mission.wip { border-left-color: #fbbf24; }
   #campaign .mission.missing { border-left-color: #64748b; opacity: 0.85; }
-  #campaign h3 { margin: 0 0 4px; font-size: 15px; }
+  #campaign h3 { margin: 0; font-size: 15px; }
+  /* Our own marker, centred on the title (the browser's sits on its own baseline). */
+  #campaign summary { cursor: pointer; padding: 2px 0; list-style: none; display: flex; align-items: center; gap: 8px; }
+  #campaign summary::-webkit-details-marker { display: none; }
+  #campaign summary::before { content: '▸'; color: #64748b; font-size: 32px; line-height: 1; transition: transform 0.15s; }
+  #campaign details[open] > summary::before { transform: rotate(90deg); }
+  #campaign details[open] > summary { margin-bottom: 4px; }
   #campaign h4 { font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; color: #94a3b8; margin: 10px 0 4px; }
   #campaign .plan p, #campaign .plan li, #campaign .story p, #campaign .cols p { color: #cbd5e1; font-size: 13px; margin: 4px 0; }
   #campaign .plan ul, #campaign .goals { margin: 4px 0; padding-left: 18px; font-size: 13px; color: #cbd5e1; }

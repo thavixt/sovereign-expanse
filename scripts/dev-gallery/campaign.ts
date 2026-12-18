@@ -2,13 +2,35 @@
 // playing order, with the plan for each (read from docs/CAMPAIGN.md, so the tab follows the plan),
 // and for the missions built, their goals, hints, story texts and setup (from the game's own data
 // and en-us.json). A badge marks each mission: ready (built, every text there), WIP (built, some
-// text missing) or missing (not built yet).
+// text missing) or missing (not built yet). Each mission folds open on a click (closed at first);
+// which are open is kept in localStorage (OPEN_KEY).
+
+// oxlint-disable-next-line typescript/triple-slash-reference -- an ambient declaration (raw.d.ts) can't be imported
+/// <reference path="./raw.d.ts" />
 import plan from '../../docs/CAMPAIGN.md?raw'
 import { CAMPAIGN_IDS, CAMPAIGNS, MISSIONS, type Mission } from '../../src/game/campaign/missions'
 import { SPECIES_ICON } from '../../src/components/icons'
 import en from '../../src/i18n/en-us.json'
 
 type Status = 'ready' | 'wip' | 'missing'
+
+/** Where the open missions (by id) are kept between visits. */
+const OPEN_KEY = 'sovereign-expanse.devGallery.openMissions'
+function loadOpen(): Set<string> {
+  try {
+    const ids: unknown = JSON.parse(localStorage.getItem(OPEN_KEY) ?? '[]')
+    return new Set(Array.isArray(ids) ? ids.filter((id): id is string => typeof id === 'string') : [])
+  } catch {
+    return new Set()
+  }
+}
+function saveOpen(open: Set<string>) {
+  try {
+    localStorage.setItem(OPEN_KEY, JSON.stringify([...open]))
+  } catch {
+    // Storage full or blocked: the missions just start closed next time.
+  }
+}
 const BADGE: Record<Status, string> = { ready: 'ready', wip: 'WIP', missing: 'missing' }
 
 const escape = (text: string) => text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
@@ -126,6 +148,7 @@ function builtDetails(mission: Mission): string {
 /** Fills the tab: a count of each status, then every campaign\'s missions. */
 export function mountCampaign(bar: HTMLElement, root: HTMLElement) {
   const plans = planned()
+  const open = loadOpen()
   const all = CAMPAIGN_IDS.flatMap((id) => CAMPAIGNS[id].missions)
   const count = (s: Status) => all.filter((id) => statusOf(id) === s).length
   bar.innerHTML = (['ready', 'wip', 'missing'] as const).map((s) => `<span class="badge ${s}">${BADGE[s]}</span> ${count(s)}`).join(' &nbsp; ')
@@ -137,11 +160,11 @@ export function mountCampaign(bar: HTMLElement, root: HTMLElement) {
         const name = text(`campaign.missions.${id}`) ?? id
         const p = plans.get(norm(name))
         return `
-        <article class="mission ${status}">
-          <h3><span class="badge ${status}">${BADGE[status]}</span> ${mi + 1}. ${escape(name)} <small>${p ? escape(p.time) : ''} · <code>${id}</code></small></h3>
+        <details class="mission ${status}" data-mission="${id}"${open.has(id) ? ' open' : ''}>
+          <summary><h3><span class="badge ${status}">${BADGE[status]}</span> ${mi + 1}. ${escape(name)} <small>${p ? escape(p.time) : ''} · <code>${id}</code></small></h3></summary>
           <div class="plan">${p ? paragraphs(p.text) : '<p class="bad">Not in docs/CAMPAIGN.md.</p>'}</div>
           ${MISSIONS[id] ? builtDetails(MISSIONS[id]) : ''}
-        </article>`
+        </details>`
       })
       .join('')
     return `
@@ -151,4 +174,12 @@ export function mountCampaign(bar: HTMLElement, root: HTMLElement) {
         ${cards}
       </section>`
   }).join('')
+  for (const details of root.querySelectorAll<HTMLDetailsElement>('details[data-mission]')) {
+    details.addEventListener('toggle', () => {
+      const id = details.dataset.mission!
+      if (details.open) open.add(id)
+      else open.delete(id)
+      saveOpen(open)
+    })
+  }
 }

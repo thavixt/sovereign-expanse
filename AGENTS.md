@@ -794,6 +794,8 @@ The Hunger, First Blood and The Cage). Rules in `campaign/`, their numbers in `d
   with its plan, read from `docs/CAMPAIGN.md` (each mission's numbered item, matched by its English
   name, and the finale's section), and for those built their goals, hints, story texts and setup,
   with a badge: ready (built, every text there), WIP (built, a text missing) or missing (not built).
+  Each mission folds open on a click, closed at first; the open ones are kept in localStorage
+  (`sovereign-expanse.devGallery.openMissions`).
 - **Hatching:** the Thorn Brood on a desert world in a tiny galaxy, a dormant rival (the Warden),
   two desert and barren worlds next door; goals: open the planet, build a Mine, start time, build a
   Colony Ship, send it, settle. Research and build modes locked.
