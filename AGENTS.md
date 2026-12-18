@@ -753,7 +753,7 @@ A fifth research branch; rules in `superweapons.ts`, limits in `data/ships.ts`.
 `docs/CAMPAIGN.md`: one story across the five species, played in order. Built so far: the
 engine's first pieces, the campaign screen, the Thorn Brood's five missions (Hatching, the
 tutorial, The Hunger, First Blood, The Cage and Over the Wall), and the Tidebound's under way (Low
-Tide). Rules in `campaign/`, their numbers in `data/campaign.ts`.
+Tide, Pages in the Deep). Rules in `campaign/`, their numbers in `data/campaign.ts`.
 
 - **Missions** (`campaign/missions.ts`): `CAMPAIGNS` lists every campaign's missions in playing
   order (`MISSION_ORDER`, 25), built or not; `MISSIONS` holds those built. A `Mission` is a seed and
@@ -773,7 +773,7 @@ Tide). Rules in `campaign/`, their numbers in `data/campaign.ts`.
   `checkVictory`) moves past every goal met; after the last comes the debriefing, and reading it
   (`campaignContinue`) wins the mission. While a story beat waits, time stands still (`step`), and
   the store pauses for it. A goal can have a `deadline` (a day): still open after it, the mission is
-  lost (the tracker counts the days). `checkVictory` gives no victory for taking every rival's last colony in a
+  lost (a later goal's deadline counts too, while an earlier goal is still open) (the tracker counts the days). `checkVictory` gives no victory for taking every rival's last colony in a
   mission (defeat still counts).
 - **Locks** (`CAMPAIGN_LOCKS`, `isLocked`): `research` (the research panel, R, Research Labs and
   research commands: `error.locked`) and `buildModes` (the planet view's switch, `setBuildMode`).
@@ -833,6 +833,9 @@ Tide). Rules in `campaign/`, their numbers in `data/campaign.ts`.
   galaxy, the Brood dormant; the homeworld lost its Mine and Trade Hub, and a second ocean colony
   next door is bare, both at 2 people (`LOW_TIDE`); nothing locked. Goals: build a Research Lab,
   choose a technology, queue another, have two colonies with 4 buildings, research two technologies.
+- **Pages in the Deep:** a small galaxy, the Brood dormant; one Research Lab at home, a Colony Ship,
+  an ocean world and a desert one next door (`PAGES_IN_THE_DEEP`). Goals: settle the ocean world,
+  research Tidal Archives, have three technologies by day 140 (the Brood return).
 
 ### Victory and defeat
 
@@ -1573,7 +1576,7 @@ Commented out lines are reserved for later consideration, skip for now.
 1. **Species and traits** (`docs/SPECIES.md`): stages 1–3 (species, traits, habitability, looks,
    special research) are built; a balance pass (stage 4) is later. A campaign, one story across
    all five species (`docs/CAMPAIGN.md`), is begun: the campaign screen, the Thorn Brood's campaign and the Tidebound's first
-   mission.
+   missions.
 2. **Diplomacy:** peace, war, trade agreements, alliances with AI empires (in progress:
 `docs/DIPLOMACY.md`; all three stages are built; alliances and more are
 later ideas there). Espionage (`docs/ESPIONAGE.md`) is built.

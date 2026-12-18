@@ -10,7 +10,7 @@ import { validateCommand } from '../commands'
 import { deserializeGame, serializeGame } from '../save'
 import { coloniesOf, isBesieged } from '../state'
 import { colonyReport } from '../economy/economy'
-import { CAGE_TRANSPORTS, LOW_TIDE } from '../data/campaign'
+import { CAGE_TRANSPORTS, LOW_TIDE, PAGES_IN_THE_DEEP } from '../data/campaign'
 import { step as realStep, stepMany as realStepMany } from '../step'
 import type { FleetId, GameState, SystemId } from '../types'
 import { edit, homeworld, playerFleets, run, stepMany } from './helpers'
@@ -415,5 +415,46 @@ describe('Low Tide', () => {
     for (let day = 0; day < 120 && s.empires[s.playerId].techs.length < 2; day++) s = stepMany(s, TICKS_PER_DAY)
     expect(s.empires[s.playerId].techs).toEqual(['efficientMining', 'improvedDrives'])
     expect(s.campaign!.story).toBe('debriefing')
+  })
+})
+
+describe('Pages in the Deep', () => {
+  const pages = () => read(createMission('pagesInTheDeep', 'normal', NAMES))
+
+  it('starts with one Research Lab, a Colony Ship, and an ocean world and a desert one next door', () => {
+    const s = pages()
+    const home = homeworld(s)
+    expect(home.surface.filter((t) => t.building === 'researchLab')).toHaveLength(1)
+    expect(playerFleets(s).some((f) => f.ships.some((ship) => ship.type === 'colonyShip'))).toBe(true)
+    const next = s.systems[home.systemId].neighbours.flatMap((id) => s.systems[id].planetIds.map((p) => s.planets[p].type))
+    expect(next).toEqual(expect.arrayContaining(['ocean', 'desert']))
+    expect(deserializeGame(serializeGame(s))).toEqual(s)
+  })
+
+  it('is lost when the Brood return before three technologies, even with an earlier goal still open', () => {
+    const s = pages()
+    expect(goalId(s)).toBe('settleOcean')
+    expect(checkCampaign(edit(s, (d) => void (d.tick = (PAGES_IN_THE_DEEP.deadline - 1) * TICKS_PER_DAY))).outcome).toBeNull()
+    expect(checkCampaign(edit(s, (d) => void (d.tick = PAGES_IN_THE_DEEP.deadline * TICKS_PER_DAY))).outcome?.result).toBe('defeat')
+  })
+
+  it('can be won in time: an ocean colony, two more labs, Tidal Archives and two more technologies', () => {
+    let s = pages()
+    const home = homeworld(s)
+    const ocean = s.systems[home.systemId].neighbours.map((id) => s.planets[s.systems[id].planetIds[0]]).find((p) => p.type === 'ocean')!
+    const ship = playerFleets(s).find((f) => f.ships.some((x) => x.type === 'colonyShip'))!
+    s = run(s, { type: 'moveFleet', empireId: s.playerId, fleetId: ship.id, to: ocean.systemId })
+    s = run(s, { type: 'setResearch', empireId: s.playerId, tech: 'tidalArchives' })
+    s = run(s, { type: 'queueResearch', empireId: s.playerId, tech: 'efficientMining' })
+    s = run(s, { type: 'queueResearch', empireId: s.playerId, tech: 'improvedDrives' })
+    const tiles = home.surface.flatMap((t, i) => (!t.building && t.terrain !== 'rough' ? [i] : [])).slice(0, 2)
+    for (const tile of tiles) s = run(s, { type: 'build', empireId: s.playerId, planetId: home.id, tile, building: 'researchLab' })
+    for (let day = 0; day < 20 && s.fleets[ship.id]?.systemId !== ocean.systemId; day++) s = stepMany(s, TICKS_PER_DAY)
+    s = run(s, { type: 'colonise', empireId: s.playerId, fleetId: ship.id, planetId: ocean.id })
+    expect(goalId(s)).toBe('tidalArchives')
+    for (let day = 0; day < PAGES_IN_THE_DEEP.deadline && !s.campaign!.story && !s.outcome; day++) s = stepMany(s, TICKS_PER_DAY)
+    expect(s.outcome).toBeNull()
+    expect(s.campaign!.story).toBe('debriefing')
+    expect(s.empires[s.playerId].techs).toContain('tidalArchives')
   })
 })

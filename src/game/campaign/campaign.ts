@@ -49,9 +49,8 @@ export function checkCampaign(state: GameState): GameState {
   if (!mission || !campaign || state.outcome || campaign.story !== null || campaign.goal >= mission.goals.length) return state
   let goal = campaign.goal
   while (goal < mission.goals.length && mission.goals[goal].done?.(state)) goal++
-  // A goal still open past its deadline loses the mission.
-  const deadline = mission.goals[goal]?.deadline
-  if (deadline !== undefined && dayOf(state.tick) > deadline) return { ...state, campaign: { ...campaign, goal }, outcome: { result: 'defeat', tick: state.tick } }
+  // A goal still open past its deadline loses the mission (a later goal's too: it can't be met in time).
+  if (mission.goals.slice(goal).some((g) => g.deadline !== undefined && dayOf(state.tick) > g.deadline)) return { ...state, campaign: { ...campaign, goal }, outcome: { result: 'defeat', tick: state.tick } }
   if (goal === campaign.goal) return state
   return { ...state, campaign: { ...campaign, goal, story: goal >= mission.goals.length ? 'debriefing' : null } }
 }

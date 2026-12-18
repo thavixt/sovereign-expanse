@@ -6,7 +6,7 @@ import { addFleet, coloniesOf, isBesieged, newShips } from '../state'
 import { maxDefense } from '../combat/combat'
 import { colonyReport, neighbourTiles } from '../economy/economy'
 import { BASE_DEFENSE } from '../data/combat'
-import { CAGE_START, CAGE_TRANSPORTS, CAGE_WARDEN, FIRST_BLOOD_SENTINELS, LOW_TIDE, OVER_THE_WALL_GUARD, OVER_THE_WALL_START } from '../data/campaign'
+import { CAGE_START, CAGE_TRANSPORTS, CAGE_WARDEN, FIRST_BLOOD_SENTINELS, LOW_TIDE, PAGES_IN_THE_DEEP, OVER_THE_WALL_GUARD, OVER_THE_WALL_START } from '../data/campaign'
 import { addSentinels, sentinelsLeft } from './sentinels'
 import { hopDistances } from '../galaxy/graph'
 import { knowledgeOf } from '../galaxy/visibility'
@@ -458,6 +458,45 @@ export const MISSIONS: Record<string, Mission> = {
       // A second colony next door, stripped bare.
       const next = s.systems[home.systemId].neighbours.find((id) => !s.systems[id].planetIds.some((p) => s.planets[p].colony))!
       return placeColony(s, next, s.playerId, 'ocean', LOW_TIDE.population, ['habitatDome'])
+    },
+  },
+  // The archive under the sea: Tidal Archives, ocean worlds, and three technologies before the Brood return.
+  pagesInTheDeep: {
+    id: 'pagesInTheDeep',
+    campaign: 'tidebound',
+    species: 'tidebound',
+    color: 0x2dd4bf,
+    seed: 'campaign-pages-in-the-deep',
+    galaxySize: 'small',
+    rivals: 1,
+    locks: [],
+    speaker: 'nauleth',
+    goals: [
+      { id: 'settleOcean', hint: 'fleet-colonise', done: (s) => coloniesOf(s, s.playerId).some((p) => p.type === 'ocean' && p.systemId !== s.empires[s.playerId].homeSystemId) },
+      { id: 'tidalArchives', hint: 'research', done: (s) => s.empires[s.playerId].techs.includes('tidalArchives') },
+      { id: 'threeTechs', deadline: PAGES_IN_THE_DEEP.deadline, done: (s) => s.empires[s.playerId].techs.length >= 3 },
+    ],
+    setup: (state, names) => {
+      const rival = state.empireOrder[1]
+      const player = state.empires[state.playerId]
+      let s: GameState = {
+        ...state,
+        empires: {
+          ...state.empires,
+          [rival]: { ...state.empires[rival], name: names.rival, title: null, dormant: true, species: 'brood' },
+          [state.playerId]: { ...player, credits: PAGES_IN_THE_DEEP.credits, alloys: PAGES_IN_THE_DEEP.alloys },
+        },
+      }
+      // One Research Lab at home to start with; the rest is up to the player.
+      const home = coloniesOf(s, s.playerId)[0]
+      const at = home.surface.findIndex((t) => !t.building && t.terrain !== 'rough')
+      const surface = home.surface.map((t, i) => (i === at ? { ...t, building: 'researchLab' as const } : t))
+      s = { ...s, planets: { ...s.planets, [home.id]: { ...home, surface } } }
+      // Next door, an ocean world and a desert one (the Tidebound can barely live there), and a Colony Ship.
+      const free = s.systems[home.systemId].neighbours.filter((id) => !s.systems[id].planetIds.some((p) => s.planets[p].colony))
+      s = livableNear(s, free.slice(0, 2), ['ocean', 'desert'])
+      const [ship, s1] = newShips(s, ['colonyShip'], s.playerId)
+      return addFleet(s1, s.playerId, home.systemId, ship)[1]
     },
   },
 }

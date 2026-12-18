@@ -127,7 +127,8 @@ come later.
    build a lab, choose a tech, queue one, rebuild two colonies to 4 buildings, research two techs.)
 2. **Pages in the Deep** (~8 min). The archive is under one of your oceans: research three techs
    before the Brood return. Introduces the species' special research (Tidal Archives) and how the
-   trait shapes play (research ×1.25, ocean worlds).
+   trait shapes play (research ×1.25, ocean worlds). (Built: goals settle the ocean world next door,
+   research Tidal Archives, have three techs by day 140.)
 3. **Strangers** (~10 min). A Lithari ship arrives. Diplomacy unlocks: first contact, attitude,
    peace and war. Goal: keep the peace for 150 days while a third empire probes your borders.
 4. **Stolen Pages** (~12 min). A rival took part of the archive. Spies unlock: fund a network, reach
@@ -331,7 +332,8 @@ change them mid-mission ("the rival's patience runs out on day 200").
 > with hints that ring what to use, locks (research, build modes), dormant rivals, the campaign
 > end screen (with Next mission), goal deadlines, the sentinels (holding their post), and missions
 > 1 to 5, the Brood's whole campaign: Hatching (the tutorial), The Hunger, First Blood, The Cage
-> and Over the Wall, with prologues and epilogues; then the Tidebound's: Low Tide. Not yet: triggers beyond goals and
+> and Over the Wall, with prologues and epilogues; then the Tidebound's: Low Tide and
+> Pages in the Deep. Not yet: triggers beyond goals and
 > the two story beats, directives other than dormant, closed systems. See AGENTS.md →
 > Campaign for how it is built.
 

@@ -33,3 +33,6 @@ export const OVER_THE_WALL_START = { credits: 450, alloys: 400, frigatesHome: 3,
 
 /** Low Tide: what the Tidebound have left after the Brood's raid, and how built up each colony must be again. */
 export const LOW_TIDE = { credits: 250, alloys: 150, population: 2, rebuilt: 4 } as const
+
+/** Pages in the Deep: what the player starts with, and the day the Brood return (three technologies by then). */
+export const PAGES_IN_THE_DEEP = { credits: 300, alloys: 200, deadline: 140 } as const

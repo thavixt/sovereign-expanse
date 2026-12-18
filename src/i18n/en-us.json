@@ -1512,6 +1512,25 @@
         "rebuild": "Place Mines and Trade Hubs again on both worlds. A building works only with someone to staff it, so let your people grow back too.",
         "twoTechs": "Keep the labs working until two technologies are done. More labs, sooner."
       }
+    },
+    "pagesInTheDeep": {
+      "summary": "An archive lies under the sea. Read it: three technologies, Tidal Archives among them, before the Brood return.",
+      "empire": "The Tidebound",
+      "rival": "The Thorn Brood",
+      "story": {
+        "briefing": "The tablet was not alone. Below the pumps, under a thousand years of silt, the divers found a door, and behind it shelves: an archive, drowned whole, written by somebody who was here long before us.\n\nI have not slept much since.\n\nOur scouts say the raiders are gathering again beyond the rim. We have until they come back to learn what these pages know. Our own way of keeping records, the Tidal Archives, will help: every discovery carries the next one forward. And we should take the ocean world next door. We think best with water over our heads.",
+        "debriefing": "Three discoveries, and the archive is beginning to talk.\n\nIts writers called themselves the Dominion. They ruled every star we can see, and then, in a single night, they stopped. The pages call it the Quieting, as if everyone would know the word.\n\nThe last shelf is missing. Torn out, recently. Somebody else has been reading our archive."
+      },
+      "goal": {
+        "settleOcean": "Settle the ocean world next door",
+        "tidalArchives": "Research Tidal Archives",
+        "threeTechs": "Have three technologies"
+      },
+      "hint": {
+        "settleOcean": "Send your Colony Ship to the ocean world next door. The Tidebound thrive on ocean worlds (habitability 1.2), and barely live on desert or barren ones: compare them in the planet view.",
+        "tidalArchives": "Tidal Archives is the Tidebound’s own: the sixth column of the research panel. Once known, a fifth of every finished technology’s cost goes into the next one.",
+        "threeTechs": "Three technologies before the Brood return. More Research Labs mean more points every day; your people need room to staff them."
+      }
     }
   }
 }
