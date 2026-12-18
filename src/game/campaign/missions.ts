@@ -6,14 +6,15 @@ import { addFleet, coloniesOf, isBesieged, newShips } from '../state'
 import { maxDefense } from '../combat/combat'
 import { colonyReport, neighbourTiles } from '../economy/economy'
 import { BASE_DEFENSE } from '../data/combat'
-import { CAGE_START, CAGE_TRANSPORTS, CAGE_WARDEN, FIRST_BLOOD_SENTINELS } from '../data/campaign'
+import { CAGE_START, CAGE_TRANSPORTS, CAGE_WARDEN, FIRST_BLOOD_SENTINELS, OVER_THE_WALL_GUARD, OVER_THE_WALL_START } from '../data/campaign'
 import { addSentinels, sentinelsLeft } from './sentinels'
 import { hopDistances } from '../galaxy/graph'
 import { knowledgeOf } from '../galaxy/visibility'
 import type { SpeciesId } from '../data/species'
 import { generateSurface } from '../galaxy/generate'
 import { Rng, seedFromString } from '../rng'
-import type { CampaignLock, CampaignSignal, GalaxySize, GameState, PlanetId, PlanetType, SystemId } from '../types'
+import { SHIPS } from '../data/ships'
+import type { BuildingType, CampaignLock, CampaignSignal, EmpireId, GalaxySize, GameState, PlanetId, PlanetType, SystemId } from '../types'
 
 export const CAMPAIGN_IDS = ['brood', 'tidebound', 'lithari', 'choir', 'concord'] as const
 export type CampaignId = (typeof CAMPAIGN_IDS)[number]
@@ -33,7 +34,7 @@ export const MISSION_ORDER: readonly { id: string; campaign: CampaignId }[] = CA
 )
 
 /** Where the interface can ring the thing a goal asks for (see GoalTracker). */
-export type HintTarget = 'system-planet' | 'build-mine' | 'build-dome' | 'speed' | 'shipyard-colony' | 'shipyard-frigate' | 'shipyard-transport' | 'fleet-colonise' | 'fleet-invade' | 'fleet-list'
+export type HintTarget = 'system-planet' | 'build-mine' | 'build-dome' | 'speed' | 'shipyard-colony' | 'shipyard-frigate' | 'shipyard-transport' | 'fleet-colonise' | 'fleet-invade' | 'fleet-list' | 'rally-point' | 'build-mode'
 
 export interface Goal {
   id: string
@@ -83,6 +84,38 @@ function livableNear(state: GameState, systems: readonly string[], types: readon
   return { ...state, planets }
 }
 
+/**
+ * A colony of `owner` on the system's planet, made livable of this type (medium), with these
+ * buildings on its first buildable tiles (Defense Batteries apart from each other, so no adjacency
+ * bonus) and full defense. `population`: a number, or 'full' (at its cap, so it doesn't grow).
+ */
+function placeColony(state: GameState, systemId: SystemId, owner: EmpireId, type: Exclude<PlanetType, 'gas'>, population: number | 'full', buildings: readonly BuildingType[]): GameState {
+  let s = livableNear(state, [systemId], [type])
+  const planetId = s.systems[systemId].planetIds[0] as PlanetId
+  const planet = s.planets[planetId]
+  const surface = planet.surface.map((t) => ({ ...t }))
+  for (const building of buildings) {
+    const at = surface.findIndex(
+      (t, i) => !t.building && t.terrain !== 'rough' && (building !== 'defenseBattery' || !neighbourTiles(planet, i).some((n) => surface[n].building === 'defenseBattery')),
+    )
+    if (at >= 0) surface[at] = { ...surface[at], building }
+  }
+  const colony = { owner, population: 1, construction: [], shipQueue: [], repeatShip: null, rallyPoint: null, defense: BASE_DEFENSE, unrest: 0, agitatedUntil: null }
+  s = { ...s, planets: { ...s.planets, [planetId]: { ...planet, surface, colony } } }
+  // The people first, then the defense (its batteries need their workers).
+  const placed = s.planets[planetId]
+  const peopled = { ...placed, colony: { ...colony, population: population === 'full' ? colonyReport(s, placed).housing : population } }
+  s = { ...s, planets: { ...s.planets, [planetId]: peopled } }
+  return { ...s, planets: { ...s.planets, [planetId]: { ...peopled, colony: { ...peopled.colony, defense: maxDefense(s, peopled) } } } }
+}
+
+/** A docked fleet of `count` ships of one type for `owner`. */
+function placeFleet(state: GameState, owner: EmpireId, systemId: SystemId, type: 'frigate', count: number): GameState {
+  if (count <= 0) return state
+  const [ships, s] = newShips(state, Array(count).fill(type), owner)
+  return addFleet(s, owner, systemId, ships)[1]
+}
+
 /** Systems the player has charted (seen at least once). */
 const charted = (s: GameState) => Object.keys(s.systems).filter((id) => knowledgeOf(s.empires[s.playerId], id as keyof typeof s.systems) !== 'unknown').length
 
@@ -110,6 +143,35 @@ export const controlWorld = (s: GameState): PlanetId => {
   const home = s.empires[warden].homeSystemId
   return s.systems[home].planetIds.find((p) => [warden, s.playerId].includes(s.planets[p].colony?.owner as never))!
 }
+
+/**
+ * Over the Wall's places, on a path out from the homeworld: the player's forward colony next door,
+ * the Tidebound gate guard one lane on, and their outpost one lane past that; and a second colony of
+ * the player's next door, if there is room. Only homeworld systems are avoided (the only colonies
+ * when the mission is set up), so the answer stays the same whoever owns what later.
+ */
+export function overTheWallSystems(s: GameState): { forward: SystemId; gate: SystemId; outpost: SystemId; second: SystemId | null } {
+  const home = s.empires[s.playerId].homeSystemId
+  const homeworlds = new Set(s.empireOrder.map((id) => s.empires[id].homeSystemId))
+  const fromHome = hopDistances(s.systems, home)
+  const outposts = [...fromHome]
+    .filter(([id, d]) => d === 3 && !homeworlds.has(id))
+    .map(([id]) => id)
+    .sort()
+  for (const outpost of outposts) {
+    const fromOutpost = hopDistances(s.systems, outpost)
+    for (const forward of s.systems[home].neighbours.filter((id) => fromOutpost.get(id) === 2 && !homeworlds.has(id))) {
+      const gate = s.systems[forward].neighbours.find((id) => fromOutpost.get(id) === 1 && fromHome.get(id) === 2 && !homeworlds.has(id))
+      if (!gate) continue
+      const second = s.systems[home].neighbours.find((id) => id !== forward && fromOutpost.get(id)! >= 2 && !homeworlds.has(id)) ?? null
+      return { forward, gate, outpost, second }
+    }
+  }
+  throw new Error('Over the Wall: no place for the outpost')
+}
+
+/** The Tidebound outpost's planet. */
+export const outpostPlanet = (s: GameState): PlanetId => s.systems[overTheWallSystems(s).outpost].planetIds[0] as PlanetId
 
 /** The missions built so far, by id. */
 export const MISSIONS: Record<string, Mission> = {
@@ -232,15 +294,8 @@ export const MISSIONS: Record<string, Mission> = {
       }
       const { colony, sentinels } = firstBloodSystems(s)
       // A second colony next door, with a Mine and the two Frigates that came back from the wall.
-      s = livableNear(s, [colony], ['desert'])
-      const planetId = s.systems[colony].planetIds[0] as PlanetId
-      const planet = s.planets[planetId]
-      const mineAt = planet.surface.findIndex((t) => t.terrain !== 'rough')
-      const surface = planet.surface.map((t, i) => (i === mineAt ? { ...t, building: 'mine' as const } : t))
-      const colonyOf = { owner: s.playerId, population: 3, construction: [], shipQueue: [], repeatShip: null, rallyPoint: null, defense: BASE_DEFENSE, unrest: 0, agitatedUntil: null }
-      s = { ...s, planets: { ...s.planets, [planetId]: { ...planet, surface, colony: colonyOf } } }
-      const [frigates, s1] = newShips(s, ['frigate', 'frigate'], s.playerId)
-      s = addFleet(s1, s.playerId, colony, frigates)[1]
+      s = placeColony(s, colony, s.playerId, 'desert', 3, ['mine'])
+      s = placeFleet(s, s.playerId, colony, 'frigate', 2)
       return addSentinels(s, sentinels, FIRST_BLOOD_SENTINELS[s.options.difficulty])
     },
   },
@@ -303,6 +358,56 @@ export const MISSIONS: Record<string, Mission> = {
       // The player's own Frigates, at home.
       const [frigates, s2] = newShips(s, Array(CAGE_START.frigates).fill('frigate'), s.playerId)
       return addFleet(s2, s.playerId, s.empires[s.playerId].homeSystemId, frigates)[1]
+    },
+  },
+  // Out of the lab: a Tidebound outpost in the way. Rally points, build modes and several fleets at once.
+  overTheWall: {
+    id: 'overTheWall',
+    campaign: 'brood',
+    species: 'brood',
+    color: 0xa3e635,
+    seed: 'campaign-over-the-wall',
+    galaxySize: 'small',
+    rivals: 1,
+    locks: ['research'],
+    speaker: 'broodMother',
+    goals: [
+      { id: 'rallyPoint', hint: 'rally-point', done: (s) => coloniesOf(s, s.playerId).some((p) => p.colony!.rallyPoint !== null) },
+      { id: 'buildMode', hint: 'build-mode', done: (s) => coloniesOf(s, s.playerId).some((p) => p.colony!.buildMode === 'economy' || p.colony!.buildMode === 'defense') },
+      {
+        id: 'breakGuard',
+        hint: 'fleet-list',
+        // Every armed Tidebound ship.
+        done: (s) => !Object.values(s.fleets).some((f) => f.owner === s.empireOrder[1] && f.ships.some((ship) => SHIPS[ship.type].attack > 0)),
+      },
+      { id: 'takeOutpost', hint: 'fleet-invade', done: (s) => s.planets[outpostPlanet(s)].colony?.owner === s.playerId },
+    ],
+    setup: (state, names) => {
+      const rival = state.empireOrder[1]
+      const player = state.empires[state.playerId]
+      const guard = OVER_THE_WALL_GUARD[state.options.difficulty]
+      let s: GameState = {
+        ...state,
+        empires: {
+          ...state.empires,
+          // The Tidebound haven't seen the Brood coming: they hold what they have.
+          [rival]: { ...state.empires[rival], name: names.rival, title: null, dormant: true, species: 'tidebound' },
+          [state.playerId]: { ...player, credits: OVER_THE_WALL_START.credits, alloys: OVER_THE_WALL_START.alloys },
+        },
+      }
+      const { forward, gate, outpost, second } = overTheWallSystems(s)
+      // The Brood's worlds since The Cage: a forward colony with its own Shipyard, and another next door.
+      s = placeColony(s, forward, s.playerId, 'desert', 5, ['mine', 'tradeHub', 'shipyard', 'habitatDome'])
+      if (second) s = placeColony(s, second, s.playerId, 'barren', 3, ['mine', 'tradeHub'])
+      s = placeFleet(s, s.playerId, s.empires[s.playerId].homeSystemId, 'frigate', OVER_THE_WALL_START.frigatesHome)
+      s = placeFleet(s, s.playerId, forward, 'frigate', OVER_THE_WALL_START.frigatesForward)
+      // The outpost: an ocean world, full of people, with batteries; a guard there and one at the gate.
+      s = placeColony(s, outpost, rival, 'ocean', 'full', ['habitatDome', 'mine', 'tradeHub', ...Array<BuildingType>(guard.batteries).fill('defenseBattery')])
+      s = placeFleet(s, rival, outpost, 'frigate', guard.outpost)
+      s = placeFleet(s, rival, gate, 'frigate', guard.gate)
+      // The player knows where it is.
+      const knowledge = { ...s.empires[s.playerId].knowledge, [outpost]: 'explored' as const }
+      return { ...s, empires: { ...s.empires, [s.playerId]: { ...s.empires[s.playerId], knowledge } } }
     },
   },
 }

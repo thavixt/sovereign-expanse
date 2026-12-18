@@ -116,7 +116,9 @@ come later.
    Batteries and full of people; goals have three transports, besiege it, take it.)
 5. **Over the Wall** (~10 min). Out of the lab and into the stars, straight into a Tidebound
    outpost. Take its colony. Introduces rally points, build modes and several fleets at once. The
-   debriefing: in the outpost's data, a word the Brood-Mother half remembers: *Dominion*.
+   debriefing: in the outpost's data, a word the Brood-Mother half remembers: *Dominion*. (Built:
+   a forward colony with a Shipyard, a Tidebound guard at the gate and another at their outpost, a
+   full ocean world; goals set a rally point, a build mode, destroy the guards, take the outpost.)
 
 ### 2. Tidebound: The Drowned Archive
 
@@ -303,7 +305,8 @@ change them mid-mission ("the rival's patience runs out on day 200").
 - **Start screen:** a **Campaign** button next to New game, opening a campaign screen: the five
   campaigns in order (locked until the one before is done), each with its missions: locked, next
   or done (with stars), and Play with a difficulty choice. A short "story so far" opens each
-  campaign: a prologue dialog before its first mission's briefing (built, with all five texts).
+  campaign: a prologue dialog before its first mission's briefing, and an epilogue after its last
+  mission's debriefing (both built, with all five texts each).
 - **Progress** in localStorage (`sovereign-expanse.campaign`, through `persistence.ts`): the
   missions finished, their stars and difficulty. Kept apart from the saved game.
 - **Saving:** a mission saves in a slot of its own, apart from custom games, so Continue (a card of
@@ -326,7 +329,8 @@ change them mid-mission ("the rival's patience runs out on day 200").
 > **Begun:** the campaign screen (with difficulty and progress), the story dialog, the goal tracker
 > with hints that ring what to use, locks (research, build modes), dormant rivals, the campaign
 > end screen (with Next mission), goal deadlines, the sentinels (holding their post), and missions
-> 1 to 4: Hatching (the tutorial), The Hunger, First Blood and The Cage. Not yet: triggers beyond goals and
+> 1 to 5, the Brood's whole campaign: Hatching (the tutorial), The Hunger, First Blood, The Cage
+> and Over the Wall, with prologues and epilogues. Not yet: triggers beyond goals and
 > the two story beats, directives other than dormant, closed systems. See AGENTS.md →
 > Campaign for how it is built.
 

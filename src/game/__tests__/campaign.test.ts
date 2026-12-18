@@ -1,9 +1,9 @@
 ﻿import { describe, expect, it } from 'vitest'
 import { SPECIES } from '../data/species'
 import { TICKS_PER_DAY } from '../data/time'
-import { checkCampaign, createMission, isLocked, opensCampaign } from '../campaign/campaign'
+import { checkCampaign, closesCampaign, createMission, isLocked, opensCampaign } from '../campaign/campaign'
 import { hopDistances } from '../galaxy/graph'
-import { CAMPAIGNS, controlWorld, firstBloodSystems, MISSION_ORDER, MISSIONS } from '../campaign/missions'
+import { CAMPAIGNS, controlWorld, firstBloodSystems, outpostPlanet, overTheWallSystems, MISSION_ORDER, MISSIONS } from '../campaign/missions'
 import { SENTINEL_ID } from '../data/sentinels'
 import { atWar } from '../diplomacy/relations'
 import { validateCommand } from '../commands'
@@ -280,5 +280,96 @@ describe('The Cage', () => {
     expect(control().colony!.owner).toBe(s.playerId)
     expect(s.campaign!.story).toBe('debriefing')
     expect(read(s).outcome?.result).toBe('victory')
+  })
+})
+
+describe('Over the Wall', () => {
+  const overTheWall = (difficulty: 'easy' | 'normal' | 'hard' = 'normal') => read(createMission('overTheWall', difficulty, NAMES))
+  const tidebound = (s: GameState) => s.empireOrder[1]
+  const guards = (s: GameState) => Object.values(s.fleets).filter((f) => f.owner === tidebound(s) && f.ships.some((ship) => ship.type === 'frigate'))
+  const planetAt = (s: GameState, systemId: SystemId) => s.planets[s.systems[systemId].planetIds[0]]
+
+  it('lays a path out: a forward colony, a guarded gate, and a full, fortified outpost', () => {
+    const s = overTheWall()
+    const { forward, gate, outpost, second } = overTheWallSystems(s)
+    const hops = hopDistances(s.systems, s.empires[s.playerId].homeSystemId)
+    expect([hops.get(forward), hops.get(gate), hops.get(outpost)]).toEqual([1, 2, 3])
+    expect(planetAt(s, forward).colony).toMatchObject({ owner: s.playerId, population: 5 })
+    expect(planetAt(s, forward).surface.some((t) => t.building === 'shipyard')).toBe(true)
+    if (second) expect(planetAt(s, second).colony!.owner).toBe(s.playerId)
+    const post = planetAt(s, outpost)
+    expect(post).toMatchObject({ id: outpostPlanet(s), type: 'ocean' })
+    expect(post.colony).toMatchObject({ owner: tidebound(s), population: colonyReport(s, post).housing, defense: 50 })
+    expect(guards(s).map((f) => [f.systemId, f.ships.length]).sort()).toEqual([[gate, 3], [outpost, 3]].sort())
+    expect(s.empires[tidebound(s)]).toMatchObject({ dormant: true, species: 'tidebound' })
+    expect(s.empires[s.playerId].knowledge[outpost]).not.toBe('unknown')
+    expect(s.campaign!.locks).toEqual(['research'])
+    expect(deserializeGame(serializeGame(s))).toEqual(s)
+  })
+
+  it('sizes the guards and the batteries by difficulty', () => {
+    expect(guards(overTheWall('easy')).map((f) => f.ships.length)).toEqual([2, 2])
+    const hard = overTheWall('hard')
+    expect(guards(hard).map((f) => f.ships.length)).toEqual([4, 4])
+    expect(planetAt(hard, overTheWallSystems(hard).outpost).colony!.defense).toBe(50)
+  })
+
+  it('closes the campaign: the debriefing, then the epilogue, then victory', () => {
+    // The outpost taken: the last goal met.
+    let s = checkCampaign(edit(overTheWall(), (d) => {
+      d.campaign!.goal = 3
+      d.planets[outpostPlanet(d)].colony!.owner = d.playerId
+    }))
+    expect(s.campaign!.story).toBe('debriefing')
+    s = read(s)
+    expect(s.campaign!.story).toBe('outro')
+    expect(s.outcome).toBeNull()
+    expect(read(s).outcome?.result).toBe('victory')
+    expect(Object.values(MISSIONS).filter((m) => closesCampaign(m)).map((m) => m.id)).toEqual(['overTheWall'])
+  })
+
+  it.each(['normal', 'hard'] as const)('is played from a rally point to the outpost taken (%s)', (difficulty) => {
+    let s = overTheWall(difficulty)
+    const { forward, outpost } = overTheWallSystems(s)
+    const home = coloniesOf(s, s.playerId).find((p) => p.systemId === s.empires[s.playerId].homeSystemId)!.id
+    const front = planetAt(s, forward).id
+    const post = () => planetAt(s, outpost)
+    expect(goalId(s)).toBe('rallyPoint')
+    s = run(s, { type: 'setRallyPoint', empireId: s.playerId, planetId: home, target: front })
+    expect(goalId(s)).toBe('buildMode')
+    s = run(s, { type: 'setBuildMode', empireId: s.playerId, planetId: home, mode: 'economy' })
+    expect(goalId(s)).toBe('breakGuard')
+    // Frigates at home (they rally to the front), transports at the front: enough troops for a full world.
+    const extra = difficulty === 'hard' ? 4 : 2
+    const transports = Math.floor(post().colony!.population / SPECIES.brood.trait.troopsPerTransport!) + 1
+    for (let i = 0; i < extra; i++) s = run(s, { type: 'buildShip', empireId: s.playerId, planetId: home, ship: 'frigate' })
+    for (let i = 0; i < transports; i++) s = run(s, { type: 'buildShip', empireId: s.playerId, planetId: front, ship: 'troopTransport' })
+    // The Frigates at home join the ones at the front.
+    const homeFleet = playerFleets(s).find((f) => f.systemId === s.empires[s.playerId].homeSystemId && f.ships.some((ship) => ship.type === 'frigate'))!
+    s = run(s, { type: 'moveFleet', empireId: s.playerId, fleetId: homeFleet.id, to: forward })
+    s = stepMany(s, (extra * 10 + 8) * TICKS_PER_DAY)
+    const fleetsWith = (type: string) => playerFleets(s).filter((f) => f.systemId === forward && f.path.length === 0 && f.ships.some((ship) => ship.type === type))
+    const warships = fleetsWith('frigate')
+    for (const f of warships.slice(1)) s = run(s, { type: 'mergeFleets', empireId: s.playerId, fleetId: warships[0].id, otherFleetId: f.id })
+    const war = warships[0].id
+    // On to the outpost: stopped at the gate, the fleet fights, then is sent on again.
+    for (let day = 0; day < 80 && !isBesieged(s, post()); day++) {
+      const fleet = s.fleets[war]
+      if (!fleet) break
+      if (fleet.path.length === 0 && fleet.systemId !== outpost && !s.battles[fleet.systemId]) s = run(s, { type: 'moveFleet', empireId: s.playerId, fleetId: war, to: outpost })
+      s = stepMany(s, TICKS_PER_DAY)
+    }
+    expect(isBesieged(s, post())).toBe(true)
+    expect(goalId(s)).toBe('takeOutpost')
+    const built = () => fleetsWith('troopTransport').reduce((n, f) => n + f.ships.length, 0)
+    for (let day = 0; day < 40 && built() < transports; day++) s = stepMany(s, TICKS_PER_DAY)
+    const carriers = fleetsWith('troopTransport')
+    for (const f of carriers.slice(1)) s = run(s, { type: 'mergeFleets', empireId: s.playerId, fleetId: carriers[0].id, otherFleetId: f.id })
+    expect(s.fleets[carriers[0].id].ships).toHaveLength(transports)
+    s = run(s, { type: 'moveFleet', empireId: s.playerId, fleetId: carriers[0].id, to: outpost })
+    for (let day = 0; day < 40 && s.fleets[carriers[0].id]?.systemId !== outpost; day++) s = stepMany(s, TICKS_PER_DAY)
+    s = run(s, { type: 'invade', empireId: s.playerId, fleetId: carriers[0].id, planetId: post().id })
+    expect(post().colony!.owner).toBe(s.playerId)
+    expect(s.campaign!.story).toBe('debriefing')
   })
 })

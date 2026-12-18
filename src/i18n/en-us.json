@@ -1303,6 +1303,13 @@
       "choir": "The story so far: the Witness remembered the Quieting, the night the Dominion’s rulers poured themselves into their machines and fell silent. At the end of the Lithari’s last stand, one of those silent minds answered.\n\nThe Ashen Choir are what became of the Dominion. Most of its minds sleep in the Choirhall, the great machine at the galaxy’s core. Some woke outside it, scattered through dead worlds and old machines, with no bodies and only fragments of who they were.\n\nOne of them is Cantor-Seven. It remembers how to build the Dominion’s wonders. It does not yet remember why it should, or for whom.",
       "concord": "The story so far: Cantor-Seven refused the Choirhall’s call and broke its relay. But the call did not stop. The Choirhall woke fully, and its voice reached every species at once: the Brood, the Tidebound, the Lithari, every world that ever stood in the Dominion’s shadow.\n\nThe young species answered with fear. Borders closed, fleets gathered, and old enemies looked at each other and saw the Dominion.\n\nThe Aurel Concord are traders and talkers, at home in every port and welcome in few wars. Envoy Ilen Sarou believes the young species can stand together, if someone brings them to the same table before the Choirhall’s machines reach them first."
     },
+    "epilogue": {
+      "brood": "The cage is empty. The Thorn Brood pour out across the rim, world after world, and nothing the Dominion left behind can call them back.\n\nThey still do not know what they were made for. Perhaps nobody alive does. But far away, in the galaxy’s core, something old felt the cage open, and turned in its sleep.\n\nThe Brood’s first raid fell on the Tidebound, a people of scholars who had never fought a war. Their story begins in the smoke.",
+      "tidebound": "Nauleth’s ship crossed the war zone and reached the stony worlds of the Lithari. The archive’s last pages were read aloud to their elders, for the first time in a thousand years.\n\nThe pages describe the night the Dominion went silent, and they name the ones who saw it: the Lithari themselves. They end with a question the Tidebound could not answer. What did you see?\n\nDeep inside the Lithari’s oldest world, something that has not moved in a century begins, very slowly, to wake.",
+      "lithari": "The Choir’s fleet broke off, and the Lithari line held. The Witness has told its story at last: the night the machines went silent, the cold that followed, the long dark.\n\nAs the Witness finished, a voice answered from the wreck of a Choir ship, in a language nobody had spoken for a thousand years. It was not a machine’s voice. It was a Dominion mind, awake, and as surprised to hear the Witness as the Witness was to hear it.\n\nThe minds that went into the machines are not all asleep.",
+      "choir": "Cantor-Seven broke the relay, and the Choirhall’s call fell silent across its space. For a moment there was quiet, the kind the Dominion once chose for itself.\n\nThen the Choirhall woke fully. Its voice reached past the Choir, past every relay, into every world of every young species at once. It did not ask. It called them home, to a home they never had.\n\nOn the trade worlds of the Aurel Concord, an envoy who had heard the call too began writing letters to every empire in the galaxy.",
+      "concord": "The Choirhall is still. The machines that poured from the core stand silent, and the young species who fought them side by side look at one another across the same table for the first time.\n\nThe Brood-Mother calls it a good hunt. Archivist Nauleth is already writing it down. The Witness, who remembers the last time the galaxy fell quiet, says this quiet sounds different.\n\nEnvoy Ilen Sarou has a name for what they built. Not an empire, not a Dominion: a concord. The first of its kind, and, if they are careful, not the last."
+    },
     "difficulty": "Difficulty",
     "play": "Play",
     "playAgain": "Play again",
@@ -1359,7 +1366,8 @@
       "briefing": "Briefing",
       "debriefing": "Mission complete",
       "continue": "Continue",
-      "prologue": "Campaign {{number}} · Prologue"
+      "prologue": "Campaign {{number}} · Prologue",
+      "epilogue": "Campaign {{number}} · Epilogue"
     },
     "tracker": {
       "goal": "Goal {{number}} of {{count}}",
@@ -1458,6 +1466,27 @@
         "buildTransports": "Troop Transports carry your troops: eight Brood to each. The control world is full, about twenty people, so three transports outnumber them, and a fourth makes it safer. Queue them at your homeworld’s Shipyard.",
         "siege": "Send your Frigates to the Warden’s world (it is charted on your map) and leave the transports behind for now. Beat its guard ships, then stay in orbit: your ships wear its defense down to 0, and then it is besieged. If your Frigates can’t win, build more first.",
         "invade": "Bring the transports into orbit, select their fleet and press Invade in the fleet panel. You command the landing: your tanks against its militia. Invade shows your troops against its defenders."
+      }
+    },
+    "overTheWall": {
+      "summary": "Out of the lab at last, and a Tidebound outpost in the way. Take it.",
+      "empire": "The Thorn Brood",
+      "rival": "The Saltwater Compact",
+      "story": {
+        "briefing": "The last wall is open. Beyond it: stars, more than we can count, and worlds that smell of salt.\n\nSomeone lives on them. Soft swimmers, with little ships and a world full of their kind, sitting on the way out. They have guns and guards. They have not seen us coming.\n\nWe have more than one nest now. Make every Shipyard send its brood to the front, let our worlds build for themselves, and strike with all our fleets at once.",
+        "debriefing": "The salt world is ours, and its swimmers are fed to the swarm.\n\nIn their machines we found pictures of the stars, and of the walls we came from. Under every picture of the walls, the same word. The swimmers fear it.\n\nDominion.\n\nWe know that word. We do not know how. It was in us before we hatched."
+      },
+      "goal": {
+        "rallyPoint": "Set a rally point",
+        "buildMode": "Let a colony build for itself",
+        "breakGuard": "Destroy the Tidebound guards",
+        "takeOutpost": "Take the Tidebound outpost"
+      },
+      "hint": {
+        "rallyPoint": "Open your homeworld and, under its Shipyard, choose your forward colony in “Send new ships to”. Every ship built there will fly to the front on its own.",
+        "buildMode": "Open a colony and switch it to Economy or Defense at the top of its planet view: it then places its own buildings, so you can think about the war.",
+        "breakGuard": "One guard fleet blocks the way, another waits at the outpost. Send several fleets at once: Shift-click them on the map or in the Fleets list (L), or Shift-drag a box around them, then right-click where they should go.",
+        "takeOutpost": "Wear the outpost’s defense down to 0, then bring Troop Transports: eight Brood to each. Its world is full of people, so check your troops against its defenders on the Invade button, and bring enough."
       }
     }
   }

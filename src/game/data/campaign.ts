@@ -21,3 +21,12 @@ export const CAGE_WARDEN: Record<Difficulty, { frigates: number; batteries: numb
 export const CAGE_TRANSPORTS = 3
 /** The Cage: what the player starts with. */
 export const CAGE_START = { credits: 300, alloys: 250, frigates: 6 } as const
+
+/** Over the Wall: the Tidebound outpost's two guard fleets (on the way in, and at the outpost), and its batteries. */
+export const OVER_THE_WALL_GUARD: Record<Difficulty, { gate: number; outpost: number; batteries: number }> = {
+  easy: { gate: 2, outpost: 2, batteries: 1 },
+  normal: { gate: 3, outpost: 3, batteries: 2 },
+  hard: { gate: 4, outpost: 4, batteries: 2 },
+}
+/** Over the Wall: what the player starts with; the Frigates are split between the homeworld and the forward colony. */
+export const OVER_THE_WALL_START = { credits: 450, alloys: 400, frigatesHome: 3, frigatesForward: 3 } as const

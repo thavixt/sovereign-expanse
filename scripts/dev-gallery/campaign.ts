@@ -97,6 +97,8 @@ function missingTexts(mission: Mission): string[] {
     `campaign.speaker.${mission.speaker}`,
     // The campaign's first mission opens with its prologue.
     ...(CAMPAIGNS[mission.campaign].missions[0] === mission.id ? [`campaign.prologue.${mission.campaign}`] : []),
+    // …and its last closes with the epilogue.
+    ...(CAMPAIGNS[mission.campaign].missions.at(-1) === mission.id ? [`campaign.epilogue.${mission.campaign}`] : []),
     ...mission.goals.flatMap((g) => [`campaign.${mission.id}.goal.${g.id}`, `campaign.${mission.id}.hint.${g.id}`]),
   ]
   return keys.filter((key) => text(key) === undefined)
@@ -178,6 +180,10 @@ export function mountCampaign(bar: HTMLElement, root: HTMLElement) {
           <div class="story narrator">${paragraphs(text(`campaign.prologue.${campaign}`) ?? '—')}</div>
         </details>
         ${cards}
+        <details class="mission prologue" data-mission="outro:${campaign}"${open.has(`outro:${campaign}`) ? ' open' : ''}>
+          <summary><h3>Epilogue <small>shown after the last mission’s debriefing</small></h3></summary>
+          <div class="story narrator">${paragraphs(text(`campaign.epilogue.${campaign}`) ?? '—')}</div>
+        </details>
       </section>`
   }).join('')
   for (const details of root.querySelectorAll<HTMLDetailsElement>('details[data-mission]')) {

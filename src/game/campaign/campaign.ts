@@ -13,6 +13,9 @@ export const missionOf = (state: GameState): Mission | undefined => (state.campa
 /** Whether a mission opens its campaign (its species' first): it starts with the campaign's prologue. */
 export const opensCampaign = (mission: Mission): boolean => CAMPAIGNS[mission.campaign].missions[0] === mission.id
 
+/** Whether a mission closes its campaign (its species' last): its debriefing is followed by the campaign's epilogue. */
+export const closesCampaign = (mission: Mission): boolean => CAMPAIGNS[mission.campaign].missions.at(-1) === mission.id
+
 /** Whether a mission keeps this feature out of the game. */
 export const isLocked = (state: GameState, lock: CampaignLock): boolean => state.campaign?.locks.includes(lock) ?? false
 
@@ -62,13 +65,18 @@ export function campaignSignal(state: GameState, signal: CampaignSignal): GameSt
   return checkCampaign({ ...state, campaign: { ...campaign, goal, story: goal >= mission.goals.length ? 'debriefing' : null } })
 }
 
-/** The story beat was read: after the prologue comes the briefing; after the debriefing the mission is won. */
+/**
+ * The story beat was read: after the prologue comes the briefing; after the debriefing the mission is
+ * won, once the campaign's epilogue (`outro`) is read too if the mission closes its campaign.
+ */
 export function campaignContinue(state: GameState): GameState {
   const campaign = state.campaign
-  if (!campaign?.story) return state
+  const mission = missionOf(state)
+  if (!campaign?.story || !mission) return state
   if (campaign.story === 'intro') return { ...state, campaign: { ...campaign, story: 'briefing' } }
+  if (campaign.story === 'debriefing' && closesCampaign(mission)) return { ...state, campaign: { ...campaign, story: 'outro' } }
   const read = { ...state, campaign: { ...campaign, story: null } }
-  return campaign.story === 'debriefing' ? { ...read, outcome: { result: 'victory', tick: state.tick } } : checkCampaign(read)
+  return campaign.story === 'debriefing' || campaign.story === 'outro' ? { ...read, outcome: { result: 'victory', tick: state.tick } } : checkCampaign(read)
 }
 
 /** 1-based day number of a tick (as step.ts's dayOf, which can't be imported here without a cycle). */

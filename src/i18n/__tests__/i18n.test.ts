@@ -65,8 +65,8 @@ describe('en-us dictionary', () => {
     expect(used.filter((k) => !hasKey(k))).toEqual([])
   })
 
-  it('has every campaign’s name, blurb and prologue, and every built mission’s texts', () => {
-    const wanted = CAMPAIGN_IDS.flatMap((c) => [`campaign.names.${c}`, `campaign.blurbs.${c}`, `campaign.prologue.${c}`])
+  it('has every campaign’s name, blurb, prologue and epilogue, and every built mission’s texts', () => {
+    const wanted = CAMPAIGN_IDS.flatMap((c) => [`campaign.names.${c}`, `campaign.blurbs.${c}`, `campaign.prologue.${c}`, `campaign.epilogue.${c}`])
     for (const m of Object.values(MISSIONS)) {
       wanted.push(`campaign.missions.${m.id}`, `campaign.${m.id}.story.briefing`, `campaign.${m.id}.story.debriefing`, `campaign.speaker.${m.speaker}`)
       for (const g of m.goals) wanted.push(`campaign.${m.id}.goal.${g.id}`, `campaign.${m.id}.hint.${g.id}`)

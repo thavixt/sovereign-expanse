@@ -28,7 +28,7 @@ export default function RallyPointPicker({ planet, empire }: Props) {
   )
 
   return (
-    <label className="mt-2 block text-xs text-slate-400" title={t('planet.rallyHint')}>
+    <label className="mt-2 block text-xs text-slate-400" title={t('planet.rallyHint')} data-hint="rally-point">
       <span className="mb-1 block font-semibold tracking-wider text-slate-500 uppercase">{t('planet.rallyPoint')}</span>
       <select
         value={current ?? ''}

@@ -42,7 +42,7 @@ text from any published game.
   and homeworld type, its own ships and ground units, and two techs of its own, chosen on the start
   screen.
 - **Campaign** (`docs/CAMPAIGN.md`, begun): the campaign screen, the engine's first pieces (missions,
-  goals, story beats, hints, locks, the sentinels) and the first four missions, the tutorial first.
+  goals, story beats, hints, locks, the sentinels) and the Thorn Brood's whole campaign (five missions, the tutorial first).
 - **Screens:** start screen (with Continue, Campaign, How to play, version), galaxy map, top bar,
   system panel, fleet panel, fleet list, planet view, research panel, diplomacy panel, event log, battle report, atomic
   bomb targeting, random event dialog, notices for rejected orders, options and the end
@@ -750,8 +750,8 @@ A fifth research branch; rules in `superweapons.ts`, limits in `data/ships.ts`.
 ### Campaign
 
 `docs/CAMPAIGN.md`: one story across the five species, played in order. Built so far: the
-engine's first pieces, the campaign screen, and the first four missions (Hatching, the tutorial,
-The Hunger, First Blood and The Cage). Rules in `campaign/`, their numbers in `data/campaign.ts`.
+engine's first pieces, the campaign screen, and the Thorn Brood's five missions (Hatching, the
+tutorial, The Hunger, First Blood, The Cage and Over the Wall). Rules in `campaign/`, their numbers in `data/campaign.ts`.
 
 - **Missions** (`campaign/missions.ts`): `CAMPAIGNS` lists every campaign's missions in playing
   order (`MISSION_ORDER`, 25), built or not; `MISSIONS` holds those built. A `Mission` is a seed and
@@ -760,9 +760,11 @@ The Hunger, First Blood and The Cage). Rules in `campaign/`, their numbers in `d
   `createGame` (no random events, diplomacy or megaprojects), then the setup, and starts it with
   its briefing. A campaign's first mission (`opensCampaign`) starts with the campaign's prologue
   before it (`intro`: the story so far and the background, `campaign.prologue.<campaign>`, one for
-  each of the five, built or not). Names come from the interface (`campaign.<mission>.empire` / `.rival`).
+  each of the five, built or not). Its last mission (`closesCampaign`) ends with the campaign's
+  epilogue after the debriefing (`outro`, `campaign.epilogue.<campaign>`), and reading that wins it.
+  Names come from the interface (`campaign.<mission>.empire` / `.rival`).
 - **State:** `GameState.campaign` (optional, so skirmish saves are unchanged): the mission, the goal
-  being worked on, the story beat waiting to be read (`intro`, `briefing`, `debriefing`) and the locks.
+  being worked on, the story beat waiting to be read (`intro`, `briefing`, `debriefing`, `outro`) and the locks.
 - **Goals,** one after another: each is met by a signal from the interface (`campaignSignal`:
   `planetOpened`, `timeRunning`; the store sends them when a planet is opened or time started) or
   when its `done(state)` holds. `checkCampaign` (after every tick and command, after
@@ -783,12 +785,12 @@ The Hunger, First Blood and The Cage). Rules in `campaign/`, their numbers in `d
   and it holds it and fights whoever comes.
 - **Interface** (`components/campaign/`): a Campaign button next to Start new game opens
   `CampaignScreen` (the campaigns in order, each mission done, next, locked or "coming soon", a
-  difficulty, Play or Play again); `StoryDialog` (the speaker and their words, or for the prologue the campaign's name and a
-  narrator's text; Continue or Space);
+  difficulty, Play or Play again); `StoryDialog` (the speaker and their words, or for the prologue and the epilogue the
+  campaign's name and a narrator's text; Continue or Space);
   `GoalTracker` (bottom centre: the goal and a hint, which can be hidden) sets `data-hint` on the
   page, and `index.css` rings the element marked with the same `data-hint` (the planet in the system
   panel, the Mine, the Habitat Dome, the speed buttons, the Colony Ship, the Frigate, the Troop Transport,
-  Colonise, Invade, the Fleets button). The end screen becomes Mission
+  Colonise, Invade, the Fleets button, the rally point, the build mode switch). The end screen becomes Mission
   complete / failed, with Try again, Campaign, and after a win Next (the next mission, if built).
 - **Progress** (`loadCampaignProgress`, `markMissionDone` in `persistence.ts`;
   `sovereign-expanse.campaign`): missions won and the difficulty, kept apart from the saved game. A
@@ -798,7 +800,7 @@ The Hunger, First Blood and The Cage). Rules in `campaign/`, their numbers in `d
   with its plan, read from `docs/CAMPAIGN.md` (each mission's numbered item, matched by its English
   name, and the finale's section), and for those built their goals, hints, story texts and setup,
   with a badge: ready (built, every text there), WIP (built, a text missing) or missing (not built).
-  Each campaign shows its prologue, and each mission folds open on a click, closed at first; the open ones are kept in localStorage
+  Each campaign shows its prologue and epilogue, and each mission folds open on a click, closed at first; the open ones are kept in localStorage
   (`sovereign-expanse.devGallery.openMissions`).
 - **Hatching:** the Thorn Brood on a desert world in a tiny galaxy, a dormant rival (the Warden),
   two desert and barren worlds next door; goals: open the planet, build a Mine, start time, build a
@@ -816,6 +818,14 @@ The Hunger, First Blood and The Cage). Rules in `campaign/`, their numbers in `d
   orbit, which its Shipyard repairs (`CAGE_WARDEN`: 2 / 3 / 4 Frigates, 1 / 2 / 2 batteries); goals:
   have `CAGE_TRANSPORTS` (3) Troop Transports (24 Brood troops), besiege the control world, take it
   (the landing in 2D unless Simulated ground battles is on). On hard the six Frigates need help.
+- **Over the Wall:** the Brood's last mission; a small galaxy, the Tidebound (the Saltwater Compact)
+  dormant; 450 credits, 400 alloys; on a path out (`overTheWallSystems`, which avoids only homeworld
+  systems so it stays the same answer): a forward colony with a Shipyard next door (3 Frigates there,
+  3 at home), a Tidebound guard at the gate two lanes out and another at their outpost three out, a
+  full ocean world with batteries (`OVER_THE_WALL_GUARD`: 2 / 3 / 4 Frigates each, 1 / 2 / 2
+  batteries), charted. Colonies are made with `placeColony`. Goals: set a rally point, set a build
+  mode (unlocked here; research stays locked), destroy every armed Tidebound ship, take the outpost
+  (its ~27 people need 4 transports). Then the debriefing and the Brood's epilogue.
 
 ### Victory and defeat
 
@@ -1555,7 +1565,7 @@ Commented out lines are reserved for later consideration, skip for now.
 
 1. **Species and traits** (`docs/SPECIES.md`): stages 1–3 (species, traits, habitability, looks,
    special research) are built; a balance pass (stage 4) is later. A campaign, one story across
-   all five species (`docs/CAMPAIGN.md`), is begun: the campaign screen and the tutorial.
+   all five species (`docs/CAMPAIGN.md`), is begun: the campaign screen and the Thorn Brood's campaign.
 2. **Diplomacy:** peace, war, trade agreements, alliances with AI empires (in progress:
 `docs/DIPLOMACY.md`; all three stages are built; alliances and more are
 later ideas there). Espionage (`docs/ESPIONAGE.md`) is built.

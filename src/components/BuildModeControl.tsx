@@ -15,7 +15,7 @@ export default function BuildModeControl({ planet }: { planet: Planet }) {
   const mode = colony.buildMode ?? 'manual'
   if (locked) return null
   return (
-    <div className="mb-3" role="group" aria-labelledby="build-mode-title">
+    <div className="mb-3" role="group" aria-labelledby="build-mode-title" data-hint="build-mode">
       <p id="build-mode-title" className="mb-1 text-xs font-semibold tracking-wider text-slate-500 uppercase">
         {t('buildMode.title')}
       </p>
