@@ -149,3 +149,16 @@ export const THE_LOYAL = {
   fleet: { frigate: 6, destroyer: 4, cruiser: 2 },
   loyalFrigates: { easy: 4, normal: 6, hard: 9 } as Record<Difficulty, number>,
 } as const
+
+/** The Ledger of the Dead: the Loyal's site (its share done, the labs and people working it, its guns and guard by difficulty) and the start. */
+export const LEDGER = {
+  loyalStart: 0.5,
+  loyalLabs: 5,
+  loyalPopulation: 12,
+  batteries: { easy: 1, normal: 2, hard: 3 } as Record<Difficulty, number>,
+  guard: { easy: 3, normal: 5, hard: 7 } as Record<Difficulty, number>,
+  credits: 700,
+  alloys: 700,
+  techs: ['reclamation', 'hardenedHulls', 'targetingComputers', 'destroyerDesign', 'cruiserDesign'] as TechId[],
+  fleet: { frigate: 4, destroyer: 4, cruiser: 3, troopTransport: 3 },
+} as const

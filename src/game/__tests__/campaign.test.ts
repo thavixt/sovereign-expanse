@@ -12,7 +12,7 @@ import { validateCommand } from '../commands'
 import { deserializeGame, serializeGame } from '../save'
 import { coloniesOf, isBesieged } from '../state'
 import { colonyReport } from '../economy/economy'
-import { CAGE_TRANSPORTS, LOW_TIDE, PAGES_IN_THE_DEEP, SIEGE_GRACE_DAYS, STOLEN_PAGES, VOICES, WAKING } from '../data/campaign'
+import { CAGE_TRANSPORTS, LOW_TIDE, PAGES_IN_THE_DEEP, SIEGE_GRACE_DAYS, STOLEN_PAGES, VOICES, WAKING, LEDGER } from '../data/campaign'
 import { step as realStep, stepMany as realStepMany } from '../step'
 import type { Command, EmpireId, FleetId, GameState, SystemId } from '../types'
 import { edit, homeworld, playerFleets, run, step, stepMany } from './helpers'
@@ -1029,5 +1029,43 @@ describe('The Loyal', () => {
     let s = loyal()
     for (let i = 0; i < 100 * TICKS_PER_DAY && !s.outcome; i++) s = realStep(s)
     expect(deserializeGame(serializeGame(s))).toEqual(s)
+  })
+})
+
+describe('The Ledger of the Dead', () => {
+  const ledger = (difficulty: 'easy' | 'normal' | 'hard' = 'normal') => read(createMission('ledgerOfTheDead', difficulty, NAMES))
+  const site = (s: GameState) => s.megaprojects.find((m) => m.project === 'cryptocurrency')!
+
+  it('puts the Loyal’s Cryptocurrency site at their homeworld, half done, guarded', () => {
+    const s = ledger()
+    expect(site(s)).toMatchObject({ progress: LEDGER.loyalStart * 3000, finishedAt: null })
+    const world = s.planets[site(s).planetId]
+    expect(world.colony!.owner).toBe(s.empireOrder[1])
+    expect(world.colony!.defense).toBe(50)
+    expect(MISSIONS.ledgerOfTheDead.targets!(s.campaign!.refs!)).toEqual([{ systemId: world.systemId }])
+    expect(s.empires[s.playerId].machines).toEqual(['orbitalLances'])
+    expect(deserializeGame(serializeGame(s))).toEqual(s)
+  })
+
+  it('left alone, the Loyal finish it, though not soon: lost', () => {
+    let s = ledger()
+    let day = 0
+    for (; day < 400 && !s.outcome; day++) s = stepMany(s, TICKS_PER_DAY)
+    expect(s.outcome?.result).toBe('defeat')
+    expect(day).toBeGreaterThan(90)
+  })
+
+  it('taken, the site is ours with the work done, and our labs finish it', () => {
+    let s = ledger()
+    const progress = site(s).progress
+    s = checkCampaign(edit(s, (d) => {
+      d.planets[site(d).planetId].colony!.owner = d.playerId
+      for (const f of Object.values(d.fleets)) if (f.owner === d.empireOrder[1]) delete d.fleets[f.id]
+    }))
+    expect(goalId(s)).toBe('finishLedger')
+    expect(site(s).progress).toBe(progress)
+    for (let day = 0; day < 120 && !s.campaign!.story; day++) s = stepMany(s, TICKS_PER_DAY)
+    expect(site(s).finishedAt).not.toBeNull()
+    expect(s.campaign!.story).toBe('debriefing')
   })
 })

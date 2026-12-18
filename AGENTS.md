@@ -755,7 +755,7 @@ engine's first pieces, the campaign screen, the Thorn Brood's five missions (Hat
 tutorial, The Hunger, First Blood, The Cage and Over the Wall), and the Tidebound's five (Low Tide, Pages
 in the Deep, Strangers, Stolen Pages and What the Water Kept), and the Lithari's five (Deep Roots,
 Slow Fire, The Long Siege, Ruins and The Last to Fall), and the Choir's under way (Waking, Voices
-in the Dark, The Loyal). Rules in `campaign/`, their numbers in `data/campaign.ts`.
+in the Dark, The Loyal, The Ledger of the Dead). Rules in `campaign/`, their numbers in `data/campaign.ts`.
 
 - **Missions** (`campaign/missions.ts`): `CAMPAIGNS` lists every campaign's missions in playing
   order (`MISSION_ORDER`, 25), built or not; `MISSIONS` holds those built. A `Mission` is a seed and
@@ -912,6 +912,11 @@ in the Dark, The Loyal). Rules in `campaign/`, their numbers in `data/campaign.t
   three worlds charted and a fleet (4 / 6 / 9 Frigates). Goals: a Loyal world surrendering to the
   Lances (`log.colonySurrendered`), research the Atomic Bomb, eliminate the Loyal; losing the
   homeworld loses it.
+- **The Ledger of the Dead:** megaprojects on; the Last Loyal (dormant, but their research still
+  works their site) have a Cryptocurrency site at their homeworld, half done, with 5 labs, batteries
+  and a guard (`LEDGER`); left alone they finish it in ~100 days. The player has the Lances again,
+  labs, a fleet and transports. Goals: take the site (a megaproject is its planet owner's, work and
+  all), finish it; the Loyal finishing it loses the mission.
 
 ### Victory and defeat
 

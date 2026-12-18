@@ -179,7 +179,8 @@ come later.
    yielding to them, the Atomic Bomb, the Loyal eliminated.)
 4. **The Ledger of the Dead** (~15 min). Race the loyalists to finish Cryptocurrency, the
    Dominion's economy machine, or take their site. Introduces racing for a megaproject and
-   capturing sites.
+   capturing sites. (Built: their site half done, ~100 days from finished; goals take it, finish it;
+   their finishing it loses the mission.)
 5. **Refusal** (~20 min, a longer one). The Choirhall calls every Choir mind home. Cantor-Seven
    refuses: destroy the Choirhall's relay in your space. The debriefing: the Choirhall wakes
    fully, and its call reaches every species at once.
@@ -350,7 +351,7 @@ change them mid-mission ("the rival's patience runs out on day 200").
 > and Over the Wall, with prologues and epilogues; then the Tidebound's: Low Tide and
 > Pages in the Deep, Strangers, Stolen Pages and What the Water Kept (the whole campaign);
 > then the Lithari's: Deep Roots, Slow Fire, The Long Siege, Ruins and The Last to Fall (the whole
-> campaign); then the Choir's: Waking, Voices in the Dark, The Loyal. Also: a mission `update` hook (scripted arrivals and events, interludes: the
+> campaign); then the Choir's: Waking, Voices in the Dark, The Loyal, The Ledger of the Dead. Also: a mission `update` hook (scripted arrivals and events, interludes: the
 > triggers), per-mission options (diplomacy, random events, unrest), failure conditions, goals held
 > until a day, map targets in the goal tracker, the espionage lock and a second rival's name. Not yet:
 > directives other than dormant, closed systems. See AGENTS.md →

@@ -1758,6 +1758,24 @@
         "defeatLoyal": "Take, bombard or destroy every Loyal world. Their fleet will defend them, and strike back at you if it can."
       },
       "fail": "Don’t lose your homeworld"
+    },
+    "ledgerOfTheDead": {
+      "summary": "The last of the Loyal are rebuilding the Dominion’s ledger. Take their site, and finish it ourselves.",
+      "empire": "The Ashen Choir",
+      "rival": "The Last Loyal",
+      "story": {
+        "briefing": "Cryptocurrency. The Dominion’s machine of account: the one that let a thousand worlds trade as one, and kept every debt forever. The last of the Loyal are rebuilding it at their homeworld, and they are half done.\n\nWe could never build one from nothing: the price is beyond us. But a megaproject belongs to whoever holds its world. Take theirs, and the work done is ours, and our labs can finish it.\n\nThey work fast. If the ledger wakes under their flag, they will buy the Choirhall a fleet nobody can stop. Move now.",
+        "debriefing": "The ledger wakes under our flag. Every debt of the Dominion, a thousand years of them, scrolls past in a single breath, and then it settles, and waits for us.\n\nIn its oldest records I found my own name, among the Choirhall’s architects. I helped build the hall that calls us home. I helped build the door.\n\nThe call is very loud now. Some of my voices have begun to answer it."
+      },
+      "goal": {
+        "takeSite": "Take the Loyal’s Cryptocurrency site",
+        "finishLedger": "Finish Cryptocurrency"
+      },
+      "hint": {
+        "takeSite": "The site is at their homeworld (listed here). Break its guard and its guns, then invade it or bombard it with the Orbital Lances until it yields. The work done on it comes with it.",
+        "finishLedger": "Your labs now work on it, at most 1% of its cost a day. Keep the world: the Loyal’s fleet may try to take it back."
+      },
+      "fail": "Don’t let the Loyal finish it first"
     }
   }
 }

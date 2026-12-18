@@ -9,7 +9,7 @@ import { firstRelation } from '../diplomacy/diplomacy'
 import { maxDefense } from '../combat/combat'
 import { colonyReport, neighbourTiles } from '../economy/economy'
 import { BASE_DEFENSE } from '../data/combat'
-import { CAGE_START, CAGE_TRANSPORTS, CAGE_WARDEN, FIRST_BLOOD_SENTINELS, LOW_TIDE, PAGES_IN_THE_DEEP, STOLEN_PAGES, STRANGERS, WATER_KEPT, DEEP_ROOTS, LAST_TO_FALL, LONG_SIEGE, RUINS, SIEGE_GRACE_DAYS, SLOW_FIRE, THE_LOYAL, VOICES, WAKING, OVER_THE_WALL_GUARD, OVER_THE_WALL_START } from '../data/campaign'
+import { CAGE_START, CAGE_TRANSPORTS, CAGE_WARDEN, FIRST_BLOOD_SENTINELS, LOW_TIDE, PAGES_IN_THE_DEEP, STOLEN_PAGES, STRANGERS, WATER_KEPT, DEEP_ROOTS, LAST_TO_FALL, LONG_SIEGE, RUINS, SIEGE_GRACE_DAYS, SLOW_FIRE, THE_LOYAL, VOICES, WAKING, LEDGER, OVER_THE_WALL_GUARD, OVER_THE_WALL_START } from '../data/campaign'
 import { addSentinels, sentinelsLeft } from './sentinels'
 import { addRaiders, sendRaid } from '../events/pirates'
 import { applyEvent, possibleEvents } from '../events/events'
@@ -293,6 +293,9 @@ const escortFleet = (s: GameState): Fleet | undefined => {
 /** Voices in the Dark: how many of the Silent Halls' colonies the player holds. */
 const hallsTaken = (s: GameState) =>
   Array.from({ length: VOICES.halls }, (_, i) => s.campaign?.refs?.[`halls${i}`] as PlanetId | undefined).filter((id) => id && s.planets[id].colony?.owner === s.playerId).length
+
+/** The Ledger of the Dead: the Cryptocurrency site (whoever holds it). */
+const ledgerSite = (s: GameState) => s.megaprojects.find((m) => m.project === 'cryptocurrency')
 
 /** Ruins: how many ruins each side has found. */
 const foundRuins = (s: GameState, by: 'player' | 'rival') => Array.from({ length: RUINS.sites }, (_, i) => s.campaign?.refs?.[`found${i}`]).filter((f) => f === by).length
@@ -1124,6 +1127,62 @@ export const MISSIONS: Record<string, Mission> = {
       for (const p of coloniesOf(s, loyal)) if (knowledge[p.systemId] !== 'visible') knowledge[p.systemId] = 'explored'
       s = { ...s, empires: { ...s.empires, [s.playerId]: { ...s.empires[s.playerId], knowledge } } }
       return placeFleet(s, loyal, loyalHome, 'frigate', THE_LOYAL.loyalFrigates[s.options.difficulty])
+    },
+  },
+  // A race for Cryptocurrency: take the Loyal's half-built site and finish it before they do.
+  ledgerOfTheDead: {
+    id: 'ledgerOfTheDead',
+    campaign: 'choir',
+    species: 'choir',
+    color: 0xc084fc,
+    seed: 'campaign-ledger-of-the-dead',
+    galaxySize: 'small',
+    rivals: 1,
+    locks: [],
+    options: { megaprojects: true },
+    speaker: 'cantorSeven',
+    goals: [
+      { id: 'takeSite', hint: 'fleet-invade', done: (s) => ledgerSite(s)?.planetId !== undefined && siteOwner(s, ledgerSite(s)!) === s.playerId },
+      { id: 'finishLedger', done: (s) => !!ledgerSite(s)?.finishedAt && siteOwner(s, ledgerSite(s)!) === s.playerId },
+    ],
+    // The Loyal finished it first.
+    fail: (s) => {
+      const site = ledgerSite(s)
+      return !!site && site.finishedAt !== null && siteOwner(s, site) === s.empireOrder[1]
+    },
+    targets: (refs) => (refs.siteSystem ? [{ systemId: refs.siteSystem as SystemId }] : []),
+    refs: (s) => ({ siteSystem: s.planets[ledgerSite(s)!.planetId].systemId }),
+    setup: (state, names) => {
+      const loyal = state.empireOrder[1]
+      let s = asRival(state, loyal, 'choir', names.rival, 'aggressive', true)
+      // Their site at their homeworld: well under way, labs working on it day and night, guns and a guard.
+      const site = coloniesOf(s, loyal)[0]
+      const free = site.surface.flatMap((t, i) => (!t.building && t.terrain !== 'rough' ? [i] : []))
+      const labs = free.slice(0, LEDGER.loyalLabs)
+      const guns = free.filter((i) => !labs.includes(i)).filter((i, n, all) => n === 0 || !neighbourTiles(site, i).includes(all[n - 1])).slice(0, LEDGER.batteries[s.options.difficulty])
+      const surface = site.surface.map((t, i) => (labs.includes(i) ? { ...t, building: 'researchLab' as const } : guns.includes(i) ? { ...t, building: 'defenseBattery' as const } : t))
+      s = { ...s, planets: { ...s.planets, [site.id]: { ...site, surface, colony: { ...site.colony!, population: LEDGER.loyalPopulation } } } }
+      s = { ...s, planets: { ...s.planets, [site.id]: { ...s.planets[site.id], colony: { ...s.planets[site.id].colony!, defense: maxDefense(s, s.planets[site.id]) } } } }
+      const cost = MEGAPROJECTS.cryptocurrency.cost
+      s = { ...s, megaprojects: [...s.megaprojects, { project: 'cryptocurrency', planetId: site.id, progress: LEDGER.loyalStart * cost, startedAt: 0, finishedAt: null, paid: { credits: 0, alloys: 0 } }] }
+      s = placeFleet(s, loyal, site.systemId, 'frigate', LEDGER.guard[s.options.difficulty])
+      // Cantor-Seven: the Lances again, labs to finish the work, a fleet and transports.
+      const player = s.empires[s.playerId]
+      const home = coloniesOf(s, s.playerId)[0]
+      const lances = { project: 'orbitalLances' as const, planetId: home.id, progress: MEGAPROJECTS.orbitalLances.cost, startedAt: 0, finishedAt: 0, paid: { credits: 0, alloys: 0 } }
+      const knowledge = { ...player.knowledge, [site.systemId]: 'explored' as const }
+      s = {
+        ...s,
+        megaprojects: [...s.megaprojects, lances],
+        empires: { ...s.empires, [s.playerId]: { ...player, credits: LEDGER.credits, alloys: LEDGER.alloys, techs: [...LEDGER.techs], machines: ['orbitalLances'], knowledge } },
+      }
+      const next = s.systems[home.systemId].neighbours.filter((id) => !s.systems[id].planetIds.some((p) => s.planets[p].colony))
+      for (const id of next.slice(0, 2)) s = placeColony(s, id, s.playerId, 'barren', 8, ['researchLab', 'researchLab', 'researchLab', 'mine', 'tradeHub'])
+      for (const [type, count] of Object.entries(LEDGER.fleet) as [ShipType, number][]) {
+        const [ships, s1] = newShips(s, Array(count).fill(type), s.playerId)
+        s = addFleet(s1, s.playerId, home.systemId, ships)[1]
+      }
+      return s
     },
   },
 }
