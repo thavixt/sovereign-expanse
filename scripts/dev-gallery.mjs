@@ -2,7 +2,8 @@
 // Ships: every ship type as the 2D battles draw it (src/tactical/shipShapes.ts). Species: every
 // species' numbers, trait, techs, names, ships and ground units (src/game/data/species.ts). Effects:
 // the superweapons going off, with their sounds (src/render/superweaponFx.ts), and the lasers of
-// lance bombardments and simulated battles (src/render/combatFx.ts). Sounds: every
+// lance bombardments and simulated battles (src/render/combatFx.ts). Campaign: every mission with
+// its plan (docs/CAMPAIGN.md), and what of it is built (src/game/campaign/). Sounds: every
 // sound effect and piece of music, played by the game's audio code (src/audio/), for tuning by
 // ear. `npm run dev:utils` serves it live (see dev-page.mjs).
 import { devPage } from './dev-page.mjs'
@@ -50,6 +51,28 @@ await devPage({
   #effects canvas { display: block; border-radius: 6px; max-width: 100%; }
   #effects .scrub { display: flex; gap: 8px; align-items: center; font-size: 12px; color: #94a3b8; }
   #effects .scrub input { flex: 1; }
+  #campaign section { margin-bottom: 28px; }
+  #campaign h2 { color: #e2e8f0; font-size: 18px; margin: 20px 0 2px; }
+  #campaign h2 small, #campaign h3 small { color: #64748b; font-weight: normal; font-size: 12px; }
+  #campaign .blurb { margin-bottom: 10px; }
+  #campaign .mission { background: #1e293b; border-radius: 8px; padding: 10px 14px; margin: 8px 0; border-left: 4px solid #475569; }
+  #campaign .mission.ready { border-left-color: #34d399; }
+  #campaign .mission.wip { border-left-color: #fbbf24; }
+  #campaign .mission.missing { border-left-color: #64748b; opacity: 0.85; }
+  #campaign h3 { margin: 0 0 4px; font-size: 15px; }
+  #campaign h4 { font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; color: #94a3b8; margin: 10px 0 4px; }
+  #campaign .plan p, #campaign .plan li, #campaign .story p, #campaign .cols p { color: #cbd5e1; font-size: 13px; margin: 4px 0; }
+  #campaign .plan ul, #campaign .goals { margin: 4px 0; padding-left: 18px; font-size: 13px; color: #cbd5e1; }
+  #campaign .goals li { margin: 4px 0; }
+  #campaign .hint { color: #94a3b8; font-size: 12px; }
+  #campaign .story { font-style: italic; border-left: 2px solid #fbbf24; padding-left: 8px; }
+  #campaign .cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px; border-top: 1px solid #334155; margin-top: 8px; }
+  #campaign .bad { color: #fca5a5; }
+  #campaign code { font-size: 12px; color: #fcd34d; }
+  .badge { display: inline-block; font-size: 11px; font-weight: 600; border-radius: 999px; padding: 1px 8px; vertical-align: 1px; }
+  .badge.ready { background: #064e3b; color: #6ee7b7; }
+  .badge.wip { background: #78350f; color: #fcd34d; }
+  .badge.missing { background: #334155; color: #cbd5e1; }
   #sounds .grid { grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); }
   button.sound { text-align: left; background: #1e293b; color: inherit; border: 1px solid #334155; border-radius: 8px; padding: 8px 10px; cursor: pointer; font: inherit; }
   button.sound:hover { border-color: #38bdf8; }
@@ -72,6 +95,12 @@ await devPage({
 <section id="effects" hidden>
 <h1>Effects on the map</h1>
 <p>Drawn by the map's own code (src/render/superweaponFx.ts), with their sounds (src/audio/sounds.ts: nuke, shatter, bomberBlast). Change one and save: the page reloads by itself. Speed slows the picture, not the sound; drag Time to look at one moment. Below them, the lasers of fights, which run as long as the fight does (src/render/combatFx.ts).</p>
+<div class="controls"></div>
+<div class="gallery"></div>
+</section>
+<section id="campaign" hidden>
+<h1>Campaign</h1>
+<p>Every mission in playing order: the plan for it (read from docs/CAMPAIGN.md), and for those built, their objectives, hints, story and setup (src/game/campaign/missions.ts, the campaign texts in en-us.json). Ready: built, every text there. WIP: built, some text missing. Missing: not built yet.</p>
 <div class="controls"></div>
 <div class="gallery"></div>
 </section>
