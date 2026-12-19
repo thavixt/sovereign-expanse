@@ -5,13 +5,13 @@
 import { addFleet, coloniesOf, isBesieged, logEvent, newShips } from '../state'
 import { siteOwner } from '../megaprojects/sites'
 import { atWar, pairKey, relationOf } from '../diplomacy/relations'
-import { firstRelation } from '../diplomacy/diplomacy'
+import { firstRelation, makePeace } from '../diplomacy/diplomacy'
 import { attitudeOf } from '../diplomacy/attitude'
 import { maxDefense } from '../combat/combat'
 import { colonyReport, neighbourTiles } from '../economy/economy'
 import { BASE_DEFENSE } from '../data/combat'
-import { CAGE_START, CAGE_TRANSPORTS, CAGE_WARDEN, FIRST_BLOOD_SENTINELS, LOW_TIDE, PAGES_IN_THE_DEEP, STOLEN_PAGES, STRANGERS, WATER_KEPT, DEEP_ROOTS, LAST_TO_FALL, LONG_SIEGE, RUINS, SIEGE_GRACE_DAYS, SLOW_FIRE, THE_LOYAL, VOICES, WAKING, LEDGER, REFUSAL, SILVER_TONGUES, NO_SHOTS, OVER_THE_WALL_GUARD, OVER_THE_WALL_START } from '../data/campaign'
-import { addSentinels, sentinelsLeft } from './sentinels'
+import { CAGE_START, CAGE_TRANSPORTS, CAGE_WARDEN, FIRST_BLOOD_SENTINELS, LOW_TIDE, PAGES_IN_THE_DEEP, STOLEN_PAGES, STRANGERS, WATER_KEPT, DEEP_ROOTS, LAST_TO_FALL, LONG_SIEGE, RUINS, SIEGE_GRACE_DAYS, SLOW_FIRE, THE_LOYAL, VOICES, WAKING, LEDGER, REFUSAL, SILVER_TONGUES, NO_SHOTS, ENVOYS, OVER_THE_WALL_GUARD, OVER_THE_WALL_START } from '../data/campaign'
+import { addSentinels, sentinelsLeft, withSentinels } from './sentinels'
 import { SENTINEL_ID } from '../data/sentinels'
 import { addRaiders, sendRaid } from '../events/pirates'
 import { applyEvent, possibleEvents } from '../events/events'
@@ -1326,6 +1326,65 @@ export const MISSIONS: Record<string, Mission> = {
         .filter(([id, d]) => d === 2 && !s.systems[id].planetIds.some((p) => s.planets[p].colony))
         .sort(([a], [b]) => fromBrood.get(a)! - fromBrood.get(b)! || a.localeCompare(b))[0]?.[0]
       return border ? placeFleet(s, brood, border, 'frigate', NO_SHOTS.swarm[s.options.difficulty]) : s
+    },
+  },
+  // Envoys between two empires at war: trade with both, and the Concord's mediation makes the peace.
+  envoys: {
+    id: 'envoys',
+    campaign: 'concord',
+    species: 'concord',
+    color: 0xfacc15,
+    seed: 'campaign-envoys',
+    galaxySize: 'small',
+    rivals: 2,
+    locks: [],
+    options: { diplomacy: true },
+    speaker: 'ilenSarou',
+    goals: [
+      { id: 'tradeLithari', hint: 'diplomacy', done: (s) => !!relationOf(s, s.playerId, s.empireOrder[1])?.trade },
+      { id: 'tradeTidebound', hint: 'diplomacy', done: (s) => !!relationOf(s, s.playerId, s.empireOrder[2])?.trade },
+      { id: 'peaceBetween', done: (s) => relationOf(s, s.empireOrder[1], s.empireOrder[2])?.status === 'peace' },
+    ],
+    // At war with either of them.
+    fail: (s) => [s.empireOrder[1], s.empireOrder[2]].some((id) => relationOf(s, s.playerId, id)?.status === 'war'),
+    update: (state) => {
+      let s = state
+      const [, lithari, tidebound] = s.empireOrder
+      // Mediation: while trading with both sides of the war, the Concord talks them round.
+      const mediating = !!relationOf(s, s.playerId, lithari)?.trade && !!relationOf(s, s.playerId, tidebound)?.trade && relationOf(s, lithari, tidebound)?.status === 'war'
+      const since = s.campaign?.refs?.talks
+      if (mediating && !since) s = logEvent(withRef(s, 'talks', String(s.tick)), s.playerId, { key: 'log.talksBegin', params: { empire: lithari, other: tidebound } })
+      else if (!mediating && since) s = withoutRef(s, 'talks')
+      else if (mediating && since && s.tick - Number(since) >= ENVOYS.talkDays * TICKS_PER_DAY) s = makePeace(s, lithari, tidebound)
+      // The Choirhall's first machines, raiding us.
+      ENVOYS.machines.forEach((day, i) => {
+        if (dayOfTick(s.tick) < day || s.campaign?.refs?.[`machines${i}`]) return
+        s = withRef(sendRaid(withSentinels(s), s.playerId, ENVOYS.machineShips[s.options.difficulty], SENTINEL_ID), `machines${i}`, 'sent')
+      })
+      return s
+    },
+    setup: (state, names) => {
+      const [, lithari, tidebound] = state.empireOrder
+      let s = asRival(state, lithari, 'lithari', names.rival, 'balanced')
+      s = asRival(s, tidebound, 'tidebound', names.other ?? names.rival, 'peaceful')
+      s = {
+        ...s,
+        relations: {
+          ...s.relations,
+          [pairKey(s.playerId, lithari)]: firstRelation(0),
+          [pairKey(s.playerId, tidebound)]: firstRelation(0),
+          // At war with each other, over the old archive.
+          [pairKey(lithari, tidebound)]: { ...firstRelation(0), status: 'war' },
+        },
+      }
+      const player = s.empires[s.playerId]
+      s = { ...s, empires: { ...s.empires, [s.playerId]: { ...player, credits: ENVOYS.credits, alloys: ENVOYS.alloys, techs: [...ENVOYS.techs] } } }
+      const home = s.empires[s.playerId].homeSystemId
+      const free = s.systems[home].neighbours.filter((id) => !s.systems[id].planetIds.some((p) => s.planets[p].colony)).sort()
+      for (const id of free.slice(0, 2)) s = placeColony(s, id, s.playerId, 'terran', 5, ['tradeHub', 'researchLab', 'defenseBattery'])
+      s = placeFleet(s, s.playerId, home, 'frigate', ENVOYS.frigates)
+      const [destroyers, s1] = newShips(s, Array(ENVOYS.destroyers).fill('destroyer'), s.playerId)
+      return addFleet(s1, s.playerId, home, destroyers)[1]
     },
   },
 }

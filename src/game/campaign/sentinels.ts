@@ -7,11 +7,15 @@ import { SENTINEL_COLOR, SENTINEL_ID } from '../data/sentinels'
 import { addFleet, newShips, outsiderEmpire } from '../state'
 import type { GameState, ShipType, SystemId } from '../types'
 
+/** The sentinels' pseudo-empire, made the first time (a raid can be sent under its flag: see sendRaid). */
+export function withSentinels(state: GameState, homeSystemId: SystemId = state.empires[state.playerId].homeSystemId): GameState {
+  if (state.empires[SENTINEL_ID]) return state
+  return { ...state, empires: { ...state.empires, [SENTINEL_ID]: { ...outsiderEmpire(SENTINEL_ID, SENTINEL_COLOR, homeSystemId, 'sentinel'), species: 'choir' } } }
+}
+
 /** A sentinel fleet of these ships at the system (the sentinels' pseudo-empire is made the first time). */
 export function addSentinels(state: GameState, systemId: SystemId, ships: readonly ShipType[]): GameState {
-  const s: GameState = state.empires[SENTINEL_ID]
-    ? state
-    : { ...state, empires: { ...state.empires, [SENTINEL_ID]: { ...outsiderEmpire(SENTINEL_ID, SENTINEL_COLOR, systemId, 'sentinel'), species: 'choir' } } }
+  const s = withSentinels(state, systemId)
   const [built, s1] = newShips(s, ships, SENTINEL_ID)
   return addFleet(s1, SENTINEL_ID, systemId, built)[1]
 }

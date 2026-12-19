@@ -196,7 +196,8 @@ come later.
    embassy, spies watching their fleets) until their attitude is friendly, without declaring war.
    (Built: warm, not friendly, as the embassy alone makes them friendly; war with them loses it.)
 3. **The Envoys** (~15 min). Bring the Lithari and the Tidebound to peace with each other (goals on
-   relations between other empires), while the Choirhall's first machines appear in the core.
+   relations between other empires), while the Choirhall's first machines appear in the core. (Built:
+   trading with both lets the Concord mediate, peace in 30 days; the machines raid the player.)
 4. **The Gathering Storm** (~20 min). The Choirhall's machines spread from the core, turning systems
    as they go. Hold the line with three allies (rivals told to fight beside you) and finish the
    Deep-Space Array to see the Choirhall.
@@ -355,7 +356,7 @@ change them mid-mission ("the rival's patience runs out on day 200").
 > Pages in the Deep, Strangers, Stolen Pages and What the Water Kept (the whole campaign);
 > then the Lithari's: Deep Roots, Slow Fire, The Long Siege, Ruins and The Last to Fall (the whole
 > campaign); then the Choir's: Waking, Voices in the Dark, The Loyal, The Ledger of the Dead and Refusal (the
-> whole campaign); then the Concord's: Silver Tongues, No Shots Fired. Also: a mission `update` hook (scripted arrivals and events, interludes: the
+> whole campaign); then the Concord's: Silver Tongues, No Shots Fired, The Envoys. Also: a mission `update` hook (scripted arrivals and events, interludes: the
 > triggers), per-mission options (diplomacy, random events, unrest), failure conditions, goals held
 > until a day, map targets in the goal tracker, the espionage lock and a second rival's name. Not yet:
 > directives other than dormant, closed systems. See AGENTS.md →

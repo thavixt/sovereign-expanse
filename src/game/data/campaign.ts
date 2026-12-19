@@ -187,3 +187,15 @@ export const NO_SHOTS = {
   alloys: 300,
   techs: ['freePorts'] as TechId[],
 } as const
+
+/** The Envoys: how long the Concord's mediation takes, the Choirhall's first machines (days, and their ships by difficulty), and the start. */
+export const ENVOYS = {
+  talkDays: 30,
+  machines: [50, 110],
+  machineShips: { easy: ['frigate', 'frigate', 'frigate'], normal: ['frigate', 'frigate', 'frigate', 'destroyer', 'destroyer'], hard: ['frigate', 'frigate', 'frigate', 'frigate', 'destroyer', 'destroyer', 'destroyer'] } as Record<Difficulty, ShipType[]>,
+  credits: 800,
+  alloys: 400,
+  techs: ['freePorts', 'hardenedHulls', 'destroyerDesign'] as TechId[],
+  frigates: 4,
+  destroyers: 2,
+} as const

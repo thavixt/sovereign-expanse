@@ -1191,3 +1191,56 @@ describe('No Shots Fired', () => {
     expect(checkCampaign(edit(s, (d) => void (d.relations[pairKey(d.playerId, d.empireOrder[1])].status = 'war'))).outcome?.result).toBe('defeat')
   })
 })
+
+describe('The Envoys', () => {
+  const names = { empire: 'The Aurel Concord', rival: 'The Lithari', other: 'The Tidebound' }
+  const envoys = () => read(createMission('envoys', 'normal', names))
+  const trade = (s: GameState) => {
+    for (const target of [s.empireOrder[1], s.empireOrder[2]]) {
+      s = run(s, { type: 'giveCredits', empireId: s.playerId, target, credits: 100 })
+      s = run(s, { type: 'proposeTrade', empireId: s.playerId, target })
+    }
+    return s
+  }
+
+  it('puts the Lithari and the Tidebound at war with each other, at peace with us', () => {
+    const s = envoys()
+    const [, lithari, tidebound] = s.empireOrder
+    expect(relationOf(s, lithari, tidebound)!.status).toBe('war')
+    expect(relationOf(s, s.playerId, lithari)!.status).toBe('peace')
+    expect(relationOf(s, s.playerId, tidebound)!.status).toBe('peace')
+    expect(deserializeGame(serializeGame(s))).toEqual(s)
+  })
+
+  it('trading with both starts the talks, and 30 days later they make peace', () => {
+    let s = trade(envoys())
+    const [, lithari, tidebound] = s.empireOrder
+    expect(goalId(s)).toBe('peaceBetween')
+    expect(s.log.some((e) => e.message.key === 'log.talksBegin')).toBe(true)
+    s = stepMany(s, 29 * TICKS_PER_DAY)
+    expect(relationOf(s, lithari, tidebound)!.status).toBe('war')
+    s = stepMany(s, 2 * TICKS_PER_DAY)
+    expect(relationOf(s, lithari, tidebound)!.status).toBe('peace')
+    expect(s.campaign!.story).toBe('debriefing')
+  })
+
+  it('the talks stop when an agreement ends, and start again from nothing', () => {
+    let s = trade(envoys())
+    s = stepMany(s, 20 * TICKS_PER_DAY)
+    s = run(s, { type: 'cancelTrade', empireId: s.playerId, target: s.empireOrder[1] })
+    expect(s.campaign!.refs?.talks).toBeUndefined()
+  })
+
+  it('sends the Choirhall’s first machines against us, and war with either side loses it', () => {
+    let s = envoys()
+    s = checkCampaign(edit(s, (d) => void (d.tick = 49 * TICKS_PER_DAY)))
+    expect(Object.values(s.fleets).filter((f) => f.owner === SENTINEL_ID && s.pirates[f.id]).map((f) => f.ships.length)).toEqual([5])
+    expect(run(s, { type: 'declareWar', empireId: s.playerId, target: s.empireOrder[2] }).outcome?.result).toBe('defeat')
+  })
+
+  it('plays 120 days with both rivals awake and the machines raiding, without errors', () => {
+    let s = envoys()
+    for (let i = 0; i < 120 * TICKS_PER_DAY && !s.outcome; i++) s = realStep(s)
+    expect(deserializeGame(serializeGame(s))).toEqual(s)
+  })
+})

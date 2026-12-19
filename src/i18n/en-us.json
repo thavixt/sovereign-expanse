@@ -381,6 +381,7 @@
     "raidPlunder": "{{empire}} are plundering {{planet}}! Every day of the siege costs us credits.",
     "raidLeft": "The fleet of {{empire}} at {{system}} has pulled back.",
     "vaultOpened": "A Dominion vault opens on {{planet}}: {{credits}} credits and {{alloys}} alloys are ours.",
+    "talksBegin": "With trade flowing to both sides, our envoys bring {{empire}} and {{other}} to the table. Peace talks have begun.",
     "pirateBounty": "A bounty of {{amount}} credits was paid for the pirates destroyed at {{system}}.",
     "colonyFounded": "New colony founded on {{planet}}.",
     "bankrupt": "The treasury is empty! Buildings are shutting down and construction has stopped.",
@@ -1836,6 +1837,27 @@
         "warm": "Their attitude and its reasons are in Diplomacy. The embassy makes them friendly; only generous gifts make them warm. Their temperament and envy pull it down. If they are “considering war”, give at once."
       },
       "fail": "Don’t go to war with the Brood"
+    },
+    "envoys": {
+      "summary": "The Lithari and the Tidebound are at war over the old archive. Make them talk, through us.",
+      "empire": "The Aurel Concord",
+      "rival": "The Lithari",
+      "other": "The Tidebound",
+      "story": {
+        "briefing": "The Lithari say the archive is theirs, because it is about them. The Tidebound say it is theirs, because it was in their sea. Both are right, and they are killing each other over it, while something in the core of the galaxy watches and sings.\n\nThey will not talk to each other. They will talk to us: everyone talks to their trading partners. Sign an agreement with each, and our envoys can carry words both ways until they meet in the middle.\n\nAnd keep our fleets ready. The core is moving. The first of the Choirhall’s machines have been seen near our space.",
+        "debriefing": "Peace, signed in our hall, on a table we had to build long enough for a Lithari elder to lie down at. The Witness and Archivist Nauleth spent the evening arguing about footnotes. I have never been happier.\n\nThe machines did not stop at raids. From the core they are spreading outward, system by system, and every world they reach goes silent.\n\nWe will need everyone now. The Brood, the Tidebound, the Lithari, even Cantor-Seven’s Choir. All of us, together, or none of us at all."
+      },
+      "goal": {
+        "tradeLithari": "Sign a trade agreement with the Lithari",
+        "tradeTidebound": "Sign a trade agreement with the Tidebound",
+        "peaceBetween": "Bring the Lithari and the Tidebound to peace"
+      },
+      "hint": {
+        "tradeLithari": "Offer trade in Diplomacy. If they refuse, raise their attitude with a gift and offer again.",
+        "tradeTidebound": "Now the Tidebound. Trading with both sides is what lets our envoys mediate.",
+        "peaceBetween": "While you trade with both, our envoys talk them round: peace in 30 days, if both agreements hold. Defend yourself against the Choirhall’s machines meanwhile, and don’t go to war with either side."
+      },
+      "fail": "Don’t go to war with the Lithari or the Tidebound"
     }
   }
 }
