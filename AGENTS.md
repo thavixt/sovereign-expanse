@@ -750,7 +750,8 @@ A fifth research branch; rules in `superweapons.ts`, limits in `data/ships.ts`.
 
 ### Campaign
 
-`docs/CAMPAIGN.md`: one story across the five species, played in order. Built so far: the
+`docs/CAMPAIGN.md`: one story across the five species, played in order; its texts follow
+`docs/STORY_STYLE_GUIDE.md` (each speaker's voice, the narrator, what every story beat does). Built so far: the
 engine's first pieces, the campaign screen, the Thorn Brood's five missions (Hatching, the
 tutorial, The Hunger, First Blood, The Cage and Over the Wall), and the Tidebound's five (Low Tide, Pages
 in the Deep, Strangers, Stolen Pages and What the Water Kept), and the Lithari's five (Deep Roots,

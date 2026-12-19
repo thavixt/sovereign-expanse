@@ -51,14 +51,17 @@ starting points.
 
 ### The Pale Dominion
 
-A thousand years ago one empire ruled the whole galaxy: the **Pale Dominion**. It built the machines
-the megaprojects are based on (the Aegis, the Deep-Space Array and the rest are rediscovered
-Dominion designs). Its end, the **Quieting**, came from within: its rulers poured their minds into
-their machines to live forever, and the machines went silent. The galaxy fell dark, and the young
-species grew up in its ruins.
+A thousand years ago one empire ruled the whole galaxy: the **Pale Dominion**, named for the white
+stone of its ships and cities. It built the machines the megaprojects are based on (the Aegis, the
+Deep-Space Array and the rest are rediscovered Dominion designs). Its end, the **Quieting**, came
+from within: its rulers poured their minds into great singing machines to live forever, world after
+world, and on a single night every machine went silent. The galaxy fell dark, and the young species
+grew up in its ruins.
 
 In the galactic core stands the **Choirhall**, the Dominion's last machine, where those minds
-sleep. The campaign is the story of it waking up.
+sleep in rows of chairs, humming. The campaign is the story of it waking up. Two things the story
+reveals late: Cantor-Seven was one of the Choirhall's architects, and the mind in the **Cantor's
+Throne**, the first to sit in the chair and the last to stop singing, was its teacher.
 
 ### The order, and why
 
@@ -70,22 +73,36 @@ sleep. The campaign is the story of it waking up.
 | 4 | **Ashen Choir:** Echoes of the Dominion | The Lithari's memory leads to the Choir: the Dominion's minds that woke up outside the Choirhall. The player is one of them, and must choose. | Megaprojects, superweapons, bombardment |
 | 5 | **Aurel Concord:** The Concord of Worlds | The Choirhall wakes. Only the Concord can talk the young species into standing together. | Trade, gifts, many-sided diplomacy, then everything at once in the finale |
 
-Each campaign ends with the hook for the next: its last mission's debriefing is the next campaign's
-first briefing, seen from the other side.
+Each campaign hands over to the next: its epilogue, told by the narrator, ends on the next species,
+and the next campaign's prologue picks up from there, seen from the other side.
 
 ### The speakers
 
 Each campaign has a voice: one character who briefs, comments and reacts (the story dialog shows the
-species' symbol and their name).
+species' symbol and their name). A narrator, looking back from long after the story, tells the
+prologues and epilogues. How each of them writes, with their wants and fears, is in
+`docs/STORY_STYLE_GUIDE.md`, which every story text follows.
 
-- **Thorn Brood:** the **Brood-Mother**, many voices speaking as one; blunt, hungry, curious.
-- **Tidebound:** **Archivist Nauleth**, careful and quietly funny, more at home with books than war.
-- **Lithari:** **the Witness**, an elder who remembers the Quieting. Slow, sad, very sure.
-- **Ashen Choir:** **Cantor-Seven**, a Choir mind remembering what it was one fragment at a time.
-- **Aurel Concord:** **Envoy Ilen Sarou**, a trader turned diplomat, charming and stubborn.
+- **Thorn Brood:** the **Brood-Mother**, the shared mind of a living weapon, always "we": strange and
+  hungry rather than simple, thinking in appetites and the body, learning words as she goes.
+- **Tidebound:** **Archivist Nauleth**, a librarian made governor by disaster: measured, precise, dry.
+- **Lithari:** **the Witness**, the eldest Lithari, who saw the Quieting: slow, certain, thinking in
+  centuries and stone.
+- **Ashen Choir:** **Cantor-Seven**, a Dominion mind woken outside the Choirhall, broken at first and
+  fuller as its memory returns.
+- **Aurel Concord:** **Envoy Ilen Sarou**, a trader from Port Aurel sent to talk the galaxy round:
+  warm, quick, persuasive.
 
-The speakers meet: the Witness talks to the Tidebound in their campaign, Nauleth and the
-Brood-Mother come back in the Concord's, and all of them speak in the finale.
+Recurring characters and places around them: **Firstborn**, the Brood's first hatchling, reckless and
+curious, and **the Warden**, the sleeping mind in the lab's walls; **Pell**, Nauleth's apprentice,
+**Diver-Captain Oru** and the city of **Vell Deep**; **Kesh**, a young Lithari commander of four hundred
+years, and the **Patient Mountain**, the Lithari's oldest world; **Cantor-Two**, Cantor-Seven's old
+companion, who leads the Loyal; **Mabbe**, Ilen's ledger-keeper, and the **Lantern Guild**, the Concord's
+merchant council.
+
+The speakers meet: the Witness answers Nauleth at the end of the Tidebound's campaign, Nauleth stays
+on as a guest through the Lithari's, Cantor-Seven speaks to the Witness at the end of it, and in the
+Concord's campaign they all sit at one table, every one of them on stage in the finale.
 
 ## The missions
 
@@ -220,9 +237,9 @@ species on stage.
   The last 2D battle is against it, with every ally's fleet arriving through the fight.
 - **The ending:** taking the Choirhall opens a last dialog: Cantor-Seven asks what to do with the
   minds asleep inside. **Silence them** (the Quieting finished for good) or **wake them free** (the
-  Dominion's minds join the young species). The choice changes only the conclusion's text: a
-  different last word from every speaker. Either way the mission is won, and the young species
-  have their first concord.
+  Dominion's minds join the young species). The choice changes only the conclusion's text: its
+  own debriefing, with every speaker reacting. Either way the mission is won, the Concord's epilogue
+  follows (written to fit both), and the young species have their first concord.
 
 Spectacle to aim for: a finale music piece, the Throne's own silhouette and size, the map lighting
 up in the allies' colours as the line holds, and story beats from every species as the acts change.
@@ -293,12 +310,16 @@ Triggers run daily in `step`, before the AI. Their effects use the same helpers 
 
 ### Story beats and hints
 
-- **Story beats** are log entries (`campaign.<mission>.<beat>`) marked as story: the store pauses
-  and opens a **story dialog** like the random event dialog, with the speaker's symbol and name,
-  the text (paged if long) and Continue (or Space). The briefing and debriefing use the same dialog.
-- **A choice:** a story beat can offer two answers instead of Continue (the finale's ending). The
-  answer is a command, kept as a flag in `GameState.campaign`, and later texts pick their wording
-  by it.
+- **Story beats** (built): the beat waiting to be read is `GameState.campaign.story`, and the store
+  pauses and opens the **story dialog**, with the speaker's symbol and name, the text (it scrolls if
+  long) and Continue (or Space). A campaign's first mission opens with its **prologue** and its last
+  closes with its **epilogue**, both the narrator's under the campaign's name; every mission has a
+  **briefing** and a **debriefing**, and may show **interludes** during play (the Witness's memories,
+  the finale's acts). Texts are `campaign.prologue.*`, `campaign.epilogue.*` and
+  `campaign.<mission>.story.*` in `en-us.json`, written to `docs/STORY_STYLE_GUIDE.md`.
+- **A choice** (built, the finale's ending): a story beat with one button per answer instead of
+  Continue. The answer is a command (`campaignChoose`), kept in `GameState.campaign.refs`, and it
+  picks the debriefing that follows.
 - **Hints** point at the screen: a short line by the thing to use (the planet in the system panel,
   the Mine in the build palette, the speed buttons), with a ring around it. They come with goals
   and with locks being lifted, and go once done. Purely UI, read from the current goal.
@@ -413,8 +434,9 @@ Not decided; for picking from as missions get written.
 
 ## Open questions
 
-- **Names:** the speakers, the Dominion, the Choirhall, the Concord Lance and the Cantor's Throne are
-  working names.
+- **Names:** the speakers, the recurring characters, the Dominion, the Choirhall, the Concord Lance
+  and the Cantor's Throne are used throughout the texts now; renaming one means a pass over
+  `en-us.json` and the style guide.
 - **The finale's allies:** computer-controlled with directives (as planned), or partly the player's
   to command?
 - **Skipping:** may a player who knows the game skip the Brood's tutorial missions?
@@ -423,6 +445,7 @@ Not decided; for picking from as missions get written.
 
 - **Engine:** goals, triggers, locks, directives (allies too), the story dialog and hints, the guard
   factions, the campaign screen and progress: bigger than the espionage feature.
-- **Writing:** 25 missions, each with a briefing, 5–10 story beats, hints where features come in,
-  and a debriefing: roughly 350 texts in `en-us.json`, doubled by a second language later.
+- **Writing:** 25 missions, each with a briefing, a debriefing, hints for each goal and interludes
+  where the story calls for them, plus five prologues and epilogues: written, and rewritten once to
+  the style guide (about 120 story texts and 75 hints), doubled by a second language later.
 - **Tuning:** each mission needs a few play-throughs at each difficulty, and simulator runs.
