@@ -63,7 +63,7 @@ export default function TechCard({ tech, status, progress, onResearch, onStop, q
         </div>
       )}
 
-      <div className="mt-2 flex items-center justify-between gap-2 text-xs">
+      <div className="mt-2 flex flex-col gap-1 text-xs">
         <span className="text-slate-400 tabular-nums">
           {status === 'researched'
             ? `✓ ${t('research.researched')}`
@@ -74,6 +74,9 @@ export default function TechCard({ tech, status, progress, onResearch, onStop, q
         {status === 'locked' && def.requires && !queued && (
           <span className="text-slate-500">{t('research.locked', { tech: t(`tech.${def.requires}`) })}</span>
         )}
+      </div>
+
+      <div className="mt-2 flex items-center justify-between gap-2 text-xs">
         {queued && (
           <span className="flex items-center gap-1.5">
             <span className="font-semibold text-sky-300">{t('research.queued', { position: queuePosition })}</span>

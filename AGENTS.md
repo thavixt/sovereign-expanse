@@ -1509,7 +1509,8 @@ inline in logic.
 - **Research panel** (opened from the research counter in the top bar): the current
   project with its progress and days left, and the queue under it (each entry removable),
   then the five branches as columns of tech cards (researched / researching / queued /
-  available / locked, with any points already spent). Available and locked cards have a
+  available / locked, with any points already spent), in tier order with the researched ones at the
+  bottom of their column. Available and locked cards have a
   Queue button; queued ones show their place and a remove button.
 - **Event log:** timestamped, clickable entries (`logAction` in `logActions.ts`): one with a place
   centres the map on it (a battle result also opens its report); without one, research entries

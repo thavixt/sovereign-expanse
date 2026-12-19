@@ -468,7 +468,7 @@
     "notFound": "That no longer exists.",
     "notYourColony": "That is not your colony.",
     "notYourFleet": "That is not your fleet.",
-    "roughTerrain": "Rough ground can’t be built on.",
+    "roughTerrain": "Rough ground can't be built on.",
     "tileOccupied": "That tile already has a building.",
     "tileQueued": "Something is already queued for that tile.",
     "maxPerColony": "A colony can only have one {{building}}.",
@@ -479,21 +479,21 @@
     "needsTech": "Requires {{tech}} research.",
     "alreadyThere": "The fleet is already there.",
     "noRoute": "No hyperlane route leads there.",
-    "notMoving": "The fleet isn’t moving.",
-    "notPatrolling": "The fleet isn’t patrolling.",
+    "notMoving": "The fleet isn't moving.",
+    "notPatrolling": "The fleet isn't patrolling.",
     "patrolSameSystem": "A patrol needs two different systems.",
-    "notInSystem": "The fleet must be stopped in the planet’s system.",
+    "notInSystem": "The fleet must be stopped in the planet's system.",
     "noColonyShip": "The fleet has no Colony Ship.",
-    "notColonisable": "Gas giants can’t be colonised.",
+    "notColonisable": "Gas giants can't be colonised.",
     "alreadyColonised": "That planet is already colonised.",
     "hostilesPresent": "Enemy warships are in the system.",
     "fleetMoving": "Fleets can only be split while stopped.",
-    "invalidSplit": "Pick some, but not all, of the fleet’s ships.",
-    "invalidMerge": "A fleet can’t merge with itself.",
+    "invalidSplit": "Pick some, but not all, of the fleet's ships.",
+    "invalidMerge": "A fleet can't merge with itself.",
     "notTogether": "Both fleets must be stopped in the same system.",
     "noTroopTransports": "The fleet has no Troop Transports.",
     "notEnemyColony": "Only enemy colonies can be invaded.",
-    "notBesieged": "The planet’s defenses must be down first.",
+    "notBesieged": "The planet's defenses must be down first.",
     "gameOver": "The game is over.",
     "eliminated": "Your empire is out of the game.",
     "unknownTech": "There is no such technology.",
@@ -501,7 +501,7 @@
     "techLocked": "Research {{tech}} first.",
     "techQueued": "{{tech}} is already planned.",
     "noPendingBattle": "There is no battle waiting here.",
-    "invalidBattleResult": "That battle result doesn’t match the ships in the system.",
+    "invalidBattleResult": "That battle result doesn't match the ships in the system.",
     "fleetInBattle": "That fleet is in a battle waiting to be fought.",
     "shipLimit": "Only {{limit}} {{ship}} can be built per game.",
     "noPlanetCracker": "The fleet has no Planet Cracker.",
@@ -509,7 +509,7 @@
     "ownColony": "That is one of your own colonies.",
     "noAtomicBombs": "You have no atomic bombs left.",
     "notBombTarget": "Only enemy colonies can be bombed.",
-    "systemUnknown": "You haven’t charted that system.",
+    "systemUnknown": "You haven't charted that system.",
     "planetRuined": "That planet is uninhabitable now.",
     "invasionUnderway": "An invasion of that planet is already underway.",
     "offerGone": "The merchant has already left.",
@@ -541,19 +541,19 @@
     "siteTaken": "There is already a megaproject on that planet.",
     "noResearchLab": "That colony has no Research Lab.",
     "siteBesieged": "That colony is besieged.",
-    "noLances": "We don’t hold the Orbital Lances.",
+    "noLances": "We don't hold the Orbital Lances.",
     "noWarships": "That fleet has no warships.",
     "aegisProtected": "The Aegis protects that colony from our lances.",
-    "notBombarding": "That fleet isn’t bombarding anything.",
+    "notBombarding": "That fleet isn't bombarding anything.",
     "treasuryFrozen": "Our credits are frozen: we have no use for them.",
     "invalidDisband": "Those ships are not in that fleet.",
-    "notDefending": "That fleet isn’t defending an area.",
-    "nameEmpty": "The name can’t be empty.",
+    "notDefending": "That fleet isn't defending an area.",
+    "nameEmpty": "The name can't be empty.",
     "nameTooLong": "The name can be at most {{count}} characters long.",
     "nameUnchanged": "That is already our name.",
     "noTradeSpecies": "No trade agreement is possible: the Thorn Brood trade with nobody.",
     "otherSpecies": "Only another species can research that.",
-    "locked": "Not yet: the story hasn’t brought that in."
+    "locked": "Not yet: the story hasn't brought that in."
   },
   "fleet": {
     "single": "{{ship}}",
@@ -592,7 +592,7 @@
     "patrolPickCancel": "Cancel",
     "bombard": "Bombard {{planet}}",
     "stopBombard": "Stop bombarding {{planet}}",
-    "bombardHint": "Kills the colony’s people from orbit until it surrenders. You get its buildings, but hardly any people.",
+    "bombardHint": "Kills the colony's people from orbit until it surrenders. You get its buildings, but hardly any people.",
     "surrender_one": "surrenders in {{count}} day",
     "surrender_other": "surrenders in {{count}} days",
     "disband": "Disband",
@@ -666,7 +666,7 @@
     },
     "overview": {
       "goalTitle": "Your goal",
-      "goal": "Build an empire across the stars and take every rival empire’s last colony. You win when no rival has a colony left, and lose if your own last colony falls.",
+      "goal": "Build an empire across the stars and take every rival empire's last colony. You win when no rival has a colony left, and lose if your own last colony falls.",
       "startTitle": "How you start",
       "start": "You begin on a medium terran homeworld with {{population}} million people, a Habitat Dome, a Mine, a Trade Hub and a Shipyard, plus {{credits}} credits, {{alloys}} alloys and one Scout.",
       "flowTitle": "How a game goes",
@@ -675,7 +675,7 @@
       "flow3": "Develop: fill your colonies with buildings that earn credits, mine alloys and do research.",
       "flow4": "Conquer: build warships, wear down enemy planetary defenses, then invade with Troop Transports.",
       "timeTitle": "Time",
-      "time": "The galaxy runs in real time: at 1× speed one game day passes every second, and 2× and 4× are faster. Pause whenever you want (0, or Space when no panel is open, which also resumes at the last speed); you can give orders while paused. The game also pauses by itself when something needs you: an enemy fleet reaching a colony, a battle, a siege, a colony lost, research done, a declaration of war or a rival considering one, an offer of peace or trade, a random event, foreign agents, a megaproject’s news, or a new colony asking how to build. Options → Pause the game when chooses which.",
+      "time": "The galaxy runs in real time: at 1× speed one game day passes every second, and 2× and 4× are faster. Pause whenever you want (0, or Space when no panel is open, which also resumes at the last speed); you can give orders while paused. The game also pauses by itself when something needs you: an enemy fleet reaching a colony, a battle, a siege, a colony lost, research done, a declaration of war or a rival considering one, an offer of peace or trade, a random event, foreign agents, a megaproject's news, or a new colony asking how to build. Options → Pause the game when chooses which.",
       "saveTitle": "Saving",
       "save": "The game saves itself in your browser every {{days}} game days (you can change that in Options) and whenever you leave the page or return to the main menu. Choose Continue on the start screen to carry on. Starting a new game replaces the saved one.",
       "rivalsTitle": "Rival empires",
@@ -700,11 +700,11 @@
     },
     "colonies": {
       "populationTitle": "Population",
-      "population": "Population grows by {{rate}}% a day (at least {{min}} million) up to the colony’s cap: its habitability × buildable tiles, plus {{dome}} for each Habitat Dome. Each whole million staffs one building; the oldest buildings get workers first, and buildings without workers produce nothing.",
+      "population": "Population grows by {{rate}}% a day (at least {{min}} million) up to the colony's cap: its habitability × buildable tiles, plus {{dome}} for each Habitat Dome. Each whole million staffs one building; the oldest buildings get workers first, and buildings without workers produce nothing.",
       "habitabilityTitle": "Planet types",
-      "habitability": "Habitability per planet type: {{list}}. Gas giants can’t be colonised.",
+      "habitability": "Habitability per planet type: {{list}}. Gas giants can't be colonised.",
       "terrainTitle": "Terrain",
-      "terrain": "Plain tiles take any building, ore deposits make better mines, and rough ground can’t be built on.",
+      "terrain": "Plain tiles take any building, ore deposits make better mines, and rough ground can't be built on.",
       "buildTitle": "Buildings",
       "build": "Open a planet from the system panel, pick a building and click a free tile. Each colony builds one thing at a time from its queue. Cancelling refunds the full cost; demolishing refunds nothing. A colony can also place its own buildings: switch it from Manual to Economy (labs, mines, trade hubs and domes as it grows, and Defense Batteries when enemies come near) or Defense ({{batteries}} Defense Batteries first) at the top of its build palette. Such colonies build one thing at a time, leave you at least {{credits}} credits and {{alloys}} alloys, and never build Shipyards. When you found a colony, the game asks which you want, unless you chose a default (Options → New colonies).",
       "tableBuilding": "Building",
@@ -722,9 +722,9 @@
       "exploreTitle": "Exploring",
       "explore": "Systems are uncharted until one of your colonies or ships sees them. Colonies see {{colony}} lane away, Scouts {{scout}} lanes, other ships 1. Systems you have seen stay charted, but you only see enemy fleets while a system is in sensor range.",
       "moveTitle": "Moving",
-      "move": "Select a fleet (the small arrows on the map), then right-click a system to send it there. Fleets follow the route with the fewest hyperlanes, at the speed of their slowest ship. New ships form a fleet of their own; you can merge and split fleets while they are stopped. A colony with a Shipyard can have a rally point (“Send new ships to” in its planet view): every ship finished there then sets off for that colony on its own. “Rally ships here…” in a colony’s planet view (or its system panel) sets this for several shipyards at once. “Patrol” in the fleet panel sends a fleet back and forth between two systems you pick on the map, until you give it another order; it stays to fight armed enemies it meets, and fleets that meet don’t merge with it.",
+      "move": "Select a fleet (the small arrows on the map), then right-click a system to send it there. Fleets follow the route with the fewest hyperlanes, at the speed of their slowest ship. New ships form a fleet of their own; you can merge and split fleets while they are stopped. A colony with a Shipyard can have a rally point (“Send new ships to” in its planet view): every ship finished there then sets off for that colony on its own. “Rally ships here…” in a colony's planet view (or its system panel) sets this for several shipyards at once. “Patrol” in the fleet panel sends a fleet back and forth between two systems you pick on the map, until you give it another order; it stays to fight armed enemies it meets, and fleets that meet don't merge with it.",
       "coloniseTitle": "Founding colonies",
-      "colonise": "Take a Colony Ship to a system with a free planet that isn’t a gas giant and choose Colonise in the fleet panel. The ship is used up, and the new colony starts with {{population}} million people. No enemy warships may be in the system.",
+      "colonise": "Take a Colony Ship to a system with a free planet that isn't a gas giant and choose Colonise in the fleet panel. The ship is used up, and the new colony starts with {{population}} million people. No enemy warships may be in the system.",
       "tableShip": "Ship",
       "tableCost": "Cost",
       "tableHull": "Hull",
@@ -738,26 +738,26 @@
     },
     "diplomacy": {
       "relationsTitle": "War and peace",
-      "relations": "Diplomacy is a new-game option. With it off, every empire is always at war with every other. With it on, you meet another empire when you first see one of its colonies or fleets, and you meet at peace. Open the Diplomacy screen (T, or the button in the top bar) to see everyone you have met. Only empires at war fight: at peace, fleets share systems freely, and nobody can besiege, invade or bomb the other’s colonies. Declare war whenever you like, but peace needs both sides: offer it, and a rival accepts only if it is weary of the war. A peace treaty brings a truce of {{truce}} days in which neither side may declare war. Pirates are at war with everyone.",
+      "relations": "Diplomacy is a new-game option. With it off, every empire is always at war with every other. With it on, you meet another empire when you first see one of its colonies or fleets, and you meet at peace. Open the Diplomacy screen (T, or the button in the top bar) to see everyone you have met. Only empires at war fight: at peace, fleets share systems freely, and nobody can besiege, invade or bomb the other's colonies. Declare war whenever you like, but peace needs both sides: offer it, and a rival accepts only if it is weary of the war. A peace treaty brings a truce of {{truce}} days in which neither side may declare war. Pirates are at war with everyone.",
       "attitudeTitle": "Attitudes",
-      "attitude": "Every rival has an attitude toward you, from hostile to warm, with its reasons listed on the Diplomacy screen. A war ({{atWar}}), colonies close to theirs ({{border}}), having no room left to settle, and broken treaties ({{betrayal}} for breaking one with them, less for breaking them with others) make rivals hostile; a common enemy (+{{common}}) and time make them friendlier. A rival’s temperament (aggressive, balanced or peaceful) shifts all of it. When a rival’s attitude falls far enough that it will declare war as soon as it is strong enough, the game pauses to warn you (an option), the event log says so, and its card on the Diplomacy screen says “Considering war”; rich rivals reach that point sooner. Gifts, or a stronger fleet, can still change its mind.",
+      "attitude": "Every rival has an attitude toward you, from hostile to warm, with its reasons listed on the Diplomacy screen. A war ({{atWar}}), colonies close to theirs ({{border}}), having no room left to settle, and broken treaties ({{betrayal}} for breaking one with them, less for breaking them with others) make rivals hostile; a common enemy (+{{common}}) and time make them friendlier. A rival's temperament (aggressive, balanced or peaceful) shifts all of it. When a rival's attitude falls far enough that it will declare war as soon as it is strong enough, the game pauses to warn you (an option), the event log says so, and its card on the Diplomacy screen says “Considering war”; rich rivals reach that point sooner. Gifts, or a stronger fleet, can still change its mind.",
       "rivalsTitle": "What rivals do",
-      "rivals": "A rival declares war on an empire it dislikes enough (an attitude of {{aggressive}} or lower for an aggressive one, {{balanced}} for a balanced one, {{peaceful}} for a peaceful one) once its fleets are strong enough to attack that empire’s weakest known colony, and rarely fights two wars of its own at once. After {{minWar}} days of war, if it is losing colonies, outmatched, or nothing has been fought for a long while, it offers peace, and so it does once it has taken colonies and the war has lasted {{content}} days, or after {{exhausted}} days of war whatever happened; a rich rival is also bolder about starting wars; its offer to you waits {{offerDays}} days for your answer. It accepts your offers by the same rule, unless it truly loathes you.",
+      "rivals": "A rival declares war on an empire it dislikes enough (an attitude of {{aggressive}} or lower for an aggressive one, {{balanced}} for a balanced one, {{peaceful}} for a peaceful one) once its fleets are strong enough to attack that empire's weakest known colony, and rarely fights two wars of its own at once. After {{minWar}} days of war, if it is losing colonies, outmatched, or nothing has been fought for a long while, it offers peace, and so it does once it has taken colonies and the war has lasted {{content}} days, or after {{exhausted}} days of war whatever happened; a rich rival is also bolder about starting wars; its offer to you waits {{offerDays}} days for your answer. It accepts your offers by the same rule, unless it truly loathes you.",
       "tradeTitle": "Trade and gifts",
       "trade": "At peace, offer a trade agreement: each side earns {{base}} credits a day plus {{perColony}} for every colony of its partner, for as long as it lasts. A rival agrees once its attitude is at least {{accept}}, and offers one itself from {{offer}}. War ends it, and ending it yourself sours the other side for a while. You can also give credits to any empire you have met: every {{perPoint}} credits warm its attitude by a point (up to {{max}}), fading over {{days}} days.",
       "espionageTitle": "Espionage",
-      "espionage": "Fund a spy network on any empire you have met, on the Diplomacy screen. Low funding costs {{base}} credits a day plus {{perColony}} for each of that empire’s colonies, and builds a network of up to {{lowMax}} strength; high funding costs three times as much, and works twice as fast, up to 100. From {{finances}} strength you know its finances and research, from {{colonies}} you see its colonies, and from {{fleets}} its fleets. An unpaid network withers, and spies go unpaid when your treasury is empty.",
-      "missions": "A strong network can also run missions, each for credits and some of its strength, whether or not it works: steal research (from {{steal}} strength), sabotage a colony (from {{sabotage}}), or incite unrest on one (from {{incite}}). Agents may be caught: the network is weakened and that empire holds it against you, but it isn’t an act of war. After a mission, its victim is on alert and can’t be struck again by anyone for {{alert}} days. Others may do the same to you: counter-intelligence slows their networks, foils their missions and catches their spies."
+      "espionage": "Fund a spy network on any empire you have met, on the Diplomacy screen. Low funding costs {{base}} credits a day plus {{perColony}} for each of that empire's colonies, and builds a network of up to {{lowMax}} strength; high funding costs three times as much, and works twice as fast, up to 100. From {{finances}} strength you know its finances and research, from {{colonies}} you see its colonies, and from {{fleets}} its fleets. An unpaid network withers, and spies go unpaid when your treasury is empty.",
+      "missions": "A strong network can also run missions, each for credits and some of its strength, whether or not it works: steal research (from {{steal}} strength), sabotage a colony (from {{sabotage}}), or incite unrest on one (from {{incite}}). Agents may be caught: the network is weakened and that empire holds it against you, but it isn't an act of war. After a mission, its victim is on alert and can't be struck again by anyone for {{alert}} days. Others may do the same to you: counter-intelligence slows their networks, foils their missions and catches their spies."
     },
     "combat": {
       "battlesTitle": "Battles",
-      "battles": "Without diplomacy, every empire is at war with every other; with it (a new-game option), only empires at war fight, and fleets of empires at peace share systems freely. Once a day, stopped fleets fight enemy fleets and enemy colonies in the same system. Fleets that meet an enemy fleet on a hyperlane stop there and fight it out in flight (if either side is armed). Each side deals its total attack (±{{spread}}%), split over the enemy’s ships and planetary defense by their hull. Ships at 0 hull are destroyed. Fleets can't slip past each other: a fleet passing through a system where an armed enemy fleet is (stopped there, or arriving at the same moment) is stopped there and has to fight. Each battle ends with a report in the event log. Battles between your ships and enemy ships in a system are yours to command in 2D (Space pauses, A auto-resolves, W withdraws), unless you switch on Simulated fleet battles in Options.",
+      "battles": "Without diplomacy, every empire is at war with every other; with it (a new-game option), only empires at war fight, and fleets of empires at peace share systems freely. Once a day, stopped fleets fight enemy fleets and enemy colonies in the same system. Fleets that meet an enemy fleet on a hyperlane stop there and fight it out in flight (if either side is armed). Each side deals its total attack (±{{spread}}%), split over the enemy's ships and planetary defense by their hull. Ships at 0 hull are destroyed. Fleets can't slip past each other: a fleet passing through a system where an armed enemy fleet is (stopped there, or arriving at the same moment) is stopped there and has to fight. Each battle ends with a report in the event log. Battles between your ships and enemy ships in a system are yours to command in 2D (Space pauses, A auto-resolves, W withdraws), unless you switch on Simulated fleet battles in Options.",
       "defenseTitle": "Planetary defense",
       "defense": "Every colony has {{base}} defense, plus {{battery}} for each staffed Defense Battery, and shoots back at enemy ships. It recovers {{regen}} a day while no enemy fleet is in orbit.",
       "siegeTitle": "Sieges",
-      "siege": "A colony whose defense is down to 0 with an enemy fleet in orbit is besieged: it produces nothing, doesn’t grow and doesn’t build.",
+      "siege": "A colony whose defense is down to 0 with an enemy fleet in orbit is besieged: it produces nothing, doesn't grow and doesn't build.",
       "invadeTitle": "Invasion",
-      "invade": "Bring Troop Transports to a besieged enemy colony and choose Invade. Each transport lands {{troops}} troops. If the troops outnumber the population, the colony is yours, with its buildings and half its people. The invaders lose one troop per defender, so the bigger their edge, the more survive: every {{troops}} survivors crew one of the transports again, which stays with the fleet. If the defenders hold, the troops and their transports are lost, though the fighting still costs the defenders population. With the Simulated ground battles option off, you fight each invasion yourself on the planet’s surface: one tank lands per transport, the population turns out as militia, and defenders fighting from cover hit hard, so bring more troops than they have. With the Invade when troops suffice option on, fleets do this on their own once their troops outnumber the defenders. Take back a colony you lost and its old shipyard orders return: the ship queue (paid for again, as far as you can afford), continuous production and rally point.",
+      "invade": "Bring Troop Transports to a besieged enemy colony and choose Invade. Each transport lands {{troops}} troops. If the troops outnumber the population, the colony is yours, with its buildings and half its people. The invaders lose one troop per defender, so the bigger their edge, the more survive: every {{troops}} survivors crew one of the transports again, which stays with the fleet. If the defenders hold, the troops and their transports are lost, though the fighting still costs the defenders population. With the Simulated ground battles option off, you fight each invasion yourself on the planet's surface: one tank lands per transport, the population turns out as militia, and defenders fighting from cover hit hard, so bring more troops than they have. With the Invade when troops suffice option on, fleets do this on their own once their troops outnumber the defenders. Take back a colony you lost and its old shipyard orders return: the ship queue (paid for again, as far as you can afford), continuous production and rally point.",
       "countersTitle": "Fleet composition",
       "counters": "Every ship is light or heavy (see the ship table under Fleets). Some ships hit one kind of target harder: Frigates deal ×{{frigate}} damage to heavy ships, Destroyers ×{{destroyer}} to light ships, and Siege Monitors ×{{monitor}} to planetary defense but only ×{{monitorShips}} to ships. A mixed fleet has an answer to whatever it meets. The same holds in 2D battles.",
       "repairTitle": "Repairs",
@@ -804,9 +804,9 @@
         "battles": "2D battles"
       },
       "home": "Centre on your homeworld",
-      "homeHow": "Click the coloured dot before your empire’s name in the top bar",
+      "homeHow": "Click the coloured dot before your empire's name in the top bar",
       "rename": "Rename your empire",
-      "renameHow": "Click your empire’s name in the top bar (it costs credits)",
+      "renameHow": "Click your empire's name in the top bar (it costs credits)",
       "diplomacy": "Diplomacy and spies",
       "diplomacyHow": "T, or Diplomacy in the top bar (with diplomacy on)",
       "build": "Place a building",
@@ -825,20 +825,20 @@
       "battleWithdrawHow": "W: end a ship battle and send your ships to your nearest colony, or pull your troops back from an invasion"
     },
     "research": {
-      "intro": "Open the Research panel from the research counter in the top bar and pick one technology to work on. Your labs’ daily points go into it until it is done; then pick the next one. Economy and Expansion have four tiers each and Military six, and a tier can only be researched after the one before it. You can also queue techs: when the current one is done, the next in the queue starts on its own, and queueing a tech that needs others queues those first. Points already put into a tech are kept if you switch to another, but points made while no project is selected are lost. The game pauses when a project is done.",
+      "intro": "Open the Research panel from the research counter in the top bar and pick one technology to work on. Your labs' daily points go into it until it is done; then pick the next one. Economy and Expansion have four tiers each and Military six, and a tier can only be researched after the one before it. You can also queue techs: when the current one is done, the next in the queue starts on its own, and queueing a tech that needs others queues those first. Points already put into a tech are kept if you switch to another, but points made while no project is selected are lost. The game pauses when a project is done.",
       "costs": "Costs by tier: {{costs}} research.",
       "shipbuilding": "The Shipbuilding branch opens once {{requires}} is researched. It unlocks new warships, and its five techs cost {{costs}}.",
-      "superweapons": "The Superweapons branch opens once {{requires}} is researched, and its three techs cost {{costs}}. Each superweapon can be used only a few times per game: at most {{bombers}} Suicide Bombers and {{crackers}} Planet Crackers can be ordered, and the Atomic Bomb tech gives {{bombs}} bombs. A Suicide Bomber goes off when its fleet fights enemy ships, destroying all of them and itself (such battles are always simulated). A Planet Cracker in a planet’s system can shatter it. A bomb can be dropped from the Research panel on any enemy colony you know of. Bombed and shattered planets can never be settled again.",
-      "megaprojects": "Megaprojects are a new-game option: huge projects that change the game. Start one in the Research panel for credits and alloys, picking the colony on a map: it needs a Research Lab and mustn’t be besieged. Your labs then work on it for at least 100 days (you can turn them back to technologies at any time). Every empire can see the planet and hears how far you are, and rivals will resent you for it. Only the first to finish a project gets it, but it stays on its planet: whoever captures that planet takes it over, finished or not. If the planet of a finished one is destroyed, it is gone for good. Work pauses while the planet is besieged or has no lab."
+      "superweapons": "The Superweapons branch opens once {{requires}} is researched, and its three techs cost {{costs}}. Each superweapon can be used only a few times per game: at most {{bombers}} Suicide Bombers and {{crackers}} Planet Crackers can be ordered, and the Atomic Bomb tech gives {{bombs}} bombs. A Suicide Bomber goes off when its fleet fights enemy ships, destroying all of them and itself (such battles are always simulated). A Planet Cracker in a planet's system can shatter it. A bomb can be dropped from the Research panel on any enemy colony you know of. Bombed and shattered planets can never be settled again.",
+      "megaprojects": "Megaprojects are a new-game option: huge projects that change the game. Start one in the Research panel for credits and alloys, picking the colony on a map: it needs a Research Lab and mustn't be besieged. Your labs then work on it for at least 100 days (you can turn them back to technologies at any time). Every empire can see the planet and hears how far you are, and rivals will resent you for it. Only the first to finish a project gets it, but it stays on its planet: whoever captures that planet takes it over, finished or not. If the planet of a finished one is destroyed, it is gone for good. Work pauses while the planet is besieged or has no lab."
     },
     "species": {
       "introTitle": "Your people",
       "intro": "Every empire belongs to a species, chosen on the start screen; rivals get one each, different from yours while any is left. A species has a trait (a bonus and a drawback), the planets it thrives on, and a homeworld of its favourite type.",
       "listTitle": "The species",
       "habitabilityTitle": "Where they thrive",
-      "habitability": "Population each buildable tile holds, by planet type (Xenoterraforming adds 20 points on barren and ice worlds). The homeworld’s type is highlighted.",
+      "habitability": "Population each buildable tile holds, by planet type (Xenoterraforming adds 20 points on barren and ice worlds). The homeworld's type is highlighted.",
       "techsTitle": "Special research",
-      "techs": "Each species has two techs only it can research, in a column of their own in the research panel: an early one ({{early}} points) and a late one ({{late}} points) that needs it. Spies can’t steal them."
+      "techs": "Each species has two techs only it can research, in a column of their own in the research panel: an early one ({{early}} points) and a late one ({{late}} points) that needs it. Spies can't steal them."
     }
   },
   "researchBranch": {
@@ -889,7 +889,7 @@
     "perDay": "{{value}} research a day",
     "current": "Current project",
     "none": "No project selected",
-    "noneWarning": "Your labs’ research points are lost until you choose a project.",
+    "noneWarning": "Your labs' research points are lost until you choose a project.",
     "noLabs": "Build Research Labs to produce research points.",
     "progress": "{{points}} / {{cost}}",
     "daysLeft_one": "done in {{count}} day",
@@ -902,7 +902,7 @@
     "start": "Research",
     "resume": "Continue",
     "pause": "Stop",
-    "locked": "Needs {{tech}}",
+    "locked": "Requires {{tech}}",
     "queue": "Queue",
     "queueHint": "Research it after what is planned (its prerequisites are queued first)",
     "queued": "#{{position}} in queue",
@@ -926,7 +926,7 @@
     "saveOnFocusLoss": "Save when switching away",
     "saveOnFocusLossHint": "Save the game when this window loses focus or the tab is hidden. Closing or reloading the page always saves.",
     "sharpGraphics": "Sharp graphics",
-    "sharpGraphicsHint": "Draw the map and battles at your screen’s full sharpness. Turn it off if the game runs choppily on a tablet or phone: the map looks a little softer, but the device has far less to draw.",
+    "sharpGraphicsHint": "Draw the map and battles at your screen's full sharpness. Turn it off if the game runs choppily on a tablet or phone: the map looks a little softer, but the device has far less to draw.",
     "simulatedFleetBattles": "Simulated fleet battles",
     "simulatedFleetBattlesHint": "On: battles are fought out on their own, a round a day. Off: when your ships meet enemy ships, the game pauses and you command the battle yourself in 2D. Rival-against-rival battles and fights with planets stay simulated.",
     "simulatedGroundBattles": "Simulated ground battles",
@@ -945,7 +945,7 @@
       "megaproject": "A megaproject is started, nearly done or finished",
       "consideringWar": "A rival is considering war on you (and show it)"
     },
-    "simulatedGroundBattlesHint": "On: invasions are decided at once by troop numbers. Off: when you invade, or a rival invades one of your colonies, the game pauses and you command the battle on the planet’s surface in 2D: tanks against militia.",
+    "simulatedGroundBattlesHint": "On: invasions are decided at once by troop numbers. Off: when you invade, or a rival invades one of your colonies, the game pauses and you command the battle on the planet's surface in 2D: tanks against militia.",
     "sound": "Sound",
     "soundHint": "Sound effects and music are made by the game as it plays. Browsers let it start only after your first click or key press.",
     "masterVolume": "Volume",
@@ -1119,7 +1119,7 @@
     "open": "Drop atomic bomb ({{count}} left)",
     "close": "Close",
     "map": "Known systems",
-    "noTargets": "You don’t know of any enemy colony yet. Explore further, then come back from the research panel.",
+    "noTargets": "You don't know of any enemy colony yet. Explore further, then come back from the research panel.",
     "hint": "Pick a known enemy colony on the map or in the list. The bomb destroys the colony and all its buildings, and the planet stays uninhabitable.",
     "drop": "☢ Drop on {{planet}}",
     "pick": "Pick a target"
@@ -1183,7 +1183,7 @@
     "missionHint": {
       "stealResearch": "A head start on a technology they have and we lack.",
       "sabotage": "On a colony: destroys a building, or sets back the ship or megaproject being built there.",
-      "inciteUnrest": "Lowers a colony’s morale for {{days}} days."
+      "inciteUnrest": "Lowers a colony's morale for {{days}} days."
     },
     "missionCost": "{{strength}} strength and {{credits}} credits",
     "missionOdds": "{{success}}% success, {{caught}}% risk of being caught",
@@ -1200,17 +1200,17 @@
     "cryptocurrency": "Cryptocurrency"
   },
   "megaprojectEffect": {
-    "aegis": "All your colonies have {{value}}× defense, and Orbital Lances can’t harm them.",
+    "aegis": "All your colonies have {{value}}× defense, and Orbital Lances can't harm them.",
     "deepSpaceArray": "You see the whole galaxy and every fleet in it.",
     "lightspeed": "Your fleets travel {{value}}× as fast.",
-    "orbitalLances": "Your warships can bombard besieged colonies until they surrender, without landing troops. It doesn’t work on colonies of whoever holds the Aegis.",
+    "orbitalLances": "Your warships can bombard besieged colonies until they surrender, without landing troops. It doesn't work on colonies of whoever holds the Aegis.",
     "cryptocurrency": "You no longer need credits: buildings and ships cost only alloys, and everything else that costs or earns credits uses alloys (1 for every {{credits}} credits). The credits you have are frozen."
   },
   "megaprojects": {
     "title": "Megaprojects",
     "hint": "Each is worked on at one planet, seen by every empire. Whoever holds that planet holds the project.",
     "start": "Start…",
-    "noPlanet": "It needs a colony with a Research Lab that isn’t besieged.",
+    "noPlanet": "It needs a colony with a Research Lab that isn't besieged.",
     "points": "{{points}} research",
     "percent": "{{value}}%",
     "done": "Finished",
@@ -1303,17 +1303,17 @@
     "title": "Campaign",
     "intro": "A story across five species. Discover their shared secret past across the galaxy.",
     "prologue": {
-      "brood": "A thousand years ago, one empire ruled every star in the sky: the Pale Dominion. Its builders made machines that could shield whole worlds, see across the galaxy and outrun light itself.\n\nThen its rulers tried to live forever. They poured their minds into their machines, and the machines fell silent. In a single night the Dominion’s worlds went dark. The young species who grew up in its ruins call that night the Quieting.\n\nThe Dominion left more than ruins. On the galaxy’s rim, behind walls nobody has opened in a thousand years, its laboratories still run. In one of them, in warm sand under a dead sky, something it made is about to hatch.\n\nIt is hungry. It is many. It does not know what it was made for.",
-      "tidebound": "The story so far: in a Dominion laboratory on the galaxy’s rim, a living weapon woke. The Thorn Brood broke their cage, tore through its guards and spilled out into the stars, straight onto the outposts of the Tidebound.\n\nThe Tidebound are scholars of the deep: amphibious, patient, happiest in the oceans of their worlds, where they keep libraries older than their oldest cities. They had never fought a war. The Brood’s raid left their colonies burning.\n\nNow they rebuild. And under one of their seas the tides have laid bare something they have no word for: a library that was there before them, its pages written in the Dominion’s hand.",
-      "lithari": "The story so far: the Brood’s breakout reached the Tidebound, and the Tidebound found the Dominion’s archive drowned in their seas. Archivist Nauleth decoded its last pages. They speak of the Quieting, and of the only ones who saw it and lived: the Lithari.\n\nThe Lithari are crystal minds who live slowly and forget nothing. Their eldest were already old when the Dominion fell, and they have never told anyone what they saw that night.\n\nNow strangers come asking, and wars come with them. The Witness, eldest of the Lithari, stirs from a century of stillness. It is time to remember, and to dig in.",
-      "choir": "The story so far: the Witness remembered the Quieting, the night the Dominion’s rulers poured themselves into their machines and fell silent. At the end of the Lithari’s last stand, one of those silent minds answered.\n\nThe Ashen Choir are what became of the Dominion. Most of its minds sleep in the Choirhall, the great machine at the galaxy’s core. Some woke outside it, scattered through dead worlds and old machines, with no bodies and only fragments of who they were.\n\nOne of them is Cantor-Seven. It remembers how to build the Dominion’s wonders. It does not yet remember why it should, or for whom.",
-      "concord": "The story so far: Cantor-Seven refused the Choirhall’s call and broke its relay. But the call did not stop. The Choirhall woke fully, and its voice reached every species at once: the Brood, the Tidebound, the Lithari, every world that ever stood in the Dominion’s shadow.\n\nThe young species answered with fear. Borders closed, fleets gathered, and old enemies looked at each other and saw the Dominion.\n\nThe Aurel Concord are traders and talkers, at home in every port and welcome in few wars. Envoy Ilen Sarou believes the young species can stand together, if someone brings them to the same table before the Choirhall’s machines reach them first."
+      "brood": "A thousand years ago, one empire ruled every star in the sky: the Pale Dominion. Its builders made machines that could shield whole worlds, see across the galaxy and outrun light itself.\n\nThen its rulers tried to live forever. They poured their minds into their machines, and the machines fell silent. In a single night the Dominion's worlds went dark. The young species who grew up in its ruins call that night the Quieting.\n\nThe Dominion left more than ruins. On the galaxy's rim, behind walls nobody has opened in a thousand years, its laboratories still run. In one of them, in warm sand under a dead sky, something it made is about to hatch.\n\nIt is hungry. It is many. It does not know what it was made for.",
+      "tidebound": "The story so far: in a Dominion laboratory on the galaxy's rim, a living weapon woke. The Thorn Brood broke their cage, tore through its guards and spilled out into the stars, straight onto the outposts of the Tidebound.\n\nThe Tidebound are scholars of the deep: amphibious, patient, happiest in the oceans of their worlds, where they keep libraries older than their oldest cities. They had never fought a war. The Brood's raid left their colonies burning.\n\nNow they rebuild. And under one of their seas the tides have laid bare something they have no word for: a library that was there before them, its pages written in the Dominion's hand.",
+      "lithari": "The story so far: the Brood's breakout reached the Tidebound, and the Tidebound found the Dominion's archive drowned in their seas. Archivist Nauleth decoded its last pages. They speak of the Quieting, and of the only ones who saw it and lived: the Lithari.\n\nThe Lithari are crystal minds who live slowly and forget nothing. Their eldest were already old when the Dominion fell, and they have never told anyone what they saw that night.\n\nNow strangers come asking, and wars come with them. The Witness, eldest of the Lithari, stirs from a century of stillness. It is time to remember, and to dig in.",
+      "choir": "The story so far: the Witness remembered the Quieting, the night the Dominion's rulers poured themselves into their machines and fell silent. At the end of the Lithari's last stand, one of those silent minds answered.\n\nThe Ashen Choir are what became of the Dominion. Most of its minds sleep in the Choirhall, the great machine at the galaxy's core. Some woke outside it, scattered through dead worlds and old machines, with no bodies and only fragments of who they were.\n\nOne of them is Cantor-Seven. It remembers how to build the Dominion's wonders. It does not yet remember why it should, or for whom.",
+      "concord": "The story so far: Cantor-Seven refused the Choirhall's call and broke its relay. But the call did not stop. The Choirhall woke fully, and its voice reached every species at once: the Brood, the Tidebound, the Lithari, every world that ever stood in the Dominion's shadow.\n\nThe young species answered with fear. Borders closed, fleets gathered, and old enemies looked at each other and saw the Dominion.\n\nThe Aurel Concord are traders and talkers, at home in every port and welcome in few wars. Envoy Ilen Sarou believes the young species can stand together, if someone brings them to the same table before the Choirhall's machines reach them first."
     },
     "epilogue": {
-      "brood": "The cage is empty. The Thorn Brood pour out across the rim, world after world, and nothing the Dominion left behind can call them back.\n\nThey still do not know what they were made for. Perhaps nobody alive does. But far away, in the galaxy’s core, something old felt the cage open, and turned in its sleep.\n\nThe Brood’s first raid fell on the Tidebound, a people of scholars who had never fought a war. Their story begins in the smoke.",
-      "tidebound": "Nauleth’s ship crossed the war zone and reached the stony worlds of the Lithari. The archive’s last pages were read aloud to their elders, for the first time in a thousand years.\n\nThe pages describe the night the Dominion went silent, and they name the ones who saw it: the Lithari themselves. They end with a question the Tidebound could not answer. What did you see?\n\nDeep inside the Lithari’s oldest world, something that has not moved in a century begins, very slowly, to wake.",
-      "lithari": "The Choir’s fleet broke off, and the Lithari line held. The Witness has told its story at last: the night the machines went silent, the cold that followed, the long dark.\n\nAs the Witness finished, a voice answered from the wreck of a Choir ship, in a language nobody had spoken for a thousand years. It was not a machine’s voice. It was a Dominion mind, awake, and as surprised to hear the Witness as the Witness was to hear it.\n\nThe minds that went into the machines are not all asleep.",
-      "choir": "Cantor-Seven broke the relay, and the Choirhall’s call fell silent across its space. For a moment there was quiet, the kind the Dominion once chose for itself.\n\nThen the Choirhall woke fully. Its voice reached past the Choir, past every relay, into every world of every young species at once. It did not ask. It called them home, to a home they never had.\n\nOn the trade worlds of the Aurel Concord, an envoy who had heard the call too began writing letters to every empire in the galaxy.",
+      "brood": "The cage is empty. The Thorn Brood pour out across the rim, world after world, and nothing the Dominion left behind can call them back.\n\nThey still do not know what they were made for. Perhaps nobody alive does. But far away, in the galaxy's core, something old felt the cage open, and turned in its sleep.\n\nThe Brood's first raid fell on the Tidebound, a people of scholars who had never fought a war. Their story begins in the smoke.",
+      "tidebound": "Nauleth's ship crossed the war zone and reached the stony worlds of the Lithari. The archive's last pages were read aloud to their elders, for the first time in a thousand years.\n\nThe pages describe the night the Dominion went silent, and they name the ones who saw it: the Lithari themselves. They end with a question the Tidebound could not answer. What did you see?\n\nDeep inside the Lithari's oldest world, something that has not moved in a century begins, very slowly, to wake.",
+      "lithari": "The Choir's fleet broke off, and the Lithari line held. The Witness has told its story at last: the night the machines went silent, the cold that followed, the long dark.\n\nAs the Witness finished, a voice answered from the wreck of a Choir ship, in a language nobody had spoken for a thousand years. It was not a machine's voice. It was a Dominion mind, awake, and as surprised to hear the Witness as the Witness was to hear it.\n\nThe minds that went into the machines are not all asleep.",
+      "choir": "Cantor-Seven broke the relay, and the Choirhall's call fell silent across its space. For a moment there was quiet, the kind the Dominion once chose for itself.\n\nThen the Choirhall woke fully. Its voice reached past the Choir, past every relay, into every world of every young species at once. It did not ask. It called them home, to a home they never had.\n\nOn the trade worlds of the Aurel Concord, an envoy who had heard the call too began writing letters to every empire in the galaxy.",
       "concord": "The Choirhall is still. The machines that poured from the core stand silent, and the young species who fought them side by side look at one another across the same table for the first time.\n\nThe Brood-Mother calls it a good hunt. Archivist Nauleth is already writing it down. The Witness, who remembers the last time the galaxy fell quiet, says this quiet sounds different.\n\nEnvoy Ilen Sarou has a name for what they built. Not an empire, not a Dominion: a concord. The first of its kind, and, if they are careful, not the last."
     },
     "difficulty": "Difficulty",
@@ -1459,7 +1459,7 @@
       "hint": {
         "buildFrigates": "Two Frigates wait at your second colony. Open your homeworld and queue three more at its Shipyard. Ctrl-click a ship (or its ×5 button) queues several at once.",
         "gatherFleet": "Your fleets are in the Fleets list (L). Send the new Frigates to your second colony, or the two Frigates home. Fleets that meet merge on their own (an option), or press Merge in the fleet panel.",
-        "destroySentinels": "Send your fleet to the sentinels’ star, one lane past your second colony. You command the battle: drag to select ships, right-click an enemy to attack it (on a touch screen, tap it), Space pauses, A lets every ship fight on its own. If you lose, build more Frigates and try again."
+        "destroySentinels": "Send your fleet to the sentinels' star, one lane past your second colony. You command the battle: drag to select ships, right-click an enemy to attack it (on a touch screen, tap it), Space pauses, A lets every ship fight on its own. If you lose, build more Frigates and try again."
       }
     },
     "cage": {
@@ -1476,8 +1476,8 @@
         "invade": "Take the control world"
       },
       "hint": {
-        "buildTransports": "Troop Transports carry your troops: eight Brood to each. The control world is full, about twenty people, so three transports outnumber them, and a fourth makes it safer. Queue them at your homeworld’s Shipyard.",
-        "siege": "Send your Frigates to the Warden’s world (it is charted on your map) and leave the transports behind for now. Beat its guard ships, then stay in orbit: your ships wear its defense down to 0, and then it is besieged. If your Frigates can’t win, build more first.",
+        "buildTransports": "Troop Transports carry your troops: eight Brood to each. The control world is full, about twenty people, so three transports outnumber them, and a fourth makes it safer. Queue them at your homeworld's Shipyard.",
+        "siege": "Send your Frigates to the Warden's world (it is charted on your map) and leave the transports behind for now. Beat its guard ships, then stay in orbit: your ships wear its defense down to 0, and then it is besieged. If your Frigates can't win, build more first.",
         "invade": "Bring the transports into orbit, select their fleet and press Invade in the fleet panel. You command the landing: your tanks against its militia. Invade shows your troops against its defenders."
       }
     },
@@ -1499,11 +1499,11 @@
         "rallyPoint": "Open your homeworld and, under its Shipyard, choose your forward colony in “Send new ships to”. Every ship built there will fly to the front on its own.",
         "buildMode": "Open a colony and switch it to Economy or Defense at the top of its planet view: it then places its own buildings, so you can think about the war.",
         "breakGuard": "One guard fleet blocks the way, another waits at the outpost. Send several fleets at once: Shift-click them on the map or in the Fleets list (L), or Shift-drag a box around them, then right-click where they should go.",
-        "takeOutpost": "Wear the outpost’s defense down to 0, then bring Troop Transports: eight Brood to each. Its world is full of people, so check your troops against its defenders on the Invade button, and bring enough."
+        "takeOutpost": "Wear the outpost's defense down to 0, then bring Troop Transports: eight Brood to each. Its world is full of people, so check your troops against its defenders on the Invade button, and bring enough."
       }
     },
     "lowTide": {
-      "summary": "After the Brood’s raid: rebuild two damaged colonies, and put the Tidebound’s minds to work.",
+      "summary": "After the Brood's raid: rebuild two damaged colonies, and put the Tidebound's minds to work.",
       "empire": "The Tidebound",
       "rival": "The Thorn Brood",
       "story": {
@@ -1518,8 +1518,8 @@
         "twoTechs": "Research two technologies"
       },
       "hint": {
-        "buildLab": "Open a colony and place a Research Lab: each staffed lab adds research every day, and the Tidebound’s minds make a quarter more of it.",
-        "chooseResearch": "Open research with the research counter in the top bar (or R) and pick a technology: your labs’ daily points go into it.",
+        "buildLab": "Open a colony and place a Research Lab: each staffed lab adds research every day, and the Tidebound's minds make a quarter more of it.",
+        "chooseResearch": "Open research with the research counter in the top bar (or R) and pick a technology: your labs' daily points go into it.",
         "queueResearch": "In the research panel, press Queue on another technology: it comes next, so no day of research is lost.",
         "rebuild": "Place Mines and Trade Hubs again on both worlds. A building works only with someone to staff it, so let your people grow back too.",
         "twoTechs": "Keep the labs working until two technologies are done. More labs, sooner."
@@ -1540,7 +1540,7 @@
       },
       "hint": {
         "settleOcean": "Send your Colony Ship to the ocean world next door. The Tidebound thrive on ocean worlds (habitability 1.2), and barely live on desert or barren ones: compare them in the planet view.",
-        "tidalArchives": "Tidal Archives is the Tidebound’s own: the sixth column of the research panel. Once known, a fifth of every finished technology’s cost goes into the next one.",
+        "tidalArchives": "Tidal Archives is the Tidebound's own: the sixth column of the research panel. Once known, a fifth of every finished technology's cost goes into the next one.",
         "threeTechs": "Three technologies before the Brood return. More Research Labs mean more points every day; your people need room to staff them."
       }
     },
@@ -1561,17 +1561,17 @@
       "hint": {
         "meetLithari": "Their homeworld is charted on your map. Send a ship toward it: the first time you see one of theirs (or they see you), you have met.",
         "openDiplomacy": "Press Diplomacy in the top bar (or T): every empire you have met, whether you are at war or peace, and what they think of you and why.",
-        "keepPeace": "Watch the Lithari’s attitude in Diplomacy. Gifts of credits warm them; warships in their space sour them. Defend yourself against the Brood, but never go to war with the Lithari."
+        "keepPeace": "Watch the Lithari's attitude in Diplomacy. Gifts of credits warm them; warships in their space sour them. Defend yourself against the Brood, but never go to war with the Lithari."
       },
-      "fail": "Don’t go to war with the Lithari"
+      "fail": "Don't go to war with the Lithari"
     },
     "stolenPages": {
-      "summary": "The Brood took the archive’s last shelf. Send spies to take it back, and don’t get caught twice.",
+      "summary": "The Brood took the archive's last shelf. Send spies to take it back, and don't get caught twice.",
       "empire": "The Tidebound",
       "rival": "The Thorn Brood",
       "story": {
         "briefing": "We know who took the last shelf. The Brood, on their first raid, before any of us knew what lay under the silt. They do not read; they ate the binding and kept the rest because it was shiny.\n\nThey have learned from it, though. Things we do not know yet.\n\nWe have a truce with them, thin as it is, and I would like to keep it. So we will not take the pages back with ships. We will take them back with people: quiet, patient people, in their worlds, for as long as it takes. And we will guard our own worlds from theirs.",
-        "debriefing": "The pages are home. Most of them, anyway: some had teeth marks.\n\nThe last one is a map. Not of stars: of the Lithari’s oldest world, marked in the Dominion’s hand, with a single word beside it. Our best translation is “witness”.\n\nI have asked the Lithari what it means. They have not answered. They have, however, started moving their fleets."
+        "debriefing": "The pages are home. Most of them, anyway: some had teeth marks.\n\nThe last one is a map. Not of stars: of the Lithari's oldest world, marked in the Dominion's hand, with a single word beside it. Our best translation is “witness”.\n\nI have asked the Lithari what it means. They have not answered. They have, however, started moving their fleets."
       },
       "goal": {
         "counterIntel": "Fund counter-intelligence",
@@ -1581,11 +1581,11 @@
       },
       "hint": {
         "counterIntel": "Open Diplomacy: counter-intelligence is at the top. It slows foreign spy networks in your space, foils their missions and catches their agents. It costs credits every day.",
-        "fundNetwork": "In the Brood’s card in Diplomacy, fund a spy network. High funding grows it twice as fast, for three times the credits.",
+        "fundNetwork": "In the Brood's card in Diplomacy, fund a spy network. High funding grows it twice as fast, for three times the credits.",
         "network40": "A network grows every day it is paid for. At 15 it shows their treasury and research, at 40 their colonies. Keep it funded: unpaid, it withers.",
-        "stealResearch": "Run Steal research from the Brood’s card. Every mission costs strength and credits, works or not, and agents may be caught: caught twice, and the mission is lost."
+        "stealResearch": "Run Steal research from the Brood's card. Every mission costs strength and credits, works or not, and agents may be caught: caught twice, and the mission is lost."
       },
-      "fail": "Don’t get caught spying twice"
+      "fail": "Don't get caught spying twice"
     },
     "whatTheWaterKept": {
       "summary": "The archive names the Lithari as witnesses. Take Nauleth to them, across a war zone.",
@@ -1594,19 +1594,19 @@
       "other": "The Thorn Brood",
       "story": {
         "briefing": "The archive is whole, and it says one thing over and over: the Lithari saw the Quieting, and lived. Not their ancestors. Them. Some of the ones alive today were there.\n\nI am going to ask them about it myself. I would like to arrive.\n\nBetween us and the Lithari lies a war: the Brood are at war with them, and with us, and raiders have dug in along the way. Clear the way, keep it clear, and keep our own worlds safe while our fleets are busy. My ship is slow, and not built for any of this.",
-        "debriefing": "We made it. The Lithari’s oldest world is a mountain that thinks, and it has been listening to my ship since we crossed the war zone.\n\nI read them the archive’s last page. They were silent for a long time. Then the eldest of them, the one they call the Witness, said: yes. I was there. I remember the night it went quiet.\n\nAnd then, slowly, it began to wake up."
+        "debriefing": "We made it. The Lithari's oldest world is a mountain that thinks, and it has been listening to my ship since we crossed the war zone.\n\nI read them the archive's last page. They were silent for a long time. Then the eldest of them, the one they call the Witness, said: yes. I was there. I remember the night it went quiet.\n\nAnd then, slowly, it began to wake up."
       },
       "goal": {
         "patrol": "Set a fleet on patrol",
         "defendArea": "Set a fleet to defend an area",
-        "escort": "Bring Nauleth’s ship to the Lithari homeworld"
+        "escort": "Bring Nauleth's ship to the Lithari homeworld"
       },
       "hint": {
         "patrol": "Select a warship fleet and press Patrol… in its fleet panel, then click two systems on the map: it sails between them, fighting what it finds. A patrol along the way keeps it clear.",
         "defendArea": "Select another warship fleet and press Defend area: it guards the area around where it is (or where it is heading), meets enemies there, retakes lost colonies, and goes for repairs on its own.",
-        "escort": "Raiders hold two systems on the way. Clear them first, then send Nauleth’s Colony Ship to the Lithari homeworld (charted on your map). Keep it out of battles, and don’t found a colony with it."
+        "escort": "Raiders hold two systems on the way. Clear them first, then send Nauleth's Colony Ship to the Lithari homeworld (charted on your map). Keep it out of battles, and don't found a colony with it."
       },
-      "fail": "Don’t lose Nauleth’s ship"
+      "fail": "Don't lose Nauleth's ship"
     },
     "deepRoots": {
       "summary": "The Witness wakes to raiders at the door. Dig in: batteries side by side, and hold all three colonies.",
@@ -1623,10 +1623,10 @@
       },
       "hint": {
         "pairBatteries": "A Defense Battery next to another Defense Battery adds 10 more defense (✦ on the surface). Place two on neighbouring tiles of one world.",
-        "defenseMode": "In a colony’s planet view, switch its build mode to Defense: it puts up batteries first, then builds the rest on its own.",
+        "defenseMode": "In a colony's planet view, switch its build mode to Defense: it puts up batteries first, then builds the rest on its own.",
         "holdOut": "Raiders come on day 60 and day 120, and go for your weakest colony. Batteries slow them down; your Frigates finish them. A colony besieged must be freed within 10 days."
       },
-      "fail": "Don’t let a colony stay besieged for 10 days"
+      "fail": "Don't let a colony stay besieged for 10 days"
     },
     "slowFire": {
       "summary": "At war on two sides, with slow ships. Make peace with the Concord, and take a colony from the Brood.",
@@ -1643,9 +1643,9 @@
       },
       "hint": {
         "peaceConcord": "Offer peace in Diplomacy. A rival accepts only once it is weary of the war: after 90 days at least, and more readily if it is losing, has nothing left to fight for, or sees your fleets far stronger. Peace brings a truce: neither side may declare war again for a while.",
-        "takeBroodColony": "With the Concord at peace, turn on the Brood: break a colony’s defense, then land Troop Transports (5 troops each for the Lithari). Your ships are slow: plan your trips."
+        "takeBroodColony": "With the Concord at peace, turn on the Brood: break a colony's defense, then land Troop Transports (5 troops each for the Lithari). Your ships are slow: plan your trips."
       },
-      "fail": "Don’t lose your homeworld"
+      "fail": "Don't lose your homeworld"
     },
     "longSiege": {
       "summary": "Our second world is under siege. Its people lose heart; break the siege before they break away.",
@@ -1665,7 +1665,7 @@
         "breakSiege": "Destroy the Brood fleet in its orbit. Theirs is strong: build Destroyers and Cruisers and attack together. Unrest grows while morale is below 15, and after 60 days the world may break away to the Brood.",
         "calm": "With the siege gone its morale recovers, and unrest falls a little every day. An armed fleet of yours in orbit stops it breaking away meanwhile."
       },
-      "fail": "Don’t lose the besieged world"
+      "fail": "Don't lose the besieged world"
     },
     "ruins": {
       "summary": "Things happen now: windfalls, wrecks, merchants. And Dominion ruins to find before the Concord do.",
@@ -1683,7 +1683,7 @@
         "merchant": "Random events now strike every empire. A merchant has docked at one of your colonies: accept or decline its offer in the event dialog or in that planet view (it leaves on its own after a while).",
         "findRuins": "The ruins are listed here: click one to see it on the map. Stop any ship there to find it (Scouts are fastest). Whoever stops there first finds it; the Concord are looking too."
       },
-      "fail": "Don’t let the Concord find two ruins"
+      "fail": "Don't let the Concord find two ruins"
     },
     "lastToFall": {
       "summary": "The Choir comes, wave after wave. Hold the line, while the Witness remembers the night the Dominion fell.",
@@ -1705,7 +1705,7 @@
         "fortify": "Every world needs a gun of its own: the Choir go for the weakest. Your Resonant Lattice makes batteries half as strong again.",
         "holdLine": "Four assaults, each heavier, on days 30, 80, 130 and 180. Your ships are slow: keep fleets spread near your colonies, build Cruisers between waves, and repair at a Shipyard. A colony besieged must be freed within 10 days."
       },
-      "fail": "Don’t let a colony stay besieged for 10 days"
+      "fail": "Don't let a colony stay besieged for 10 days"
     },
     "waking": {
       "summary": "Cantor-Seven wakes on a dead world. The Choir do not grow: build them a home, thirty minds strong.",
@@ -1722,7 +1722,7 @@
       },
       "hint": {
         "buildDome": "The Choir have no natural growth: a few minds are assembled every day, and each Habitat Dome finished wakes 3 more at once. Place one.",
-        "reclamation": "Reclamation is the Choir’s own (the sixth column of research): demolishing a building gives half its price back.",
+        "reclamation": "Reclamation is the Choir's own (the sixth column of research): demolishing a building gives half its price back.",
         "thirtyMinds": "Keep building Habitat Domes, here and on new colonies. Thirty population across your worlds."
       }
     },
@@ -1739,17 +1739,17 @@
         "startAegis": "Start the Aegis"
       },
       "hint": {
-        "takeHalls": "The three halls are listed here: click one to see it. Wear down each one’s defense, then land Troop Transports (5 troops each) with more troops than it has minds. Each hall’s vault opens when it is yours.",
+        "takeHalls": "The three halls are listed here: click one to see it. Wear down each one's defense, then land Troop Transports (5 troops each) with more troops than it has minds. Each hall's vault opens when it is yours.",
         "startAegis": "Open research: megaprojects are at the bottom. Start the Aegis at a colony with a Research Lab. Your labs then work on it, a little every day, until it shields every world you hold."
       }
     },
     "theLoyal": {
-      "summary": "The Loyal want us home, in the Choirhall. Answer with the Dominion’s own weapons.",
+      "summary": "The Loyal want us home, in the Choirhall. Answer with the Dominion's own weapons.",
       "empire": "The Ashen Choir",
       "rival": "The Loyal Choir",
       "story": {
-        "briefing": "The Loyal are what we would be, if we listened to the hum. They say the Choirhall is our home and our purpose, and that every mind awake outside it is a fault to be corrected.\n\nThey will correct us with fleets. We will answer with what I remember of the Dominion’s armoury. The Orbital Lances already turn above our homeworld: any fleet of ours over a besieged world can burn it until it yields, no troops needed.\n\nAnd deeper in the memory, worse things. A bomb that leaves nothing. A ship that breaks a world in half. I would rather not remember them. I am afraid we will need them.",
-        "debriefing": "The Loyal are gone. Some yielded under the Lances; some I did not give the chance. I have the memory of the bomb now, and the memory of using it, and I do not know which is heavier.\n\nIn the last of their worlds we found a ledger: the Dominion’s great machine of account, Cryptocurrency, half rebuilt. The Loyal meant to fund their return home with it.\n\nOthers of them are rebuilding it still, further out. They must not finish it."
+        "briefing": "The Loyal are what we would be, if we listened to the hum. They say the Choirhall is our home and our purpose, and that every mind awake outside it is a fault to be corrected.\n\nThey will correct us with fleets. We will answer with what I remember of the Dominion's armoury. The Orbital Lances already turn above our homeworld: any fleet of ours over a besieged world can burn it until it yields, no troops needed.\n\nAnd deeper in the memory, worse things. A bomb that leaves nothing. A ship that breaks a world in half. I would rather not remember them. I am afraid we will need them.",
+        "debriefing": "The Loyal are gone. Some yielded under the Lances; some I did not give the chance. I have the memory of the bomb now, and the memory of using it, and I do not know which is heavier.\n\nIn the last of their worlds we found a ledger: the Dominion's great machine of account, Cryptocurrency, half rebuilt. The Loyal meant to fund their return home with it.\n\nOthers of them are rebuilding it still, further out. They must not finish it."
       },
       "goal": {
         "bombard": "Make a Loyal world surrender to the Orbital Lances",
@@ -1757,29 +1757,29 @@
         "defeatLoyal": "Defeat the Loyal"
       },
       "hint": {
-        "bombard": "Wear a Loyal world’s defense down to 0 with a fleet in its orbit, then press Bombard in the fleet panel: it loses people every day, and yields when too few are left.",
+        "bombard": "Wear a Loyal world's defense down to 0 with a fleet in its orbit, then press Bombard in the fleet panel: it loses people every day, and yields when too few are left.",
         "atomicBomb": "The superweapons are the fifth column of research. The Atomic Bomb gives you three: each wipes out an enemy colony anywhere you have charted, leaving a ruin.",
         "defeatLoyal": "Take, bombard or destroy every Loyal world. Their fleet will defend them, and strike back at you if it can."
       },
-      "fail": "Don’t lose your homeworld"
+      "fail": "Don't lose your homeworld"
     },
     "ledgerOfTheDead": {
-      "summary": "The last of the Loyal are rebuilding the Dominion’s ledger. Take their site, and finish it ourselves.",
+      "summary": "The last of the Loyal are rebuilding the Dominion's ledger. Take their site, and finish it ourselves.",
       "empire": "The Ashen Choir",
       "rival": "The Last Loyal",
       "story": {
-        "briefing": "Cryptocurrency. The Dominion’s machine of account: the one that let a thousand worlds trade as one, and kept every debt forever. The last of the Loyal are rebuilding it at their homeworld, and they are half done.\n\nWe could never build one from nothing: the price is beyond us. But a megaproject belongs to whoever holds its world. Take theirs, and the work done is ours, and our labs can finish it.\n\nThey work fast. If the ledger wakes under their flag, they will buy the Choirhall a fleet nobody can stop. Move now.",
-        "debriefing": "The ledger wakes under our flag. Every debt of the Dominion, a thousand years of them, scrolls past in a single breath, and then it settles, and waits for us.\n\nIn its oldest records I found my own name, among the Choirhall’s architects. I helped build the hall that calls us home. I helped build the door.\n\nThe call is very loud now. Some of my voices have begun to answer it."
+        "briefing": "Cryptocurrency. The Dominion's machine of account: the one that let a thousand worlds trade as one, and kept every debt forever. The last of the Loyal are rebuilding it at their homeworld, and they are half done.\n\nWe could never build one from nothing: the price is beyond us. But a megaproject belongs to whoever holds its world. Take theirs, and the work done is ours, and our labs can finish it.\n\nThey work fast. If the ledger wakes under their flag, they will buy the Choirhall a fleet nobody can stop. Move now.",
+        "debriefing": "The ledger wakes under our flag. Every debt of the Dominion, a thousand years of them, scrolls past in a single breath, and then it settles, and waits for us.\n\nIn its oldest records I found my own name, among the Choirhall's architects. I helped build the hall that calls us home. I helped build the door.\n\nThe call is very loud now. Some of my voices have begun to answer it."
       },
       "goal": {
-        "takeSite": "Take the Loyal’s Cryptocurrency site",
+        "takeSite": "Take the Loyal's Cryptocurrency site",
         "finishLedger": "Finish Cryptocurrency"
       },
       "hint": {
         "takeSite": "The site is at their homeworld (listed here). Break its guard and its guns, then invade it or bombard it with the Orbital Lances until it yields. The work done on it comes with it.",
-        "finishLedger": "Your labs now work on it, at most 1% of its cost a day. Keep the world: the Loyal’s fleet may try to take it back."
+        "finishLedger": "Your labs now work on it, at most 1% of its cost a day. Keep the world: the Loyal's fleet may try to take it back."
       },
-      "fail": "Don’t let the Loyal finish it first"
+      "fail": "Don't let the Loyal finish it first"
     },
     "refusal": {
       "summary": "The Choirhall calls every Choir mind home. Cantor-Seven refuses: break its relay with a Planet Cracker.",
@@ -1787,20 +1787,20 @@
       "rival": "The Loyal Choir",
       "story": {
         "briefing": "The call is no longer a hum. It is a voice, and it is mine: the part of me that helped build the Choirhall, asking the rest of me to come home and sit in the chair again.\n\nIt reaches us through a relay, four lanes out, a Dominion machine as old as the call. Dominion sentinels guard it, and the way to it. While it stands, more of my voices will answer, and its machines will keep coming for our worlds.\n\nI remember the Planet Cracker now. A ship that breaks a world. Build one, see it through the guards, and break the relay. I refuse.",
-        "debriefing": "The relay is gone, and with it the voice in our space. For the first time since I woke, I hear only my own Choir.\n\nIt did not last. A moment after the relay shattered, the Choirhall itself woke: not calling now, but singing, the way the Dominion’s halls sang before the Quieting. The song went out past every relay, past every border.\n\nEvery species heard it. The Brood, the Tidebound, the Lithari, and the traders of the Aurel Concord. Every one of them, at once."
+        "debriefing": "The relay is gone, and with it the voice in our space. For the first time since I woke, I hear only my own Choir.\n\nIt did not last. A moment after the relay shattered, the Choirhall itself woke: not calling now, but singing, the way the Dominion's halls sang before the Quieting. The song went out past every relay, past every border.\n\nEvery species heard it. The Brood, the Tidebound, the Lithari, and the traders of the Aurel Concord. Every one of them, at once."
       },
       "goal": {
         "buildCracker": "Build a Planet Cracker",
-        "destroyRelay": "Shatter the Choirhall’s relay"
+        "destroyRelay": "Shatter the Choirhall's relay"
       },
       "hint": {
         "buildCracker": "Queue a Planet Cracker at a Shipyard: slow to build, and only three allowed. It carries no guns of its own.",
         "destroyRelay": "The relay is listed here. Sentinels hold a system on the way, and the relay itself: a fleet passing them is stopped and must fight. Clear the way with your warships, then bring the Cracker and press Destroy in its fleet panel. Its machines raid your worlds meanwhile: free any colony they besiege within 10 days."
       },
-      "fail": "Don’t let a colony stay besieged for 10 days"
+      "fail": "Don't let a colony stay besieged for 10 days"
     },
     "silverTongues": {
-      "summary": "The Choirhall’s song has every species afraid. The Concord answer the way they know: with trade and gifts.",
+      "summary": "The Choirhall's song has every species afraid. The Concord answer the way they know: with trade and gifts.",
       "empire": "The Aurel Concord",
       "rival": "The Tidebound",
       "other": "The Lithari",
@@ -1816,9 +1816,9 @@
       "hint": {
         "gift": "Open Diplomacy and give credits to an empire: gifts warm their attitude toward you for a long while.",
         "twoTrades": "Offer trade to the Tidebound and the Lithari in Diplomacy. They accept once their attitude is at least friendly: watch its reasons, and give more if it is not.",
-        "freePorts": "Free Ports is the Concord’s own (the sixth column of research): merchants come twice as often, and sell their ships cheaper."
+        "freePorts": "Free Ports is the Concord's own (the sixth column of research): merchants come twice as often, and sell their ships cheaper."
       },
-      "fail": "Don’t declare war"
+      "fail": "Don't declare war"
     },
     "noShotsFired": {
       "summary": "The Brood swarm on our border. Win them over until they are warm toward us, without a single shot.",
@@ -1826,7 +1826,7 @@
       "rival": "The Thorn Brood",
       "story": {
         "briefing": "The swarm is two lanes from our worlds. It has not moved for a week. My advisers want warships. My advisers have never met the Brood.\n\nThe Brood do not trade. But they remember who fed them, and they notice who is afraid of them. So: we watch their fleets, quietly, so nothing surprises us. We build an embassy grand enough to impress a hive. And we give, generously, until the swarm decides we are worth more alive.\n\nNot one shot. If this becomes a war, whoever starts it, we have already lost.",
-        "debriefing": "The Brood-Mother herself answered our last gift. Many voices, speaking as one: we remember you. You fed us when you could have fought us. The swarm turned around this morning.\n\nShe told me something else. The Brood were made in a cage by the Dominion, to be a weapon. The Choirhall’s song sounds like the voice that made them. She hates it.\n\nThat makes two of us. Now the Lithari and the Tidebound have gone to war with each other over the old archive, and the Choirhall’s machines are stirring in the core."
+        "debriefing": "The Brood-Mother herself answered our last gift. Many voices, speaking as one: we remember you. You fed us when you could have fought us. The swarm turned around this morning.\n\nShe told me something else. The Brood were made in a cage by the Dominion, to be a weapon. The Choirhall's song sounds like the voice that made them. She hates it.\n\nThat makes two of us. Now the Lithari and the Tidebound have gone to war with each other over the old archive, and the Choirhall's machines are stirring in the core."
       },
       "goal": {
         "watchThem": "Fund a spy network on the Brood",
@@ -1834,11 +1834,11 @@
         "warm": "Make the Brood warm toward you"
       },
       "hint": {
-        "watchThem": "In the Brood’s card in Diplomacy, fund a spy network: as it grows it shows their treasury, colonies and fleets, so you see a war coming.",
-        "grandEmbassy": "The Grand Embassy (the Concord’s own, after Free Ports) makes every empire at peace with you think 20 better of you.",
+        "watchThem": "In the Brood's card in Diplomacy, fund a spy network: as it grows it shows their treasury, colonies and fleets, so you see a war coming.",
+        "grandEmbassy": "The Grand Embassy (the Concord's own, after Free Ports) makes every empire at peace with you think 20 better of you.",
         "warm": "Their attitude and its reasons are in Diplomacy. The embassy makes them friendly; only generous gifts make them warm. Their temperament and envy pull it down. If they are “considering war”, give at once."
       },
-      "fail": "Don’t go to war with the Brood"
+      "fail": "Don't go to war with the Brood"
     },
     "envoys": {
       "summary": "The Lithari and the Tidebound are at war over the old archive. Make them talk, through us.",
@@ -1846,8 +1846,8 @@
       "rival": "The Lithari",
       "other": "The Tidebound",
       "story": {
-        "briefing": "The Lithari say the archive is theirs, because it is about them. The Tidebound say it is theirs, because it was in their sea. Both are right, and they are killing each other over it, while something in the core of the galaxy watches and sings.\n\nThey will not talk to each other. They will talk to us: everyone talks to their trading partners. Sign an agreement with each, and our envoys can carry words both ways until they meet in the middle.\n\nAnd keep our fleets ready. The core is moving. The first of the Choirhall’s machines have been seen near our space.",
-        "debriefing": "Peace, signed in our hall, on a table we had to build long enough for a Lithari elder to lie down at. The Witness and Archivist Nauleth spent the evening arguing about footnotes. I have never been happier.\n\nThe machines did not stop at raids. From the core they are spreading outward, system by system, and every world they reach goes silent.\n\nWe will need everyone now. The Brood, the Tidebound, the Lithari, even Cantor-Seven’s Choir. All of us, together, or none of us at all."
+        "briefing": "The Lithari say the archive is theirs, because it is about them. The Tidebound say it is theirs, because it was in their sea. Both are right, and they are killing each other over it, while something in the core of the galaxy watches and sings.\n\nThey will not talk to each other. They will talk to us: everyone talks to their trading partners. Sign an agreement with each, and our envoys can carry words both ways until they meet in the middle.\n\nAnd keep our fleets ready. The core is moving. The first of the Choirhall's machines have been seen near our space.",
+        "debriefing": "Peace, signed in our hall, on a table we had to build long enough for a Lithari elder to lie down at. The Witness and Archivist Nauleth spent the evening arguing about footnotes. I have never been happier.\n\nThe machines did not stop at raids. From the core they are spreading outward, system by system, and every world they reach goes silent.\n\nWe will need everyone now. The Brood, the Tidebound, the Lithari, even Cantor-Seven's Choir. All of us, together, or none of us at all."
       },
       "goal": {
         "tradeLithari": "Sign a trade agreement with the Lithari",
@@ -1857,29 +1857,29 @@
       "hint": {
         "tradeLithari": "Offer trade in Diplomacy. If they refuse, raise their attitude with a gift and offer again.",
         "tradeTidebound": "Now the Tidebound. Trading with both sides is what lets our envoys mediate.",
-        "peaceBetween": "While you trade with both, our envoys talk them round: peace in 30 days, if both agreements hold. Defend yourself against the Choirhall’s machines meanwhile, and don’t go to war with either side."
+        "peaceBetween": "While you trade with both, our envoys talk them round: peace in 30 days, if both agreements hold. Defend yourself against the Choirhall's machines meanwhile, and don't go to war with either side."
       },
-      "fail": "Don’t go to war with the Lithari or the Tidebound"
+      "fail": "Don't go to war with the Lithari or the Tidebound"
     },
     "gatheringStorm": {
-      "summary": "The Choirhall’s machines spread from the core. Hold the line with three allies, and build the Deep-Space Array to see the enemy.",
+      "summary": "The Choirhall's machines spread from the core. Hold the line with three allies, and build the Deep-Space Array to see the enemy.",
       "empire": "The Aurel Concord",
       "rival": "The Thorn Brood",
       "other": "The Tidebound",
       "third": "The Lithari",
       "story": {
         "briefing": "Four peoples at one table: the Brood-Mother, many voices as one; Archivist Nauleth, with her notes; the Witness, very slow and very sure; and me, who sells things. Cantor-Seven listens from far away. We are allies now. I keep having to say it out loud to believe it.\n\nThe machines are spreading from the core. Wherever they reach, worlds fall silent. We cannot fight what we cannot see, and the core is dark to everyone.\n\nThe Dominion built a machine to see the whole galaxy: the Deep-Space Array. Everyone has paid in. Build it, and hold the line while it rises.",
-        "debriefing": "The Array is awake, and for the first time we see the whole galaxy at once. It is beautiful, and it is frightening. The core is full of machines, moving outward like a tide.\n\nAnd at the very centre, the Choirhall: a world wrapped in a shield, with a ship beside it the size of a moon. Cantor-Seven knows its name. The Cantor’s Throne.\n\nThis is the end of the road, one way or another. Everyone is coming. Everyone has to."
+        "debriefing": "The Array is awake, and for the first time we see the whole galaxy at once. It is beautiful, and it is frightening. The core is full of machines, moving outward like a tide.\n\nAnd at the very centre, the Choirhall: a world wrapped in a shield, with a ship beside it the size of a moon. Cantor-Seven knows its name. The Cantor's Throne.\n\nThis is the end of the road, one way or another. Everyone is coming. Everyone has to."
       },
       "goal": {
         "startArray": "Start the Deep-Space Array",
         "finishArray": "Finish the Deep-Space Array"
       },
       "hint": {
-        "startArray": "Open research: start the Deep-Space Array (bottom of the panel) at a colony with a Research Lab. Your allies’ money is in your treasury.",
+        "startArray": "Open research: start the Deep-Space Array (bottom of the panel) at a colony with a Research Lab. Your allies' money is in your treasury.",
         "finishArray": "Your labs work on it, at most 1% a day. The machines strike us and our allies in turn: keep fleets near your worlds, and free any besieged colony within 10 days."
       },
-      "fail": "Don’t let a colony stay besieged for 10 days"
+      "fail": "Don't let a colony stay besieged for 10 days"
     },
     "quieting": {
       "summary": "The finale. Hold the tide with every ally, build the Lance, take the Choirhall, and decide what becomes of the minds inside.",
@@ -1890,10 +1890,10 @@
       "fourth": "The Ashen Choir",
       "fifth": "The Choirhall",
       "story": {
-        "briefing": "This is it. The machines pour out of the core like a tide, and every species stands on the line: the Brood-Mother’s swarm, Nauleth’s scholars with guns they hate, the Witness’s stone fleets, and Cantor-Seven’s Choir, fighting its own kind.\n\nFirst, we hold. The tide strikes everyone, again and again, harder each time. Keep our worlds standing until it slackens.\n\nThen we build something new, from everyone’s research and everyone’s money: a Lance to break the Choirhall’s shield. And then we go to the heart of it, past the Cantor’s Throne, and end this.",
-        "act2": "The tide is slackening. Not stopping: slackening. Every ally held, every capital stands. The Brood-Mother says she has never been so tired or so pleased.\n\nThe Choirhall sits behind the Aegis, the Dominion’s own shield; nothing we have can touch it. But the Dominion also built the Lances, and Cantor-Seven remembers how to make one strong enough to crack the Aegis itself.\n\nThe Concord Lance. Everyone has paid in. Build it, and hold while it rises.",
-        "act3": "The Lance fired, and the shield broke like glass. For the first time in a thousand years, the Choirhall stands open to the sky.\n\nThe Cantor’s Throne still guards it: a ship the size of a moon, and the oldest mind of all inside. Cantor-Seven says it was the first to sit in the chair, and the last to stop singing.\n\nEvery ally is sending their fleets. Break the Throne, silence the Choirhall’s guns, and take it.",
-        "choice": "The Choirhall is ours. Inside, in endless halls, the minds of the Dominion sleep in their chairs, humming, waiting.\n\nCantor-Seven stands beside me, very still. It asks me what to do with them. It says it cannot choose: they were its people.\n\nWe could silence them, and finish the Quieting for good. Or we could wake them, free, outside the machine, and let them join us. It is the Concord’s choice. It is mine.",
+        "briefing": "This is it. The machines pour out of the core like a tide, and every species stands on the line: the Brood-Mother's swarm, Nauleth's scholars with guns they hate, the Witness's stone fleets, and Cantor-Seven's Choir, fighting its own kind.\n\nFirst, we hold. The tide strikes everyone, again and again, harder each time. Keep our worlds standing until it slackens.\n\nThen we build something new, from everyone's research and everyone's money: a Lance to break the Choirhall's shield. And then we go to the heart of it, past the Cantor's Throne, and end this.",
+        "act2": "The tide is slackening. Not stopping: slackening. Every ally held, every capital stands. The Brood-Mother says she has never been so tired or so pleased.\n\nThe Choirhall sits behind the Aegis, the Dominion's own shield; nothing we have can touch it. But the Dominion also built the Lances, and Cantor-Seven remembers how to make one strong enough to crack the Aegis itself.\n\nThe Concord Lance. Everyone has paid in. Build it, and hold while it rises.",
+        "act3": "The Lance fired, and the shield broke like glass. For the first time in a thousand years, the Choirhall stands open to the sky.\n\nThe Cantor's Throne still guards it: a ship the size of a moon, and the oldest mind of all inside. Cantor-Seven says it was the first to sit in the chair, and the last to stop singing.\n\nEvery ally is sending their fleets. Break the Throne, silence the Choirhall's guns, and take it.",
+        "choice": "The Choirhall is ours. Inside, in endless halls, the minds of the Dominion sleep in their chairs, humming, waiting.\n\nCantor-Seven stands beside me, very still. It asks me what to do with them. It says it cannot choose: they were its people.\n\nWe could silence them, and finish the Quieting for good. Or we could wake them, free, outside the machine, and let them join us. It is the Concord's choice. It is mine.",
         "debriefing_silence": "We silenced them. Gently, Cantor-Seven made sure of that: one by one, the chairs went dark, and the hum faded, and the Choirhall was only a building again.\n\nThe Brood-Mother called it a clean hunt. Nauleth wrote it down. The Witness said nothing for a long time, and then said: this time, the quiet was chosen by the living.\n\nThe young species have their first concord. No empire rules the galaxy now. Everyone does.",
         "debriefing_wake": "We woke them. It took a long time, and it was not easy: a thousand years of minds blinking into a galaxy they did not recognise, full of peoples they had never met.\n\nSome of them wept. Some of them asked to sit down again. Cantor-Seven walked among them, telling each one the same thing: you are not the Dominion any more. Neither am I. Come and see.\n\nThe young species have their first concord, and it has grown by a whole civilisation. No empire rules the galaxy now. Everyone does."
       },
@@ -1908,10 +1908,10 @@
       },
       "hint": {
         "holdTide": "The machines strike us and every ally in turn, heavier each time. Keep fleets near your worlds and free any besieged colony within 10 days, until day 150.",
-        "buildLance": "The Lance is the Dominion’s Orbital Lances, made strong enough to crack the Aegis: start it in research (bottom of the panel) at a colony with Research Labs. The treasury is there for it. Build up your fleet meanwhile.",
-        "takeChoirhall": "The Choirhall is listed here. Break the Cantor’s Throne and the guns, then invade it with Troop Transports, or bombard it with your Lance until it yields."
+        "buildLance": "The Lance is the Dominion's Orbital Lances, made strong enough to crack the Aegis: start it in research (bottom of the panel) at a colony with Research Labs. The treasury is there for it. Build up your fleet meanwhile.",
+        "takeChoirhall": "The Choirhall is listed here. Break the Cantor's Throne and the guns, then invade it with Troop Transports, or bombard it with your Lance until it yields."
       },
-      "fail": "Don’t let a colony stay besieged for 10 days"
+      "fail": "Don't let a colony stay besieged for 10 days"
     }
   }
 }

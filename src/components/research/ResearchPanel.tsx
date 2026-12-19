@@ -26,10 +26,14 @@ export default function ResearchPanel() {
   const site = activeSite(game, empire.id)
   const daysLeft = researchDaysLeft(empire, perDay)
   const editable = !game.outcome
+  // Within a column, the techs still to research first (in tier order), the researched ones under them.
+  const finishedLast = (techs: readonly TechId[]) => [...techs.filter((id) => !empire.techs.includes(id)), ...techs.filter((id) => empire.techs.includes(id))]
   // The five branches, and the empire's own species' two techs last.
   const columns: { id: string; title: string; techs: readonly TechId[] }[] = [
-    ...TECH_BRANCHES.map((branch) => ({ id: branch, title: t(`researchBranch.${branch}`), techs: TECH_TREE[branch] })),
-    ...(empire.species ? [{ id: 'species', title: t('researchBranch.species', { species: speciesLabel(t, empire.species) }), techs: SPECIES_TECHS[empire.species] }] : []),
+    ...TECH_BRANCHES.map((branch) => ({ id: branch, title: t(`researchBranch.${branch}`), techs: finishedLast(TECH_TREE[branch]) })),
+    ...(empire.species
+      ? [{ id: 'species', title: t('researchBranch.species', { species: speciesLabel(t, empire.species) }), techs: finishedLast(SPECIES_TECHS[empire.species]) }]
+      : []),
   ]
   const close = () => setResearchOpen(false)
   const choose = (tech: TechId | null) => issue({ type: 'setResearch', empireId: empire.id, tech })
