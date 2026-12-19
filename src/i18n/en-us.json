@@ -1816,6 +1816,26 @@
         "freePorts": "Free Ports is the Concord’s own (the sixth column of research): merchants come twice as often, and sell their ships cheaper."
       },
       "fail": "Don’t declare war"
+    },
+    "noShotsFired": {
+      "summary": "The Brood swarm on our border. Win them over until they are warm toward us, without a single shot.",
+      "empire": "The Aurel Concord",
+      "rival": "The Thorn Brood",
+      "story": {
+        "briefing": "The swarm is two lanes from our worlds. It has not moved for a week. My advisers want warships. My advisers have never met the Brood.\n\nThe Brood do not trade. But they remember who fed them, and they notice who is afraid of them. So: we watch their fleets, quietly, so nothing surprises us. We build an embassy grand enough to impress a hive. And we give, generously, until the swarm decides we are worth more alive.\n\nNot one shot. If this becomes a war, whoever starts it, we have already lost.",
+        "debriefing": "The Brood-Mother herself answered our last gift. Many voices, speaking as one: we remember you. You fed us when you could have fought us. The swarm turned around this morning.\n\nShe told me something else. The Brood were made in a cage by the Dominion, to be a weapon. The Choirhall’s song sounds like the voice that made them. She hates it.\n\nThat makes two of us. Now the Lithari and the Tidebound have gone to war with each other over the old archive, and the Choirhall’s machines are stirring in the core."
+      },
+      "goal": {
+        "watchThem": "Fund a spy network on the Brood",
+        "grandEmbassy": "Research the Grand Embassy",
+        "warm": "Make the Brood warm toward you"
+      },
+      "hint": {
+        "watchThem": "In the Brood’s card in Diplomacy, fund a spy network: as it grows it shows their treasury, colonies and fleets, so you see a war coming.",
+        "grandEmbassy": "The Grand Embassy (the Concord’s own, after Free Ports) makes every empire at peace with you think 20 better of you.",
+        "warm": "Their attitude and its reasons are in Diplomacy. The embassy makes them friendly; only generous gifts make them warm. Their temperament and envy pull it down. If they are “considering war”, give at once."
+      },
+      "fail": "Don’t go to war with the Brood"
     }
   }
 }

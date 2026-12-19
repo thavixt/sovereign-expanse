@@ -8,11 +8,12 @@ import { SENTINEL_ID } from '../data/sentinels'
 import { PIRATE_ID } from '../data/pirates'
 import { atWar, pairKey, relationOf } from '../diplomacy/relations'
 import { firstRelation } from '../diplomacy/diplomacy'
+import { attitudeOf } from '../diplomacy/attitude'
 import { validateCommand } from '../commands'
 import { deserializeGame, serializeGame } from '../save'
 import { coloniesOf, isBesieged } from '../state'
 import { colonyReport } from '../economy/economy'
-import { CAGE_TRANSPORTS, LOW_TIDE, PAGES_IN_THE_DEEP, SIEGE_GRACE_DAYS, STOLEN_PAGES, VOICES, WAKING, LEDGER, REFUSAL } from '../data/campaign'
+import { CAGE_TRANSPORTS, LOW_TIDE, PAGES_IN_THE_DEEP, SIEGE_GRACE_DAYS, STOLEN_PAGES, VOICES, WAKING, LEDGER, REFUSAL, NO_SHOTS } from '../data/campaign'
 import { step as realStep, stepMany as realStepMany } from '../step'
 import type { Command, EmpireId, FleetId, GameState, SystemId } from '../types'
 import { edit, homeworld, playerFleets, run, step, stepMany } from './helpers'
@@ -1156,5 +1157,37 @@ describe('Silver Tongues', () => {
   it('is lost by declaring war', () => {
     const s = silver()
     expect(run(s, { type: 'declareWar', empireId: s.playerId, target: s.empireOrder[1] }).outcome?.result).toBe('defeat')
+  })
+})
+
+describe('No Shots Fired', () => {
+  const noShots = (difficulty: 'easy' | 'normal' | 'hard' = 'normal') => read(createMission('noShotsFired', difficulty, NAMES))
+  const brood = (s: GameState) => s.empireOrder[1]
+
+  it('puts the Brood at peace with us, their swarm two lanes from home', () => {
+    const s = noShots()
+    expect(relationOf(s, s.playerId, brood(s))!.status).toBe('peace')
+    const swarm = Object.values(s.fleets).find((f) => f.owner === brood(s) && f.ships.length === 9)!
+    expect(hopDistances(s.systems, s.empires[s.playerId].homeSystemId).get(swarm.systemId)).toBe(2)
+    expect(attitudeOf(s, brood(s), s.playerId).attitude).toBeLessThan(NO_SHOTS.warm)
+    expect(deserializeGame(serializeGame(s))).toEqual(s)
+  })
+
+  it.each(['normal', 'hard'] as const)('a generous Concord wins the Brood over without a war (%s)', (difficulty) => {
+    let s = noShots(difficulty)
+    s = run(s, { type: 'fundNetwork', empireId: s.playerId, target: brood(s), funding: 'low' })
+    s = run(s, { type: 'setResearch', empireId: s.playerId, tech: 'grandEmbassy' })
+    for (let day = 0; day < 300 && !s.outcome && !s.campaign!.story; day++) {
+      const gift = { type: 'giveCredits', empireId: s.playerId, target: brood(s), credits: 100 } as const
+      if (day % 5 === 0 && attitudeOf(s, brood(s), s.playerId).attitude < NO_SHOTS.warm + 5 && !validateCommand(s, gift)) s = run(s, gift)
+      for (let i = 0; i < TICKS_PER_DAY; i++) s = realStep(s)
+    }
+    expect(s.outcome).toBeNull()
+    expect(s.campaign!.story).toBe('debriefing')
+  })
+
+  it('is lost at war with the Brood, whoever starts it', () => {
+    const s = noShots()
+    expect(checkCampaign(edit(s, (d) => void (d.relations[pairKey(d.playerId, d.empireOrder[1])].status = 'war'))).outcome?.result).toBe('defeat')
   })
 })

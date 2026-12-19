@@ -178,3 +178,12 @@ export const REFUSAL = {
 
 /** Silver Tongues: what the player starts with (enough to be generous). */
 export const SILVER_TONGUES = { credits: 700, alloys: 300 } as const
+
+/** No Shots Fired: the attitude to win from the Brood (warm: the embassy alone makes them friendly), their swarm on the border by difficulty, and the start. */
+export const NO_SHOTS = {
+  warm: 40,
+  swarm: { easy: 6, normal: 9, hard: 12 } as Record<Difficulty, number>,
+  credits: 900,
+  alloys: 300,
+  techs: ['freePorts'] as TechId[],
+} as const

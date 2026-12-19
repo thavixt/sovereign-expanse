@@ -756,7 +756,7 @@ tutorial, The Hunger, First Blood, The Cage and Over the Wall), and the Tideboun
 in the Deep, Strangers, Stolen Pages and What the Water Kept), and the Lithari's five (Deep Roots,
 Slow Fire, The Long Siege, Ruins and The Last to Fall), and the Choir's five (Waking, Voices in
 the Dark, The Loyal, The Ledger of the Dead and Refusal), and the Concord's under way (Silver
-Tongues). Rules in `campaign/`, their numbers in `data/campaign.ts`.
+Tongues, No Shots Fired). Rules in `campaign/`, their numbers in `data/campaign.ts`.
 
 - **Missions** (`campaign/missions.ts`): `CAMPAIGNS` lists every campaign's missions in playing
   order (`MISSION_ORDER`, 25), built or not; `MISSIONS` holds those built. A `Mission` is a seed and
@@ -928,6 +928,11 @@ Tongues). Rules in `campaign/`, their numbers in `data/campaign.ts`.
   diplomacy on; the Tidebound (peaceful) and the Lithari (balanced) awake, everyone met and at peace
   (`SILVER_TONGUES`). Goals: give a gift, trade agreements with two empires, research Free Ports;
   declaring a war (`declaredWar`) loses it.
+- **No Shots Fired:** diplomacy on; the Brood awake (aggressive), met at peace, their swarm two lanes
+  from the player's home (`NO_SHOTS`: 6 / 9 / 12 Frigates); the player has Free Ports. Goals: fund a
+  network on the Brood, research the Grand Embassy, make the Brood warm (40: the embassy alone only
+  makes them friendly, so it takes gifts); war with the Brood loses it. (Generous gifts win it on
+  hard; without gifts it isn't won, or ends in war.)
 
 ### Victory and defeat
 
@@ -1668,7 +1673,7 @@ Commented out lines are reserved for later consideration, skip for now.
 1. **Species and traits** (`docs/SPECIES.md`): stages 1–3 (species, traits, habitability, looks,
    special research) are built; a balance pass (stage 4) is later. A campaign, one story across
    all five species (`docs/CAMPAIGN.md`), is begun: the campaign screen and the first four campaigns (Brood, Tidebound, Lithari,
-   Choir) and the Aurel Concord's first mission; the rest of theirs and the finale are left.
+   Choir) and the Aurel Concord's first two missions; the rest of theirs and the finale are left.
 2. **Diplomacy:** peace, war, trade agreements, alliances with AI empires (in progress:
 `docs/DIPLOMACY.md`; all three stages are built; alliances and more are
 later ideas there). Espionage (`docs/ESPIONAGE.md`) is built.

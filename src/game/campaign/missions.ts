@@ -6,10 +6,11 @@ import { addFleet, coloniesOf, isBesieged, logEvent, newShips } from '../state'
 import { siteOwner } from '../megaprojects/sites'
 import { atWar, pairKey, relationOf } from '../diplomacy/relations'
 import { firstRelation } from '../diplomacy/diplomacy'
+import { attitudeOf } from '../diplomacy/attitude'
 import { maxDefense } from '../combat/combat'
 import { colonyReport, neighbourTiles } from '../economy/economy'
 import { BASE_DEFENSE } from '../data/combat'
-import { CAGE_START, CAGE_TRANSPORTS, CAGE_WARDEN, FIRST_BLOOD_SENTINELS, LOW_TIDE, PAGES_IN_THE_DEEP, STOLEN_PAGES, STRANGERS, WATER_KEPT, DEEP_ROOTS, LAST_TO_FALL, LONG_SIEGE, RUINS, SIEGE_GRACE_DAYS, SLOW_FIRE, THE_LOYAL, VOICES, WAKING, LEDGER, REFUSAL, SILVER_TONGUES, OVER_THE_WALL_GUARD, OVER_THE_WALL_START } from '../data/campaign'
+import { CAGE_START, CAGE_TRANSPORTS, CAGE_WARDEN, FIRST_BLOOD_SENTINELS, LOW_TIDE, PAGES_IN_THE_DEEP, STOLEN_PAGES, STRANGERS, WATER_KEPT, DEEP_ROOTS, LAST_TO_FALL, LONG_SIEGE, RUINS, SIEGE_GRACE_DAYS, SLOW_FIRE, THE_LOYAL, VOICES, WAKING, LEDGER, REFUSAL, SILVER_TONGUES, NO_SHOTS, OVER_THE_WALL_GUARD, OVER_THE_WALL_START } from '../data/campaign'
 import { addSentinels, sentinelsLeft } from './sentinels'
 import { SENTINEL_ID } from '../data/sentinels'
 import { addRaiders, sendRaid } from '../events/pirates'
@@ -1289,6 +1290,42 @@ export const MISSIONS: Record<string, Mission> = {
       const home = s.empires[s.playerId].homeSystemId
       const next = s.systems[home].neighbours.find((id) => !s.systems[id].planetIds.some((p) => s.planets[p].colony))
       return next ? placeColony(s, next, s.playerId, 'terran', 4, ['tradeHub', 'researchLab']) : s
+    },
+  },
+  // The Brood mass on the border: win them over (spies, the Grand Embassy, gifts) without a war.
+  noShotsFired: {
+    id: 'noShotsFired',
+    campaign: 'concord',
+    species: 'concord',
+    color: 0xfacc15,
+    seed: 'campaign-no-shots-fired',
+    galaxySize: 'small',
+    rivals: 1,
+    locks: [],
+    options: { diplomacy: true },
+    speaker: 'ilenSarou',
+    goals: [
+      { id: 'watchThem', hint: 'diplomacy', done: (s) => (s.empires[s.playerId].networks[s.empireOrder[1]]?.funding ?? 'none') !== 'none' },
+      { id: 'grandEmbassy', hint: 'research', done: (s) => s.empires[s.playerId].techs.includes('grandEmbassy') },
+      { id: 'warm', hint: 'diplomacy', done: (s) => attitudeOf(s, s.empireOrder[1], s.playerId).attitude >= NO_SHOTS.warm },
+    ],
+    // War with the Brood, whoever starts it.
+    fail: (s) => relationOf(s, s.playerId, s.empireOrder[1])?.status === 'war',
+    setup: (state, names) => {
+      const brood = state.empireOrder[1]
+      let s = asRival(state, brood, 'brood', names.rival, 'aggressive')
+      s = { ...s, relations: { ...s.relations, [pairKey(s.playerId, brood)]: firstRelation(0) } }
+      const player = s.empires[s.playerId]
+      s = { ...s, empires: { ...s.empires, [s.playerId]: { ...player, credits: NO_SHOTS.credits, alloys: NO_SHOTS.alloys, techs: [...NO_SHOTS.techs] } } }
+      const home = s.empires[s.playerId].homeSystemId
+      const free = s.systems[home].neighbours.filter((id) => !s.systems[id].planetIds.some((p) => s.planets[p].colony)).sort()
+      for (const id of free.slice(0, 2)) s = placeColony(s, id, s.playerId, 'terran', 5, ['tradeHub', 'researchLab', 'researchLab'])
+      // The swarm on our border: next to one of our colonies, on the way to the Brood.
+      const fromBrood = hopDistances(s.systems, s.empires[brood].homeSystemId)
+      const border = [...hopDistances(s.systems, home)]
+        .filter(([id, d]) => d === 2 && !s.systems[id].planetIds.some((p) => s.planets[p].colony))
+        .sort(([a], [b]) => fromBrood.get(a)! - fromBrood.get(b)! || a.localeCompare(b))[0]?.[0]
+      return border ? placeFleet(s, brood, border, 'frigate', NO_SHOTS.swarm[s.options.difficulty]) : s
     },
   },
 }
