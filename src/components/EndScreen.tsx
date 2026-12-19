@@ -132,7 +132,7 @@ export default function EndScreen() {
               </button>
               {nextMission && (
                 <button type="button" onClick={() => play(nextMission)} className="rounded-lg bg-sky-500 px-4 py-2 font-semibold text-slate-950 hover:bg-sky-400">
-                  {t('campaign.end.next', { mission: t(`campaign.missions.${nextMission}`) })} →
+                  {t('campaign.end.next', { mission: t(`campaign.missions.${nextMission}`) })}
                 </button>
               )}
             </>

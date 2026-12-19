@@ -1395,7 +1395,7 @@
       "lostText": "{{mission}} is lost. Try it again, at any difficulty.",
       "retry": "Try again",
       "toCampaign": "Campaign",
-      "next": "Next: {{mission}}"
+      "next": "Next mission: \"{{mission}}\""
     },
     "hatching": {
       "summary": "The tutorial. Wake, feed your world and spread to a second one.",
@@ -1662,7 +1662,7 @@
       },
       "hint": {
         "lookAtIt": "Open your second world (next to your homeworld): see its morale (tap it for the reasons) and its unrest under it. Besieged, crowded and idle, it is miserable.",
-        "breakSiege": "Destroy the Brood fleet in its orbit. Theirs is strong: build Destroyers and Cruisers and attack together. Unrest grows while morale is below 15, and after 60 days the world may break away to the Brood.",
+        "breakSiege": "Send your fleet (Frigates and Destroyers together) to destroy the Brood ships in its orbit: it is enough, if it goes now. Every day of siege adds unrest, and from day 60 the world may break away to the Brood, so don’t wait to build more.",
         "calm": "With the siege gone its morale recovers, and unrest falls a little every day. An armed fleet of yours in orbit stops it breaking away meanwhile."
       },
       "fail": "Don't lose the besieged world"

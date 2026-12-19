@@ -1,5 +1,6 @@
 // Numbers of the campaign's missions (campaign/missions.ts), by difficulty where it matters.
 import type { Difficulty, ShipType, TechId } from '../types'
+import { SECESSION_DAYS } from './unrest'
 
 /** First Blood: the sentinels guarding the way out. */
 export const FIRST_BLOOD_SENTINELS: Record<Difficulty, ShipType[]> = {
@@ -89,8 +90,12 @@ export const SLOW_FIRE = {
   broodFrigates: { easy: 2, normal: 4, hard: 6 } as Record<Difficulty, number>,
 } as const
 
-/** The Long Siege: the besiegers (Frigates by difficulty) and what the player starts with. */
+/**
+ * The Long Siege: the besiegers (Frigates by difficulty), the day the siege must be broken by (when the
+ * world's unrest reaches SECESSION_DAYS and it may break away), and what the player starts with.
+ */
 export const LONG_SIEGE = {
+  deadline: SECESSION_DAYS,
   besiegers: { easy: 4, normal: 6, hard: 8 } as Record<Difficulty, number>,
   credits: 500,
   alloys: 450,

@@ -60,27 +60,29 @@ export default function CampaignScreen() {
         </div>
 
         <ol className="min-h-0 flex-1 space-y-5 overflow-y-auto px-5 py-4">
-          {CAMPAIGN_IDS.map((id, ci) => (
+          {CAMPAIGN_IDS.map((id, campaignIndex) => (
             <li key={id}>
               <h3 className="flex items-baseline gap-2 text-base font-semibold text-slate-100">
                 <span aria-hidden="true">{SPECIES_ICON[CAMPAIGNS[id].species]}</span>
                 <span>
-                  {ci + 1}. {t(`campaign.names.${id}`)}
+                  {campaignIndex + 1}. {t(`campaign.names.${id}`)}
                 </span>
                 <span className="text-xs font-normal text-slate-500">{t(`species.name.${CAMPAIGNS[id].species}`)}</span>
               </h3>
               <p className="mb-2 text-sm text-slate-400">{t(`campaign.blurbs.${id}`)}</p>
               <ol className="space-y-1">
-                {CAMPAIGNS[id].missions.map((missionId, mi) => {
+                {CAMPAIGNS[id].missions.map((missionId, missionIndex) => {
+                  const index = campaignIndex * 5 + missionIndex;
                   const built = missionId in MISSIONS
                   const done = progress.done[missionId]
-                  const open = built && (done !== undefined || missionId === next)
+                  // In dev builds every built mission is open, whatever the progress, for testing.
+                  const open = built && (import.meta.env.DEV || done !== undefined || missionId === next)
                   return (
                     <li
                       key={missionId}
                       className={`flex items-center gap-3 rounded-lg border px-3 py-2 ${missionId === next && built ? 'border-sky-500/60 bg-sky-500/10' : 'border-slate-800'}`}
                     >
-                      <span className="w-20 shrink-0 text-xs text-slate-500">{t('campaign.missionNumber', { number: mi + 1 })}</span>
+                      <span className="w-20 shrink-0 text-xs text-slate-500">{t('campaign.missionNumber', { number: index + 1 })}</span>
                       <span className="min-w-0 flex-1">
                         <span className={`block text-sm font-medium ${open ? 'text-slate-100' : 'text-slate-500'}`}>{t(`campaign.missions.${missionId}`)}</span>
                         {built && <span className="block text-xs text-slate-400">{t(`campaign.${missionId}.summary`)}</span>}

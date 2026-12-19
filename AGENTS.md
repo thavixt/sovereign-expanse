@@ -816,7 +816,7 @@ No Shots Fired, The Envoys, The Gathering Storm and the finale, The Quieting). R
   complete / failed, with Try again, Campaign, and after a win Next (the next mission, if built).
 - **Progress** (`loadCampaignProgress`, `markMissionDone` in `persistence.ts`;
   `sovereign-expanse.campaign`): missions won and the difficulty, kept apart from the saved game. A
-  mission is open once the one before it is done. A mission saves in a slot of its own (see Persistence), so it
+  mission is open once the one before it is done (in dev builds every built mission is open, for testing). A mission saves in a slot of its own (see Persistence), so it
   never replaces a custom game's save, nor a custom game a mission's.
 - **Dev gallery:** its Campaign tab (`scripts/dev-gallery/campaign.ts`) lists every mission in order
   with its plan, read from `docs/CAMPAIGN.md` (each mission's numbered item, matched by its English
@@ -884,8 +884,10 @@ No Shots Fired, The Envoys, The Gathering Storm and the finale, The Quieting). R
 - **The Long Siege:** unrest on without random events (`GameOptions.unrest`, a mission option; absent,
   unrest follows random events as before); the second world (`refs.besieged`) starts full, idle and
   besieged by a dormant Brood fleet (`LONG_SIEGE`: 4 / 6 / 8 Frigates), its morale below 15. Goals:
-  open it (`planetOpened`), break the siege, bring its unrest to 0; losing it (it breaks away to the
-  Brood in its sky after 60 days) loses the mission.
+  open it (`planetOpened`), break the siege by day 60 (`LONG_SIEGE.deadline`: from then on it may
+  break away, so the tracker shows it as a deadline), bring its unrest to 0; losing it loses the
+  mission. The player's Frigates and Destroyers start as one fleet, which breaks the siege at once
+  on every difficulty (sent in halves, it fails on normal and hard).
 - **Ruins:** random events on (with diplomacy); the Concord at peace under a truce. Its `update`
   makes the first events happen on set days (`scriptedEvent`: ancient ruins on day 3, a derelict
   ship on day 10, a merchant on day 18; `RUINS`), and marks each of four ruin systems (`ruinSystems`:

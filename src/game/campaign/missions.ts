@@ -893,6 +893,8 @@ export const MISSIONS: Record<string, Mission> = {
       { id: 'lookAtIt', signal: 'planetOpened', hint: 'system-planet' },
       {
         id: 'breakSiege',
+        // From then on the world may break away at any day: the tracker shows it as a deadline.
+        deadline: LONG_SIEGE.deadline,
         done: (s) => {
           const planet = besiegedWorld(s)
           return planet.colony?.owner === s.playerId && !Object.values(s.fleets).some((f) => f.owner === s.empireOrder[1] && f.systemId === planet.systemId && f.ships.some((x) => SHIPS[x.type].attack > 0))
@@ -916,9 +918,9 @@ export const MISSIONS: Record<string, Mission> = {
       s = { ...s, planets: { ...s.planets, [planetId]: { ...s.planets[planetId], colony: { ...s.planets[planetId].colony!, defense: 0 } } } }
       s = placeFleet(s, brood, world, 'frigate', LONG_SIEGE.besiegers[s.options.difficulty])
       if (other) s = placeColony(s, other, s.playerId, 'ice', 4, ['mine', 'tradeHub', 'shipyard'])
-      s = placeFleet(s, s.playerId, home, 'frigate', LONG_SIEGE.frigates)
-      const [destroyers, s1] = newShips(s, Array(LONG_SIEGE.destroyers).fill('destroyer'), s.playerId)
-      return addFleet(s1, s.playerId, home, destroyers)[1]
+      // One fleet, Frigates and Destroyers together: enough to break the siege at once (sent in halves, it isn't).
+      const [fleet, s1] = newShips(s, [...Array(LONG_SIEGE.frigates).fill('frigate'), ...Array(LONG_SIEGE.destroyers).fill('destroyer')], s.playerId)
+      return addFleet(s1, s.playerId, home, fleet)[1]
     },
   },
   // Random events come in, scripted first; then a race with the Concord for the Dominion's ruins.

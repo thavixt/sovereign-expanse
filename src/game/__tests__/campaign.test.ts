@@ -5,6 +5,7 @@ import { checkCampaign, closesCampaign, createMission, isLocked, opensCampaign }
 import { hopDistances } from '../galaxy/graph'
 import { CAMPAIGNS, controlWorld, escortRoute, firstBloodSystems, outpostPlanet, overTheWallSystems, MISSION_ORDER, MISSIONS } from '../campaign/missions'
 import { SENTINEL_ID } from '../data/sentinels'
+import { autoResolve, battleResult, createBattle } from '../../tactical/engine'
 import { PIRATE_ID } from '../data/pirates'
 import { atWar, pairKey, relationOf } from '../diplomacy/relations'
 import { firstRelation } from '../diplomacy/diplomacy'
@@ -734,13 +735,34 @@ describe('The Long Siege', () => {
     expect(deserializeGame(serializeGame(s))).toEqual(s)
   })
 
-  it('its unrest grows while the siege lasts, and in the end it breaks away: lost', () => {
+  it('its unrest grows while the siege lasts; still besieged after day 60 (it may break away from then), lost', () => {
     let s = edit(siege(), (d) => void (d.campaign!.goal = 1))
     s = stepMany(s, 30 * TICKS_PER_DAY)
     expect(world(s).colony!.unrest).toBeGreaterThanOrEqual(25)
-    for (let day = 0; day < 200 && !s.outcome; day++) s = stepMany(s, TICKS_PER_DAY)
-    expect(world(s).colony?.owner).toBe(s.empireOrder[1])
+    s = stepMany(s, 29 * TICKS_PER_DAY)
+    expect(s.outcome).toBeNull()
+    for (let day = 0; day < 5 && !s.outcome; day++) s = stepMany(s, TICKS_PER_DAY)
     expect(s.outcome?.result).toBe('defeat')
+    // Losing the world itself loses it too.
+    expect(checkCampaign(edit(siege(), (d) => void (world(d).colony!.owner = d.empireOrder[1]))).outcome?.result).toBe('defeat')
+  })
+
+  it.each([false, true])('the starting fleet (one fleet) breaks the siege at once on hard (2D battles: %s)', (tactical) => {
+    let s = run(siege('hard'), { type: 'campaignSignal', empireId: siege().playerId, signal: 'planetOpened' })
+    const fleet = playerFleets(s).find((f) => f.ships.some((x) => x.type === 'frigate'))!
+    expect(fleet.ships.map((x) => x.type).sort()).toEqual(['destroyer', 'destroyer', 'frigate', 'frigate', 'frigate', 'frigate'])
+    s = run(s, { type: 'moveFleet', empireId: s.playerId, fleetId: fleet.id, to: world(s).systemId })
+    for (let i = 0; i < 60 * TICKS_PER_DAY && !s.outcome && s.campaign!.story !== 'debriefing'; i++) {
+      if (s.pendingBattles.length) {
+        const battle = createBattle(s, s.pendingBattles[0])
+        autoResolve(battle)
+        s = run(s, { type: 'resolveBattle', empireId: s.playerId, systemId: s.pendingBattles[0], hulls: battleResult(battle) })
+        continue
+      }
+      s = realStep(s, (e) => !e.isPlayer, tactical ? s.playerId : null)
+    }
+    expect(s.outcome).toBeNull()
+    expect(s.campaign!.story).toBe('debriefing')
   })
 
   it('goes from opening the world to the siege broken to its people calm again', () => {
