@@ -10,7 +10,7 @@ import { attitudeOf } from '../diplomacy/attitude'
 import { maxDefense } from '../combat/combat'
 import { colonyReport, neighbourTiles } from '../economy/economy'
 import { BASE_DEFENSE } from '../data/combat'
-import { CAGE_START, CAGE_TRANSPORTS, CAGE_WARDEN, FIRST_BLOOD_SENTINELS, LOW_TIDE, PAGES_IN_THE_DEEP, STOLEN_PAGES, STRANGERS, WATER_KEPT, DEEP_ROOTS, LAST_TO_FALL, LONG_SIEGE, RUINS, SIEGE_GRACE_DAYS, SLOW_FIRE, THE_LOYAL, VOICES, WAKING, LEDGER, REFUSAL, SILVER_TONGUES, NO_SHOTS, ENVOYS, STORM, OVER_THE_WALL_GUARD, OVER_THE_WALL_START } from '../data/campaign'
+import { CAGE_START, CAGE_TRANSPORTS, CAGE_WARDEN, FIRST_BLOOD_SENTINELS, LOW_TIDE, PAGES_IN_THE_DEEP, STOLEN_PAGES, STRANGERS, WATER_KEPT, DEEP_ROOTS, LAST_TO_FALL, LONG_SIEGE, RUINS, SIEGE_GRACE_DAYS, SLOW_FIRE, THE_LOYAL, VOICES, WAKING, LEDGER, REFUSAL, SILVER_TONGUES, NO_SHOTS, ENVOYS, STORM, QUIETING, OVER_THE_WALL_GUARD, OVER_THE_WALL_START } from '../data/campaign'
 import { addSentinels, sentinelsLeft, withSentinels } from './sentinels'
 import { SENTINEL_ID } from '../data/sentinels'
 import { addRaiders, sendRaid } from '../events/pirates'
@@ -55,6 +55,9 @@ export interface MissionNames {
   other?: string
   /** A third rival's (`.third`). */
   third?: string
+  /** A fourth and fifth rival's (`.fourth`, `.fifth`). */
+  fourth?: string
+  fifth?: string
 }
 
 export interface Goal {
@@ -80,6 +83,11 @@ export interface Mission {
   galaxySize: GalaxySize
   rivals: number
   locks: CampaignLock[]
+  /**
+   * The answers to its choice, asked after its last goal (`campaign.<mission>.choice.<answer>`): the
+   * answer picks its debriefing (`story.debriefing_<answer>`).
+   */
+  choice?: string[]
   /** Story beats it shows during play, set by its `update` (texts `campaign.<mission>.story.<id>`). */
   beats?: string[]
   /** Who speaks in its story (`campaign.speaker.<id>`). */
@@ -230,6 +238,9 @@ function noteSieges(state: GameState): GameState {
 /** Whether a colony of the player's has been besieged for this many days (see noteSieges). */
 const besiegedFor = (s: GameState, days: number): boolean =>
   Object.entries(s.campaign?.refs ?? {}).some(([key, since]) => key.startsWith('siege:') && s.planets[key.slice(6) as PlanetId]?.colony?.owner === s.playerId && s.tick - Number(since) >= days * TICKS_PER_DAY)
+
+/** The state with a story beat shown (an interlude: the game waits for it). */
+const toBeat = (s: GameState, beat: string): GameState => ({ ...s, campaign: { ...s.campaign!, story: beat } })
 
 /** The player's buildings (finished) on a planet. */
 const buildingsOn = (s: GameState, planetId: PlanetId) => s.planets[planetId].surface.filter((t) => t.building).length
@@ -1436,6 +1447,94 @@ export const MISSIONS: Record<string, Mission> = {
       const free = s.systems[home].neighbours.filter((id) => !s.systems[id].planetIds.some((p) => s.planets[p].colony)).sort()
       for (const id of free.slice(0, 2)) s = placeColony(s, id, s.playerId, 'terran', 7, ['researchLab', 'researchLab', 'researchLab', 'tradeHub', 'defenseBattery'])
       for (const [type, count] of Object.entries(STORM.fleet) as [ShipType, number][]) {
+        const [ships, s1] = newShips(s, Array(count).fill(type), s.playerId)
+        s = addFleet(s1, s.playerId, home, ships)[1]
+      }
+      return s
+    },
+  },
+  // The finale: hold the tide with every ally, build the Lance that breaks the Choirhall's shield,
+  // take the Choirhall from under the Cantor's Throne, and choose what becomes of the minds inside.
+  quieting: {
+    id: 'quieting',
+    campaign: 'concord',
+    species: 'concord',
+    color: 0xfacc15,
+    seed: 'campaign-quieting',
+    galaxySize: 'large',
+    rivals: 5,
+    locks: [],
+    options: { diplomacy: true, megaprojects: true },
+    speaker: 'ilenSarou',
+    beats: ['act2', 'act3'],
+    choice: ['silence', 'wake'],
+    goals: [
+      { id: 'holdTide', until: QUIETING.tideUntil, done: (s) => dayOfTick(s.tick) >= QUIETING.tideUntil },
+      { id: 'buildLance', hint: 'research', done: (s) => s.megaprojects.some((m) => m.project === 'orbitalLances' && m.finishedAt !== null && siteOwner(s, m) === s.playerId) },
+      { id: 'takeChoirhall', hint: 'fleet-bombard', done: (s) => s.planets[s.campaign!.refs!.choirhall as PlanetId].colony?.owner === s.playerId },
+    ],
+    fail: (s) => besiegedFor(s, SIEGE_GRACE_DAYS),
+    refs: (s) => ({ choirhall: coloniesOf(s, s.empireOrder[5])[0].id, choirhallSystem: s.empires[s.empireOrder[5]].homeSystemId }),
+    targets: (refs) => (refs.choirhallSystem ? [{ systemId: refs.choirhallSystem as SystemId }] : []),
+    update: (state) => {
+      let s = noteSieges(state)
+      const goal = s.campaign!.goal
+      // The acts change with a story beat; the Lance's completion breaks the Choirhall's shield.
+      if (goal >= 1 && !s.campaign?.refs?.act2) return toBeat(withRef(s, 'act2', 'told'), 'act2')
+      if (goal >= 2 && !s.campaign?.refs?.act3) {
+        const hall = s.empireOrder[5]
+        s = {
+          ...s,
+          megaprojects: s.megaprojects.filter((m) => m.project !== 'aegis'),
+          lostMegaprojects: [...s.lostMegaprojects, 'aegis'],
+          empires: { ...s.empires, [hall]: { ...s.empires[hall], machines: s.empires[hall].machines.filter((m) => m !== 'aegis') } },
+        }
+        s = logEvent(s, s.playerId, { key: 'log.shieldBroken', params: { planet: s.campaign!.refs!.choirhall } }, s.campaign!.refs!.choirhallSystem as SystemId)
+        return toBeat(withRef(s, 'act3', 'told'), 'act3')
+      }
+      // The tide: the machines strike us and every ally, again and again, heavier as time goes on.
+      const allies = s.empireOrder.slice(1, 5).filter((id) => s.empires[id].eliminatedAt === null)
+      for (let i = 0; i * QUIETING.waveEvery <= dayOfTick(s.tick); i++) {
+        if (i === 0 || s.campaign?.refs?.[`wave${i}`]) continue
+        const ships = QUIETING.waveShips[s.options.difficulty].slice(0, 3 + Math.min(i, QUIETING.waveShips[s.options.difficulty].length - 3))
+        s = sendRaid(withSentinels(s), s.playerId, ships, SENTINEL_ID)
+        s = sendRaid(s, allies[i % allies.length], ships, SENTINEL_ID)
+        s = withRef(s, `wave${i}`, 'sent')
+      }
+      return s
+    },
+    setup: (state, names) => {
+      const [, brood, tidebound, lithari, choir, hall] = state.empireOrder
+      let s = asRival(state, brood, 'brood', names.rival, 'aggressive')
+      s = asRival(s, tidebound, 'tidebound', names.other ?? names.rival, 'peaceful')
+      s = asRival(s, lithari, 'lithari', names.third ?? names.rival, 'balanced')
+      s = asRival(s, choir, 'choir', names.fourth ?? names.rival, 'balanced')
+      s = asRival(s, hall, 'choir', names.fifth ?? names.rival, 'aggressive', true)
+      // The concord: a treaty between every pair of allies; the Choirhall at war with the Concord, unknown to the rest.
+      const allies = [s.playerId, brood, tidebound, lithari, choir]
+      const relations = { ...s.relations }
+      for (const a of allies) for (const b of allies) if (a < b) relations[pairKey(a, b)] = { ...firstRelation(0), treaty: true, truceUntil: QUIETING.truceDays * TICKS_PER_DAY }
+      relations[pairKey(s.playerId, hall)] = { ...firstRelation(0), status: 'war' }
+      s = { ...s, relations }
+      // The Choirhall: full of sleeping minds, its guns many, the Aegis over it, the Cantor's Throne in its sky.
+      const fortress = coloniesOf(s, hall)[0]
+      const free = fortress.surface.flatMap((t, i) => (!t.building && t.terrain !== 'rough' ? [i] : [])).slice(0, QUIETING.batteries)
+      s = { ...s, planets: { ...s.planets, [fortress.id]: { ...fortress, surface: fortress.surface.map((t, i) => (free.includes(i) ? { ...t, building: 'defenseBattery' as const } : t)) } } }
+      const aegis = { project: 'aegis' as const, planetId: fortress.id, progress: MEGAPROJECTS.aegis.cost, startedAt: 0, finishedAt: 0, paid: { credits: 0, alloys: 0 } }
+      s = { ...s, megaprojects: [...s.megaprojects, aegis], empires: { ...s.empires, [hall]: { ...s.empires[hall], machines: ['aegis'] } } }
+      const built = s.planets[fortress.id]
+      const peopled = { ...built, colony: { ...built.colony!, population: colonyReport(s, built).housing } }
+      s = { ...s, planets: { ...s.planets, [fortress.id]: peopled } }
+      s = { ...s, planets: { ...s.planets, [fortress.id]: { ...peopled, colony: { ...peopled.colony, defense: maxDefense(s, peopled) } } } }
+      s = addSentinels(s, fortress.systemId, QUIETING.throne[s.options.difficulty])
+      // The Concord: the treasury for the Lance, the techs to build it and the ships to use it.
+      const player = s.empires[s.playerId]
+      const knowledge = { ...player.knowledge, [fortress.systemId]: 'explored' as const }
+      s = { ...s, empires: { ...s.empires, [s.playerId]: { ...player, credits: QUIETING.credits, alloys: QUIETING.alloys, techs: [...QUIETING.techs], knowledge } } }
+      const home = s.empires[s.playerId].homeSystemId
+      const next = s.systems[home].neighbours.filter((id) => !s.systems[id].planetIds.some((p) => s.planets[p].colony)).sort()
+      for (const id of next.slice(0, 3)) s = placeColony(s, id, s.playerId, 'terran', 8, ['researchLab', 'researchLab', 'researchLab', 'tradeHub', 'mine', 'shipyard'])
+      for (const [type, count] of Object.entries(QUIETING.fleet) as [ShipType, number][]) {
         const [ships, s1] = newShips(s, Array(count).fill(type), s.playerId)
         s = addFleet(s1, s.playerId, home, ships)[1]
       }

@@ -382,6 +382,7 @@
     "raidLeft": "The fleet of {{empire}} at {{system}} has pulled back.",
     "vaultOpened": "A Dominion vault opens on {{planet}}: {{credits}} credits and {{alloys}} alloys are ours.",
     "talksBegin": "With trade flowing to both sides, our envoys bring {{empire}} and {{other}} to the table. Peace talks have begun.",
+    "shieldBroken": "The Concord Lance fires. The shield over {{planet}} breaks like glass: the Choirhall can be bombarded or invaded.",
     "pirateBounty": "A bounty of {{amount}} credits was paid for the pirates destroyed at {{system}}.",
     "colonyFounded": "New colony founded on {{planet}}.",
     "bankrupt": "The treasury is empty! Buildings are shutting down and construction has stopped.",
@@ -1377,7 +1378,8 @@
       "continue": "Continue",
       "prologue": "Campaign {{number}} · Prologue",
       "epilogue": "Campaign {{number}} · Epilogue",
-      "interlude": "Interlude"
+      "interlude": "Interlude",
+      "choice": "A choice"
     },
     "tracker": {
       "goal": "Goal {{number}} of {{count}}",
@@ -1876,6 +1878,38 @@
       "hint": {
         "startArray": "Open research: start the Deep-Space Array (bottom of the panel) at a colony with a Research Lab. Your allies’ money is in your treasury.",
         "finishArray": "Your labs work on it, at most 1% a day. The machines strike us and our allies in turn: keep fleets near your worlds, and free any besieged colony within 10 days."
+      },
+      "fail": "Don’t let a colony stay besieged for 10 days"
+    },
+    "quieting": {
+      "summary": "The finale. Hold the tide with every ally, build the Lance, take the Choirhall, and decide what becomes of the minds inside.",
+      "empire": "The Aurel Concord",
+      "rival": "The Thorn Brood",
+      "other": "The Tidebound",
+      "third": "The Lithari",
+      "fourth": "The Ashen Choir",
+      "fifth": "The Choirhall",
+      "story": {
+        "briefing": "This is it. The machines pour out of the core like a tide, and every species stands on the line: the Brood-Mother’s swarm, Nauleth’s scholars with guns they hate, the Witness’s stone fleets, and Cantor-Seven’s Choir, fighting its own kind.\n\nFirst, we hold. The tide strikes everyone, again and again, harder each time. Keep our worlds standing until it slackens.\n\nThen we build something new, from everyone’s research and everyone’s money: a Lance to break the Choirhall’s shield. And then we go to the heart of it, past the Cantor’s Throne, and end this.",
+        "act2": "The tide is slackening. Not stopping: slackening. Every ally held, every capital stands. The Brood-Mother says she has never been so tired or so pleased.\n\nThe Choirhall sits behind the Aegis, the Dominion’s own shield; nothing we have can touch it. But the Dominion also built the Lances, and Cantor-Seven remembers how to make one strong enough to crack the Aegis itself.\n\nThe Concord Lance. Everyone has paid in. Build it, and hold while it rises.",
+        "act3": "The Lance fired, and the shield broke like glass. For the first time in a thousand years, the Choirhall stands open to the sky.\n\nThe Cantor’s Throne still guards it: a ship the size of a moon, and the oldest mind of all inside. Cantor-Seven says it was the first to sit in the chair, and the last to stop singing.\n\nEvery ally is sending their fleets. Break the Throne, silence the Choirhall’s guns, and take it.",
+        "choice": "The Choirhall is ours. Inside, in endless halls, the minds of the Dominion sleep in their chairs, humming, waiting.\n\nCantor-Seven stands beside me, very still. It asks me what to do with them. It says it cannot choose: they were its people.\n\nWe could silence them, and finish the Quieting for good. Or we could wake them, free, outside the machine, and let them join us. It is the Concord’s choice. It is mine.",
+        "debriefing_silence": "We silenced them. Gently, Cantor-Seven made sure of that: one by one, the chairs went dark, and the hum faded, and the Choirhall was only a building again.\n\nThe Brood-Mother called it a clean hunt. Nauleth wrote it down. The Witness said nothing for a long time, and then said: this time, the quiet was chosen by the living.\n\nThe young species have their first concord. No empire rules the galaxy now. Everyone does.",
+        "debriefing_wake": "We woke them. It took a long time, and it was not easy: a thousand years of minds blinking into a galaxy they did not recognise, full of peoples they had never met.\n\nSome of them wept. Some of them asked to sit down again. Cantor-Seven walked among them, telling each one the same thing: you are not the Dominion any more. Neither am I. Come and see.\n\nThe young species have their first concord, and it has grown by a whole civilisation. No empire rules the galaxy now. Everyone does."
+      },
+      "choice": {
+        "silence": "Silence them",
+        "wake": "Wake them free"
+      },
+      "goal": {
+        "holdTide": "Hold the tide",
+        "buildLance": "Build the Concord Lance",
+        "takeChoirhall": "Take the Choirhall"
+      },
+      "hint": {
+        "holdTide": "The machines strike us and every ally in turn, heavier each time. Keep fleets near your worlds and free any besieged colony within 10 days, until day 150.",
+        "buildLance": "The Lance is the Dominion’s Orbital Lances, made strong enough to crack the Aegis: start it in research (bottom of the panel) at a colony with Research Labs. The treasury is there for it. Build up your fleet meanwhile.",
+        "takeChoirhall": "The Choirhall is listed here. Break the Cantor’s Throne and the guns, then invade it with Troop Transports, or bombard it with your Lance until it yields."
       },
       "fail": "Don’t let a colony stay besieged for 10 days"
     }

@@ -14,6 +14,8 @@ export default function StoryDialog() {
   const { t } = useTranslation()
   const missionId = useGameStore((s) => s.game?.campaign?.mission)
   const story = useGameStore((s) => s.game?.campaign?.story)
+  // The answer to the mission's choice, if it has one: it picks the debriefing.
+  const chosen = useGameStore((s) => s.game?.campaign?.refs?.choice)
   const mission = missionId ? MISSIONS[missionId] : undefined
   if (!mission || !story) return null
   const { issue } = useGameStore.getState()
@@ -21,10 +23,16 @@ export default function StoryDialog() {
     const game = useGameStore.getState().game
     if (game) issue({ type: 'campaignContinue', empireId: game.playerId })
   }
+  const choose = (choice: string) => {
+    const game = useGameStore.getState().game
+    if (game) issue({ type: 'campaignChoose', empireId: game.playerId, choice })
+  }
+  const choosing = story === 'choice' && mission.choice
   // The prologue and the epilogue are the narrator's, under the campaign's name.
   const narrated = story === 'intro' || story === 'outro'
+  const beat = story === 'debriefing' && mission.choice && chosen ? `debriefing_${chosen}` : story
   const textKey =
-    story === 'intro' ? `campaign.prologue.${mission.campaign}` : story === 'outro' ? `campaign.epilogue.${mission.campaign}` : `campaign.${mission.id}.story.${story}`
+    story === 'intro' ? `campaign.prologue.${mission.campaign}` : story === 'outro' ? `campaign.epilogue.${mission.campaign}` : `campaign.${mission.id}.story.${beat}`
   const paragraphs = t(textKey).split('\n\n')
 
   return (
@@ -38,7 +46,7 @@ export default function StoryDialog() {
         <p className="text-xs font-semibold tracking-wider text-amber-300/80 uppercase">
           {narrated
             ? t(`campaign.story.${story === 'intro' ? 'prologue' : 'epilogue'}`, { number: CAMPAIGN_IDS.indexOf(mission.campaign) + 1 })
-            : `${t(`campaign.missions.${mission.id}`)} · ${t(`campaign.story.${story === 'debriefing' || story === 'briefing' ? story : 'interlude'}`)}`}
+            : `${t(`campaign.missions.${mission.id}`)} · ${t(`campaign.story.${story === 'debriefing' || story === 'briefing' || story === 'choice' ? story : 'interlude'}`)}`}
         </p>
         <h2 id="story-title" className="mt-2 flex items-center gap-2 text-lg font-semibold text-slate-100">
           <span aria-hidden="true">{SPECIES_ICON[mission.species]}</span>
@@ -50,17 +58,31 @@ export default function StoryDialog() {
             <p key={i}>{p}</p>
           ))}
         </div>
-        <div className="mt-6 flex shrink-0 justify-end">
-          <button
-            type="button"
-            autoFocus
-            aria-keyshortcuts="Space"
-            onClick={read}
-            className="flex items-center gap-2 rounded-lg bg-amber-400 px-4 py-2 font-semibold text-slate-950 hover:bg-amber-300"
-          >
-            {t('campaign.story.continue')}
-            <Kbd k="Space" colors="border-slate-900/50 bg-amber-100 text-slate-950" />
-          </button>
+        <div className="mt-6 flex shrink-0 flex-wrap justify-end gap-2">
+          {choosing ? (
+            // A choice has no Continue: one of its answers must be picked.
+            mission.choice!.map((answer) => (
+              <button
+                key={answer}
+                type="button"
+                onClick={() => choose(answer)}
+                className="rounded-lg border border-amber-400/70 px-4 py-2 font-semibold text-amber-100 hover:bg-amber-400 hover:text-slate-950"
+              >
+                {t(`campaign.${mission.id}.choice.${answer}`)}
+              </button>
+            ))
+          ) : (
+            <button
+              type="button"
+              autoFocus
+              aria-keyshortcuts="Space"
+              onClick={read}
+              className="flex items-center gap-2 rounded-lg bg-amber-400 px-4 py-2 font-semibold text-slate-950 hover:bg-amber-300"
+            >
+              {t('campaign.story.continue')}
+              <Kbd k="Space" colors="border-slate-900/50 bg-amber-100 text-slate-950" />
+            </button>
+          )}
         </div>
       </div>
     </div>

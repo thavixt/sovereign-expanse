@@ -38,7 +38,7 @@ import { countLimitedShip, dropAtomicBomb, firePlanetLaser, shipLimitReached } f
 import { addFleet, fleetAttack, fleetsAt, hostileArmedFleetAt, isBesieged, isDocked, logEvent, withFleet, withoutFleet, withPlanet } from './state'
 import type { Colony, Command, Empire, Fleet, GameMessage, GameState, Planet, ShipId } from './types'
 import { checkVictory } from './victory'
-import { campaignContinue, campaignSignal, checkCampaign, isLocked } from './campaign/campaign'
+import { campaignChoose, campaignContinue, campaignSignal, checkCampaign, isLocked, missionOf } from './campaign/campaign'
 import { updateVisibility } from './galaxy/visibility'
 
 const err = (code: string, params?: GameMessage['params']): GameMessage => ({ key: `error.${code}`, ...(params ? { params } : {}) })
@@ -317,6 +317,8 @@ export function validateCommand(state: GameState, cmd: Command): GameMessage | n
     case 'campaignSignal':
     case 'campaignContinue':
       return state.campaign && empire.isPlayer ? null : err('notFound')
+    case 'campaignChoose':
+      return state.campaign?.story === 'choice' && empire.isPlayer && missionOf(state)?.choice?.includes(cmd.choice) ? null : err('notFound')
     case 'fundNetwork':
       if (isLocked(state, 'espionage')) return err('locked')
       return diplomaticTarget(state, cmd.empireId, cmd.target)
@@ -498,6 +500,8 @@ function apply(state: GameState, cmd: Command): GameState {
       return campaignSignal(state, cmd.signal)
     case 'campaignContinue':
       return campaignContinue(state)
+    case 'campaignChoose':
+      return campaignChoose(state, cmd.choice)
     case 'fundNetwork':
       return fundNetwork(state, cmd.empireId, cmd.target, cmd.funding)
     case 'startMegaproject':

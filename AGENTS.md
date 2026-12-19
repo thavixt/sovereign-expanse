@@ -41,9 +41,9 @@ text from any published game.
 - **Species** (`docs/SPECIES.md`, stages 1–3): five species, each with a trait, its own habitability
   and homeworld type, its own ships and ground units, and two techs of its own, chosen on the start
   screen.
-- **Campaign** (`docs/CAMPAIGN.md`, begun): the campaign screen, the engine's first pieces (missions,
-  goals, story beats, hints, locks, the sentinels) the first four species' whole campaigns (Brood, Tidebound, Lithari, Ashen Choir:
-  twenty missions, the tutorial first), and the Aurel Concord's under way.
+- **Campaign** (`docs/CAMPAIGN.md`): the campaign screen, the engine (missions, goals, story beats,
+  hints, locks, the sentinels, scripted doings, a story choice) and all five species' campaigns, the
+  finale last (25 missions, the tutorial first).
 - **Screens:** start screen (with Continue, Campaign, How to play, version), galaxy map, top bar,
   system panel, fleet panel, fleet list, planet view, research panel, diplomacy panel, event log, battle report, atomic
   bomb targeting, random event dialog, notices for rejected orders, options and the end
@@ -755,8 +755,8 @@ engine's first pieces, the campaign screen, the Thorn Brood's five missions (Hat
 tutorial, The Hunger, First Blood, The Cage and Over the Wall), and the Tidebound's five (Low Tide, Pages
 in the Deep, Strangers, Stolen Pages and What the Water Kept), and the Lithari's five (Deep Roots,
 Slow Fire, The Long Siege, Ruins and The Last to Fall), and the Choir's five (Waking, Voices in
-the Dark, The Loyal, The Ledger of the Dead and Refusal), and the Concord's under way (Silver
-Tongues, No Shots Fired, The Envoys, The Gathering Storm). Rules in `campaign/`, their numbers in `data/campaign.ts`.
+the Dark, The Loyal, The Ledger of the Dead and Refusal), and the Concord's five (Silver Tongues,
+No Shots Fired, The Envoys, The Gathering Storm and the finale, The Quieting). Rules in `campaign/`, their numbers in `data/campaign.ts`.
 
 - **Missions** (`campaign/missions.ts`): `CAMPAIGNS` lists every campaign's missions in playing
   order (`MISSION_ORDER`, 25), built or not; `MISSIONS` holds those built. A `Mission` is a seed and
@@ -770,7 +770,7 @@ Tongues, No Shots Fired, The Envoys, The Gathering Storm). Rules in `campaign/`,
   each of the five, built or not). Its last mission (`closesCampaign`) ends with the campaign's
   epilogue after the debriefing (`outro`, `campaign.epilogue.<campaign>`), and reading that wins it.
   Names come from the interface (`missionNames`: `campaign.<mission>.empire` / `.rival`, and
-  `.other` / `.third` for a second and third rival). A rival made for the story (`asRival`) gets its species, name and
+  `.other` / `.third` / `.fourth` / `.fifth` for more rivals). A rival made for the story (`asRival`) gets its species, name and
   temperament, its homeworld retyped to match.
 - **State:** `GameState.campaign` (optional, so skirmish saves are unchanged): the mission, the goal
   being worked on, the story beat waiting to be read (`intro`, `briefing`, `debriefing`, `outro`), the
@@ -786,7 +786,9 @@ Tongues, No Shots Fired, The Envoys, The Gathering Storm). Rules in `campaign/`,
   to a day (the tracker counts the days). A mission's `fail` loses it at once whenever it holds (the
   tracker shows what not to do, `campaign.<mission>.fail`). A mission's `update` runs first in
   `checkCampaign` (while no story beat waits): its scripted doings, noted in `refs` (`withRef`) so each
-  happens once; setting `story` to one of its `beats` shows an interlude. `checkVictory` gives no victory for taking every rival's last colony in a
+  happens once; setting `story` to one of its `beats` shows an interlude. A mission with a `choice`
+  asks it after its last goal (the `choice` beat: one button per answer, no Continue; `campaignChoose`
+  keeps the answer in `refs.choice`), and the answer picks its debriefing (`story.debriefing_<answer>`). `checkVictory` gives no victory for taking every rival's last colony in a
   mission (defeat still counts).
 - **Locks** (`CAMPAIGN_LOCKS`, `isLocked`): `research` (the research panel, R, Research Labs and
   research commands: `error.locked`), `buildModes` (the planet view's switch, `setBuildMode`) and
@@ -945,6 +947,16 @@ Tongues, No Shots Fired, The Envoys, The Gathering Storm). Rules in `campaign/`,
   for the Array, Long-Range Sensors, labs, a fleet (`STORM`). Its `update` sends the machines on days
   40, 80, 120 and 160, each wave at the player and one ally in turn. Goals: start the Deep-Space
   Array, finish it; a colony besieged for 10 days loses it.
+- **The Quieting** (the finale; the Concord's last, then their epilogue): a large galaxy; the four
+  allies (the Brood, the Tidebound, the Lithari, the Choir) in treaty with a long truce; the Choirhall
+  a dormant empire at war with the Concord only, its homeworld full, with 6 batteries, the Aegis (a
+  finished machine) and the Throne (a sentinel fleet of Battleships and Cruisers); the Concord gets
+  the treasury for the Lance, the techs up to Plasma Weapons and Battleships, labs and a fleet
+  (`QUIETING`). Its `update` sends the tide (the machines at the player and an ally every 30 days,
+  growing), shows the act interludes (`act2`, `act3`), and when the Lance is done removes the
+  Choirhall's Aegis (`log.shieldBroken`). Goals: hold the tide to day 150, finish the Orbital Lances
+  (the Concord Lance), take the Choirhall; then the choice, silence or wake (`choice`), and its
+  debriefing. A colony besieged for 10 days loses it.
 
 ### Victory and defeat
 
@@ -1684,8 +1696,8 @@ Commented out lines are reserved for later consideration, skip for now.
 
 1. **Species and traits** (`docs/SPECIES.md`): stages 1–3 (species, traits, habitability, looks,
    special research) are built; a balance pass (stage 4) is later. A campaign, one story across
-   all five species (`docs/CAMPAIGN.md`), is begun: the campaign screen and the first four campaigns (Brood, Tidebound, Lithari,
-   Choir) and the Aurel Concord's first four missions; only the finale is left.
+   all five species (`docs/CAMPAIGN.md`), is begun: the campaign screen and all five campaigns and the finale (25 missions). Simpler than planned in
+   places: rivals' directives, closed systems and the machines' spread aren't built.
 2. **Diplomacy:** peace, war, trade agreements, alliances with AI empires (in progress:
 `docs/DIPLOMACY.md`; all three stages are built; alliances and more are
 later ideas there). Espionage (`docs/ESPIONAGE.md`) is built.

@@ -210,3 +210,32 @@ export const STORM = {
   techs: ['freePorts', 'longRangeSensors', 'hardenedHulls', 'targetingComputers', 'destroyerDesign', 'cruiserDesign'] as TechId[],
   fleet: { frigate: 5, destroyer: 4, cruiser: 2 },
 } as const
+
+/**
+ * The Quieting (the finale): the day the tide must be held to, the machines' waves (every so many days,
+ * growing up to these ships by difficulty), the allies' truce, the Choirhall's batteries and the Cantor's
+ * Throne (by difficulty), and the Concord's start (the treasury for the Lance).
+ */
+export const QUIETING = {
+  tideUntil: 150,
+  waveEvery: 30,
+  waveShips: {
+    easy: ['frigate', 'frigate', 'frigate', 'destroyer', 'destroyer', 'cruiser', 'cruiser'],
+    normal: ['frigate', 'frigate', 'frigate', 'destroyer', 'destroyer', 'destroyer', 'cruiser', 'cruiser', 'cruiser', 'battleship'],
+    hard: ['frigate', 'frigate', 'frigate', 'frigate', 'destroyer', 'destroyer', 'destroyer', 'destroyer', 'cruiser', 'cruiser', 'cruiser', 'cruiser', 'battleship', 'battleship'],
+  } as Record<Difficulty, ShipType[]>,
+  truceDays: 1000,
+  batteries: 6,
+  throne: {
+    easy: ['battleship', 'battleship', 'cruiser', 'cruiser', 'cruiser'],
+    normal: ['battleship', 'battleship', 'battleship', 'cruiser', 'cruiser', 'cruiser', 'cruiser', 'cruiser'],
+    hard: ['battleship', 'battleship', 'battleship', 'battleship', 'cruiser', 'cruiser', 'cruiser', 'cruiser', 'cruiser', 'cruiser', 'cruiser'],
+  } as Record<Difficulty, ShipType[]>,
+  credits: 21000,
+  alloys: 21000,
+  techs: [
+    'freePorts', 'hardenedHulls', 'targetingComputers', 'planetaryShields', 'compositeArmor', 'plasmaWeapons',
+    'destroyerDesign', 'cruiserDesign', 'siegeMonitors', 'fleetLogistics', 'battleshipDesign',
+  ] as TechId[],
+  fleet: { frigate: 6, destroyer: 6, cruiser: 4, battleship: 2, troopTransport: 4 },
+} as const

@@ -59,8 +59,11 @@ export function checkCampaign(given: GameState): GameState {
   // A goal still open past its deadline loses the mission (a later goal's too: it can't be met in time).
   if (mission.goals.slice(goal).some((g) => g.deadline !== undefined && dayOf(state.tick) > g.deadline)) return { ...state, campaign: { ...campaign, goal }, outcome: { result: 'defeat', tick: state.tick } }
   if (goal === campaign.goal) return state
-  return { ...state, campaign: { ...campaign, goal, story: goal >= mission.goals.length ? 'debriefing' : null } }
+  return { ...state, campaign: { ...campaign, goal, story: goal >= mission.goals.length ? afterGoals(mission) : null } }
 }
+
+/** The story beat after the last goal: the mission's choice if it has one, else the debriefing. */
+const afterGoals = (mission: Mission): string => (mission.choice ? 'choice' : 'debriefing')
 
 /** The player did something in the interface: the goal waiting for it is met. */
 export function campaignSignal(state: GameState, signal: CampaignSignal): GameState {
@@ -68,7 +71,7 @@ export function campaignSignal(state: GameState, signal: CampaignSignal): GameSt
   const campaign = state.campaign
   if (!mission || !campaign || campaign.story !== null || mission.goals[campaign.goal]?.signal !== signal) return state
   const goal = campaign.goal + 1
-  return checkCampaign({ ...state, campaign: { ...campaign, goal, story: goal >= mission.goals.length ? 'debriefing' : null } })
+  return checkCampaign({ ...state, campaign: { ...campaign, goal, story: goal >= mission.goals.length ? afterGoals(mission) : null } })
 }
 
 /**
@@ -80,6 +83,8 @@ export function campaignContinue(state: GameState): GameState {
   const mission = missionOf(state)
   if (!campaign?.story || !mission) return state
   if (campaign.story === 'intro') return { ...state, campaign: { ...campaign, story: 'briefing' } }
+  // A choice is answered, not read past (campaignChoose).
+  if (campaign.story === 'choice') return state
   if (campaign.story === 'debriefing' && closesCampaign(mission)) return { ...state, campaign: { ...campaign, story: 'outro' } }
   const read = { ...state, campaign: { ...campaign, story: null } }
   return campaign.story === 'debriefing' || campaign.story === 'outro' ? { ...read, outcome: { result: 'victory', tick: state.tick } } : checkCampaign(read)
@@ -87,3 +92,10 @@ export function campaignContinue(state: GameState): GameState {
 
 /** 1-based day number of a tick (as step.ts's dayOf, which can't be imported here without a cycle). */
 const dayOf = (tick: number) => Math.floor(tick / TICKS_PER_DAY) + 1
+
+/** The answer to a mission's choice: kept in refs (`choice`), and the debriefing that goes with it follows. */
+export function campaignChoose(state: GameState, choice: string): GameState {
+  const campaign = state.campaign
+  if (campaign?.story !== 'choice' || !missionOf(state)?.choice?.includes(choice)) return state
+  return { ...state, campaign: { ...campaign, story: 'debriefing', refs: { ...campaign.refs, choice } } }
+}

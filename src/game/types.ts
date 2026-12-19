@@ -641,6 +641,8 @@ export type Command =
   | { type: 'campaignSignal'; empireId: EmpireId; signal: CampaignSignal }
   /** Campaign: the story beat shown was read (the debriefing ends the mission). */
   | { type: 'campaignContinue'; empireId: EmpireId }
+  /** Campaign: the answer to a mission's choice (its `choice` story beat), which picks the debriefing. */
+  | { type: 'campaignChoose'; empireId: EmpireId; choice: string }
   /** Starts a megaproject at one of the empire's colonies. */
   | { type: 'startMegaproject'; empireId: EmpireId; project: MegaprojectId; planetId: PlanetId }
   /** Turns the empire's labs to its megaproject site, or back to its techs. */

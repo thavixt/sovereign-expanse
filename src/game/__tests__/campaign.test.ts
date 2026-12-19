@@ -13,7 +13,7 @@ import { validateCommand } from '../commands'
 import { deserializeGame, serializeGame } from '../save'
 import { coloniesOf, isBesieged } from '../state'
 import { colonyReport } from '../economy/economy'
-import { CAGE_TRANSPORTS, LOW_TIDE, PAGES_IN_THE_DEEP, SIEGE_GRACE_DAYS, STOLEN_PAGES, VOICES, WAKING, LEDGER, REFUSAL, NO_SHOTS } from '../data/campaign'
+import { CAGE_TRANSPORTS, LOW_TIDE, PAGES_IN_THE_DEEP, SIEGE_GRACE_DAYS, STOLEN_PAGES, VOICES, WAKING, LEDGER, REFUSAL, NO_SHOTS, QUIETING } from '../data/campaign'
 import { step as realStep, stepMany as realStepMany } from '../step'
 import type { Command, EmpireId, FleetId, GameState, SystemId } from '../types'
 import { edit, homeworld, playerFleets, run, step, stepMany } from './helpers'
@@ -1279,6 +1279,76 @@ describe('The Gathering Storm', () => {
     let s = storm()
     for (let i = 0; i < 160 * TICKS_PER_DAY && !s.outcome; i++) s = realStep(s)
     expect(Object.values(s.relations).every((r) => r.status === 'peace')).toBe(true)
+    expect(deserializeGame(serializeGame(s))).toEqual(s)
+  })
+})
+
+describe('The Quieting (the finale)', () => {
+  const names = { empire: 'The Aurel Concord', rival: 'The Brood', other: 'The Tidebound', third: 'The Lithari', fourth: 'The Choir', fifth: 'The Choirhall' }
+  const quieting = () => read(createMission('quieting', 'normal', names))
+  const hallOf = (s: GameState) => s.planets[s.campaign!.refs!.choirhall as keyof GameState['planets']]
+
+  it('sets the stage: four allies in treaty, the Choirhall shielded, fortified and guarded by the Throne', () => {
+    const s = quieting()
+    const [me, brood, tidebound, lithari, choir, hall] = s.empireOrder
+    expect([brood, tidebound, lithari, choir, hall].map((id) => s.empires[id].name)).toEqual([names.rival, names.other, names.third, names.fourth, names.fifth])
+    for (const a of [me, brood, tidebound, lithari, choir]) for (const b of [me, brood, tidebound, lithari, choir]) if (a < b) expect(relationOf(s, a, b)).toMatchObject({ status: 'peace', treaty: true })
+    expect(relationOf(s, me, hall)!.status).toBe('war')
+    expect(s.empires[hall]).toMatchObject({ dormant: true, machines: ['aegis'] })
+    expect(hallOf(s).surface.filter((t) => t.building === 'defenseBattery')).toHaveLength(QUIETING.batteries)
+    expect(Object.values(s.fleets).find((f) => f.owner === SENTINEL_ID && f.systemId === hallOf(s).systemId)!.ships).toHaveLength(8)
+    expect(s.empires[me].credits).toBeGreaterThanOrEqual(20_000)
+    expect(deserializeGame(serializeGame(s))).toEqual(s)
+  })
+
+  it('the tide strikes us and an ally every 30 days', () => {
+    const s = checkCampaign(edit(quieting(), (d) => void (d.tick = 29 * TICKS_PER_DAY)))
+    const victims = Object.entries(s.pirates).filter(([id]) => s.fleets[id as FleetId]?.owner === SENTINEL_ID).map(([, o]) => o.victim)
+    expect(victims).toHaveLength(2)
+    expect(victims[0]).toBe(s.playerId)
+  })
+
+  it('goes through the acts: the tide held, the Lance built (the shield breaks), the Choirhall taken, then the choice', () => {
+    let s = edit(quieting(), (d) => {
+      d.tick = 149 * TICKS_PER_DAY
+      d.campaign!.refs = { ...d.campaign!.refs, wave1: 's', wave2: 's', wave3: 's', wave4: 's', wave5: 's' }
+    })
+    s = checkCampaign(s)
+    expect(goalId(s)).toBe('buildLance')
+    s = checkCampaign(s)
+    expect(s.campaign!.story).toBe('act2')
+    s = read(s)
+    const lab = coloniesOf(s, s.playerId).find((p) => p.surface.some((t) => t.building === 'researchLab'))!
+    s = run(s, { type: 'startMegaproject', empireId: s.playerId, project: 'orbitalLances', planetId: lab.id })
+    s = checkCampaign(edit(s, (d) => {
+      const lance = d.megaprojects.find((m) => m.project === 'orbitalLances')!
+      lance.progress = 3000
+      lance.finishedAt = d.tick
+    }))
+    expect(goalId(s)).toBe('takeChoirhall')
+    s = checkCampaign(s)
+    expect(s.campaign!.story).toBe('act3')
+    expect(s.megaprojects.some((m) => m.project === 'aegis')).toBe(false)
+    expect(s.empires[s.empireOrder[5]].machines).toEqual([])
+    expect(s.log.some((e) => e.message.key === 'log.shieldBroken')).toBe(true)
+    s = read(s)
+    s = checkCampaign(edit(s, (d) => void (d.planets[hallOf(d).id].colony!.owner = d.playerId)))
+    expect(s.campaign!.story).toBe('choice')
+    // A choice is answered, not read past; only its own answers count.
+    expect(read(s).campaign!.story).toBe('choice')
+    expect(validateCommand(s, { type: 'campaignChoose', empireId: s.playerId, choice: 'flee' })?.key).toBe('error.notFound')
+    s = run(s, { type: 'campaignChoose', empireId: s.playerId, choice: 'wake' })
+    expect(s.campaign).toMatchObject({ story: 'debriefing', refs: expect.objectContaining({ choice: 'wake' }) })
+    s = read(s)
+    expect(s.campaign!.story).toBe('outro')
+    expect(read(s).outcome?.result).toBe('victory')
+  })
+
+  it('plays 150 days with every ally awake and the tide striking, without errors or wars between allies', () => {
+    let s = quieting()
+    for (let i = 0; i < 150 * TICKS_PER_DAY && !s.outcome; i++) s = realStep(s)
+    const allies = s.empireOrder.slice(0, 5)
+    for (const a of allies) for (const b of allies) if (a < b) expect(relationOf(s, a, b)!.status).toBe('peace')
     expect(deserializeGame(serializeGame(s))).toEqual(s)
   })
 })

@@ -227,6 +227,15 @@ species on stage.
 Spectacle to aim for: a finale music piece, the Throne's own silhouette and size, the map lighting
 up in the allies' colours as the line holds, and story beats from every species as the acts change.
 
+**Built** (simpler than planned): a large galaxy; the four allies are rivals bound by treaty (no
+directives yet), and the Choirhall a dormant empire unknown to them, its world fortified, under the
+Aegis, guarded by a heavy sentinel fleet standing for the Throne. Act 1: the machines raid us and an ally
+every 30 days, heavier each time, until day 150. Act 2: the Concord Lance is the Orbital Lances
+megaproject; finishing it breaks the Choirhall's Aegis. Act 3: take the Choirhall (invade, or
+bombard with the Lance). The acts change with interludes, and the ending is a choice (silence or wake)
+that picks the debriefing; the Concord's epilogue follows either. Not built: the machines' spread from
+system to system, the Throne's own silhouette, the finale music.
+
 ## How a mission is built
 
 Everything a mission does goes through the pure simulation in `src/game/` (no story code in the UI),
@@ -357,10 +366,11 @@ change them mid-mission ("the rival's patience runs out on day 200").
 > Pages in the Deep, Strangers, Stolen Pages and What the Water Kept (the whole campaign);
 > then the Lithari's: Deep Roots, Slow Fire, The Long Siege, Ruins and The Last to Fall (the whole
 > campaign); then the Choir's: Waking, Voices in the Dark, The Loyal, The Ledger of the Dead and Refusal (the
-> whole campaign); then the Concord's: Silver Tongues, No Shots Fired, The Envoys, The Gathering Storm. Also: a mission `update` hook (scripted arrivals and events, interludes: the
+> whole campaign); then the Concord's: Silver Tongues, No Shots Fired, The Envoys, The Gathering Storm and the
+> finale, The Quieting: all 25 missions. Also: a mission `update` hook (scripted arrivals and events, interludes: the
 > triggers), per-mission options (diplomacy, random events, unrest), failure conditions, goals held
-> until a day, map targets in the goal tracker, the espionage lock and a second rival's name. Not yet:
-> directives other than dormant, closed systems. See AGENTS.md →
+> until a day, map targets in the goal tracker, the espionage and superweapons locks, more rivals'
+> names, and a story choice (the finale's). Not yet: directives other than dormant, closed systems. See AGENTS.md →
 > Campaign for how it is built.
 
 1. **The engine and the first campaign's first three missions:** scenarios, goals, triggers, locks,

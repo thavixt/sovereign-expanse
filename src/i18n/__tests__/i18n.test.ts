@@ -68,7 +68,10 @@ describe('en-us dictionary', () => {
   it('has every campaign’s name, blurb, prologue and epilogue, and every built mission’s texts', () => {
     const wanted = CAMPAIGN_IDS.flatMap((c) => [`campaign.names.${c}`, `campaign.blurbs.${c}`, `campaign.prologue.${c}`, `campaign.epilogue.${c}`])
     for (const m of Object.values(MISSIONS)) {
-      wanted.push(`campaign.missions.${m.id}`, `campaign.${m.id}.story.briefing`, `campaign.${m.id}.story.debriefing`, `campaign.speaker.${m.speaker}`)
+      wanted.push(`campaign.missions.${m.id}`, `campaign.${m.id}.story.briefing`, `campaign.speaker.${m.speaker}`)
+      // A mission with a choice has its question, a text per answer and a debriefing per answer.
+      if (m.choice) wanted.push(`campaign.${m.id}.story.choice`, ...m.choice.flatMap((c) => [`campaign.${m.id}.choice.${c}`, `campaign.${m.id}.story.debriefing_${c}`]))
+      else wanted.push(`campaign.${m.id}.story.debriefing`)
       for (const beat of m.beats ?? []) wanted.push(`campaign.${m.id}.story.${beat}`)
       if (m.fail) wanted.push(`campaign.${m.id}.fail`)
       for (const g of m.goals) wanted.push(`campaign.${m.id}.goal.${g.id}`, `campaign.${m.id}.hint.${g.id}`)

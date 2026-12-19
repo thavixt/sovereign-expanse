@@ -93,7 +93,7 @@ function missingTexts(mission: Mission): string[] {
     `campaign.${mission.id}.empire`,
     `campaign.${mission.id}.rival`,
     `campaign.${mission.id}.story.briefing`,
-    `campaign.${mission.id}.story.debriefing`,
+    ...(mission.choice ? [`campaign.${mission.id}.story.choice`, ...mission.choice.flatMap((c) => [`campaign.${mission.id}.choice.${c}`, `campaign.${mission.id}.story.debriefing_${c}`])] : [`campaign.${mission.id}.story.debriefing`]),
     `campaign.speaker.${mission.speaker}`,
     // The campaign's first mission opens with its prologue.
     ...(CAMPAIGNS[mission.campaign].missions[0] === mission.id ? [`campaign.prologue.${mission.campaign}`] : []),
@@ -147,7 +147,9 @@ function builtDetails(mission: Mission): string {
       <div>
         <h4>Briefing</h4><div class="story">${story('briefing')}</div>
         ${(mission.beats ?? []).map((beat) => `<h4>Interlude: <code>${beat}</code></h4><div class="story">${story(beat)}</div>`).join('')}
-        <h4>Debriefing</h4><div class="story">${story('debriefing')}</div>
+        ${mission.choice
+          ? `<h4>Choice</h4><div class="story">${story('choice')}</div>${mission.choice.map((c) => `<h4>Debriefing: ${escape(text(`campaign.${mission.id}.choice.${c}`) ?? c)}</h4><div class="story">${story(`debriefing_${c}`)}</div>`).join('')}`
+          : `<h4>Debriefing</h4><div class="story">${story('debriefing')}</div>`}
       </div>
     </div>`
 }
