@@ -9,7 +9,7 @@ import { firstRelation } from '../diplomacy/diplomacy'
 import { maxDefense } from '../combat/combat'
 import { colonyReport, neighbourTiles } from '../economy/economy'
 import { BASE_DEFENSE } from '../data/combat'
-import { CAGE_START, CAGE_TRANSPORTS, CAGE_WARDEN, FIRST_BLOOD_SENTINELS, LOW_TIDE, PAGES_IN_THE_DEEP, STOLEN_PAGES, STRANGERS, WATER_KEPT, DEEP_ROOTS, LAST_TO_FALL, LONG_SIEGE, RUINS, SIEGE_GRACE_DAYS, SLOW_FIRE, THE_LOYAL, VOICES, WAKING, LEDGER, REFUSAL, OVER_THE_WALL_GUARD, OVER_THE_WALL_START } from '../data/campaign'
+import { CAGE_START, CAGE_TRANSPORTS, CAGE_WARDEN, FIRST_BLOOD_SENTINELS, LOW_TIDE, PAGES_IN_THE_DEEP, STOLEN_PAGES, STRANGERS, WATER_KEPT, DEEP_ROOTS, LAST_TO_FALL, LONG_SIEGE, RUINS, SIEGE_GRACE_DAYS, SLOW_FIRE, THE_LOYAL, VOICES, WAKING, LEDGER, REFUSAL, SILVER_TONGUES, OVER_THE_WALL_GUARD, OVER_THE_WALL_START } from '../data/campaign'
 import { addSentinels, sentinelsLeft } from './sentinels'
 import { SENTINEL_ID } from '../data/sentinels'
 import { addRaiders, sendRaid } from '../events/pirates'
@@ -306,6 +306,9 @@ function relaySystem(s: GameState): SystemId {
   options.sort(([a, da], [b, db]) => Math.abs(da - REFUSAL.distance) - Math.abs(db - REFUSAL.distance) || a.localeCompare(b))
   return options[0][0]
 }
+
+/** The Concord's campaign: whether the player has declared a war (it is not the Concord's way). */
+const declaredWar = (s: GameState) => Object.values(s.relations).some((r) => r.status === 'war' && r.declaredBy === s.playerId)
 
 /** Ruins: how many ruins each side has found. */
 const foundRuins = (s: GameState, by: 'player' | 'rival') => Array.from({ length: RUINS.sites }, (_, i) => s.campaign?.refs?.[`found${i}`]).filter((f) => f === by).length
@@ -1246,6 +1249,46 @@ export const MISSIONS: Record<string, Mission> = {
       s = addSentinels(s, relay, guard)
       const knowledge = { ...s.empires[s.playerId].knowledge, [relay]: 'explored' as const }
       return { ...s, empires: { ...s.empires, [s.playerId]: { ...s.empires[s.playerId], knowledge } } }
+    },
+  },
+  // The Concord's way: gifts, two trade agreements, and Free Ports. Declaring war is not their way.
+  silverTongues: {
+    id: 'silverTongues',
+    campaign: 'concord',
+    species: 'concord',
+    color: 0xfacc15,
+    seed: 'campaign-silver-tongues',
+    galaxySize: 'small',
+    rivals: 2,
+    locks: [],
+    options: { diplomacy: true },
+    speaker: 'ilenSarou',
+    goals: [
+      { id: 'gift', hint: 'diplomacy', done: (s) => Object.values(s.relations).some((r) => r.gifts.some((g) => g.from === s.playerId)) },
+      { id: 'twoTrades', hint: 'diplomacy', done: (s) => s.empireOrder.filter((id) => id !== s.playerId && relationOf(s, s.playerId, id)?.trade).length >= 2 },
+      { id: 'freePorts', hint: 'research', done: (s) => s.empires[s.playerId].techs.includes('freePorts') },
+    ],
+    // A war of the player's own declaring.
+    fail: (s) => declaredWar(s),
+    setup: (state, names) => {
+      const [, tidebound, lithari] = state.empireOrder
+      let s = asRival(state, tidebound, 'tidebound', names.rival, 'peaceful')
+      s = asRival(s, lithari, 'lithari', names.other ?? names.rival, 'balanced')
+      // Everyone has met; nobody is at war.
+      s = {
+        ...s,
+        relations: {
+          ...s.relations,
+          [pairKey(s.playerId, tidebound)]: firstRelation(0),
+          [pairKey(s.playerId, lithari)]: firstRelation(0),
+          [pairKey(tidebound, lithari)]: firstRelation(0),
+        },
+      }
+      const player = s.empires[s.playerId]
+      s = { ...s, empires: { ...s.empires, [s.playerId]: { ...player, credits: SILVER_TONGUES.credits, alloys: SILVER_TONGUES.alloys } } }
+      const home = s.empires[s.playerId].homeSystemId
+      const next = s.systems[home].neighbours.find((id) => !s.systems[id].planetIds.some((p) => s.planets[p].colony))
+      return next ? placeColony(s, next, s.playerId, 'terran', 4, ['tradeHub', 'researchLab']) : s
     },
   },
 }

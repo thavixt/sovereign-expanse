@@ -175,3 +175,6 @@ export const REFUSAL = {
   techs: ['reclamation', 'hardenedHulls', 'targetingComputers', 'destroyerDesign', 'cruiserDesign', 'suicideBomber', 'planetaryLaser'] as TechId[],
   fleet: { frigate: 5, destroyer: 4, cruiser: 3 },
 } as const
+
+/** Silver Tongues: what the player starts with (enough to be generous). */
+export const SILVER_TONGUES = { credits: 700, alloys: 300 } as const

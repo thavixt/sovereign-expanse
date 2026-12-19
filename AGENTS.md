@@ -43,7 +43,7 @@ text from any published game.
   screen.
 - **Campaign** (`docs/CAMPAIGN.md`, begun): the campaign screen, the engine's first pieces (missions,
   goals, story beats, hints, locks, the sentinels) the first four species' whole campaigns (Brood, Tidebound, Lithari, Ashen Choir:
-  twenty missions, the tutorial first).
+  twenty missions, the tutorial first), and the Aurel Concord's under way.
 - **Screens:** start screen (with Continue, Campaign, How to play, version), galaxy map, top bar,
   system panel, fleet panel, fleet list, planet view, research panel, diplomacy panel, event log, battle report, atomic
   bomb targeting, random event dialog, notices for rejected orders, options and the end
@@ -755,7 +755,8 @@ engine's first pieces, the campaign screen, the Thorn Brood's five missions (Hat
 tutorial, The Hunger, First Blood, The Cage and Over the Wall), and the Tidebound's five (Low Tide, Pages
 in the Deep, Strangers, Stolen Pages and What the Water Kept), and the Lithari's five (Deep Roots,
 Slow Fire, The Long Siege, Ruins and The Last to Fall), and the Choir's five (Waking, Voices in
-the Dark, The Loyal, The Ledger of the Dead and Refusal). Rules in `campaign/`, their numbers in `data/campaign.ts`.
+the Dark, The Loyal, The Ledger of the Dead and Refusal), and the Concord's under way (Silver
+Tongues). Rules in `campaign/`, their numbers in `data/campaign.ts`.
 
 - **Missions** (`campaign/missions.ts`): `CAMPAIGNS` lists every campaign's missions in playing
   order (`MISSION_ORDER`, 25), built or not; `MISSIONS` holds those built. A `Mission` is a seed and
@@ -923,6 +924,10 @@ the Dark, The Loyal, The Ledger of the Dead and Refusal). Rules in `campaign/`, 
   machines raid the player on days 60, 120 and 180 (`sendRaid` with the sentinels as owner;
   `REFUSAL`). Goals: build a Planet Cracker, shatter the relay by day 240; a colony besieged for 10
   days loses it.
+- **Silver Tongues** (the Concord's first, after their prologue; speaker: Envoy Ilen Sarou):
+  diplomacy on; the Tidebound (peaceful) and the Lithari (balanced) awake, everyone met and at peace
+  (`SILVER_TONGUES`). Goals: give a gift, trade agreements with two empires, research Free Ports;
+  declaring a war (`declaredWar`) loses it.
 
 ### Victory and defeat
 
@@ -1663,7 +1668,7 @@ Commented out lines are reserved for later consideration, skip for now.
 1. **Species and traits** (`docs/SPECIES.md`): stages 1–3 (species, traits, habitability, looks,
    special research) are built; a balance pass (stage 4) is later. A campaign, one story across
    all five species (`docs/CAMPAIGN.md`), is begun: the campaign screen and the first four campaigns (Brood, Tidebound, Lithari,
-   Choir); the Aurel Concord's and the finale are left.
+   Choir) and the Aurel Concord's first mission; the rest of theirs and the finale are left.
 2. **Diplomacy:** peace, war, trade agreements, alliances with AI empires (in progress:
 `docs/DIPLOMACY.md`; all three stages are built; alliances and more are
 later ideas there). Espionage (`docs/ESPIONAGE.md`) is built.

@@ -1125,3 +1125,36 @@ describe('Refusal', () => {
     expect(checkCampaign(edit(s, (d) => void (d.tick = REFUSAL.deadline * TICKS_PER_DAY))).outcome?.result).toBe('defeat')
   })
 })
+
+describe('Silver Tongues', () => {
+  const names = { empire: 'The Aurel Concord', rival: 'The Tidebound', other: 'The Lithari' }
+  const silver = () => read(read(createMission('silverTongues', 'normal', names)))
+
+  it('opens the Concord campaign with everyone met and at peace', () => {
+    const s = createMission('silverTongues', 'normal', names)
+    expect(s.campaign!.story).toBe('intro')
+    const [, tidebound, lithari] = s.empireOrder
+    expect(s.empires[tidebound]).toMatchObject({ species: 'tidebound', name: names.rival })
+    expect(s.empires[lithari]).toMatchObject({ species: 'lithari', name: names.other })
+    for (const [a, b] of [[s.playerId, tidebound], [s.playerId, lithari], [tidebound, lithari]]) expect(relationOf(s, a, b)!.status).toBe('peace')
+    expect(deserializeGame(serializeGame(s))).toEqual(s)
+  })
+
+  it('goes from a gift to two trade agreements to Free Ports', () => {
+    let s = silver()
+    const [, tidebound, lithari] = s.empireOrder
+    for (const target of [tidebound, lithari]) s = run(s, { type: 'giveCredits', empireId: s.playerId, target, credits: 100 })
+    expect(goalId(s)).toBe('twoTrades')
+    for (const target of [tidebound, lithari]) s = run(s, { type: 'proposeTrade', empireId: s.playerId, target })
+    expect(relationOf(s, s.playerId, tidebound)!.trade && relationOf(s, s.playerId, lithari)!.trade).toBe(true)
+    expect(goalId(s)).toBe('freePorts')
+    s = run(s, { type: 'setResearch', empireId: s.playerId, tech: 'freePorts' })
+    for (let day = 0; day < 200 && !s.campaign!.story; day++) s = stepMany(s, TICKS_PER_DAY)
+    expect(s.campaign!.story).toBe('debriefing')
+  })
+
+  it('is lost by declaring war', () => {
+    const s = silver()
+    expect(run(s, { type: 'declareWar', empireId: s.playerId, target: s.empireOrder[1] }).outcome?.result).toBe('defeat')
+  })
+})

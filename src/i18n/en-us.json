@@ -1367,7 +1367,8 @@
       "broodMother": "The Brood-Mother",
       "nauleth": "Archivist Nauleth",
       "witness": "The Witness",
-      "cantorSeven": "Cantor-Seven"
+      "cantorSeven": "Cantor-Seven",
+      "ilenSarou": "Envoy Ilen Sarou"
     },
     "story": {
       "briefing": "Briefing",
@@ -1794,6 +1795,27 @@
         "destroyRelay": "The relay is listed here. Sentinels hold a system on the way, and the relay itself: a fleet passing them is stopped and must fight. Clear the way with your warships, then bring the Cracker and press Destroy in its fleet panel. Its machines raid your worlds meanwhile: free any colony they besiege within 10 days."
       },
       "fail": "Don’t let a colony stay besieged for 10 days"
+    },
+    "silverTongues": {
+      "summary": "The Choirhall’s song has every species afraid. The Concord answer the way they know: with trade and gifts.",
+      "empire": "The Aurel Concord",
+      "rival": "The Tidebound",
+      "other": "The Lithari",
+      "story": {
+        "briefing": "Everyone heard it. A song from the core of the galaxy, in every language at once, telling every species to come home. Our markets emptied overnight. People are buying guns.\n\nI have been a trader all my life, and a diplomat for about a week. But I know this: frightened neighbours shoot first, and neighbours who trade with each other think twice.\n\nSo we begin with the Tidebound and the Lithari. A gift to open the door, then a trade agreement with each. And we do not declare war on anyone. That is not who we are, and the Choirhall would love it.",
+        "debriefing": "Two agreements signed, and our ports full again. The Tidebound send scholars with every cargo; the Lithari send ore and very long letters.\n\nNot everyone is buying. The Brood have massed a swarm on our border. They do not trade: they have never had to. They have heard the song too, and it makes them hungry.\n\nI am going to try something no one has ever tried with the Brood. I am going to make them like us."
+      },
+      "goal": {
+        "gift": "Give a gift",
+        "twoTrades": "Sign trade agreements with two empires",
+        "freePorts": "Research Free Ports"
+      },
+      "hint": {
+        "gift": "Open Diplomacy and give credits to an empire: gifts warm their attitude toward you for a long while.",
+        "twoTrades": "Offer trade to the Tidebound and the Lithari in Diplomacy. They accept once their attitude is at least friendly: watch its reasons, and give more if it is not.",
+        "freePorts": "Free Ports is the Concord’s own (the sixth column of research): merchants come twice as often, and sell their ships cheaper."
+      },
+      "fail": "Don’t declare war"
     }
   }
 }
