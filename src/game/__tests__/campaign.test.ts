@@ -1244,3 +1244,41 @@ describe('The Envoys', () => {
     expect(deserializeGame(serializeGame(s))).toEqual(s)
   })
 })
+
+describe('The Gathering Storm', () => {
+  const names = { empire: 'The Aurel Concord', rival: 'The Brood', other: 'The Tidebound', third: 'The Lithari' }
+  const storm = () => read(createMission('gatheringStorm', 'normal', names))
+  const array = (s: GameState) => s.megaprojects.find((m) => m.project === 'deepSpaceArray')
+
+  it('binds four peoples in treaties, and puts the allies’ money in the Concord’s treasury', () => {
+    const s = storm()
+    const [me, brood, tidebound, lithari] = s.empireOrder
+    expect([brood, tidebound, lithari].map((id) => [s.empires[id].species, s.empires[id].name])).toEqual([['brood', names.rival], ['tidebound', names.other], ['lithari', names.third]])
+    for (const a of [me, brood, tidebound, lithari]) for (const b of [me, brood, tidebound, lithari]) if (a < b) expect(relationOf(s, a, b)).toMatchObject({ status: 'peace', treaty: true })
+    expect(s.empires[me].credits).toBeGreaterThanOrEqual(10_000)
+    expect(deserializeGame(serializeGame(s))).toEqual(s)
+  })
+
+  it('goes from the Array started to the Array finished', () => {
+    let s = storm()
+    const lab = coloniesOf(s, s.playerId).find((p) => p.surface.filter((t) => t.building === 'researchLab').length >= 3)!
+    s = run(s, { type: 'startMegaproject', empireId: s.playerId, project: 'deepSpaceArray', planetId: lab.id })
+    expect(goalId(s)).toBe('finishArray')
+    for (let day = 0; day < 160 && !s.campaign!.story; day++) s = stepMany(s, TICKS_PER_DAY)
+    expect(array(s)!.finishedAt).not.toBeNull()
+    expect(s.campaign!.story).toBe('debriefing')
+  })
+
+  it('each wave strikes the Concord and one ally in turn', () => {
+    let s = checkCampaign(edit(storm(), (d) => void (d.tick = 39 * TICKS_PER_DAY)))
+    const raids = Object.entries(s.pirates).filter(([id]) => s.fleets[id as FleetId]?.owner === SENTINEL_ID).map(([, o]) => o.victim)
+    expect(raids).toEqual([s.playerId, s.empireOrder[1]])
+  })
+
+  it('plays 160 days with every ally awake and the machines striking, without errors or wars between allies', () => {
+    let s = storm()
+    for (let i = 0; i < 160 * TICKS_PER_DAY && !s.outcome; i++) s = realStep(s)
+    expect(Object.values(s.relations).every((r) => r.status === 'peace')).toBe(true)
+    expect(deserializeGame(serializeGame(s))).toEqual(s)
+  })
+})

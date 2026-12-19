@@ -1858,6 +1858,26 @@
         "peaceBetween": "While you trade with both, our envoys talk them round: peace in 30 days, if both agreements hold. Defend yourself against the Choirhall’s machines meanwhile, and don’t go to war with either side."
       },
       "fail": "Don’t go to war with the Lithari or the Tidebound"
+    },
+    "gatheringStorm": {
+      "summary": "The Choirhall’s machines spread from the core. Hold the line with three allies, and build the Deep-Space Array to see the enemy.",
+      "empire": "The Aurel Concord",
+      "rival": "The Thorn Brood",
+      "other": "The Tidebound",
+      "third": "The Lithari",
+      "story": {
+        "briefing": "Four peoples at one table: the Brood-Mother, many voices as one; Archivist Nauleth, with her notes; the Witness, very slow and very sure; and me, who sells things. Cantor-Seven listens from far away. We are allies now. I keep having to say it out loud to believe it.\n\nThe machines are spreading from the core. Wherever they reach, worlds fall silent. We cannot fight what we cannot see, and the core is dark to everyone.\n\nThe Dominion built a machine to see the whole galaxy: the Deep-Space Array. Everyone has paid in. Build it, and hold the line while it rises.",
+        "debriefing": "The Array is awake, and for the first time we see the whole galaxy at once. It is beautiful, and it is frightening. The core is full of machines, moving outward like a tide.\n\nAnd at the very centre, the Choirhall: a world wrapped in a shield, with a ship beside it the size of a moon. Cantor-Seven knows its name. The Cantor’s Throne.\n\nThis is the end of the road, one way or another. Everyone is coming. Everyone has to."
+      },
+      "goal": {
+        "startArray": "Start the Deep-Space Array",
+        "finishArray": "Finish the Deep-Space Array"
+      },
+      "hint": {
+        "startArray": "Open research: start the Deep-Space Array (bottom of the panel) at a colony with a Research Lab. Your allies’ money is in your treasury.",
+        "finishArray": "Your labs work on it, at most 1% a day. The machines strike us and our allies in turn: keep fleets near your worlds, and free any besieged colony within 10 days."
+      },
+      "fail": "Don’t let a colony stay besieged for 10 days"
     }
   }
 }

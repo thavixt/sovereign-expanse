@@ -10,7 +10,7 @@ import { attitudeOf } from '../diplomacy/attitude'
 import { maxDefense } from '../combat/combat'
 import { colonyReport, neighbourTiles } from '../economy/economy'
 import { BASE_DEFENSE } from '../data/combat'
-import { CAGE_START, CAGE_TRANSPORTS, CAGE_WARDEN, FIRST_BLOOD_SENTINELS, LOW_TIDE, PAGES_IN_THE_DEEP, STOLEN_PAGES, STRANGERS, WATER_KEPT, DEEP_ROOTS, LAST_TO_FALL, LONG_SIEGE, RUINS, SIEGE_GRACE_DAYS, SLOW_FIRE, THE_LOYAL, VOICES, WAKING, LEDGER, REFUSAL, SILVER_TONGUES, NO_SHOTS, ENVOYS, OVER_THE_WALL_GUARD, OVER_THE_WALL_START } from '../data/campaign'
+import { CAGE_START, CAGE_TRANSPORTS, CAGE_WARDEN, FIRST_BLOOD_SENTINELS, LOW_TIDE, PAGES_IN_THE_DEEP, STOLEN_PAGES, STRANGERS, WATER_KEPT, DEEP_ROOTS, LAST_TO_FALL, LONG_SIEGE, RUINS, SIEGE_GRACE_DAYS, SLOW_FIRE, THE_LOYAL, VOICES, WAKING, LEDGER, REFUSAL, SILVER_TONGUES, NO_SHOTS, ENVOYS, STORM, OVER_THE_WALL_GUARD, OVER_THE_WALL_START } from '../data/campaign'
 import { addSentinels, sentinelsLeft, withSentinels } from './sentinels'
 import { SENTINEL_ID } from '../data/sentinels'
 import { addRaiders, sendRaid } from '../events/pirates'
@@ -45,14 +45,16 @@ export const MISSION_ORDER: readonly { id: string; campaign: CampaignId }[] = CA
 )
 
 /** Where the interface can ring the thing a goal asks for (see GoalTracker). */
-export type HintTarget = 'system-planet' | 'build-mine' | 'build-dome' | 'speed' | 'shipyard-colony' | 'shipyard-frigate' | 'shipyard-transport' | 'fleet-colonise' | 'fleet-invade' | 'fleet-list' | 'rally-point' | 'build-mode' | 'build-lab' | 'research' | 'tech-queue' | 'diplomacy' | 'fleet-patrol' | 'fleet-guard' | 'build-battery' | 'start-aegis' | 'fleet-bombard' | 'shipyard-cracker'
+export type HintTarget = 'system-planet' | 'build-mine' | 'build-dome' | 'speed' | 'shipyard-colony' | 'shipyard-frigate' | 'shipyard-transport' | 'fleet-colonise' | 'fleet-invade' | 'fleet-list' | 'rally-point' | 'build-mode' | 'build-lab' | 'research' | 'tech-queue' | 'diplomacy' | 'fleet-patrol' | 'fleet-guard' | 'build-battery' | 'start-aegis' | 'start-deepSpaceArray' | 'fleet-bombard' | 'shipyard-cracker'
 
-/** The empires' names, in the player's language (from `campaign.<mission>.empire` / `.rival` / `.other`). */
+/** The empires' names, in the player's language (from `campaign.<mission>.empire` / `.rival` / `.other` / `.third`). */
 export interface MissionNames {
   empire: string
   rival: string
   /** A second rival's, for missions with two. */
   other?: string
+  /** A third rival's (`.third`). */
+  third?: string
 }
 
 export interface Goal {
@@ -1385,6 +1387,59 @@ export const MISSIONS: Record<string, Mission> = {
       s = placeFleet(s, s.playerId, home, 'frigate', ENVOYS.frigates)
       const [destroyers, s1] = newShips(s, Array(ENVOYS.destroyers).fill('destroyer'), s.playerId)
       return addFleet(s1, s.playerId, home, destroyers)[1]
+    },
+  },
+  // The machines spread from the core: hold the line with three allies, and build the Deep-Space Array.
+  gatheringStorm: {
+    id: 'gatheringStorm',
+    campaign: 'concord',
+    species: 'concord',
+    color: 0xfacc15,
+    seed: 'campaign-gathering-storm',
+    galaxySize: 'medium',
+    rivals: 3,
+    locks: [],
+    options: { diplomacy: true, megaprojects: true },
+    speaker: 'ilenSarou',
+    goals: [
+      { id: 'startArray', hint: 'start-deepSpaceArray', done: (s) => s.megaprojects.some((m) => m.project === 'deepSpaceArray' && siteOwner(s, m) === s.playerId) },
+      { id: 'finishArray', done: (s) => s.megaprojects.some((m) => m.project === 'deepSpaceArray' && m.finishedAt !== null && siteOwner(s, m) === s.playerId) },
+    ],
+    fail: (s) => besiegedFor(s, SIEGE_GRACE_DAYS),
+    update: (state) => {
+      let s = noteSieges(state)
+      // Each wave strikes us, and one ally in turn.
+      const allies = s.empireOrder.slice(1).filter((id) => s.empires[id].eliminatedAt === null)
+      STORM.waves.forEach((day, i) => {
+        if (dayOfTick(s.tick) < day || s.campaign?.refs?.[`wave${i}`]) return
+        const ships = STORM.waveShips[s.options.difficulty]
+        s = sendRaid(withSentinels(s), s.playerId, ships, SENTINEL_ID)
+        if (allies.length > 0) s = sendRaid(s, allies[i % allies.length], ships, SENTINEL_ID)
+        s = withRef(s, `wave${i}`, 'sent')
+      })
+      return s
+    },
+    setup: (state, names) => {
+      const [, brood, tidebound, lithari] = state.empireOrder
+      let s = asRival(state, brood, 'brood', names.rival, 'aggressive')
+      s = asRival(s, tidebound, 'tidebound', names.other ?? names.rival, 'peaceful')
+      s = asRival(s, lithari, 'lithari', names.third ?? names.rival, 'balanced')
+      // Allies: a treaty and a long truce between every pair of us.
+      const everyone = [s.playerId, brood, tidebound, lithari]
+      const relations = { ...s.relations }
+      for (const a of everyone) for (const b of everyone) if (a < b) relations[pairKey(a, b)] = { ...firstRelation(0), treaty: true, truceUntil: STORM.truceDays * TICKS_PER_DAY }
+      s = { ...s, relations }
+      // The allies pay into the Array: the Concord holds the purse.
+      const player = s.empires[s.playerId]
+      s = { ...s, empires: { ...s.empires, [s.playerId]: { ...player, credits: STORM.credits, alloys: STORM.alloys, techs: [...STORM.techs] } } }
+      const home = s.empires[s.playerId].homeSystemId
+      const free = s.systems[home].neighbours.filter((id) => !s.systems[id].planetIds.some((p) => s.planets[p].colony)).sort()
+      for (const id of free.slice(0, 2)) s = placeColony(s, id, s.playerId, 'terran', 7, ['researchLab', 'researchLab', 'researchLab', 'tradeHub', 'defenseBattery'])
+      for (const [type, count] of Object.entries(STORM.fleet) as [ShipType, number][]) {
+        const [ships, s1] = newShips(s, Array(count).fill(type), s.playerId)
+        s = addFleet(s1, s.playerId, home, ships)[1]
+      }
+      return s
     },
   },
 }

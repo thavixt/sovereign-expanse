@@ -199,3 +199,14 @@ export const ENVOYS = {
   frigates: 4,
   destroyers: 2,
 } as const
+
+/** The Gathering Storm: the machines' waves (days, ships by difficulty), the allies' truce, the purse for the Array, and the start. */
+export const STORM = {
+  waves: [40, 80, 120, 160],
+  waveShips: { easy: ['frigate', 'frigate', 'frigate', 'destroyer'], normal: ['frigate', 'frigate', 'frigate', 'destroyer', 'destroyer', 'cruiser'], hard: ['frigate', 'frigate', 'frigate', 'frigate', 'destroyer', 'destroyer', 'cruiser', 'cruiser'] } as Record<Difficulty, ShipType[]>,
+  truceDays: 400,
+  credits: 11000,
+  alloys: 10500,
+  techs: ['freePorts', 'longRangeSensors', 'hardenedHulls', 'targetingComputers', 'destroyerDesign', 'cruiserDesign'] as TechId[],
+  fleet: { frigate: 5, destroyer: 4, cruiser: 2 },
+} as const

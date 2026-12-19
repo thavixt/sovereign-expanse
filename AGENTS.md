@@ -756,7 +756,7 @@ tutorial, The Hunger, First Blood, The Cage and Over the Wall), and the Tideboun
 in the Deep, Strangers, Stolen Pages and What the Water Kept), and the Lithari's five (Deep Roots,
 Slow Fire, The Long Siege, Ruins and The Last to Fall), and the Choir's five (Waking, Voices in
 the Dark, The Loyal, The Ledger of the Dead and Refusal), and the Concord's under way (Silver
-Tongues, No Shots Fired, The Envoys). Rules in `campaign/`, their numbers in `data/campaign.ts`.
+Tongues, No Shots Fired, The Envoys, The Gathering Storm). Rules in `campaign/`, their numbers in `data/campaign.ts`.
 
 - **Missions** (`campaign/missions.ts`): `CAMPAIGNS` lists every campaign's missions in playing
   order (`MISSION_ORDER`, 25), built or not; `MISSIONS` holds those built. A `Mission` is a seed and
@@ -770,7 +770,7 @@ Tongues, No Shots Fired, The Envoys). Rules in `campaign/`, their numbers in `da
   each of the five, built or not). Its last mission (`closesCampaign`) ends with the campaign's
   epilogue after the debriefing (`outro`, `campaign.epilogue.<campaign>`), and reading that wins it.
   Names come from the interface (`missionNames`: `campaign.<mission>.empire` / `.rival`, and
-  `.other` for a second rival). A rival made for the story (`asRival`) gets its species, name and
+  `.other` / `.third` for a second and third rival). A rival made for the story (`asRival`) gets its species, name and
   temperament, its homeworld retyped to match.
 - **State:** `GameState.campaign` (optional, so skirmish saves are unchanged): the mission, the goal
   being worked on, the story beat waiting to be read (`intro`, `briefing`, `debriefing`, `outro`), the
@@ -810,7 +810,7 @@ Tongues, No Shots Fired, The Envoys). Rules in `campaign/`, their numbers in `da
   panel, the Mine, the Habitat Dome, the speed buttons, the Colony Ship, the Frigate, the Troop Transport,
   Colonise, Invade, the Fleets button, the rally point, the build mode switch, the
   Research Lab, the research counter, the research panel's Queue buttons, the Diplomacy button,
-  Patrol…, Defend area, the Defense Battery, the Aegis's Start, Bombard, the Planet Cracker). The end screen becomes Mission
+  Patrol…, Defend area, the Defense Battery, the Aegis's and the Deep-Space Array's Start, Bombard, the Planet Cracker). The end screen becomes Mission
   complete / failed, with Try again, Campaign, and after a win Next (the next mission, if built).
 - **Progress** (`loadCampaignProgress`, `markMissionDone` in `persistence.ts`;
   `sovereign-expanse.campaign`): missions won and the difficulty, kept apart from the saved game. A
@@ -939,6 +939,12 @@ Tongues, No Shots Fired, The Envoys). Rules in `campaign/`, their numbers in `da
   (`makePeace`); and it sends the Choirhall's first machines at the player on days 50 and 110 (raids
   under the sentinels' flag, `withSentinels`; `ENVOYS`). Goals: trade with the Lithari, with the
   Tidebound, peace between them; war with either loses it.
+- **The Gathering Storm:** a medium galaxy; diplomacy and megaprojects on; three allies awake (the
+  Brood, the Tidebound, the Lithari), a treaty and a 400-day truce between every pair (allies are
+  rivals bound by treaty: there are no directives yet); the allies' money in the player's treasury
+  for the Array, Long-Range Sensors, labs, a fleet (`STORM`). Its `update` sends the machines on days
+  40, 80, 120 and 160, each wave at the player and one ally in turn. Goals: start the Deep-Space
+  Array, finish it; a colony besieged for 10 days loses it.
 
 ### Victory and defeat
 
@@ -1679,7 +1685,7 @@ Commented out lines are reserved for later consideration, skip for now.
 1. **Species and traits** (`docs/SPECIES.md`): stages 1–3 (species, traits, habitability, looks,
    special research) are built; a balance pass (stage 4) is later. A campaign, one story across
    all five species (`docs/CAMPAIGN.md`), is begun: the campaign screen and the first four campaigns (Brood, Tidebound, Lithari,
-   Choir) and the Aurel Concord's first three missions; the rest of theirs and the finale are left.
+   Choir) and the Aurel Concord's first four missions; only the finale is left.
 2. **Diplomacy:** peace, war, trade agreements, alliances with AI empires (in progress:
 `docs/DIPLOMACY.md`; all three stages are built; alliances and more are
 later ideas there). Espionage (`docs/ESPIONAGE.md`) is built.

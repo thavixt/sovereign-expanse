@@ -52,6 +52,7 @@ html[data-hint='fleet-patrol'] [data-hint='fleet-patrol'],
 html[data-hint='fleet-guard'] [data-hint='fleet-guard'],
 html[data-hint='build-battery'] [data-hint='build-battery'],
 html[data-hint='start-aegis'] [data-hint='start-aegis'],
+html[data-hint='start-deepSpaceArray'] [data-hint='start-deepSpaceArray'],
 html[data-hint='fleet-bombard'] [data-hint='fleet-bombard'],
 html[data-hint='shipyard-cracker'] [data-hint='shipyard-cracker'],
 html[data-hint='fleet-colonise'] [data-hint='fleet-colonise'] {
