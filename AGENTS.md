@@ -1241,9 +1241,9 @@ audio files). The one exception is the story's narration, recorded ahead of time
 - **Dev tools:** with `VITE_REVEAL_MAP` set (e.g. `VITE_REVEAL_MAP=1` in `.env.local`, git-ignored), a
   "Reveal map" toggle in the top bar ignores fog of war; in dev builds
   the store is on `window.__sovereignStore`. Debug mode (dev builds, or `?debug=1` in the
-  address once, `?debug=0` to turn it off; see `debug.ts`) logs to the console and shows an
-  FPS counter with the slowest frame of each half second (`FpsCounter`), also in production
-  builds, for measuring on devices like tablets.
+  address once, `?debug=0` to turn it off; see `debug.ts`) logs to the console. With `VITE_SHOW_FPS`
+  set (likewise, at build time), a game shows an FPS counter with the slowest frame of each half
+  second (`FpsCounter`), also in production builds, for measuring on devices like tablets.
 
 ## Tech stack
 
@@ -1731,7 +1731,7 @@ src/
   settings.ts              // the player's options: Settings, defaults, parseSettings, auto-pause events
   wakeLock.ts              // keepScreenOn: Screen Wake Lock on touch devices
   fullscreen.ts            // Fullscreen API for the start screen's button; isInstalledApp (PWA display modes)
-  debug.ts                 // debug mode (console logging, FPS counter)
+  debug.ts                 // debug mode (console logging), env switches (FPS counter)
   audio/                   // sound (see Sound): engine.ts, sounds.ts (effects), gameSounds.ts + orders.ts
                            // (what makes which sound), battleSounds.ts, compose.ts + music.ts (music),
                            // useAudio.ts (hooks it all up)

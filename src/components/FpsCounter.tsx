@@ -5,8 +5,8 @@ import { useTranslation } from 'react-i18next'
 const REFRESH_MS = 500
 
 /**
- * Frames per second and the slowest frame of the last half second (debug builds only, see
- * debug.ts). It writes to the DOM itself, so measuring doesn't cost React renders.
+ * Frames per second and the slowest frame of the last half second (only with VITE_SHOW_FPS set,
+ * see debug.ts). It writes to the DOM itself, so measuring doesn't cost React renders.
  */
 export default function FpsCounter() {
   const { t } = useTranslation()

@@ -3,7 +3,7 @@
 // enable it from the browser console and reload:
 //   localStorage.setItem('sovereign-expanse.debug', '1')   // off: localStorage.removeItem('sovereign-expanse.debug')
 // or open the page once with ?debug=1 in the address (?debug=0 turns it off): handy on a
-// tablet. Debug mode also shows the FPS counter in a game.
+// tablet. The FPS counter is apart from it: see SHOW_FPS.
 import { setGameLogger, type GameLogger } from './game/logger'
 
 const FLAG = 'sovereign-expanse.debug'
@@ -14,6 +14,12 @@ const consoleLogger: GameLogger = (level, message, data) => {
   if (data !== undefined) args.push(data)
   console[level](...args)
 }
+
+/** A build-time switch from an env variable (e.g. in .env.local): on when set to anything but "0". */
+export const envFlag = (value: string | undefined): boolean => Boolean(value) && value !== '0'
+
+/** The FPS counter in a game: only with VITE_SHOW_FPS set. */
+export const SHOW_FPS = envFlag(import.meta.env.VITE_SHOW_FPS)
 
 /** Dev builds, or the debug flag (set from the console or with ?debug=1 in the address). */
 export function debugEnabled(): boolean {

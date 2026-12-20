@@ -9,4 +9,6 @@ declare const __BUILD_TIME__: string
 interface ImportMetaEnv {
   /** Set (to anything but "0") to show the "Reveal map" dev toggle in the top bar. */
   readonly VITE_REVEAL_MAP?: string
+  /** Set (to anything but "0") to show the FPS counter in a game. */
+  readonly VITE_SHOW_FPS?: string
 }

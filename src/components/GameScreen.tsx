@@ -31,11 +31,8 @@ import PlanetView from './PlanetView'
 import SystemPanel from './SystemPanel'
 import TopBar from './TopBar'
 import FpsCounter from './FpsCounter'
-import { debugEnabled } from '../debug'
+import { SHOW_FPS } from '../debug'
 import { isLocked } from '../game/campaign/campaign'
-
-/** Read once: the FPS counter shows in debug mode. */
-const SHOW_FPS = debugEnabled()
 
 const isTyping = (e: KeyboardEvent) =>
   e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement || e.target instanceof HTMLSelectElement

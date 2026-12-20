@@ -16,10 +16,11 @@ import { ALLOYS_ICON, RESEARCH_ICON, SHIP_ICON } from './icons'
 import Resource from './ui/Resource'
 import Kbd from './ui/Kbd'
 import { isLocked } from '../game/campaign/campaign'
+import { envFlag } from '../debug'
 
 const SPEEDS: Exclude<GameSpeed, 0>[] = [1, 2, 4]
 /** The dev tool "Reveal map" (ignores fog of war) shows only with VITE_REVEAL_MAP set, to anything but "0". */
-const REVEAL_MAP_TOGGLE = Boolean(import.meta.env.VITE_REVEAL_MAP) && import.meta.env.VITE_REVEAL_MAP !== '0'
+const REVEAL_MAP_TOGGLE = envFlag(import.meta.env.VITE_REVEAL_MAP)
 /** The key setting each speed (see GameScreen). */
 const SPEED_KEY: Record<Exclude<GameSpeed, 0>, string> = { 1: '1', 2: '2', 4: '3' }
 
