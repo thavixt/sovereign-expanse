@@ -33,3 +33,7 @@ dev-gallery.html
 
 # Narration voice samples (npm run narration -- --sample)
 narration-samples
+
+.env
+.env.local
+.env.development

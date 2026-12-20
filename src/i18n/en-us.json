@@ -96,7 +96,7 @@
     "home": "Centre on homeworld",
     "menu": "Menu",
     "research": "Research",
-    "perDay": "{{value}}/day",
+    "perDay": "{{value}}",
     "perDayTitle": "{{name}}: {{value}} per day",
     "menuHint": "Save and return to the main menu",
     "results": "Results",
