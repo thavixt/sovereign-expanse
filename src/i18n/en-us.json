@@ -91,7 +91,6 @@
     "alloys": "Alloys",
     "day": "Day {{day}}",
     "pause": "Pause (0). Space pauses or resumes at the last speed",
-    "paused": "Paused",
     "speed": "{{speed}}×",
     "speedLabel": "Speed {{speed}}× (key {{key}}). Space pauses or resumes at the last speed",
     "home": "Centre on homeworld",

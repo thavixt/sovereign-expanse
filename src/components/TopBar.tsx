@@ -18,6 +18,8 @@ import Kbd from './ui/Kbd'
 import { isLocked } from '../game/campaign/campaign'
 
 const SPEEDS: Exclude<GameSpeed, 0>[] = [1, 2, 4]
+/** The dev tool "Reveal map" (ignores fog of war) shows only with VITE_REVEAL_MAP set, to anything but "0". */
+const REVEAL_MAP_TOGGLE = Boolean(import.meta.env.VITE_REVEAL_MAP) && import.meta.env.VITE_REVEAL_MAP !== '0'
 /** The key setting each speed (see GameScreen). */
 const SPEED_KEY: Record<Exclude<GameSpeed, 0>, string> = { 1: '1', 2: '2', 4: '3' }
 
@@ -67,10 +69,10 @@ export default function TopBar() {
   const { setSpeed, focusSystem, toggleRevealMap, setEndScreenOpen, setResearchOpen, setDiplomacyOpen, setFleetListOpen, setOptionsOpen } = useGameStore.getState()
   if (!player) return null
 
-  const button = 'rounded-md px-2.5 py-1 text-sm transition'
+  const button = 'rounded-md px-2 py-1 text-sm transition lg:px-2.5'
 
   return (
-    <div ref={barRef} className="pointer-events-auto relative z-50 flex flex-wrap items-center gap-x-5 gap-y-2 border-b border-slate-700/70 bg-slate-900/85 px-3 py-2 sm:px-4 text-slate-200">
+    <div ref={barRef} className="pointer-events-auto relative z-50 flex flex-nowrap items-center gap-x-3 whitespace-nowrap lg:gap-x-5 border-b border-slate-700/70 bg-slate-900/85 px-3 py-2 sm:px-4 text-slate-200">
       {/* The colour dot centres the map on the homeworld; the name renames the empire. */}
       <div className="flex items-center gap-2">
         <button type="button" onClick={() => focusSystem(player.homeSystemId)} title={t('topBar.home')} aria-label={t('topBar.home')} className="-m-1 rounded-full p-1 hover:bg-slate-800">
@@ -82,14 +84,14 @@ export default function TopBar() {
           disabled={outcome !== null}
           title={t('rename.open')}
           aria-haspopup="dialog"
-          className="font-semibold enabled:hover:text-white enabled:hover:underline"
+          className="block max-w-32 truncate font-semibold enabled:hover:text-white enabled:hover:underline lg:max-w-60"
         >
           {empireName(t, player)}
         </button>
       </div>
       {renaming && <RenameEmpireDialog onClose={() => setRenaming(false)} />}
 
-      <div className="flex gap-5 text-sm tabular-nums">
+      <div className="flex gap-3 text-sm tabular-nums lg:gap-5">
         <CreditsBreakdown />
         <Resource icon={ALLOYS_ICON} name={t('topBar.alloys')} value={player.alloys} rate={report.alloys} />
         {!researchLocked && (
@@ -108,14 +110,14 @@ export default function TopBar() {
             {t('topBar.perDay', { value: formatRate(report.research) })}
             {site ? (
               <span className="flex items-center gap-1.5 text-xs text-amber-200">
-                · {t(`megaproject.${site.project}`)}
+                <span className="hidden xl:inline">· {t(`megaproject.${site.project}`)}</span>
                 <span className="h-1.5 w-10 rounded-full bg-slate-950">
                   <span className="block h-full rounded-full bg-amber-400" style={{ width: `${siteShare(site) * 100}%` }} />
                 </span>
               </span>
             ) : player.researching ? (
               <span className="flex items-center gap-1.5 text-xs text-slate-300">
-                · {t(`tech.${player.researching}`)}
+                <span className="hidden xl:inline">· {t(`tech.${player.researching}`)}</span>
                 <span className="h-1.5 w-10 rounded-full bg-slate-950">
                   <span
                     className="block h-full rounded-full bg-violet-400"
@@ -140,29 +142,30 @@ export default function TopBar() {
           className={`-my-1 flex items-center gap-1.5 rounded-md px-1.5 py-1 enabled:hover:bg-slate-800 disabled:opacity-40 ${fleetListOpen ? 'bg-slate-800' : ''}`}
         >
           <span aria-hidden="true">{SHIP_ICON.frigate}</span>
-          {t('fleetList.title')}
+          <span className="sr-only xl:not-sr-only">{t('fleetList.title')}</span>
           <Kbd k="L" wideOnly />
         </button>
         {diplomacy && (
           <button
             type="button"
             onClick={() => setDiplomacyOpen(true)}
-          disabled={inBattle}
+            disabled={inBattle}
             title={t('diplomacy.open')}
             aria-keyshortcuts="T"
             data-hint="diplomacy"
             className="-my-1 flex items-center gap-1.5 rounded-md px-1.5 py-1 enabled:hover:bg-slate-800 disabled:opacity-40"
           >
             <span aria-hidden="true">🤝</span>
-            {t('diplomacy.title')}
+            <span className="sr-only xl:not-sr-only">{t('diplomacy.title')}</span>
             <Kbd k="T" wideOnly />
           </button>
         )}
       </div>
 
-      <div className="ml-auto flex flex-wrap items-center justify-end gap-x-3 gap-y-1">
+      <div className="ml-auto flex items-center gap-x-2 lg:gap-x-3">
         <span className="min-w-16 text-right text-sm tabular-nums text-slate-300">{t('topBar.day', { day: daysPassed })}</span>
-        {import.meta.env.DEV && (
+        {/* A dev tool: only with VITE_REVEAL_MAP set (e.g. in .env.local). */}
+        {REVEAL_MAP_TOGGLE && (
           <label className="flex items-center gap-1.5 text-xs text-slate-400">
             <input type="checkbox" checked={revealMap} onChange={toggleRevealMap} />
             {t('dev.revealMap')}
@@ -177,12 +180,12 @@ export default function TopBar() {
           aria-keyshortcuts="Escape"
           className={`${button} flex items-center gap-1.5 text-slate-400 hover:text-white`}
         >
-          <span aria-hidden="true">⚙</span> {t('topBar.menu')}
+          <span aria-hidden="true">⚙</span>
           <Kbd k="Escape" wideOnly />
         </button>
         {outcome ? (
           <>
-            <span className="text-sm font-semibold text-amber-300">{t('topBar.gameOver')}</span>
+            <span className="hidden text-sm font-semibold text-amber-300 lg:inline">{t('topBar.gameOver')}</span>
             <button
               type="button"
               onClick={() => setEndScreenOpen(true)}
@@ -198,10 +201,14 @@ export default function TopBar() {
               onClick={() => setSpeed(0)}
               aria-pressed={speed === 0}
               title={speed === 0 ? t('topBar.pausedHint') : t('topBar.pause')}
+              aria-label={speed === 0 ? t('topBar.pausedHint') : t('topBar.pause')}
               aria-keyshortcuts="0"
               className={`${button} flex items-center gap-1.5 ${speed === 0 ? 'bg-amber-400/20 text-amber-200' : 'text-slate-400 hover:text-white'}`}
             >
-              {speed === 0 ? t('topBar.paused') : '❚❚'}
+              <svg viewBox="0 0 24 24" className="size-4" fill="currentColor" aria-hidden="true">
+                <rect x="6" y="5" width="4" height="14" rx="1" />
+                <rect x="14" y="5" width="4" height="14" rx="1" />
+              </svg>
               <Kbd k="0" wideOnly />
             </button>
             {SPEEDS.map((s) => (

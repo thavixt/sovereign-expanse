@@ -1203,7 +1203,9 @@ audio files). The one exception is the story's narration, recorded ahead of time
   not logged: they crowded it out.
 - **Screen layout:** the side panels (fleet, system) sit in the top-right corner and the
   event log in the bottom-left, so neither pushes the other aside. On narrow screens the
-  panels stop above the collapsed log button, and the top bar wraps onto more rows.
+  panels stop above the collapsed log button. The top bar stays one row: below `xl` the research
+  project's name and the Fleets and Diplomacy labels give way to their icons, below `lg` gaps
+  narrow and a long empire name is cut short.
   Panels have solid, semi-transparent backgrounds (no `backdrop-blur`: re-blurring the map
   every frame is too costly on tablets). Screens keep clear of camera cutouts and rounded
   corners with the `pad-safe-*` utility (`index.css`; `viewport-fit=cover` in
@@ -1235,7 +1237,8 @@ audio files). The one exception is the story's narration, recorded ahead of time
   unusable). "-dev" marks the dev server and local builds with uncommitted changes; CI
   builds (`CI` / `VERCEL` set) never get it. "dev" without git. The build time is in its
   tooltip.
-- **Dev tools:** in dev builds, a "Reveal map" toggle in the top bar ignores fog of war, and
+- **Dev tools:** with `VITE_REVEAL_MAP` set (e.g. `VITE_REVEAL_MAP=1` in `.env.local`, git-ignored), a
+  "Reveal map" toggle in the top bar ignores fog of war; in dev builds
   the store is on `window.__sovereignStore`. Debug mode (dev builds, or `?debug=1` in the
   address once, `?debug=0` to turn it off; see `debug.ts`) logs to the console and shows an
   FPS counter with the slowest frame of each half second (`FpsCounter`), also in production
@@ -1519,9 +1522,10 @@ inline in logic.
   (`--top-bar-h`, measured by `TopBar`), so its Menu button works on every screen (its research,
   fleet and diplomacy buttons are off during a 2D battle). The empire's colour dot (centres on the homeworld) and name
   (renames it: `RenameEmpireDialog`, see Economy and colonies), the day, credits (tap for where the
-  day's credits come from and go: `CreditsBreakdown`), alloys, research
+  day's credits come from and go: `CreditsBreakdown`), alloys (stockpiles with thousands as "k" and
+  millions as "M", `formatAmount`), research
   per day and the current project, speed controls (pause, 1×, 2×, 4×: keys 0 to 3, which their keycaps show;
-  the pause button only pauses, Space toggles), Options, Main menu
+  the pause button, an icon, only pauses, Space toggles), the menu (⚙: Options, Main menu)
   (and Results after the game ends), and a mute button. Keys (in `GameScreen`): Space closes the topmost panel
   (`closeTopPanel`: the menu, the event and offer dialogs, which then let time run, patrol
   picking, the atomic bomb dialog, research, diplomacy, a battle report, the planet view; a

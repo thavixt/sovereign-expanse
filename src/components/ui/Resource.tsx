@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next'
-import { formatRate } from '../../i18n/message'
+import { formatAmount, formatRate } from '../../i18n/message'
 
 interface Props {
   icon: string
@@ -17,7 +17,7 @@ export default function Resource({ icon, iconClass, name, value, rate }: Props) 
   const rateClass = rate < 0 ? 'text-red-400' : rate > 0 ? 'text-emerald-400' : 'text-slate-500'
   return (
     <span title={t('topBar.perDayTitle', { name, value: formatRate(rate) })}>
-      <span className={iconClass} role="img" aria-label={name}>{icon}</span> <span className={value < 0 ? 'text-red-400' : ''}>{Math.floor(value)}</span>{' '}
+      <span className={iconClass} role="img" aria-label={name}>{icon}</span> <span className={value < 0 ? 'text-red-400' : ''}>{formatAmount(value)}</span>{' '}
       <span className={`text-xs ${rateClass}`}>{t('topBar.perDay', { value: formatRate(rate) })}</span>
     </span>
   )

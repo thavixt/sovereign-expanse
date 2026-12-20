@@ -64,5 +64,23 @@ export function formatRate(value: number): string {
   return `${rounded > 0 ? '+' : '−'}${Math.abs(rounded)}`
 }
 
+/**
+ * A stockpile for a counter, rounded down, thousands as "k" and millions as "M": 950, 1.2k, 12.3k,
+ * 123k, 1.2M (one decimal below 100 of the unit, none from there; never rounded up past what there is).
+ */
+export function formatAmount(value: number): string {
+  const sign = value < 0 ? '−' : ''
+  const n = Math.floor(Math.abs(value))
+  const short = (unit: number, suffix: string) => {
+    const scaled = n / unit
+    const digits = scaled < 100 ? 1 : 0
+    const factor = 10 ** digits
+    return `${sign}${Math.floor(scaled * factor) / factor}${suffix}`
+  }
+  if (n < 1000) return `${sign}${n}`
+  if (n < 1_000_000) return short(1000, 'k')
+  return short(1_000_000, 'M')
+}
+
 /** 0xRRGGBB → "#rrggbb" for CSS. */
 export const cssColor = (color: number): string => `#${color.toString(16).padStart(6, '0')}`

@@ -5,3 +5,8 @@
 declare const __APP_VERSION__: string
 /** When the app was built (ISO 8601). */
 declare const __BUILD_TIME__: string
+
+interface ImportMetaEnv {
+  /** Set (to anything but "0") to show the "Reveal map" dev toggle in the top bar. */
+  readonly VITE_REVEAL_MAP?: string
+}
