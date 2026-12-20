@@ -6,7 +6,8 @@ import GoalTracker from './GoalTracker'
 
 /**
  * A campaign mission's goal in the top bar: a chip with the goal's number that opens the goal card
- * under the bar, over any panel (the card in the corner is under them). A tap outside closes it.
+ * under the bar, over any panel (the card in the corner is under them). A tap outside closes it. On
+ * phones, which have no card in the corner, it pulses until a new goal has been looked at.
  */
 export default function MissionChip() {
   const { t } = useTranslation()
@@ -15,6 +16,8 @@ export default function MissionChip() {
   const story = useGameStore((s) => s.game?.campaign?.story ?? null)
   const over = useGameStore((s) => s.game?.outcome !== null)
   const [open, setOpen] = useState(false)
+  // The goal last opened (phones: the chip pulses for a goal not looked at yet).
+  const [seen, setSeen] = useState<string | null>(null)
   const ref = useRef<HTMLDivElement>(null)
   const mission = missionId ? MISSIONS[missionId] : undefined
   const shown = !!mission && goal < mission.goals.length && !story && !over
@@ -30,16 +33,21 @@ export default function MissionChip() {
 
   if (!shown) return null
   const label = t('campaign.tracker.chip', { mission: t(`campaign.missions.${mission.id}`) })
+  const goalKey = `${mission.id}:${goal}`
+  const fresh = seen !== goalKey && !open
   return (
     <div ref={ref} className="relative">
       <button
         type="button"
-        onClick={() => setOpen(!open)}
+        onClick={() => {
+          setOpen(!open)
+          setSeen(goalKey)
+        }}
         aria-expanded={open}
         data-mission-chip
         aria-label={label}
         title={label}
-        className={`-my-1 flex min-h-9 items-center gap-1.5 rounded-full border px-2.5 text-xs font-semibold tabular-nums ${open ? 'border-amber-300 bg-amber-400/20 text-amber-100' : 'border-amber-400/50 text-amber-200 hover:bg-amber-400/10'}`}
+        className={`-my-1 flex min-h-9 items-center gap-1.5 rounded-full border px-2.5 text-xs font-semibold tabular-nums ${open ? 'border-amber-300 bg-amber-400/20 text-amber-100' : 'border-amber-400/50 text-amber-200 hover:bg-amber-400/10'} ${fresh ? 'max-sm:animate-pulse max-sm:bg-amber-400/25' : ''}`}
       >
         <span aria-hidden="true">🎯</span>
         {goal + 1}/{mission.goals.length}

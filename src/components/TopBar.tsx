@@ -147,7 +147,7 @@ export default function TopBar() {
           className="-my-1 hidden min-h-9 sm:flex items-center gap-1.5 rounded-md px-1.5 py-1 enabled:hover:bg-slate-800 disabled:opacity-40"
         >
           <span aria-hidden="true">🪐</span>
-          <span className="sr-only xl:not-sr-only">{t('overview.button')}</span>
+          <span className="sr-only 2xl:not-sr-only">{t('overview.button')}</span>
           <Kbd k="O" wideOnly />
         </button>
         <button
@@ -161,7 +161,7 @@ export default function TopBar() {
           className={`-my-1 hidden min-h-9 items-center gap-1.5 rounded-md px-1.5 py-1 enabled:hover:bg-slate-800 disabled:opacity-40 sm:flex ${fleetListOpen ? 'bg-slate-800' : ''}`}
         >
           <span aria-hidden="true">{SHIP_ICON.frigate}</span>
-          <span className="sr-only xl:not-sr-only">{t('fleetList.title')}</span>
+          <span className="sr-only 2xl:not-sr-only">{t('fleetList.title')}</span>
           <Kbd k="L" wideOnly />
         </button>
         {diplomacy && (
@@ -175,7 +175,7 @@ export default function TopBar() {
             className="-my-1 hidden min-h-9 sm:flex items-center gap-1.5 rounded-md px-1.5 py-1 enabled:hover:bg-slate-800 disabled:opacity-40"
           >
             <span aria-hidden="true">🤝</span>
-            <span className="sr-only xl:not-sr-only">{t('diplomacy.title')}</span>
+            <span className="sr-only 2xl:not-sr-only">{t('diplomacy.title')}</span>
             <Kbd k="T" wideOnly />
           </button>
         )}

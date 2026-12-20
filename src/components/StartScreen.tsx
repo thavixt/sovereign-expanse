@@ -56,7 +56,7 @@ export default function StartScreen() {
   const label = 'mb-1.5 block text-xs font-semibold tracking-wider text-slate-400 uppercase'
 
   return (
-    <div className="relative flex min-h-dvh items-center justify-center bg-slate-950 pad-safe-8 md:pad-safe-4 text-slate-100">
+    <div className="relative flex min-h-dvh items-center justify-center bg-slate-950 pad-safe-3 sm:pad-safe-8 md:pad-safe-4 text-slate-100">
       <StarfieldBackground />
       {/* The blue glow from the top, over the stars. */}
       <div aria-hidden="true" className="pointer-events-none fixed inset-0 bg-[radial-gradient(ellipse_at_top,rgb(12_74_110/0.75)_0%,transparent_60%)]" />
@@ -73,7 +73,7 @@ export default function StartScreen() {
         <FullscreenButton />
       </div>
 
-      <form onSubmit={start} className="relative w-full max-w-md space-y-5 rounded-2xl md:max-w-4xl md:space-y-4 border border-slate-700/70 bg-slate-900/85 p-7 md:p-5 shadow-2xl">
+      <form onSubmit={start} className="relative mt-10 w-full max-w-md space-y-5 rounded-2xl sm:mt-0 md:max-w-4xl md:space-y-4 border border-slate-700/70 bg-slate-900/85 p-4 sm:p-7 md:p-5 shadow-2xl">
         {/* Beside each other in the wide layout, to save height. */}
         <header className="text-center md:flex md:items-center md:justify-between md:gap-4 md:text-left">
           <div>

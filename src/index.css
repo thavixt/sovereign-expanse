@@ -61,3 +61,14 @@ html[data-hint='fleet-colonise'] [data-hint='fleet-colonise'] {
   border-radius: 0.5rem;
   animation: hint-pulse 1.2s ease-in-out infinite;
 }
+
+/* On phones the top bar's ⋯ (TopBarMore) holds research, the fleet list and diplomacy: it is ringed while
+   a hint points at one of them (the button only shows below `sm`). */
+html[data-hint='research'] .hint-more,
+html[data-hint='fleet-list'] .hint-more,
+html[data-hint='diplomacy'] .hint-more {
+  position: relative;
+  z-index: 1;
+  border-radius: 0.5rem;
+  animation: hint-pulse 1.2s ease-in-out infinite;
+}

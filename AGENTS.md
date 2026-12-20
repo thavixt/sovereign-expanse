@@ -1221,9 +1221,17 @@ audio files). The one exception is the story's narration, recorded ahead of time
   not logged: they crowded it out.
 - **Screen layout:** the side panels (fleet, system) sit in the top-right corner and the
   event log in the bottom-left, so neither pushes the other aside. On narrow screens the
-  panels stop above the collapsed log button. The top bar stays one row: below `xl` the empire's
-  name (so renaming), the research project's name and the Fleets and Diplomacy labels give way to
-  the colour dot and their icons, and below `lg` gaps narrow.
+  panels stop above the collapsed log button. The top bar stays one row: below `2xl` the Colonies,
+  Fleets and Diplomacy labels give way to their icons, below `xl` the empire's name (so renaming,
+  which the menu also offers) and the research project's name too, and below `lg` gaps narrow.
+- **Phones** (below `sm`, 640 px): the top bar keeps only money and time: the mission chip, credits
+  and alloys (their daily rate only when negative), pause and one button stepping 1× → 2× → 4×, and
+  ⋯ (`TopBarMore`): a list of large rows with the day, research and its project, Colonies, Fleets,
+  Diplomacy, Centre on homeworld, sound and Menu. While a hint points at research, the fleet list or
+  diplomacy, ⋯ is ringed too (`hint-more` in `index.css`). The goal card in the corner is hidden (it
+  would cover the system panel): the 🎯 chip shows it, pulsing until a new goal has been opened. The
+  colonies table becomes cards below `lg`. Segmented controls share their width equally, wrapping
+  labels (smaller below `sm`), and the start screen has less padding, so five options fit at 390 px.
   Panels have solid, semi-transparent backgrounds (no `backdrop-blur`: re-blurring the map
   every frame is too costly on tablets). Screens keep clear of camera cutouts and rounded
   corners with the `pad-safe-*` utility (`index.css`; `viewport-fit=cover` in
@@ -1604,8 +1612,8 @@ inline in logic.
   head of its construction and ship queues (Idle in amber when empty, unless a build mode picks its
   buildings; ♾ for continuous production) and its build mode (a select). Columns sort; a name opens the
   planet view over the table (Space closes that first, `closeTopPanel`), ⌖ centres the map on it.
-  Ticked colonies get a build mode at once (ordinary `setBuildMode` orders). It scrolls sideways on
-  narrow screens.
+  Ticked colonies get a build mode at once (ordinary `setBuildMode` orders). Below `lg` (phones,
+  upright tablets) each colony is a card instead, with a Sort by list and a direction button.
 - **Fleet list** (`FleetList`; L, or Fleets in the top bar; `fleetListOpen` in the store):
   the player's fleets in creation order, top left above the event log: each one's name,
   where it is and what it does (stopped, in battle, en route with days left, patrolling),
@@ -1624,7 +1632,7 @@ inline in logic.
 - **2D battles:** full-screen views for ship battles and ground battles (see 2D battles).
 
 Desktop (mouse and keyboard) and tablets (touch) are both supported; the layout must work
-on both. A dedicated phone layout is a later goal.
+on both. Phones get a compact layout (see Interface → Phones); `npm run shots` checks all of them.
 
 ## Conventions
 
@@ -1815,4 +1823,3 @@ later ideas there). Espionage (`docs/ESPIONAGE.md`) is built.
 <!-- 5. **Ship designer:** hulls with weapon / shield / engine slots, unlocked by research. -->
 3. **Ground combat with unit types** instead of one tank per transport.
    <!-- 6. **Heroes/officers** who lead fleets and govern colonies. -->
-   <!-- 7. **Phone layout.** -->

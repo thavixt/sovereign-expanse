@@ -103,7 +103,9 @@
     "results": "Results",
     "gameOver": "Game over",
     "options": "Options",
-    "pausedHint": "Paused (0). Space resumes at the last speed, or pick a speed"
+    "pausedHint": "Paused (0). Space resumes at the last speed, or pick a speed",
+    "speedStep": "Speed {{speed}}×: tap for the next speed",
+    "more": "More: research, colonies, fleets, sound, menu"
   },
   "star": {
     "yellow": "Yellow star",
@@ -795,7 +797,7 @@
       "fleets": "Fleet list",
       "fleetsHow": "L, or Fleets in the top bar; click a fleet to select it and centre the map on it",
       "speed": "Set the speed",
-      "speedHow": "0 pauses, 1 / 2 / 3 run at 1×, 2× or 4×; or the buttons in the top bar (❚❚, 1×, 2×, 4×), whose keys are 0 to 3",
+      "speedHow": "0 pauses, 1 / 2 / 3 run at 1×, 2× or 4×; or the buttons in the top bar (❚❚, 1×, 2×, 4×), whose keys are 0 to 3. On a phone, one button steps through the speeds",
       "research": "Research panel",
       "researchHow": "R, or the research counter in the top bar",
       "selectSeveral": "Select several fleets",
@@ -803,7 +805,7 @@
       "cycle": "Step through your colonies or fleets",
       "cycleHow": "Page Down / Page Up: the next or previous fleet with a fleet selected, else the next or previous colony (in its planet view, if one is open), centred on the map",
       "mute": "Sound on or off",
-      "muteHow": "M, or the speaker button in the top bar; volumes are in Options",
+      "muteHow": "M, or the speaker button in the top bar (on a phone, in its ⋯ list); volumes are in Options",
       "tooltip": "Read what a button does",
       "tooltipHow": "Point at it (on a touch screen, hold a finger on it)",
       "overview": "All your colonies",
@@ -811,7 +813,7 @@
       "goal": "See a mission's goal",
       "goalHow": "The card top left, or 🎯 in the top bar, which shows it over open panels",
       "menu": "Menu (options, main menu)",
-      "menuHow": "Esc, on any screen, or Menu in the top bar; Esc again closes it",
+      "menuHow": "Esc, on any screen, or Menu in the top bar (on a phone, in its ⋯ list); Esc again closes it",
       "section": {
         "galaxy": "Galaxy map",
         "time": "Time",
@@ -820,7 +822,7 @@
         "battles": "2D battles"
       },
       "home": "Centre on your homeworld",
-      "homeHow": "Click the coloured dot before your empire's name in the top bar",
+      "homeHow": "Click the coloured dot before your empire's name in the top bar (on a phone, Centre on homeworld in its ⋯ list)",
       "rename": "Rename your empire",
       "renameHow": "Click your empire's name in the top bar, or Rename empire in the menu (it costs credits)",
       "diplomacy": "Diplomacy and spies",
@@ -1285,7 +1287,7 @@
     "open": "All your colonies in one table (O)",
     "title_one": "{{count}} colony",
     "title_other": "{{count}} colonies",
-    "hint": "Click a column to sort by it, a name to open the planet. Tick colonies to give them a build mode at once.",
+    "hint": "Sort the colonies, and open a planet by its name. Tick colonies to give them a build mode at once.",
     "close": "Close the colonies",
     "colony": "Colony",
     "population": "Population",
@@ -1311,6 +1313,9 @@
     "tick": "Tick {{planet}}",
     "tickAll": "Tick every colony",
     "buildModeOf": "Build mode of {{planet}}",
+    "sortBy": "Sort by",
+    "ascending": "Lowest first: tap for highest first",
+    "descending": "Highest first: tap for lowest first",
     "ticked_one": "{{count}} colony ticked: give it a build mode",
     "ticked_other": "{{count}} colonies ticked: give them a build mode"
   },

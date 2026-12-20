@@ -8,7 +8,8 @@ import { useGameStore } from '../../store/gameStore'
  * A campaign mission's current goal, top left over the map, with a hint on how to do it. While the
  * goal has a hint target, the thing to use is ringed: the tracker sets `data-hint` on the page, and
  * index.css rings the element with the same `data-hint`. `popover`: the same card opened from the
- * top bar's mission chip (MissionChip), over panels; it leaves the ring to the one in the corner.
+ * top bar's mission chip (MissionChip), over panels; it leaves the ring to the one in the corner. On
+ * phones the corner has no room for it (the system panel needs the width): only the chip shows it.
  */
 export default function GoalTracker({ popover = false }: { popover?: boolean }) {
   const { t } = useTranslation()
@@ -39,7 +40,7 @@ export default function GoalTracker({ popover = false }: { popover?: boolean }) 
     <section
       aria-live="polite"
       aria-label={t(`campaign.missions.${mission.id}`)}
-      className="pointer-events-auto w-96 max-w-[calc(100vw-2rem)] shrink-0 rounded-xl border border-amber-400/50 bg-slate-900/95 px-4 py-2.5 text-sm shadow-xl"
+      className={`pointer-events-auto w-96 max-w-[calc(100vw-2rem)] shrink-0 rounded-xl border border-amber-400/50 bg-slate-900/95 px-4 py-2.5 text-sm shadow-xl ${popover ? '' : 'max-sm:hidden'}`}
     >
       <div className="flex items-baseline justify-between gap-3">
         <span className="text-xs font-semibold tracking-wider text-amber-300/80 uppercase">

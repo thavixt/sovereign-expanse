@@ -45,8 +45,7 @@ The game is playable from start to finish, and still under active development.
 - **A different galaxy every time.** 6 to 100 star systems and 1 to 10 rivals, generated from a
   seed you can share. Pirates, merchants, epidemics and lucky finds shake things up.
 
-It installs as an app, works offline, and runs on desktop and tablets. *There's no phone layout
-yet.*
+It installs as an app, works offline, and runs on desktop, tablets and phones.
 
 ## Your first game
 

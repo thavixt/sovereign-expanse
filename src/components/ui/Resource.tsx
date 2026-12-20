@@ -18,7 +18,8 @@ export default function Resource({ icon, iconClass, name, value, rate }: Props) 
   return (
     <span title={t('topBar.perDayTitle', { name, value: formatRate(rate) })}>
       <span className={iconClass} role="img" aria-label={name}>{icon}</span> <span className={value < 0 ? 'text-red-400' : ''}>{formatAmount(value)}</span>{' '}
-      <span className={`text-xs ${rateClass}`}>{t('topBar.perDay', { value: formatRate(rate) })}</span>
+      {/* On phones only a shortfall shows (tap credits for the whole day). */}
+      <span className={`text-xs ${rateClass} ${rate < 0 ? '' : 'hidden sm:inline'}`}>{t('topBar.perDay', { value: formatRate(rate) })}</span>
     </span>
   )
 }
