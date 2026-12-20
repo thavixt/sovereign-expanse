@@ -25,6 +25,7 @@ const REVEAL_MAP_TOGGLE = envFlag(import.meta.env.VITE_REVEAL_MAP)
 const SPEED_KEY: Record<Exclude<GameSpeed, 0>, string> = { 1: '1', 2: '2', 4: '3' }
 
 export default function TopBar() {
+  console.log(import.meta.env);
   const { t } = useTranslation()
   const player = useGameStore((s) => (s.game ? s.game.empires[s.game.playerId] : null))
   // Narrow selections, so the bar re-renders when its numbers change, not on every tick.
@@ -85,7 +86,7 @@ export default function TopBar() {
           disabled={outcome !== null}
           title={t('rename.open')}
           aria-haspopup="dialog"
-          className="block max-w-32 truncate font-semibold enabled:hover:text-white enabled:hover:underline lg:max-w-60"
+          className="hidden max-w-60 truncate font-semibold enabled:hover:text-white enabled:hover:underline xl:block"
         >
           {empireName(t, player)}
         </button>

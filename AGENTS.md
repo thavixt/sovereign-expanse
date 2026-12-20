@@ -1204,9 +1204,9 @@ audio files). The one exception is the story's narration, recorded ahead of time
   not logged: they crowded it out.
 - **Screen layout:** the side panels (fleet, system) sit in the top-right corner and the
   event log in the bottom-left, so neither pushes the other aside. On narrow screens the
-  panels stop above the collapsed log button. The top bar stays one row: below `xl` the research
-  project's name and the Fleets and Diplomacy labels give way to their icons, below `lg` gaps
-  narrow and a long empire name is cut short.
+  panels stop above the collapsed log button. The top bar stays one row: below `xl` the empire's
+  name (so renaming), the research project's name and the Fleets and Diplomacy labels give way to
+  the colour dot and their icons, and below `lg` gaps narrow.
   Panels have solid, semi-transparent backgrounds (no `backdrop-blur`: re-blurring the map
   every frame is too costly on tablets). Screens keep clear of camera cutouts and rounded
   corners with the `pad-safe-*` utility (`index.css`; `viewport-fit=cover` in
