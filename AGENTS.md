@@ -1215,7 +1215,7 @@ audio files). The one exception is the story's narration, recorded ahead of time
   read aloud, a paragraph at a time.
   - **Recordings** (`npm run narration`, `scripts/narration.mjs`): every prologue and epilogue
     paragraph recorded ahead of time with Kokoro (an Apache-2.0 voice model, run on the CPU through
-    `kokoro-js`, a dev dependency) in one voice (`NARRATOR`: `bm_george`, speed 0.9), a sentence at a time (0.45 s apart),
+    `kokoro-js`, a dev dependency) in one voice (`NARRATOR`: `bm_lewis`, speed 0.9), a sentence at a time (0.45 s apart; each trimmed to its speech at 1.5% of its peak, keeping 120 ms after it, `TRIM`, so soft word endings stay),
     with timing marks (`[character, seconds]` where each sentence, and each clause after a comma,
     semicolon or colon, begins: clause starts from the pauses the voice leaves there; `marksFor`),
     levelled and

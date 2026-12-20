@@ -31,7 +31,7 @@ import { textHash } from '../src/audio/narrationHash.ts'
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const MODEL = 'onnx-community/Kokoro-82M-v1.0-ONNX'
 /** The narrator: Kokoro's voice and speed. Changing either records everything again. */
-const NARRATOR = { voice: 'bm_george', speed: 0.9 }
+const NARRATOR = { voice: 'bm_lewis', speed: 0.9 }
 const MANIFEST = join(root, 'src/audio/narration.json')
 const FILES = join(root, 'public/narration')
 /** The narrated beats: each campaign's prologue and epilogue. */
@@ -39,8 +39,8 @@ const BEATS = ['prologue', 'epilogue']
 
 /** Voices worth hearing for a historian narrator: Kokoro's best-graded, American (a…) and British (b…). */
 const SAMPLE_VOICES = ['af_heart', 'af_bella', 'bf_emma', 'bf_isabella', 'bm_george', 'bm_fable', 'am_michael', 'am_fenrir']
-/** The sample: the Brood prologue's first paragraph and its last line. */
-const SAMPLE = { key: 'campaign.prologue.brood', paragraphs: [0, 3] }
+/** The sample: the Brood prologue's first paragraph. */
+const SAMPLE = { key: 'campaign.prologue.brood', paragraphs: [0] }
 
 const { values: args } = parseArgs({
   options: {
@@ -79,9 +79,14 @@ async function speak(text, voice, speed) {
   return { audio: clip.audio, rate: clip.sampling_rate }
 }
 
-/** The pause between sentences (seconds), and what is kept of the silence around each. */
+/** The pause between sentences (seconds). */
 const SENTENCE_GAP = 0.45
-const EDGE = 0.04
+/**
+ * Trimming each sentence to its speech: it starts and ends where it is louder than `quiet` (a share
+ * of its loudest moment; low, since words end softly: a trailing s, t or breath), keeping `before`
+ * and `after` seconds of what is around it, and fading out over its last `fade` seconds (no click).
+ */
+const TRIM = { quiet: 0.015, before: 0.04, after: 0.12, fade: 0.015 }
 /** A pause inside a sentence: this long at least (seconds), this quiet (a share of its speech level). */
 const PAUSE = { min: 0.07, quiet: 0.12 }
 const FRAME = 0.01
@@ -110,6 +115,7 @@ async function speakTimed(paragraph, voice, speed) {
   let rate = 24000
   let time = 0
   let cursor = 0
+  let lastEnd = 0
   for (const sentence of paragraph.split(/(?<=[.!?…”])\s+/).filter((x) => x.trim())) {
     const offset = paragraph.indexOf(sentence, cursor)
     cursor = offset + sentence.length
@@ -118,17 +124,22 @@ async function speakTimed(paragraph, voice, speed) {
     const loud = frames(clip.audio, rate)
     const level = Math.max(...loud)
     const quiet = level * PAUSE.quiet
-    // Trimmed to its speech, with a little silence each side.
-    const first = Math.max(0, loud.findIndex((l) => l > quiet))
-    const last = loud.length - 1 - [...loud].reverse().findIndex((l) => l > quiet)
-    const start = Math.max(0, first * FRAME - EDGE)
-    const end = Math.min(clip.audio.length / rate, (last + 1) * FRAME + EDGE)
-    const audio = clip.audio.subarray(Math.round(start * rate), Math.round(end * rate))
+    const edge = level * TRIM.quiet
+    // Trimmed to its speech, with a little of what is around it each side.
+    const first = Math.max(0, loud.findIndex((l) => l > edge))
+    const last = loud.length - 1 - [...loud].reverse().findIndex((l) => l > edge)
+    const start = Math.max(0, first * FRAME - TRIM.before)
+    const end = Math.min(clip.audio.length / rate, (last + 1) * FRAME + TRIM.after)
+    const audio = clip.audio.slice(Math.round(start * rate), Math.round(end * rate))
+    const fade = Math.min(audio.length, Math.round(TRIM.fade * rate))
+    for (let i = 0; i < fade; i++) audio[audio.length - 1 - i] *= i / fade
+    const speechStart = first * FRAME - start
+    const speechEnd = (last + 1) * FRAME - start
     if (parts.length) {
       parts.push(new Float32Array(Math.round(rate * SENTENCE_GAP)))
       time += SENTENCE_GAP
     }
-    marks.push([offset, round(time + EDGE)])
+    marks.push([offset, round(time + speechStart)])
     // Pauses inside the sentence: where the speech resumes after each.
     const resumes = []
     let run = 0
@@ -154,9 +165,10 @@ async function speakTimed(paragraph, voice, speed) {
       }
     }
     parts.push(audio)
+    lastEnd = time + speechEnd
     time += length
   }
-  marks.push([paragraph.length, round(time - EDGE)])
+  marks.push([paragraph.length, round(lastEnd)])
   const audio = new Float32Array(parts.reduce((n, x) => n + x.length, 0))
   parts.reduce((at, x) => (audio.set(x, at), at + x.length), 0)
   return { audio, rate, marks }
