@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { isLocked } from '../game/campaign/campaign'
 import { TECHS } from '../game/data/techs'
@@ -8,6 +8,7 @@ import { activeSite, siteShare } from '../game/megaprojects/sites'
 import { dayOf, isWaiting } from '../game/step'
 import { cssColor, formatRate } from '../i18n/message'
 import { useGameStore } from '../store/gameStore'
+import { useClickOutside } from './ui/useClickOutside'
 import { RESEARCH_ICON, SHIP_ICON } from './icons'
 
 /**
@@ -30,14 +31,7 @@ export default function TopBarMore() {
   const muted = useGameStore((s) => s.settings.muted)
   const { setResearchOpen, setOverviewOpen, setFleetListOpen, setDiplomacyOpen, focusSystem, updateSettings, setOptionsOpen } = useGameStore.getState()
 
-  useEffect(() => {
-    if (!open) return
-    const outside = (e: PointerEvent) => {
-      if (!ref.current?.contains(e.target as Node)) setOpen(false)
-    }
-    document.addEventListener('pointerdown', outside, true)
-    return () => document.removeEventListener('pointerdown', outside, true)
-  }, [open])
+  useClickOutside(ref, open, () => setOpen(false))
 
   if (!player) return null
   const project = site ? t(`megaproject.${site.project}`) : player.researching ? t(`tech.${player.researching}`) : t('research.topBarNone')

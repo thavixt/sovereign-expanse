@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useShallow } from 'zustand/react/shallow'
 import { ADMINISTRATION, ALLOYS_PER_CREDIT } from '../game/data/economy'
@@ -8,15 +8,18 @@ import { formatRate } from '../i18n/message'
 import { useGameStore } from '../store/gameStore'
 import { CREDITS_ICON } from './icons'
 import Resource from './ui/Resource'
+import { useClickOutside } from './ui/useClickOutside'
 
 /**
  * The credits in the top bar. A click or tap opens where the day's credits come from and go
  * to (tax, buildings, upkeep, administration, spies): a popover rather than a tooltip, which
- * touch screens don't have.
+ * touch screens don't have. A click outside it closes it.
  */
 export default function CreditsBreakdown() {
   const { t } = useTranslation()
   const [open, setOpen] = useState(false)
+  const ref = useRef<HTMLSpanElement>(null)
+  useClickOutside(ref, open, () => setOpen(false))
   const credits = useGameStore((s) => (s.game ? s.game.empires[s.game.playerId].credits : 0))
   // Numbers only, so the bar re-renders when they change, not on every tick.
   const r = useGameStore(
@@ -54,7 +57,7 @@ export default function CreditsBreakdown() {
   const title = t(r.inAlloys ? 'credits.titleAlloys' : 'credits.title')
 
   return (
-    <span className="relative">
+    <span ref={ref} className="relative">
       <button type="button" onClick={() => setOpen(!open)} aria-expanded={open} className="-my-1 rounded-md px-1.5 py-1 hover:bg-slate-800">
         {r.inAlloys ? (
           <span className="text-slate-500" title={t('credits.frozen')}>

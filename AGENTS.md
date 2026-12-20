@@ -861,7 +861,7 @@ No Shots Fired, The Envoys, The Gathering Storm and the finale, The Quieting). R
   and draws with the moment each is spoken (`sceneCues`: by the recording's timing marks when read
   aloud, else at reading speed; a test checks every phrase is still in its text). The dev gallery's
   Cinematics tab plays, slows, scrubs and steps them, with contact sheets (`?sheet` opens them all);
-  `GoalTracker` (the goal card, opened under the top bar by its 🎯 chip, `MissionChip`, over panels and dialogs: open by itself once a story beat has been read, so at the start after the briefing, until the chip or its ✕ closes it; the chip pulses for a goal not opened yet; the hint's toggle is `goalHintOpen` in the store: the goal and a hint, which can be hidden, the days left or held, what
+  `GoalTracker` (the goal card, opened under the top bar by its 🎯 chip, `MissionChip`, over panels and dialogs: open by itself once a story beat has been read, so at the start after the briefing, until the chip, its ✕ or a click outside it closes it; the chip pulses for a goal not opened yet; the hint's toggle is `goalHintOpen` in the store: the goal and a hint, which can be hidden, the days left or held, what
   not to do, and the mission's `targets` as chips that centre the map on them); the chip sets `data-hint` on the
   page, open card or not, and `index.css` rings the element marked with the same `data-hint` (the planet in the system
   panel, the Mine, the Habitat Dome, the speed buttons, the Colony Ship, the Frigate, the Troop Transport,
@@ -1602,7 +1602,7 @@ inline in logic.
   fleet and diplomacy buttons are off during a 2D battle). The empire's colour dot (centres on the homeworld) and name
   (renames it: `RenameEmpireDialog`, `renameOpen` in the store, see Economy and colonies; the name is
   hidden below `xl`, where the menu's Rename empire… does it), a campaign mission's 🎯 chip, the day, credits (tap for where the
-  day's credits come from and go: `CreditsBreakdown`), alloys (stockpiles with thousands as "k" and
+  day's credits come from and go: `CreditsBreakdown`; the top bar's popovers close with a click outside them, `useClickOutside`), alloys (stockpiles with thousands as "k" and
   millions as "M", `formatAmount`), research
   per day and the current project, speed controls (pause, 1×, 2×, 4×: keys 0 to 3, which their keycaps show;
   the pause button, an icon, only pauses, Space toggles), the menu (⚙: Options, Main menu)

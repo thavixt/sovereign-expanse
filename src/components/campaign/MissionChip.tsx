@@ -2,12 +2,13 @@ import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { MISSIONS } from '../../game/campaign/missions'
 import { useGameStore } from '../../store/gameStore'
+import { useClickOutside } from '../ui/useClickOutside'
 import GoalTracker from './GoalTracker'
 
 /**
  * A campaign mission's goal in the top bar: a chip with the goal's number that opens the goal card
  * (GoalTracker) under the bar, over any panel. The card opens by itself once a story beat has been read
- * (the briefing, so at the start), and stays open until the chip or its ✕ closes it; a goal not looked
+ * (the briefing, so at the start), and stays open until the chip, its ✕ or a click outside it closes it; a goal not looked
  * at yet makes the chip pulse. While the goal has a hint target, the thing to use is ringed: the chip
  * sets `data-hint` on the page, and index.css rings the element with the same `data-hint`.
  */
@@ -18,6 +19,8 @@ export default function MissionChip() {
   const story = useGameStore((s) => s.game?.campaign?.story ?? null)
   const over = useGameStore((s) => s.game?.outcome !== null)
   const [open, setOpen] = useState(false)
+  const ref = useRef<HTMLDivElement>(null)
+  useClickOutside(ref, open, () => setOpen(false))
   // The goal last opened: the chip pulses for one not looked at yet.
   const [seen, setSeen] = useState<string | null>(null)
   const hintOpen = useGameStore((s) => s.goalHintOpen)
@@ -47,7 +50,7 @@ export default function MissionChip() {
   const label = t('campaign.tracker.chip', { mission: t(`campaign.missions.${mission.id}`) })
   const fresh = seen !== goalKey && !open
   return (
-    <div className="relative">
+    <div ref={ref} className="relative">
       <button
         type="button"
         onClick={() => {
