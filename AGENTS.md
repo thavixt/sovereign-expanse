@@ -1221,12 +1221,14 @@ audio files). The one exception is the story's narration, recorded ahead of time
   not logged: they crowded it out.
 - **Screen layout:** the side panels (fleet, system) sit in the top-right corner and the
   event log in the bottom-left, so neither pushes the other aside. On narrow screens the
-  panels stop above the collapsed log button. The top bar stays one row: below `2xl` the Colonies,
-  Fleets and Diplomacy labels give way to their icons, below `xl` the empire's name (so renaming,
-  which the menu also offers) and the research project's name too, and below `lg` gaps narrow.
-- **Phones** (below `sm`, 640 px): the top bar keeps only money and time: the mission chip, credits
-  and alloys (their daily rate only when negative), pause and one button stepping 1× → 2× → 4×, and
-  ⋯ (`TopBarMore`): a list of large rows with the day, research and its project, Colonies, Fleets,
+  panels stop above the collapsed log button. The top bar stays one row at every width from 320 px
+  (with a long empire name, six-figure treasuries, debt, a mission's chip and diplomacy): below `2xl`
+  the empire's name (renaming is in the menu too) and the Colonies, Fleets and Diplomacy labels give way
+  to the colour dot and icons, below `xl` the research project's name too, below `lg` the speeds become
+  one button stepping 1× → 2× → 4×, the sound button goes (Mute is in Options and on M) and gaps narrow.
+- **Phones and small tablets** (below `md`, 768 px): the top bar keeps only money and time: the
+  mission chip (icon only below 360 px), credits and alloys (their daily rate only when negative), pause,
+  the speed button, and ⋯ (`TopBarMore`): a list of large rows with the day, research and its project, Colonies, Fleets,
   Diplomacy, Centre on homeworld, sound and Menu. While a hint points at research, the fleet list or
   diplomacy, ⋯ is ringed too (`hint-more` in `index.css`). The goal card in the corner is hidden (it
   would cover the system panel): the 🎯 chip shows it, pulsing until a new goal has been opened. The

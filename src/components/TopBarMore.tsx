@@ -11,7 +11,7 @@ import { useGameStore } from '../store/gameStore'
 import { RESEARCH_ICON, SHIP_ICON } from './icons'
 
 /**
- * The top bar's ⋯ on phones (below `sm`), where the bar has room only for money and time: the day,
+ * The top bar's ⋯ on phones and small tablets (below `md`), where the bar has room only for money and time: the day,
  * research, the colonies, the fleet list, diplomacy, the homeworld, sound and the menu, as large rows
  * in a list under the bar. A tap on a row (or outside) closes it. While a campaign hint points at one
  * of them, the ⋯ is ringed (index.css: `hint-more`), and the row inside too.
@@ -50,7 +50,7 @@ export default function TopBarMore() {
   }
 
   return (
-    <div ref={ref} className="relative sm:hidden">
+    <div ref={ref} className="relative md:hidden">
       <button
         type="button"
         onClick={() => setOpen(!open)}

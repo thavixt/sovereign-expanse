@@ -63,7 +63,7 @@ html[data-hint='fleet-colonise'] [data-hint='fleet-colonise'] {
 }
 
 /* On phones the top bar's ⋯ (TopBarMore) holds research, the fleet list and diplomacy: it is ringed while
-   a hint points at one of them (the button only shows below `sm`). */
+   a hint points at one of them (the button only shows below `md`). */
 html[data-hint='research'] .hint-more,
 html[data-hint='fleet-list'] .hint-more,
 html[data-hint='diplomacy'] .hint-more {

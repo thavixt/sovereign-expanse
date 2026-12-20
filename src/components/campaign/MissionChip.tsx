@@ -47,10 +47,13 @@ export default function MissionChip() {
         data-mission-chip
         aria-label={label}
         title={label}
-        className={`-my-1 flex min-h-9 items-center gap-1.5 rounded-full border px-2.5 text-xs font-semibold tabular-nums ${open ? 'border-amber-300 bg-amber-400/20 text-amber-100' : 'border-amber-400/50 text-amber-200 hover:bg-amber-400/10'} ${fresh ? 'max-sm:animate-pulse max-sm:bg-amber-400/25' : ''}`}
+        className={`-my-1 flex min-h-9 items-center gap-1 rounded-full border px-2 text-xs sm:gap-1.5 sm:px-2.5 font-semibold tabular-nums ${open ? 'border-amber-300 bg-amber-400/20 text-amber-100' : 'border-amber-400/50 text-amber-200 hover:bg-amber-400/10'} ${fresh ? 'max-sm:animate-pulse max-sm:bg-amber-400/25' : ''}`}
       >
         <span aria-hidden="true">🎯</span>
-        {goal + 1}/{mission.goals.length}
+        {/* The smallest phones (below 360 px) have room for the icon only: the card says which goal. */}
+        <span className="max-[359px]:hidden">
+          {goal + 1}/{mission.goals.length}
+        </span>
       </button>
       {open && (
         <div className="absolute top-full left-0 mt-2 whitespace-normal">

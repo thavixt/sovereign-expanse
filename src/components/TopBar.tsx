@@ -73,13 +73,13 @@ export default function TopBar() {
   const { setSpeed, focusSystem, toggleRevealMap, setEndScreenOpen, setResearchOpen, setDiplomacyOpen, setFleetListOpen, setOptionsOpen, setRenameOpen, setOverviewOpen } = useGameStore.getState()
   if (!player) return null
 
-  const button = 'min-h-9 rounded-md px-2 py-1 text-sm transition lg:px-2.5'
+  const button = 'min-h-9 rounded-md px-1.5 py-1 text-sm transition sm:px-2 lg:px-2.5'
 
   return (
-    <div ref={barRef} className="pointer-events-auto relative z-50 flex flex-nowrap items-center gap-x-2 whitespace-nowrap sm:gap-x-3 lg:gap-x-5 border-b border-slate-700/70 bg-slate-900/85 px-3 py-2 sm:px-4 text-slate-200">
+    <div ref={barRef} className="pointer-events-auto relative z-50 flex flex-nowrap items-center gap-x-1.5 whitespace-nowrap sm:gap-x-2 lg:gap-x-5 border-b border-slate-700/70 bg-slate-900/85 px-2 py-2 sm:px-4 text-slate-200">
       {/* The colour dot centres the map on the homeworld; the name renames the empire. Phones have
-          room for neither: Home is in the ⋯ list, renaming in the menu. */}
-      <div className="hidden items-center gap-2 sm:flex">
+          room for neither (below md): Home is in the ⋯ list, renaming in the menu. */}
+      <div className="hidden items-center gap-2 md:flex">
         <button type="button" onClick={() => focusSystem(player.homeSystemId)} title={t('topBar.home')} aria-label={t('topBar.home')} className="-m-3 rounded-full p-3 hover:bg-slate-800">
           <span className="block size-3 rounded-full" style={{ backgroundColor: cssColor(player.color) }} />
         </button>
@@ -89,7 +89,7 @@ export default function TopBar() {
           disabled={outcome !== null}
           title={t('rename.open')}
           aria-haspopup="dialog"
-          className="hidden max-w-60 truncate font-semibold enabled:hover:text-white enabled:hover:underline xl:block"
+          className="hidden max-w-36 truncate font-semibold enabled:hover:text-white enabled:hover:underline 2xl:block"
         >
           {empireName(t, player)}
         </button>
@@ -97,8 +97,8 @@ export default function TopBar() {
       {renaming && <RenameEmpireDialog onClose={() => setRenameOpen(false)} />}
       <MissionChip />
 
-      <div className="flex gap-3 text-sm tabular-nums lg:gap-5">
-        {/* On phones only money and time fit: research, colonies, fleets and diplomacy are in the ⋯ list. */}
+      <div className="flex gap-2 text-sm tabular-nums lg:gap-5">
+        {/* Below md only money and time fit: research, colonies, fleets and diplomacy are in the ⋯ list. */}
         <CreditsBreakdown />
         <Resource icon={ALLOYS_ICON} name={t('topBar.alloys')} value={player.alloys} rate={report.alloys} />
         {!researchLocked && (
@@ -109,7 +109,7 @@ export default function TopBar() {
             title={t('research.open')}
             aria-keyshortcuts="R"
             data-hint="research"
-            className="-my-1 hidden min-h-9 sm:flex items-center gap-1.5 rounded-md px-1.5 py-1 enabled:hover:bg-slate-800 disabled:opacity-40"
+            className="-my-1 hidden min-h-9 md:flex items-center gap-1.5 rounded-md px-1.5 py-1 enabled:hover:bg-slate-800 disabled:opacity-40"
           >
             <span className="text-violet-300" role="img" aria-label={t('topBar.research')}>
               {RESEARCH_ICON}
@@ -118,14 +118,14 @@ export default function TopBar() {
             {site ? (
               <span className="flex items-center gap-1.5 text-xs text-amber-200">
                 <span className="hidden xl:inline">· {t(`megaproject.${site.project}`)}</span>
-                <span className="h-1.5 w-10 rounded-full bg-slate-950">
+                <span className="h-1.5 w-8 rounded-full bg-slate-950 lg:w-10">
                   <span className="block h-full rounded-full bg-amber-400" style={{ width: `${siteShare(site) * 100}%` }} />
                 </span>
               </span>
             ) : player.researching ? (
               <span className="flex items-center gap-1.5 text-xs text-slate-300">
                 <span className="hidden xl:inline">· {t(`tech.${player.researching}`)}</span>
-                <span className="h-1.5 w-10 rounded-full bg-slate-950">
+                <span className="h-1.5 w-8 rounded-full bg-slate-950 lg:w-10">
                   <span
                     className="block h-full rounded-full bg-violet-400"
                     style={{ width: `${Math.min(1, researchProgress(player, player.researching) / TECHS[player.researching].cost) * 100}%` }}
@@ -144,7 +144,7 @@ export default function TopBar() {
           disabled={inBattle}
           title={t('overview.open')}
           aria-keyshortcuts="O"
-          className="-my-1 hidden min-h-9 sm:flex items-center gap-1.5 rounded-md px-1.5 py-1 enabled:hover:bg-slate-800 disabled:opacity-40"
+          className="-my-1 hidden min-h-9 md:flex items-center gap-1.5 rounded-md px-1.5 py-1 enabled:hover:bg-slate-800 disabled:opacity-40"
         >
           <span aria-hidden="true">🪐</span>
           <span className="sr-only 2xl:not-sr-only">{t('overview.button')}</span>
@@ -158,7 +158,7 @@ export default function TopBar() {
           aria-keyshortcuts="L"
           aria-pressed={fleetListOpen}
           data-hint="fleet-list"
-          className={`-my-1 hidden min-h-9 items-center gap-1.5 rounded-md px-1.5 py-1 enabled:hover:bg-slate-800 disabled:opacity-40 sm:flex ${fleetListOpen ? 'bg-slate-800' : ''}`}
+          className={`-my-1 hidden min-h-9 items-center gap-1.5 rounded-md px-1.5 py-1 enabled:hover:bg-slate-800 disabled:opacity-40 md:flex ${fleetListOpen ? 'bg-slate-800' : ''}`}
         >
           <span aria-hidden="true">{SHIP_ICON.frigate}</span>
           <span className="sr-only 2xl:not-sr-only">{t('fleetList.title')}</span>
@@ -172,7 +172,7 @@ export default function TopBar() {
             title={t('diplomacy.open')}
             aria-keyshortcuts="T"
             data-hint="diplomacy"
-            className="-my-1 hidden min-h-9 sm:flex items-center gap-1.5 rounded-md px-1.5 py-1 enabled:hover:bg-slate-800 disabled:opacity-40"
+            className="-my-1 hidden min-h-9 md:flex items-center gap-1.5 rounded-md px-1.5 py-1 enabled:hover:bg-slate-800 disabled:opacity-40"
           >
             <span aria-hidden="true">🤝</span>
             <span className="sr-only 2xl:not-sr-only">{t('diplomacy.title')}</span>
@@ -182,7 +182,7 @@ export default function TopBar() {
       </div>
 
       <div className="ml-auto flex items-center gap-x-2 lg:gap-x-3">
-        <span className="hidden min-w-16 text-right text-sm tabular-nums text-slate-300 sm:inline">{t('topBar.day', { day: daysPassed })}</span>
+        <span className="hidden min-w-16 text-right text-sm tabular-nums text-slate-300 md:inline">{t('topBar.day', { day: daysPassed })}</span>
         {/* A dev tool: only with VITE_REVEAL_MAP set (e.g. in .env.local). */}
         {REVEAL_MAP_TOGGLE && (
           <label className="flex items-center gap-1.5 text-xs text-slate-400">
@@ -190,14 +190,15 @@ export default function TopBar() {
             {t('dev.revealMap')}
           </label>
         )}
-        <MuteButton className={`${button} hidden items-center gap-1.5 text-slate-400 hover:text-white sm:flex`} shortcut="wide" />
+        {/* From lg: below it the bar has no room (Mute is in Options, and M works everywhere; phones have it in ⋯). */}
+        <MuteButton className={`${button} hidden items-center gap-1.5 text-slate-400 hover:text-white lg:flex`} shortcut="wide" />
         <button
           type="button"
           onClick={() => setOptionsOpen(true)}
           title={t('topBar.options')}
           aria-label={t('topBar.options')}
           aria-keyshortcuts="Escape"
-          className={`${button} hidden items-center gap-1.5 text-slate-400 hover:text-white sm:flex`}
+          className={`${button} hidden items-center gap-1.5 text-slate-400 hover:text-white md:flex`}
         >
           <span aria-hidden="true">⚙</span>
           <Kbd k="Escape" wideOnly />
@@ -230,13 +231,13 @@ export default function TopBar() {
               </svg>
               <Kbd k="0" wideOnly />
             </button>
-            {/* Phones: one button for the speed, stepping 1× → 2× → 4× (and resuming when paused). */}
+            {/* Below lg: one button for the speed, stepping 1× → 2× → 4× (and resuming when paused). */}
             <button
               type="button"
               onClick={() => setSpeed(speed === 0 ? resumeSpeed : SPEEDS[(SPEEDS.indexOf(speed) + 1) % SPEEDS.length])}
               aria-label={t('topBar.speedStep', { speed: speed === 0 ? resumeSpeed : speed })}
               title={t('topBar.speedStep', { speed: speed === 0 ? resumeSpeed : speed })}
-              className={`${button} min-w-11 tabular-nums sm:hidden ${speed === 0 ? 'text-slate-400' : 'bg-sky-500/25 text-sky-200'}`}
+              className={`${button} min-w-11 tabular-nums lg:hidden ${speed === 0 ? 'text-slate-400' : 'bg-sky-500/25 text-sky-200'}`}
             >
               {t('topBar.speed', { speed: speed === 0 ? resumeSpeed : speed })}
             </button>
@@ -248,7 +249,7 @@ export default function TopBar() {
                 aria-pressed={speed === s}
                 title={t('topBar.speedLabel', { speed: s, key: SPEED_KEY[s] })}
                 aria-keyshortcuts={SPEED_KEY[s]}
-                className={`${button} hidden items-center gap-1.5 tabular-nums sm:flex ${speed === s ? 'bg-sky-500/25 text-sky-200' : 'text-slate-400 hover:text-white'}`}
+                className={`${button} hidden items-center gap-1.5 tabular-nums lg:flex ${speed === s ? 'bg-sky-500/25 text-sky-200' : 'text-slate-400 hover:text-white'}`}
               >
                 {t('topBar.speed', { speed: s })}
                 <Kbd k={SPEED_KEY[s]} wideOnly />
