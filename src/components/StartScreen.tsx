@@ -78,13 +78,6 @@ export default function StartScreen() {
       {/* The blue glow from the top, over the stars. */}
       <div aria-hidden="true" className="pointer-events-none fixed inset-0 bg-[radial-gradient(ellipse_at_top,rgb(12_74_110/0.75)_0%,transparent_60%)]" />
 
-      <p
-        className="fixed inset-x-0 -left-1 -top-2 pad-safe-2 text-xs text-slate-500 tabular-nums"
-        title={t('start.builtAt', { date: new Date(__BUILD_TIME__).toLocaleString() })}
-      >
-        {t('start.version', { version: __APP_VERSION__ })}
-      </p>
-
       <div className="fixed right-0 top-0 z-10 flex gap-2 pad-safe-2">
         <MuteButton className="rounded-lg border border-slate-600 bg-slate-900/70 p-2 text-slate-300 hover:border-slate-400 hover:text-white" />
         <FullscreenButton />
@@ -94,7 +87,16 @@ export default function StartScreen() {
         {/* Beside each other in the wide layout, to save height. */}
         <header className="text-center md:flex md:items-center md:justify-between md:gap-4 md:text-left">
           <div>
-            <h1 className="text-3xl font-bold tracking-wide text-sky-300">{t('app.title')}</h1>
+            {/* The version beside the title (the build time in its tooltip). */}
+            <div className="flex flex-wrap items-baseline justify-center gap-x-2 md:justify-start">
+              <h1 className="text-3xl font-bold tracking-wide text-sky-300">{t('app.title')}</h1>
+              <span
+                className="text-xs text-slate-500 tabular-nums"
+                title={`${t('start.version', { version: __APP_VERSION__ })} · ${t('start.builtAt', { date: new Date(__BUILD_TIME__).toLocaleString() })}`}
+              >
+                {t("start.version", { version: __APP_VERSION__ })}
+              </span>
+            </div>
             <p className="mt-1 text-sm text-slate-400">{t('app.tagline')}</p>
           </div>
           <div className="mt-3 flex shrink-0 flex-col items-center gap-1.5 md:mt-0 md:items-end">
