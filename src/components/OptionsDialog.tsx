@@ -14,6 +14,7 @@ const VOLUME_OPTIONS = [
   ['masterVolume', 'options.masterVolume'],
   ['musicVolume', 'options.musicVolume'],
   ['effectsVolume', 'options.effectsVolume'],
+  ['narrationVolume', 'options.narrationVolume'],
 ] as const
 
 /** One option: its name and explanation, and its control on the right. */
@@ -91,11 +92,18 @@ export default function OptionsDialog() {
                         onChange={(value) => {
                           updateSettings({ [key]: value })
                           // A sample at the new level (the music is its own sample).
-                          if (key !== 'musicVolume') playSound('news')
+                          if (key === 'masterVolume' || key === 'effectsVolume') playSound('news')
                         }}
                       />
                     </li>
                   ))}
+                  <li className="flex items-center gap-4">
+                    <span className="min-w-0 flex-1">
+                      <span className="block text-sm text-slate-300">{t('options.narration')}</span>
+                      <span className="block text-xs text-slate-400">{t('options.narrationHint')}</span>
+                    </span>
+                    <Toggle checked={settings.narration} onChange={(v) => updateSettings({ narration: v })} label={t('options.narration')} />
+                  </li>
                   <li className="flex items-center gap-4">
                     <span className="min-w-0 flex-1">
                       <span className="block text-sm text-slate-300">{t('options.muted')}</span>

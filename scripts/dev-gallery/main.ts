@@ -1,14 +1,16 @@
 // The dev gallery page (bundled by scripts/dev-gallery.mjs): tabs for the ships, the species, the
-// effects, the campaign and the sounds. The tab shown is kept in the address (#ships, #species,
-// #effects, #campaign, #sounds), so a reload after a change stays on it.
+// effects, the campaign, its cinematics and the sounds. The tab shown is kept in the address (#ships,
+// #species, #effects, #campaign, #cinematics, #sounds), so a reload after a change stays on it.
 import { mountShips } from './ships'
 import { mountSounds } from './sounds'
 import { mountSpecies } from './species'
 import { mountEffects } from './effects'
 import { mountCampaign } from './campaign'
+import { mountCinematics } from './cinematics'
 
 const TABS = [
   { id: 'campaign', title: 'Campaign', mount: mountCampaign },
+  { id: 'cinematics', title: 'Cinematics', mount: mountCinematics },
   { id: 'effects', title: 'Effects', mount: mountEffects },
   { id: 'ships', title: 'Ships', mount: mountShips },
   { id: 'species', title: 'Species', mount: mountSpecies },

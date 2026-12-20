@@ -11,6 +11,7 @@
     "dev": "concurrently --names \"vite,test\" \"vite\" \"npm run test:watch\"",
     "dev:utils": "node scripts/dev-gallery.mjs",
     "lint": "oxlint",
+    "narration": "node scripts/narration.mjs",
     "preview": "vite preview",
     "simulate": "node scripts/simulate.mjs",
     "test": "vitest run --isolate",
@@ -38,11 +39,13 @@
     "@vitejs/plugin-react": "^6.1.2",
     "babel-plugin-react-compiler": "^1.0.0",
     "concurrently": "^10.0.7",
+    "kokoro-js": "^1.2.1",
     "oxlint": "^1.90.0",
     "typescript": "~7.0.2",
     "vite": "^8.3.6",
     "vite-plugin-mkcert": "^2.1.0",
     "vite-plugin-pwa": "^2.0.0",
-    "vitest": "^5.1.0"
+    "vitest": "^5.1.0",
+    "wasm-media-encoders": "^0.7.0"
   }
 }

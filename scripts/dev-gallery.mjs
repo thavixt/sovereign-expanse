@@ -13,7 +13,7 @@ await devPage({
   name: 'DevGallery',
   out: 'dev-gallery.html',
   title: 'Sovereign Expanse – dev gallery',
-  style: `  body { margin: 0; padding: 0 24px 24px; background: #0f172a; color: #e2e8f0; font: 14px system-ui, sans-serif; }
+  style: `  html {scrollbar-gutter: stable;} body { margin: 0; padding: 0 24px 24px; background: #0f172a; color: #e2e8f0; font: 14px system-ui, sans-serif; }
   #tabs { display: flex; gap: 4px; position: sticky; top: 0; z-index: 2; padding: 12px 0 0; background: #0f172a; border-bottom: 1px solid #334155; }
   #tabs a { padding: 8px 14px; border-radius: 8px 8px 0 0; color: #94a3b8; text-decoration: none; font-size: 15px; }
   #tabs a:hover { color: #e2e8f0; }
@@ -51,6 +51,24 @@ await devPage({
   #effects canvas { display: block; border-radius: 6px; max-width: 100%; }
   #effects .scrub { display: flex; gap: 8px; align-items: center; font-size: 12px; color: #94a3b8; }
   #effects .scrub input { flex: 1; }
+  #cinematics .grid { display: grid; gap: 16px; }
+  #cinematics .card { background: #1e293b; border-radius: 8px; padding: 12px; }
+  #cinematics .card h3 { margin: 0 0 8px; }
+  #cinematics .card h3 small { color: #64748b; font-weight: normal; font-size: 12px; }
+  #cinematics .view { display: flex; gap: 16px; align-items: flex-start; flex-wrap: wrap; }
+  #cinematics canvas { display: block; border-radius: 8px; max-width: 100%; }
+  #cinematics .scrub { display: flex; gap: 6px; align-items: center; margin: 8px 0 4px; }
+  #cinematics .scrub input { flex: 1; }
+  #cinematics small { color: #94a3b8; font-size: 12px; }
+  #cinematics .sheet { display: grid; grid-template-columns: repeat(5, 192px); gap: 8px; margin-top: 12px; }
+  #cinematics .sheet[hidden] { display: none; }
+  #cinematics .sheet figure { margin: 0; }
+  #cinematics .sheet canvas { border-radius: 4px; }
+  #cinematics .sheet figcaption { color: #64748b; font-size: 11px; margin-top: 2px; }
+  #cinematics .story { flex: 1; min-width: 280px; max-width: 520px; }
+  #cinematics .story p { color: #64748b; font-size: 14px; line-height: 1.55; margin: 0 0 10px; cursor: pointer; transition: color 0.4s; }
+  #cinematics .story p:hover { color: #cbd5e1; }
+  #cinematics .story p.on { color: #f1f5f9; }
   #campaign section { margin-bottom: 28px; }
   #campaign h2 { color: #e2e8f0; font-size: 18px; margin: 20px 0 2px; }
   #campaign h2 small, #campaign h3 small { color: #64748b; font-weight: normal; font-size: 12px; }
@@ -109,6 +127,12 @@ await devPage({
 <section id="campaign" hidden>
 <h1>Campaign</h1>
 <p>Every mission in playing order: the plan for it (read from docs/CAMPAIGN.md), and for those built, their objectives, hints, story and setup (src/game/campaign/missions.ts, the campaign texts in en-us.json). Ready: built, every text there. WIP: built, some text missing. Missing: not built yet.</p>
+<div class="controls"></div>
+<div class="gallery"></div>
+</section>
+<section id="cinematics" hidden>
+<h1>Cinematics</h1>
+<p>The animations beside the narrated story beats, drawn by the game's own code (src/render/cinematics/), next to the narration they go with (en-us.json). One shot per paragraph, each as long as it takes to read it; the last one holds. Click a paragraph to play its shot, drag the slider to look at one moment. Change a scene and save: the page reloads by itself.</p>
 <div class="controls"></div>
 <div class="gallery"></div>
 </section>

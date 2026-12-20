@@ -241,7 +241,7 @@ species on stage.
   own debriefing, with every speaker reacting. Either way the mission is won, the Concord's epilogue
   follows (written to fit both), and the young species have their first concord.
 
-Spectacle to aim for: a finale music piece, the Throne's own silhouette and size, the map lighting
+Spectacle to aim for: a finale music piece, a cinematic beside the finale's epilogue, the Throne's own silhouette and size, the map lighting
 up in the allies' colours as the line holds, and story beats from every species as the acts change.
 
 **Built** (simpler than planned): a large galaxy; the four allies are rivals bound by treaty (no
@@ -310,6 +310,10 @@ Triggers run daily in `step`, before the AI. Their effects use the same helpers 
 
 ### Story beats and hints
 
+- **Cinematics** (begun): a prologue or epilogue can have a small animation beside its text, drawn
+  in code (`src/render/cinematics/`), one shot per paragraph. Built: the Thorn Brood's prologue (the
+  Dominion, the Quieting, the lab, the hatching) and epilogue (the cage opening, the weapon deciding,
+  the core stirring, the raid on the Tidebound). The others are to come, one species at a time.
 - **Story beats** (built): the beat waiting to be read is `GameState.campaign.story`, and the store
   pauses and opens the **story dialog**, with the speaker's symbol and name, the text (it scrolls if
   long) and Continue (or Space). A campaign's first mission opens with its **prologue** and its last

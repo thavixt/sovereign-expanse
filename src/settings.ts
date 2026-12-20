@@ -49,15 +49,19 @@ export interface Settings {
   masterVolume: number
   musicVolume: number
   effectsVolume: number
+  /** The browser's voice reading the narration beside a cinematic. */
+  narrationVolume: number
   /** No sound at all. */
   muted: boolean
+  /** Prologues and epilogues with a cinematic are read aloud (the browser's speech synthesis). */
+  narration: boolean
   /** Who places a new colony's buildings: ask each time (a dialog), or always this build mode. */
   newColonyBuildMode: 'ask' | BuildMode
 }
 
 /** The volume sliders move in steps of this. */
 export const VOLUME_STEP = 5
-const VOLUMES = ['masterVolume', 'musicVolume', 'effectsVolume'] as const
+const VOLUMES = ['masterVolume', 'musicVolume', 'effectsVolume', 'narrationVolume'] as const
 
 export const DEFAULT_SETTINGS: Settings = {
   autosaveDays: 25,
@@ -71,7 +75,9 @@ export const DEFAULT_SETTINGS: Settings = {
   masterVolume: 70,
   musicVolume: 50,
   effectsVolume: 70,
+  narrationVolume: 80,
   muted: false,
+  narration: true,
   newColonyBuildMode: 'ask',
 }
 
@@ -90,6 +96,7 @@ export function parseSettings(text: string | null): Settings {
     if (typeof stored.saveOnFocusLoss === 'boolean') settings.saveOnFocusLoss = stored.saveOnFocusLoss
     if (typeof stored.sharpGraphics === 'boolean') settings.sharpGraphics = stored.sharpGraphics
     if (typeof stored.muted === 'boolean') settings.muted = stored.muted
+    if (typeof stored.narration === 'boolean') settings.narration = stored.narration
     if (stored.newColonyBuildMode === 'ask' || (BUILD_MODES as readonly unknown[]).includes(stored.newColonyBuildMode)) {
       settings.newColonyBuildMode = stored.newColonyBuildMode as Settings['newColonyBuildMode']
     }

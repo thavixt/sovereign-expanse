@@ -3,6 +3,8 @@ import { CAMPAIGN_IDS, MISSIONS } from '../../game/campaign/missions'
 import { useGameStore } from '../../store/gameStore'
 import { SPECIES_ICON } from '../icons'
 import Kbd from '../ui/Kbd'
+import { sceneFor } from '../../render/cinematics/cinematic'
+import NarratedStory from './NarratedStory'
 
 /**
  * A campaign story beat: the prologue that opens a species' campaign or the epilogue that closes it
@@ -34,6 +36,8 @@ export default function StoryDialog() {
   const textKey =
     story === 'intro' ? `campaign.prologue.${mission.campaign}` : story === 'outro' ? `campaign.epilogue.${mission.campaign}` : `campaign.${mission.id}.story.${beat}`
   const paragraphs = t(textKey).split('\n\n')
+  // A prologue or epilogue with a cinematic plays it beside the text.
+  const scene = narrated ? sceneFor(mission.campaign, story === 'intro' ? 'prologue' : 'epilogue') : undefined
 
   return (
     <div className="pointer-events-auto fixed inset-x-0 bottom-0 top-(--top-bar-h) z-35 flex items-center justify-center bg-slate-950/60 pad-safe-4">
@@ -41,7 +45,7 @@ export default function StoryDialog() {
         role="dialog"
         aria-modal="true"
         aria-labelledby="story-title"
-        className={`flex max-h-full w-full flex-col rounded-2xl border border-amber-400/40 bg-slate-900 p-6 shadow-2xl ${narrated ? 'max-w-xl' : 'max-w-lg'}`}
+        className={`flex max-h-full w-full flex-col rounded-2xl border border-amber-400/40 bg-slate-900 p-6 shadow-2xl ${scene ? 'max-w-5xl' : narrated ? 'max-w-xl' : 'max-w-lg'}`}
       >
         <p className="text-xs font-semibold tracking-wider text-amber-300/80 uppercase">
           {narrated
@@ -53,11 +57,15 @@ export default function StoryDialog() {
           {narrated ? t(`campaign.names.${mission.campaign}`) : t(`campaign.speaker.${mission.speaker}`)}
         </h2>
         {/* The narrator's words are upright; the speakers' are in italics. A long text scrolls. */}
-        <div className={`mt-3 min-h-0 space-y-3 overflow-y-auto text-[15px] leading-relaxed text-slate-300 ${narrated ? '' : 'italic'}`}>
-          {paragraphs.map((p, i) => (
-            <p key={i}>{p}</p>
-          ))}
-        </div>
+        {scene ? (
+          <NarratedStory key={textKey} scene={scene} textKey={textKey} paragraphs={paragraphs} />
+        ) : (
+          <div className={`mt-3 min-h-0 space-y-3 overflow-y-auto text-[15px] leading-relaxed text-slate-300 ${narrated ? '' : 'italic'}`}>
+            {paragraphs.map((p, i) => (
+              <p key={i}>{p}</p>
+            ))}
+          </div>
+        )}
         <div className="mt-6 flex shrink-0 flex-wrap justify-end gap-2">
           {choosing ? (
             // A choice has no Continue: one of its answers must be picked.

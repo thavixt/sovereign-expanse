@@ -18,6 +18,7 @@ const GROUPS: [string, SoundId[]][] = [
 const PIECES: [PieceId, string][] = [
   ['title', 'Title: the start screen'],
   ['expanse', 'Expanse: the galaxy map'],
+  ['story', 'Story: under a narrated cinematic'],
   ['battle', 'Battle: 2D battles'],
   ['victory', 'Victory: the end screen'],
   ['defeat', 'Defeat: the end screen'],

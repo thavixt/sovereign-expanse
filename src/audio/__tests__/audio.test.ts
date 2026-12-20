@@ -4,6 +4,7 @@ import { commandSound, EVENT_SOUNDS, eventSounds, fleetArrived, soundOfEntry } f
 import { pieceFor } from '../useAudio'
 import { DEFAULT_SETTINGS, parseSettings } from '../../settings'
 import { edit, newGame, playerFleets } from '../../game/__tests__/helpers'
+import { createMission } from '../../game/campaign/campaign'
 import { logEvent } from '../../game/state'
 import type { GameState, SystemId } from '../../game/types'
 import enUS from '../../i18n/en-us.json'
@@ -12,6 +13,7 @@ type Dict = { [k: string]: string | Dict }
 const flatten = (dict: Dict, prefix = ''): string[] =>
   Object.entries(dict).flatMap(([k, v]) => (typeof v === 'string' ? [`${prefix}${k}`] : flatten(v, `${prefix}${k}.`)))
 const keys = flatten(enUS as Dict)
+const NAMES = { empire: 'The Brood', rival: 'The Warden' }
 
 describe('sound settings', () => {
   it('default to audible, and keep stored volumes in steps of 5 from 0 to 100', () => {
@@ -101,6 +103,15 @@ describe('music', () => {
     expect(pieceFor({ game: won, endScreenOpen: true })).toBe('victory')
     expect(pieceFor({ game: { ...won, outcome: { result: 'defeat', tick: 0 } }, endScreenOpen: true })).toBe('defeat')
     expect(pieceFor({ game: won, endScreenOpen: false })).toBe('expanse')
+  })
+
+  it('plays the story piece under a narrated cinematic, and only there', () => {
+    const hatching = createMission('hatching', 'normal', NAMES)
+    expect(hatching.campaign?.story).toBe('intro')
+    expect(pieceFor({ game: hatching, endScreenOpen: false })).toBe('story')
+    // The briefing has no cinematic.
+    expect(pieceFor({ game: { ...hatching, campaign: { ...hatching.campaign!, story: 'briefing' } }, endScreenOpen: false })).toBe('expanse')
+    expect(compose('story', 1, 256).flat().some((n) => n.instrument === 'pad')).toBe(true)
   })
 })
 

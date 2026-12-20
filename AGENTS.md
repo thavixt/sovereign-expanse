@@ -806,7 +806,16 @@ No Shots Fired, The Envoys, The Gathering Storm and the finale, The Quieting). R
 - **Interface** (`components/campaign/`): a Campaign button next to Start new game opens
   `CampaignScreen` (the campaigns in order, each mission done, next, locked or "coming soon", a
   difficulty, Play or Play again); `StoryDialog` (the speaker and their words, or for the prologue and the epilogue the
-  campaign's name and a narrator's text; Continue or Space);
+  campaign's name and a narrator's text; Continue or Space); a prologue or epilogue with a cinematic
+  (`render/cinematics/`: scenes drawn in code on a 2D canvas, `SCENES`; so far the Thorn Brood's pair)
+  shows it beside the text (`NarratedStory`, `CinematicCanvas`): one shot per paragraph, each as long
+  as it takes to read (`shotDurations`), cross-fading, the last one holding; the paragraph on screen is
+  lit, a click on another plays its shot; still frames with reduced motion; with narration on (see
+  Sound) the voice reads the text and leads the shots instead. A shot can time its events to words:
+  it names phrases of its paragraph (`Shot.cues`, e.g. the Quieting's "every machine fell silent"),
+  and draws with the moment each is spoken (`sceneCues`: by the recording's timing marks when read
+  aloud, else at reading speed; a test checks every phrase is still in its text). The dev gallery's
+  Cinematics tab plays, slows, scrubs and steps them, with contact sheets (`?sheet` opens them all);
   `GoalTracker` (bottom centre: the goal and a hint, which can be hidden, the days left or held, what
   not to do, and the mission's `targets` as chips that centre the map on them) sets `data-hint` on the
   page, and `index.css` rings the element marked with the same `data-hint` (the planet in the system
@@ -1087,7 +1096,8 @@ the defaults. Defaults are the same on every device.
   high-density screens such as tablets.
 - **Simulated fleet battles** and **Simulated ground battles** (both default off): see
   2D battles.
-- **Sound:** Volume, Music, Sound effects and Mute (see Sound).
+- **Sound:** Volume, Music, Sound effects, Narration and Mute, and Read the story aloud (default on;
+  `settings.narration`; see Sound).
 - **New colonies** (default Ask): the build mode of colonies the player founds or takes (see Build
   modes).
 - **Pause the game when** (all on by default): one toggle per event in `settings.autoPause`
@@ -1103,7 +1113,8 @@ the defaults. Defaults are the same on every device.
 ### Sound
 
 All of `docs/SOUND.md`: sound effects and music, all made in code with the Web Audio API (no
-audio files). Code in `src/audio/`; `src/game/` knows nothing of it.
+audio files). The one exception is the story's narration, recorded ahead of time (below). Code in
+`src/audio/`; `src/game/` knows nothing of it.
 
 - **Engine** (`engine.ts`): one `AudioContext`, created and resumed on the first `pointerdown`
   or `keydown` (`unlockAudio`; browsers allow nothing earlier), suspended while the page is
@@ -1135,10 +1146,45 @@ audio files). Code in `src/audio/`; `src/game/` knows nothing of it.
   progression and melodies picked by a seeded generator, played by instruments made in code
   (pad, drone, bell, pluck, bass, stab, kick, snare, hat) through a reverb made in code. A
   scheduler queues notes 0.3 s ahead on the audio clock. `pieceFor`: Title (D Lydian, 70 BPM)
-  on the start screen, Expanse (A minor, 55 BPM) in a game, Battle (the same chords, 110 BPM)
+  on the start screen, Expanse (A minor, 55 BPM) in a game, Story (D minor, 48 BPM, quiet: a drone,
+  pads and a few soft bells under the voice) while a prologue or epilogue plays its cinematic, Battle (the same chords as Expanse, 110 BPM)
   while a 2D battle waits (`isWaiting`), and a Victory or Defeat cue on the end screen.
   Changing pieces crossfades over 2.5 s. It plays on while the game is paused.
-- **Options:** Volume, Music and Sound effects (0–100 in steps of 5; 70 / 50 / 70) and Mute,
+- **Narration** (`narration.ts`): the campaign's prologues and epilogues that have a cinematic are
+  read aloud, a paragraph at a time.
+  - **Recordings** (`npm run narration`, `scripts/narration.mjs`): every prologue and epilogue
+    paragraph recorded ahead of time with Kokoro (an Apache-2.0 voice model, run on the CPU through
+    `kokoro-js`, a dev dependency) in one voice (`NARRATOR`: `bm_george`, speed 0.9), a sentence at a time (0.45 s apart),
+    with timing marks (`[character, seconds]` where each sentence, and each clause after a comma,
+    semicolon or colon, begins: clause starts from the pauses the voice leaves there; `marksFor`),
+    levelled and
+    encoded as mono MP3 (`wasm-media-encoders`): one file a paragraph in `public/narration/`
+    (~5 MB in all), listed with a fingerprint of its text (`textHash` in `narrationHash.ts`, shared
+    with the game) and named with one of the text and the narrator (so cached copies never go stale) and listed in `src/audio/narration.json`. A run records only paragraphs that are
+    new or changed (`--only <campaign>`, `--force`), and deletes files no longer listed; changing
+    the narrator records everything again. `--sample` writes a passage in several voices with a page
+    to compare them (`narration-samples/`, git-ignored), `--list` lists the voices. The first run
+    downloads the model (~330 MB) into the transformers.js cache. **After changing a prologue or
+    epilogue, run it** (a test checks that every listed file exists, not that every paragraph has one).
+  - **Playback:** `recordingsFor(key, paragraphs)` gives each paragraph's file while its text still
+    has the recorded fingerprint; `fullRecording` all of them, or null if one is missing. A text is
+    read aloud only with every paragraph recorded; otherwise (and if a recording fails to load, or
+    sound isn't unlocked yet) its cinematic runs by reading time, as with narration off. Recordings
+    play through the audio engine's context (`audioContext`) straight to the speakers at Volume ×
+    Narration (the next one loads meanwhile; the last 6 decoded are kept). The service worker keeps
+    each file once played (`CacheFirst`, not precached).
+  - The voice leads the cinematic: a shot holds until its paragraph has been read
+    (`CinematicCanvas`'s held mode); a click on a paragraph reads on from there. At the narrator's
+    pace (`NARRATION_PACE` in `cinematic.ts`): the first shot plays 1.5 s before the voice begins,
+    each later shot comes on as the paragraph before it ends and its voice 2 s later (`voicePause`),
+    and the narration is over 3 s after the last voice (`narratedDurations`: the shots' lengths
+    read aloud; cues are timed after the pause). On by default
+    ("Read the story aloud"), silent when muted. The dev gallery's Cinematics tab plays each card on its
+    own (Play / Pause on the card, one at a time; read aloud, on the narrated timeline, stopping at
+    its end), sounding as the game does: the Story music, and
+    with its Narration box on (kept in localStorage, `sovereign-expanse.devGallery.narration`) the
+    text read aloud, seeks reading on from their shot (a card not fully recorded says so and plays silently).
+- **Options:** Volume, Music, Sound effects and Narration (0–100 in steps of 5; 70 / 50 / 70 / 80), Read the story aloud and Mute,
   also the speaker button (`MuteButton`) in the top bar and on the start screen, and M in a game.
 - **Sound gallery:** the dev gallery's Sounds tab (`npm run dev:utils`; page code in
   `scripts/dev-gallery/sounds.ts`) has a button for every sound and piece of music, the volumes,
@@ -1209,6 +1255,8 @@ Same base as the sibling project `../birdhouse`, plus PixiJS for the map:
 - **vite-plugin-pwa**: installable, offline-capable PWA
 - **vite-plugin-mkcert**: local HTTPS for `dev` (`https://localhost:8345`) and `preview` (`https://localhost:4173`)
 - **vitest** for tests, **oxlint** for linting
+- **kokoro-js** and **wasm-media-encoders** (dev only): `npm run narration` records the story's narration
+  with the Kokoro voice model and encodes it as MP3
 
 ### Commands
 
@@ -1219,14 +1267,15 @@ Same base as the sibling project `../birdhouse`, plus PixiJS for the map:
 | `npm run lint`       | oxlint                                                            |
 | `npm run preview`    | Serve the production build (HTTPS)                                |
 | `npm run test`       | vitest: every `__tests__/*.test.ts` under `src/`                  |
-| `npm run dev:utils`  | Live dev gallery: ships, species, effects, campaign, sounds       |
+| `npm run dev:utils`  | Live dev gallery: ships, species, effects, campaign, cinematics, sounds |
 | `npm run simulate`   | Plays AI-vs-AI games and prints balance statistics                |
+| `npm run narration`  | Records the story's narration with Kokoro (changed paragraphs)    |
 
 Requires Node.js v26.
 
 The dev gallery (`scripts/dev-gallery.mjs`, one page with a tab each for ships, species, effects,
-the campaign and sounds, kept in the address as `#ships` / `#species` / `#effects` / `#campaign` /
-`#sounds`; served by `dev-page.mjs`) runs a small Vite dev server of its
+the campaign, its cinematics and sounds, kept in the address as `#ships` / `#species` / `#effects` /
+`#campaign` / `#cinematics` / `#sounds`; served by `dev-page.mjs`) runs a small Vite dev server of its
 own (from port 5180) and opens the page in the default browser; it reloads by itself when a file it
 uses changes. With `--file` (`npm run dev:utils -- --file`) it writes a standalone HTML file
 instead (`dev-gallery.html`, git-ignored).
@@ -1658,7 +1707,8 @@ src/
     __tests__/             // every domain's tests side by side, and helpers.ts
   render/                  // Pixi: galaxyRenderer.ts (layers, render-on-change), camera.ts (pan/zoom),
                            // input.ts (mouse, touch, keys), resolution.ts (Sharp graphics), superweaponFx.ts +
-                           // combatFx.ts + effectLayer.ts (blasts and lasers over the map, Canvas 2D)
+                           // combatFx.ts + effectLayer.ts (blasts and lasers over the map, Canvas 2D),
+                           // cinematics/ (the campaign's animations: cinematic.ts, paint.ts, a file per species)
   tactical/                // 2D battles: engine.ts + draw.ts + shipShapes.ts + shapes/ (ships by species),
                            // ground.ts + groundDraw.ts + groundUnits.ts (invasions)
   components/              // React UI: GameScreen, GalaxyCanvas, TopBar, SystemPanel, FleetPanel, FleetGroupPanel,
@@ -1679,9 +1729,10 @@ src/
                            // (what makes which sound), battleSounds.ts, compose.ts + music.ts (music),
                            // useAudio.ts (hooks it all up)
   __tests__/               // store, persistence and wake lock tests
-scripts/                   // dev-gallery.mjs (npm run dev:utils: ships, species, effects, campaign and sounds tabs) and its page code
+scripts/                   // dev-gallery.mjs (npm run dev:utils: ships, species, effects, campaign, cinematics and sounds tabs) and its page code
                            // in dev-gallery/, dev-page.mjs (serves such a page live, or writes it),
-                           // simulate.mjs (npm run simulate: batches of AI-vs-AI games)
+                           // simulate.mjs (npm run simulate: batches of AI-vs-AI games),
+                           // narration.mjs (npm run narration: the story's narration, recorded with Kokoro)
 public/                    // icon.svg: app icon source (PWA icons are generated from it)
 ```
 

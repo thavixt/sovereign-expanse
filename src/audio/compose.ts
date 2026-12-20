@@ -3,7 +3,7 @@
 // with a seeded random generator, so it never repeats exactly but always sounds like itself,
 // and the same seed always gives the same notes.
 
-export type PieceId = 'title' | 'expanse' | 'battle' | 'victory' | 'defeat'
+export type PieceId = 'title' | 'expanse' | 'story' | 'battle' | 'victory' | 'defeat'
 
 export type Instrument = 'pad' | 'drone' | 'bell' | 'pluck' | 'bass' | 'stab' | 'kick' | 'snare' | 'hat'
 
@@ -64,6 +64,15 @@ const LYDIAN_CHORDS = [
   [45, 49, 52, 57],
 ] as const
 const D_LYDIAN = [74, 76, 78, 80, 81, 83, 85, 86, 88]
+/** Story: D minor, i – VI – III – VII (Dm, B♭, F, C), low and open. */
+const STORY_CHORDS = [
+  [50, 57, 62, 65],
+  [46, 53, 58, 62],
+  [41, 48, 57, 60],
+  [48, 55, 60, 64],
+] as const
+/** D minor pentatonic, in the middle register, for a few soft notes. */
+const D_MINOR_PENTATONIC = [62, 65, 67, 69, 72, 74, 77]
 
 /** Melody that moves mostly by small steps through a scale. */
 function wander(scale: readonly number[]) {
@@ -91,6 +100,28 @@ function expanse(): Piece {
       if (chordStep === 0) out.push(note('pad', [chord[0] - 12, ...chord], 18, 0.42))
       if (step % 32 === 0) singing = rng() < 0.6
       if (singing && step % 2 === 0 && rng() < 0.3) out.push(note('bell', [melody(rng)], 4, 0.3 + rng() * 0.15))
+      return out
+    },
+  }
+}
+
+/**
+ * Story: under the narration of a cinematic. Slow, low and quiet: a drone, long pads two bars to a
+ * chord, and now and then a soft bell, so nothing competes with the voice.
+ */
+function story(): Piece {
+  const melody = wander(D_MINOR_PENTATONIC)
+  return {
+    bpm: 48,
+    stepsPerBeat: 2,
+    volume: 0.55,
+    notesAt: (step, rng) => {
+      const out: Note[] = []
+      const chordStep = step % 16
+      const chord = STORY_CHORDS[Math.floor(step / 16) % 4]
+      if (step % 64 === 0) out.push(note('drone', [26, 33], 66, 0.5))
+      if (chordStep === 0) out.push(note('pad', [chord[0] - 12, ...chord], 18, 0.38))
+      if (chordStep % 4 === 2 && rng() < 0.2) out.push(note('bell', [melody(rng)], 6, 0.14 + rng() * 0.06))
       return out
     },
   }
@@ -188,6 +219,8 @@ export function createPiece(id: PieceId): Piece {
       return title()
     case 'expanse':
       return expanse()
+    case 'story':
+      return story()
     case 'battle':
       return battle()
     case 'victory':

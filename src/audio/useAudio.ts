@@ -7,7 +7,9 @@ import { playSound, setPageVisible, setVolumes, soundJustPlayed, unlockAudio } f
 import { eventSounds, fleetArrived } from './gameSounds'
 import { playMusic } from './music'
 import { SOUNDS, type SoundId } from './sounds'
+import { MISSIONS } from '../game/campaign/missions'
 import { isWaiting } from '../game/step'
+import { sceneFor } from '../render/cinematics/cinematic'
 import { useGameStore, type GameStore } from '../store/gameStore'
 import type { Settings } from '../settings'
 
@@ -33,6 +35,10 @@ export function pieceFor(s: Pick<GameStore, 'game' | 'endScreenOpen'>): PieceId 
   if (game.outcome && s.endScreenOpen) return game.outcome.result === 'victory' ? 'victory' : 'defeat'
   // A 2D battle waits for the player only when it is fought in 2D.
   if (isWaiting(game)) return 'battle'
+  // A campaign's prologue or epilogue playing its cinematic, read aloud.
+  const { mission, story } = game.campaign ?? {}
+  const campaign = mission ? MISSIONS[mission]?.campaign : undefined
+  if (campaign && (story === 'intro' || story === 'outro') && sceneFor(campaign, story === 'intro' ? 'prologue' : 'epilogue')) return 'story'
   return 'expanse'
 }
 

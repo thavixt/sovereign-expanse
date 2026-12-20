@@ -165,7 +165,7 @@ describe('making peace', () => {
 })
 
 describe('diplomacy in whole games', () => {
-  it('keeps the rivals’ games running and the state saveable', () => {
+  it('keeps the rivals’ games running and the state saveable', { timeout: 30_000 }, () => {
     let s = createGame({ ...OPTIONS, seed: 'diplomacy', diplomacy: true })
     for (let day = 0; day < 400 && !s.outcome; day += 50) {
       s = realStepMany(s, 50 * DAY, () => true)

@@ -47,6 +47,9 @@ const AudioContextClass: typeof AudioContext | undefined =
 /** True once sound can play (the context exists and runs). */
 export const audioReady = (): boolean => engine !== null && engine.ctx.state === 'running'
 
+/** The audio context, once the first click or key press has created it (for the recorded narration). */
+export const audioContext = (): AudioContext | null => engine?.ctx ?? null
+
 /** Called on the first click or key press (and harmless later): creates or resumes the context. */
 export function unlockAudio(): void {
   if (!AudioContextClass) return

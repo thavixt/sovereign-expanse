@@ -74,6 +74,15 @@ export default defineConfig(({ command }) => ({
         globPatterns: ['**/*.{js,css,html,png,ico,svg}'],
         // PixiJS makes the vendor file larger than Workbox's 2 MiB default.
         maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
+        // The recorded narration (~5 MB) isn't precached: each paragraph is kept once it has played.
+        // Its files are named by a fingerprint of their text and narrator, so a kept one never goes stale.
+        runtimeCaching: [
+          {
+            urlPattern: ({ url }) => url.pathname.startsWith('/narration/'),
+            handler: 'CacheFirst',
+            options: { cacheName: 'narration', expiration: { maxEntries: 200 } },
+          },
+        ],
       },
     }),
   ],
