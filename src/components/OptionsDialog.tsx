@@ -37,7 +37,8 @@ export default function OptionsDialog() {
   const { t } = useTranslation()
   const settings = useGameStore((s) => s.settings)
   const inGame = useGameStore((s) => s.game !== null)
-  const { setOptionsOpen, updateSettings, quitToMenu } = useGameStore.getState()
+  const over = useGameStore((s) => s.game?.outcome != null)
+  const { setOptionsOpen, updateSettings, quitToMenu, setRenameOpen } = useGameStore.getState()
   const close = () => setOptionsOpen(false)
 
 
@@ -61,6 +62,19 @@ export default function OptionsDialog() {
             {inGame && (
               <div className="flex items-center gap-4">
                 <p className="min-w-0 flex-1 text-xs text-slate-400">{t('topBar.menuHint')}</p>
+                {/* Renaming is also here: the top bar hides the empire's name on narrower screens. */}
+                {!over && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      close()
+                      setRenameOpen(true)
+                    }}
+                    className="shrink-0 rounded-lg border border-slate-600 px-4 py-2 text-sm text-slate-200 transition hover:border-slate-400 hover:text-white"
+                  >
+                    {t('rename.menu')}
+                  </button>
+                )}
                 <button
                   type="button"
                   onClick={quitToMenu}

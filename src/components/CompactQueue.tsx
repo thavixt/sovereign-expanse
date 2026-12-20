@@ -44,7 +44,7 @@ export default function CompactQueue({ items, onCancel, rush }: Props) {
             onClick={() => onCancel(0)}
             title={cancelLabel(head)}
             aria-label={cancelLabel(head)}
-            className="text-xs text-slate-500 hover:text-red-300"
+            className="-m-1.5 p-1.5 text-xs text-slate-500 hover:text-red-300"
           >
             ✕
           </button>
@@ -84,7 +84,7 @@ export default function CompactQueue({ items, onCancel, rush }: Props) {
             onBlur={() => setRushArmed(false)}
             title={rushLabel}
             aria-label={rushLabel}
-            className={`shrink-0 rounded px-1.5 py-0.5 text-xs tabular-nums transition enabled:hover:bg-amber-400/20 disabled:opacity-40 ${rushArmed ? 'bg-amber-400/30 text-amber-100 ring-1 ring-amber-300' : 'text-amber-300'}`}
+            className={`shrink-0 rounded px-2 py-1 text-xs tabular-nums transition enabled:hover:bg-amber-400/20 disabled:opacity-40 ${rushArmed ? 'bg-amber-400/30 text-amber-100 ring-1 ring-amber-300' : 'text-amber-300'}`}
           >
             ⚡{rush.cost}
           </button>

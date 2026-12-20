@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import { TECHS } from '../game/data/techs'
 import { empireReport } from '../game/economy/economy'
@@ -12,6 +12,7 @@ import { useGameStore } from '../store/gameStore'
 import CreditsBreakdown from './CreditsBreakdown'
 import MuteButton from './MuteButton'
 import RenameEmpireDialog from './RenameEmpireDialog'
+import MissionChip from './campaign/MissionChip'
 import { ALLOYS_ICON, RESEARCH_ICON, SHIP_ICON } from './icons'
 import Resource from './ui/Resource'
 import Kbd from './ui/Kbd'
@@ -48,8 +49,8 @@ export default function TopBar() {
   // During a 2D battle the panels would open behind it.
   const inBattle = useGameStore((s) => (s.game ? isWaiting(s.game) : false))
   const barRef = useRef<HTMLDivElement>(null)
-  // The rename dialog is open.
-  const [renaming, setRenaming] = useState(false)
+  // The rename dialog is open (from the empire's name, or the menu below xl, where the name is hidden).
+  const renaming = useGameStore((s) => s.renameOpen)
   const shown = player !== null
 
   // Panels and dialogs start under the bar (--top-bar-h, see index.css), which stays on top.
@@ -68,21 +69,21 @@ export default function TopBar() {
       root.style.setProperty('--top-bar-h', '0px')
     }
   }, [shown])
-  const { setSpeed, focusSystem, toggleRevealMap, setEndScreenOpen, setResearchOpen, setDiplomacyOpen, setFleetListOpen, setOptionsOpen } = useGameStore.getState()
+  const { setSpeed, focusSystem, toggleRevealMap, setEndScreenOpen, setResearchOpen, setDiplomacyOpen, setFleetListOpen, setOptionsOpen, setRenameOpen } = useGameStore.getState()
   if (!player) return null
 
-  const button = 'rounded-md px-2 py-1 text-sm transition lg:px-2.5'
+  const button = 'min-h-9 rounded-md px-2 py-1 text-sm transition lg:px-2.5'
 
   return (
     <div ref={barRef} className="pointer-events-auto relative z-50 flex flex-nowrap items-center gap-x-3 whitespace-nowrap lg:gap-x-5 border-b border-slate-700/70 bg-slate-900/85 px-3 py-2 sm:px-4 text-slate-200">
       {/* The colour dot centres the map on the homeworld; the name renames the empire. */}
       <div className="flex items-center gap-2">
-        <button type="button" onClick={() => focusSystem(player.homeSystemId)} title={t('topBar.home')} aria-label={t('topBar.home')} className="-m-1 rounded-full p-1 hover:bg-slate-800">
+        <button type="button" onClick={() => focusSystem(player.homeSystemId)} title={t('topBar.home')} aria-label={t('topBar.home')} className="-m-3 rounded-full p-3 hover:bg-slate-800">
           <span className="block size-3 rounded-full" style={{ backgroundColor: cssColor(player.color) }} />
         </button>
         <button
           type="button"
-          onClick={() => setRenaming(true)}
+          onClick={() => setRenameOpen(true)}
           disabled={outcome !== null}
           title={t('rename.open')}
           aria-haspopup="dialog"
@@ -91,7 +92,8 @@ export default function TopBar() {
           {empireName(t, player)}
         </button>
       </div>
-      {renaming && <RenameEmpireDialog onClose={() => setRenaming(false)} />}
+      {renaming && <RenameEmpireDialog onClose={() => setRenameOpen(false)} />}
+      <MissionChip />
 
       <div className="flex gap-3 text-sm tabular-nums lg:gap-5">
         <CreditsBreakdown />
@@ -104,7 +106,7 @@ export default function TopBar() {
             title={t('research.open')}
             aria-keyshortcuts="R"
             data-hint="research"
-            className="-my-1 flex items-center gap-1.5 rounded-md px-1.5 py-1 enabled:hover:bg-slate-800 disabled:opacity-40"
+            className="-my-1 flex min-h-9 items-center gap-1.5 rounded-md px-1.5 py-1 enabled:hover:bg-slate-800 disabled:opacity-40"
           >
             <span className="text-violet-300" role="img" aria-label={t('topBar.research')}>
               {RESEARCH_ICON}
@@ -141,7 +143,7 @@ export default function TopBar() {
           aria-keyshortcuts="L"
           aria-pressed={fleetListOpen}
           data-hint="fleet-list"
-          className={`-my-1 flex items-center gap-1.5 rounded-md px-1.5 py-1 enabled:hover:bg-slate-800 disabled:opacity-40 ${fleetListOpen ? 'bg-slate-800' : ''}`}
+          className={`-my-1 flex min-h-9 items-center gap-1.5 rounded-md px-1.5 py-1 enabled:hover:bg-slate-800 disabled:opacity-40 ${fleetListOpen ? 'bg-slate-800' : ''}`}
         >
           <span aria-hidden="true">{SHIP_ICON.frigate}</span>
           <span className="sr-only xl:not-sr-only">{t('fleetList.title')}</span>
@@ -155,7 +157,7 @@ export default function TopBar() {
             title={t('diplomacy.open')}
             aria-keyshortcuts="T"
             data-hint="diplomacy"
-            className="-my-1 flex items-center gap-1.5 rounded-md px-1.5 py-1 enabled:hover:bg-slate-800 disabled:opacity-40"
+            className="-my-1 flex min-h-9 items-center gap-1.5 rounded-md px-1.5 py-1 enabled:hover:bg-slate-800 disabled:opacity-40"
           >
             <span aria-hidden="true">🤝</span>
             <span className="sr-only xl:not-sr-only">{t('diplomacy.title')}</span>

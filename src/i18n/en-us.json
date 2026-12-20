@@ -794,6 +794,10 @@
       "cycleHow": "Page Down / Page Up: the next or previous fleet with a fleet selected, else the next or previous colony (in its planet view, if one is open), centred on the map",
       "mute": "Sound on or off",
       "muteHow": "M, or the speaker button in the top bar; volumes are in Options",
+      "tooltip": "Read what a button does",
+      "tooltipHow": "Point at it (on a touch screen, hold a finger on it)",
+      "goal": "See a mission's goal",
+      "goalHow": "The card top left, or 🎯 in the top bar, which shows it over open panels",
       "menu": "Menu (options, main menu)",
       "menuHow": "Esc, on any screen, or Menu in the top bar; Esc again closes it",
       "section": {
@@ -806,7 +810,7 @@
       "home": "Centre on your homeworld",
       "homeHow": "Click the coloured dot before your empire's name in the top bar",
       "rename": "Rename your empire",
-      "renameHow": "Click your empire's name in the top bar (it costs credits)",
+      "renameHow": "Click your empire's name in the top bar, or Rename empire in the menu (it costs credits)",
       "diplomacy": "Diplomacy and spies",
       "diplomacyHow": "T, or Diplomacy in the top bar (with diplomacy on)",
       "build": "Place a building",
@@ -1266,6 +1270,7 @@
   },
   "rename": {
     "open": "Rename your empire",
+    "menu": "Rename empire…",
     "title": "Rename your empire",
     "name": "Empire name",
     "cost": "Cost:",
@@ -1392,7 +1397,8 @@
       "hide": "Hide the hint",
       "show": "Show the hint",
       "deadline": "Day {{day}} of {{deadline}}",
-      "showOnMap": "Show it on the map"
+      "showOnMap": "Show it on the map",
+      "chip": "{{mission}}: the goal and its hint"
     },
     "end": {
       "won": "Mission complete",

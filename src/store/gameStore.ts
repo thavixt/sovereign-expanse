@@ -57,6 +57,10 @@ export interface GameStore extends FleetSelection {
   fleetListOpen: boolean
   /** The Options dialog is open. */
   optionsOpen: boolean
+  /** The dialog renaming the empire is open. */
+  renameOpen: boolean
+  /** A campaign mission's hint is shown with its goal (both goal cards share it). */
+  goalHintOpen: boolean
   /** The atomic bomb targeting dialog is open. */
   bombTargetingOpen: boolean
   /** The log entry of the random event shown in its dialog (null: none shown). */
@@ -119,6 +123,8 @@ export interface GameStore extends FleetSelection {
   setDiplomacyOpen: (open: boolean) => void
   setFleetListOpen: (open: boolean) => void
   setOptionsOpen: (open: boolean) => void
+  setRenameOpen: (open: boolean) => void
+  setGoalHintOpen: (open: boolean) => void
   setBombTargetingOpen: (open: boolean) => void
   /** Closes the random event dialog; `resume`: and lets time run again at the last speed. */
   closeRandomEvent: (resume: boolean) => void
@@ -278,6 +284,7 @@ function openGame(game: GameState): Partial<GameStore> {
     researchOpen: false,
     diplomacyOpen: false,
     optionsOpen: false,
+    renameOpen: false,
     bombTargetingOpen: false,
     randomEventId: null,
     proposalId: null,
@@ -316,6 +323,8 @@ export const useGameStore = create<GameStore>()((set, get) => ({
   diplomacyOpen: false,
   fleetListOpen: false,
   optionsOpen: false,
+  renameOpen: false,
+  goalHintOpen: true,
   bombTargetingOpen: false,
   randomEventId: null,
   proposalId: null,
@@ -562,6 +571,8 @@ export const useGameStore = create<GameStore>()((set, get) => ({
 
   setFleetListOpen: (open) => set({ fleetListOpen: open }),
   setOptionsOpen: (open) => set({ optionsOpen: open }),
+  setRenameOpen: (open) => set({ renameOpen: open }),
+  setGoalHintOpen: (open) => set({ goalHintOpen: open }),
   setBombTargetingOpen: (open) => set({ bombTargetingOpen: open }),
   closeProposal: (resume) => {
     const { game, resumeSpeed } = get()

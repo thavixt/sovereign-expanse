@@ -1,15 +1,16 @@
-import { useEffect, useState } from 'react'
+import { useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
 import { MISSIONS } from '../../game/campaign/missions'
 import { dayOf } from '../../game/step'
 import { useGameStore } from '../../store/gameStore'
 
 /**
- * A campaign mission's current goal, top left over the map and the planet view, with a hint
- * on how to do it. While the goal has a hint target, the thing to use is ringed: the tracker
- * sets `data-hint` on the page, and index.css rings the element with the same `data-hint`.
+ * A campaign mission's current goal, top left over the map, with a hint on how to do it. While the
+ * goal has a hint target, the thing to use is ringed: the tracker sets `data-hint` on the page, and
+ * index.css rings the element with the same `data-hint`. `popover`: the same card opened from the
+ * top bar's mission chip (MissionChip), over panels; it leaves the ring to the one in the corner.
  */
-export default function GoalTracker() {
+export default function GoalTracker({ popover = false }: { popover?: boolean }) {
   const { t } = useTranslation()
   const missionId = useGameStore((s) => s.game?.campaign?.mission)
   const goal = useGameStore((s) => s.game?.campaign?.goal ?? 0)
@@ -21,15 +22,17 @@ export default function GoalTracker() {
   const systems = useGameStore((s) => s.game?.systems)
   const mission = missionId ? MISSIONS[missionId] : undefined
   const current = mission?.goals[goal]
-  const [hintOpen, setHintOpen] = useState(true)
-  const target = !story && !over && hintOpen ? current?.hint : undefined
+  const hintOpen = useGameStore((s) => s.goalHintOpen)
+  const { setGoalHintOpen } = useGameStore.getState()
+  const target = !popover && !story && !over && hintOpen ? current?.hint : undefined
 
   useEffect(() => {
+    if (popover) return
     const root = document.documentElement
     if (target) root.dataset.hint = target
     else delete root.dataset.hint
     return () => void delete root.dataset.hint
-  }, [target])
+  }, [target, popover])
 
   if (!mission || !current || story || over) return null
   return (
@@ -42,7 +45,7 @@ export default function GoalTracker() {
         <span className="text-xs font-semibold tracking-wider text-amber-300/80 uppercase">
           {t(`campaign.missions.${mission.id}`)} · {t('campaign.tracker.goal', { number: goal + 1, count: mission.goals.length })}
         </span>
-        <button type="button" onClick={() => setHintOpen(!hintOpen)} className="text-xs text-slate-400 hover:text-white">
+        <button type="button" onClick={() => setGoalHintOpen(!hintOpen)} className="text-xs text-slate-400 hover:text-white">
           {hintOpen ? t('campaign.tracker.hide') : t('campaign.tracker.show')}
         </button>
       </div>

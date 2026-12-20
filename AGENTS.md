@@ -819,7 +819,7 @@ No Shots Fired, The Envoys, The Gathering Storm and the finale, The Quieting). R
   and draws with the moment each is spoken (`sceneCues`: by the recording's timing marks when read
   aloud, else at reading speed; a test checks every phrase is still in its text). The dev gallery's
   Cinematics tab plays, slows, scrubs and steps them, with contact sheets (`?sheet` opens them all);
-  `GoalTracker` (top left, above the fleet list, under panels and dialogs: the goal and a hint, which can be hidden, the days left or held, what
+  `GoalTracker` (top left, above the fleet list, under panels and dialogs; the top bar's 🎯 chip, `MissionChip`, opens the same card over them, the hint's toggle shared through `goalHintOpen` in the store: the goal and a hint, which can be hidden, the days left or held, what
   not to do, and the mission's `targets` as chips that centre the map on them) sets `data-hint` on the
   page, and `index.css` rings the element marked with the same `data-hint` (the planet in the system
   panel, the Mine, the Habitat Dome, the speed buttons, the Colony Ship, the Frigate, the Troop Transport,
@@ -1214,6 +1214,10 @@ audio files). The one exception is the story's narration, recorded ahead of time
   corners with the `pad-safe-*` utility (`index.css`; `viewport-fit=cover` in
   `index.html`).
 - **Touch screens** (`pointerType` other than mouse):
+  - **Tooltips** (`TouchTooltip`, mounted once in `App`): holding a finger still (450 ms) on anything
+    with a `title` shows it in a bubble (above the finger if there is room), and the tap ending the
+    press is swallowed, so reading doesn't press. Small controls (✕, a queue's cancel and rush) have
+    their hit areas padded out with negative margins, and top bar buttons are at least 36 px tall.
   - **Map:** taps hit stars and fleets within 1.5× the mouse distance (`TOUCH_HIT_SCALE`). A
     long press (`LONG_PRESS_MS`, 450 ms, without moving) on a system orders the selected
     fleet there, like a right-click. Tapping a system keeps the player's selected fleet
@@ -1293,7 +1297,7 @@ instead (`dev-gallery.html`, git-ignored).
 `npm run shots` (`scripts/screenshots.mjs`) opens the running dev server (`--url`, default
 `https://localhost:8345`) in headless Chromium with a fresh profile per shot (your save and options are
 never touched), reaches each scene through `window.__sovereignStore` (start, map, planet, research,
-diplomacy, fleets, mission; `--scene`) and saves it per size (`--size`) in `screenshots/` (git-ignored),
+diplomacy, fleets, mission, goal; `--scene`) and saves it per size (`--size`) in `screenshots/` (git-ignored),
 listing console errors. After installing packages, restart the dev server: its prebundled dependencies
 go stale and the map's lazily loaded PixiJS chunk fails (a 504). `.mcp.json` adds a Playwright MCP
 server (headless, isolated) for agents such as `playtester` to drive the game in a browser.
@@ -1534,7 +1538,8 @@ inline in logic.
 - **Top bar:** always on top: panels, dialogs, 2D battles and the end screen start under it
   (`--top-bar-h`, measured by `TopBar`), so its Menu button works on every screen (its research,
   fleet and diplomacy buttons are off during a 2D battle). The empire's colour dot (centres on the homeworld) and name
-  (renames it: `RenameEmpireDialog`, see Economy and colonies), the day, credits (tap for where the
+  (renames it: `RenameEmpireDialog`, `renameOpen` in the store, see Economy and colonies; the name is
+  hidden below `xl`, where the menu's Rename empire… does it), a campaign mission's 🎯 chip, the day, credits (tap for where the
   day's credits come from and go: `CreditsBreakdown`), alloys (stockpiles with thousands as "k" and
   millions as "M", `formatAmount`), research
   per day and the current project, speed controls (pause, 1×, 2×, 4×: keys 0 to 3, which their keycaps show;

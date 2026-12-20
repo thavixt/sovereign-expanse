@@ -61,7 +61,21 @@ const SCENES = {
       store.getState().issue({ type: 'campaignContinue', empireId: store.getState().game.playerId })
     }
   },
+  // The mission chip's goal card, open over the planet view.
+  goal: async () => {
+    const store = window.__sovereignStore
+    store.getState().startMission('hatching', 'normal', { empire: 'The Brood', rival: 'The Warden' })
+    for (let i = 0; i < 4 && store.getState().game?.campaign?.story; i++) {
+      store.getState().issue({ type: 'campaignContinue', empireId: store.getState().game.playerId })
+    }
+    const s = store.getState()
+    s.openPlanet(s.game.systems[s.game.empires[s.game.playerId].homeSystemId].planetIds[0])
+    await new Promise((resolve) => setTimeout(resolve, 300))
+    document.querySelector('[data-mission-chip]')?.click()
+  },
 }
+/** Scenes that start a mission themselves rather than a custom game. */
+const MISSION_SCENES = new Set(['mission', 'goal'])
 
 const args = process.argv.slice(2)
 const option = (name) => {
@@ -100,7 +114,7 @@ try {
         await page.goto(url, { waitUntil: 'networkidle' })
         await page.waitForFunction(() => window.__sovereignStore !== undefined, null, { timeout: 15000 })
         if (SCENES[scene]) {
-          if (scene !== 'mission') await page.evaluate(newGame)
+          if (!MISSION_SCENES.has(scene)) await page.evaluate(newGame)
           await page.evaluate(SCENES[scene])
         }
         await page.waitForTimeout(800)

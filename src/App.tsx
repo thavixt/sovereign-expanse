@@ -1,6 +1,7 @@
 import { useEffect } from 'react'
 import GameScreen from './components/GameScreen'
 import StartScreen from './components/StartScreen'
+import TouchTooltip from './components/TouchTooltip'
 import { useGameStore } from './store/gameStore'
 import { useAudio } from './audio/useAudio'
 
@@ -18,5 +19,10 @@ export default function App() {
     return () => window.removeEventListener('keydown', onKeyDown)
   }, [])
   const inGame = useGameStore((s) => s.game !== null)
-  return inGame ? <GameScreen /> : <StartScreen />
+  return (
+    <>
+      {inGame ? <GameScreen /> : <StartScreen />}
+      <TouchTooltip />
+    </>
+  )
 }
