@@ -62,7 +62,7 @@ export default function StartScreen() {
       <div aria-hidden="true" className="pointer-events-none fixed inset-0 bg-[radial-gradient(ellipse_at_top,rgb(12_74_110/0.75)_0%,transparent_60%)]" />
 
       <p
-        className="fixed inset-x-0 left-0 top-0 pad-safe-2 text-xs text-slate-500 tabular-nums"
+        className="fixed inset-x-0 -left-1 -top-2 pad-safe-2 text-xs text-slate-500 tabular-nums"
         title={t('start.builtAt', { date: new Date(__BUILD_TIME__).toLocaleString() })}
       >
         {t('start.version', { version: __APP_VERSION__ })}
