@@ -834,9 +834,9 @@ No Shots Fired, The Envoys, The Gathering Storm and the finale, The Quieting). R
   and draws with the moment each is spoken (`sceneCues`: by the recording's timing marks when read
   aloud, else at reading speed; a test checks every phrase is still in its text). The dev gallery's
   Cinematics tab plays, slows, scrubs and steps them, with contact sheets (`?sheet` opens them all);
-  `GoalTracker` (top left, above the fleet list, under panels and dialogs; the top bar's 🎯 chip, `MissionChip`, opens the same card over them, the hint's toggle shared through `goalHintOpen` in the store: the goal and a hint, which can be hidden, the days left or held, what
-  not to do, and the mission's `targets` as chips that centre the map on them) sets `data-hint` on the
-  page, and `index.css` rings the element marked with the same `data-hint` (the planet in the system
+  `GoalTracker` (the goal card, opened under the top bar by its 🎯 chip, `MissionChip`, over panels and dialogs: open by itself once a story beat has been read, so at the start after the briefing, until the chip or its ✕ closes it; the chip pulses for a goal not opened yet; the hint's toggle is `goalHintOpen` in the store: the goal and a hint, which can be hidden, the days left or held, what
+  not to do, and the mission's `targets` as chips that centre the map on them); the chip sets `data-hint` on the
+  page, open card or not, and `index.css` rings the element marked with the same `data-hint` (the planet in the system
   panel, the Mine, the Habitat Dome, the speed buttons, the Colony Ship, the Frigate, the Troop Transport,
   Colonise, Invade, the Fleets button, the rally point, the build mode switch, the
   Research Lab, the research counter, the research panel's Queue buttons, the Diplomacy button,
@@ -1230,8 +1230,7 @@ audio files). The one exception is the story's narration, recorded ahead of time
   mission chip (icon only below 360 px), credits and alloys (their daily rate only when negative), pause,
   the speed button, and ⋯ (`TopBarMore`): a list of large rows with the day, research and its project, Colonies, Fleets,
   Diplomacy, Centre on homeworld, sound and Menu. While a hint points at research, the fleet list or
-  diplomacy, ⋯ is ringed too (`hint-more` in `index.css`). The goal card in the corner is hidden (it
-  would cover the system panel): the 🎯 chip shows it, pulsing until a new goal has been opened. The
+  diplomacy, ⋯ is ringed too (`hint-more` in `index.css`). The
   colonies table becomes cards below `lg`. Segmented controls share their width equally, wrapping
   labels (smaller below `sm`), and the start screen has less padding, so five options fit at 390 px.
   Panels have solid, semi-transparent backgrounds (no `backdrop-blur`: re-blurring the map

@@ -71,7 +71,8 @@ const SCENES = {
     const s = store.getState()
     s.openPlanet(s.game.systems[s.game.empires[s.game.playerId].homeSystemId].planetIds[0])
     await new Promise((resolve) => setTimeout(resolve, 300))
-    document.querySelector('[data-mission-chip]')?.click()
+    // The card opens by itself after the story (here read too fast for that): open it if it isn't.
+    if (!document.querySelector('section[aria-live]')) document.querySelector('[data-mission-chip]')?.click()
   },
   // The colonies table, in a mission that starts with four colonies (The Last to Fall).
   overview: () => {

@@ -1449,7 +1449,8 @@
       "show": "Show the hint",
       "deadline": "Day {{day}} of {{deadline}}",
       "showOnMap": "Show it on the map",
-      "chip": "{{mission}}: the goal and its hint"
+      "chip": "{{mission}}: the goal and its hint",
+      "close": "Close the goal (🎯 opens it again)"
     },
     "end": {
       "won": "Mission complete",

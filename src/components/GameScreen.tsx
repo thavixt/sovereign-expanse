@@ -22,7 +22,6 @@ import AtomicBombDialog from './AtomicBombDialog'
 import RandomEventDialog from './RandomEventDialog'
 import BuildModeDialog from './BuildModeDialog'
 import WarWarningDialog from './WarWarningDialog'
-import GoalTracker from './campaign/GoalTracker'
 import StoryDialog from './campaign/StoryDialog'
 import ProposalDialog from './ProposalDialog'
 import TacticalBattleView from './battle/TacticalBattleView'
@@ -147,10 +146,9 @@ export default function GameScreen() {
             {groupSelected ? <FleetGroupPanel /> : selectedFleetId && <FleetPanel key={selectedFleetId} fleetId={selectedFleetId} />}
             {selectedSystemId && <SystemPanel key={selectedSystemId} systemId={selectedSystemId} />}
           </div>
-          {/* Left: a campaign mission's goal and the fleet list at the top, the event log at the bottom; the
-              list shrinks to leave the log room. Panels and dialogs open over them all. */}
+          {/* Left: the fleet list at the top, the event log at the bottom; the list shrinks to leave the log
+              room. (A mission's goal opens from the top bar's chip.) */}
           <div className="absolute top-3 bottom-3 left-3 flex flex-col items-start gap-3 sm:top-4 sm:bottom-4 sm:left-4">
-            <GoalTracker />
             <MegaprojectList />
             {fleetListOpen && <FleetList />}
             <div className="mt-auto shrink-0">
