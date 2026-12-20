@@ -6,6 +6,7 @@
 // moment each is spoken (`at`): from the recording's timing marks when it is read aloud, else at
 // reading speed (as the shots' lengths are).
 import { BROOD_EPILOGUE, BROOD_PROLOGUE } from './brood'
+import { TIDEBOUND_EPILOGUE, TIDEBOUND_PROLOGUE } from './tidebound'
 
 /**
  * One shot: a picture at time `t` (seconds since the shot began), on a canvas `w` × `h` (CSS pixels).
@@ -77,6 +78,7 @@ export type Scene = readonly Shot[]
 /** The narrated beats that have a cinematic, by campaign: `prologue` (intro) and `epilogue` (outro). */
 export const SCENES: Partial<Record<string, { prologue?: Scene; epilogue?: Scene }>> = {
   brood: { prologue: BROOD_PROLOGUE, epilogue: BROOD_EPILOGUE },
+  tidebound: { prologue: TIDEBOUND_PROLOGUE, epilogue: TIDEBOUND_EPILOGUE },
 }
 
 /** The cinematic for a campaign's narrated beat, if it has one. */
