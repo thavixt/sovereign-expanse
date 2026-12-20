@@ -6,7 +6,7 @@ import { empireReport } from '../game/economy/economy'
 import { researchProgress } from '../game/economy/research'
 import { activeSite, siteShare } from '../game/megaprojects/sites'
 import { dayOf, isWaiting } from '../game/step'
-import { formatRate } from '../i18n/message'
+import { cssColor, formatRate } from '../i18n/message'
 import { useGameStore } from '../store/gameStore'
 import { RESEARCH_ICON, SHIP_ICON } from './icons'
 
@@ -95,7 +95,11 @@ export default function TopBarMore() {
             </button>
           )}
           <button type="button" onClick={tap(() => focusSystem(player.homeSystemId))} className={row}>
-            <span aria-hidden="true">⌂</span>
+            {/* A map pin in the empire's colour, like the dot that does the same on wider screens. */}
+            <svg viewBox="0 0 24 24" className="h-[1.15em] w-[1.35em] shrink-0" aria-hidden="true">
+              <path d="M12 22s-7-6.4-7-12a7 7 0 0 1 14 0c0 5.6-7 12-7 12z" fill={cssColor(player.color)} />
+              <circle cx="12" cy="10" r="2.6" fill="#0f172a" />
+            </svg>
             {t('topBar.home')}
           </button>
           <button type="button" onClick={tap(() => updateSettings({ muted: !muted }))} data-sound={muted ? 'toggleOn' : 'none'} className={row}>
