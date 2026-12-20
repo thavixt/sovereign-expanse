@@ -12,13 +12,13 @@ import { mountCinematics } from './cinematics'
 import { mountDocs } from './docs'
 
 const TABS = [
-  { id: 'docs', title: 'Docs', mount: mountDocs },
+  { id: 'docs', title: 'Docs / design', mount: mountDocs },
   { id: 'campaign', title: 'Campaign', mount: mountCampaign },
   { id: 'cinematics', title: 'Cinematics', mount: mountCinematics },
   { id: 'effects', title: 'Effects', mount: mountEffects },
+  { id: 'research', title: 'Research', mount: mountResearch },
   { id: 'ships', title: 'Ships', mount: mountShips },
   { id: 'species', title: 'Species', mount: mountSpecies },
-  { id: 'research', title: 'Research', mount: mountResearch },
   { id: 'sounds', title: 'Sounds and music', mount: mountSounds },
 ] as const
 
