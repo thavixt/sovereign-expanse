@@ -7,8 +7,8 @@ declare const __APP_VERSION__: string
 declare const __BUILD_TIME__: string
 
 interface ImportMetaEnv {
-  /** Set (to anything but "0") to show the "Reveal map" dev toggle in the top bar. */
+  /** Set (to anything but "0" or "false") to show the "Reveal map" dev toggle in the top bar. */
   readonly VITE_REVEAL_MAP?: string
-  /** Set (to anything but "0") to show the FPS counter in a game. */
+  /** Set (to anything but "0" or "false") to show the FPS counter in a game. */
   readonly VITE_SHOW_FPS?: string
 }

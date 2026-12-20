@@ -15,8 +15,8 @@ const consoleLogger: GameLogger = (level, message, data) => {
   console[level](...args)
 }
 
-/** A build-time switch from an env variable (e.g. in .env.local): on when set to anything but "0". */
-export const envFlag = (value: string | undefined): boolean => Boolean(value) && value !== '0'
+/** A build-time switch from an env variable (e.g. in .env.local): on when set, unless to "0" or "false". */
+export const envFlag = (value: string | undefined): boolean => !!value && value !== '0' && value.toLowerCase() !== 'false'
 
 /** The FPS counter in a game: only with VITE_SHOW_FPS set. */
 export const SHOW_FPS = envFlag(import.meta.env.VITE_SHOW_FPS)

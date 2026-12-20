@@ -19,7 +19,7 @@ import { isLocked } from '../game/campaign/campaign'
 import { envFlag } from '../debug'
 
 const SPEEDS: Exclude<GameSpeed, 0>[] = [1, 2, 4]
-/** The dev tool "Reveal map" (ignores fog of war) shows only with VITE_REVEAL_MAP set, to anything but "0". */
+/** The dev tool "Reveal map" (ignores fog of war) shows only with VITE_REVEAL_MAP set, to anything but "0" or "false". */
 const REVEAL_MAP_TOGGLE = envFlag(import.meta.env.VITE_REVEAL_MAP)
 /** The key setting each speed (see GameScreen). */
 const SPEED_KEY: Record<Exclude<GameSpeed, 0>, string> = { 1: '1', 2: '2', 4: '3' }
