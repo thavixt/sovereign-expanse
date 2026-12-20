@@ -49,9 +49,9 @@ text from any published game.
   bomb targeting, random event dialog, notices for rejected orders, options and the end
   screen.
 
-**Next:** see the [Roadmap](#roadmap). A known gap: rush buying, administration and the
-AI's larger fleets put a long game's credits to use, but the biggest empires still out-earn
-what they can spend.
+**Next:** see the [Roadmap](#roadmap). A known gap: rush buying, administration, colony
+development and the AI's larger fleets put a long game's credits to use, but the biggest empires
+still end a long game with tens of thousands in hand.
 
 ## Rules and decisions in detail
 
@@ -122,6 +122,21 @@ what they can spend.
   `buildModeQueue` for `BuildModeDialog` (a choice resumes; its tick makes the choice the new
   default; ✕ or Space leaves it manual). The planet view has a switch (`BuildModeControl`), and the
   system panel tags such colonies.
+- **Development** (`development.ts`, `DEVELOPMENT` in `data/economy.ts`; `develop`): a colony's
+  `Colony.development` (optional; absent means 0, so older saves load) rises a level at a time, up to
+  5, for `developmentCost`: 500 × 2^level credits (500, 1,000, 2,000, 4,000, 8,000: 15,500 in all;
+  through `creditPrice`, so alloys with Cryptocurrency), not while besieged (`error.colonyBesieged`)
+  or at the top (`error.fullyDeveloped`); `log.colonyDeveloped`. Each level gives +2 morale (the
+  `developed` factor) and +5 maximum defense (`maxDefense`). It stays with the planet when the colony
+  changes hands. Stability rather than income on purpose: a first version adding 10% building output a
+  level raised AI treasuries (it paid for itself), the opposite of a credit sink. The planet view shows
+  the level with a Develop button (`DevelopmentRow`), the colonies table a column. The AI
+  (`planDevelopment`, on its turns and daily between them) buys one level a day, the least developed
+  colony making the most first, while `AI_DEVELOP_RESERVE` (3,000, as much as `AI_BOLD_CREDITS`) stays
+  in hand. In 8 AI games of 1,500 days against the rules before it: the richest empire's treasury at
+  the end fell from 146k to 69k (the mean from 23k to 19k), secessions from 81 to 9, captures from 145
+  to 114 and battles by about a quarter, since the AI builds an extra warship per 750 credits in hand
+  (`AI_CREDITS_PER_EXTRA_WARSHIP`) and now holds fewer.
 - **Renaming the empire** (`rename.ts`; `renameEmpire`): a new name (trimmed, 1–`EMPIRE_NAME_MAX`
   characters, not the current one) costs `RENAME_COST` (50 credits per unit of population in all
   its colonies, at least 500; `renameCost`, paid through `creditPrice`, so in alloys with
@@ -142,7 +157,7 @@ what they can spend.
   morale of 0–100 worked out from its conditions every time (no state): base 50, capital
   +10, room to grow (population ≤ 80% of the cap) +5 or crowded (at the cap) −15, 2+ idle
   workers −10, a staffed Defense Battery +5, foreign agitators −15 (see Espionage), an armed enemy fleet in orbit −10 or besieged
-  −25, and −2 per colony beyond the 5 free ones (down to −20). Building output (not
+  −25, −2 per colony beyond the 5 free ones (down to −20), and +2 per development level. Building output (not
   defense, not tax) is multiplied by `moraleOutput`: 1 + (morale − 50) × 0.005, so ×0.75
   to ×1.25. `ColonyReport.morale` / `moraleFactors`; the planet view lists the reasons.
 - **Random events** (`events.ts`, numbers in `data/events.ts`): after the economy each
@@ -331,7 +346,7 @@ what they can spend.
   are plain. The 2D engine multiplies each shot the same way. The shipyard and the How to play
   ship table show each ship's class and bonuses (`damageBonuses`).
 - **Defense:** a colony starts at `BASE_DEFENSE` (10). Its maximum is 10 + 20 per staffed
-  Defense Battery. It regains 5 per day while no enemy fleet (armed or not) is docked in
+  Defense Battery + 5 per development level. It regains 5 per day while no enemy fleet (armed or not) is docked in
   its system.
 - **Sieges:** a colony is besieged while its defense is 0 and an enemy fleet is in the
   system (`isBesieged` in `state.ts`). A besieged colony produces nothing (tax and upkeep
@@ -995,9 +1010,9 @@ No Shots Fired, The Envoys, The Gathering Storm and the finale, The Quieting). R
 
 - **Timing:** `step` calls `runAi` at the end of each daily update. Every AI empire
   `observe`s every day; every `AI_TURN_DAYS` (5) days, each on its own day of the cycle,
-  it runs `aiTurn`. That makes eleven decisions in order, each seeing the result of the one
-  before: disbanding (when bankrupt), research, megaprojects, construction, shipyards, rushing, scouts, colony ships, espionage, diplomacy, military. On
-  the days between, it only picks a new research project if it has none and rushes if
+  it runs `aiTurn`. That makes twelve decisions in order, each seeing the result of the one
+  before: disbanding (when bankrupt), research, megaprojects, construction, shipyards, rushing, development, scouts, colony ships, espionage, diplomacy, military. On
+  the days between, it only picks a new research project if it has none, and rushes and develops if
   rich. It acts only through `applyCommand`.
 - **No cheating:** what it knows of other empires is its memory (`GameState.ai`):
   enemy colonies as last seen (owner, population, defense) and armed enemy forces seen
@@ -1702,6 +1717,7 @@ src/
       research.ts          // projects and queue, daily points (addResearch), researchBlocker
       modifiers.ts         // modifiersOf(empire): every tech effect; maxHull, shipAttack, shipSpeed, sensor ranges
       colonyOrders.ts      // restoreOrders: a retaken colony's old shipyard orders, given again
+      development.ts       // developing a colony: developmentCost, develop (morale and defense levels for credits)
     fleets/
       movement.ts          // fleet movement, pathfinding (A*), interception, enemy arrival log entries
       guard.ts             // defending an area: dailyGuards, lostColonies

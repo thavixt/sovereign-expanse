@@ -3,6 +3,8 @@ import { useTranslation } from 'react-i18next'
 import { isLocked } from '../game/campaign/campaign'
 import { maxDefense } from '../game/combat/combat'
 import { colonyReport } from '../game/economy/economy'
+import { developmentOf } from '../game/economy/development'
+import { DEVELOPMENT } from '../game/data/economy'
 import { coloniesOf, isBesieged } from '../game/state'
 import { BUILD_MODES, type BuildMode, type Command, type Planet, type PlanetId } from '../game/types'
 import { planetName } from '../i18n/message'
@@ -14,7 +16,7 @@ import CloseButton from './ui/CloseButton'
 const MORALE_LOW = 30
 const MORALE_OK = 50
 
-type SortKey = 'name' | 'population' | 'morale' | 'workers' | 'defense'
+type SortKey = 'name' | 'population' | 'morale' | 'workers' | 'defense' | 'development'
 
 interface Row {
   planet: Planet
@@ -33,6 +35,7 @@ interface Row {
   defenseMax: number
   besieged: boolean
   shipyard: boolean
+  development: number
 }
 
 /**
@@ -71,10 +74,11 @@ export default function ColonyOverview() {
       defenseMax: maxDefense(game, planet),
       besieged: isBesieged(game, planet),
       shipyard: planet.surface.some((tile) => tile.building === 'shipyard'),
+      development: developmentOf(planet),
     }
   })
   const value = (row: Row): number | string =>
-    sort.key === 'name' ? row.name : sort.key === 'population' ? row.population : sort.key === 'morale' ? row.morale : sort.key === 'workers' ? row.spare : row.defense
+    sort.key === 'name' ? row.name : sort.key === 'population' ? row.population : sort.key === 'morale' ? row.morale : sort.key === 'workers' ? row.spare : sort.key === 'development' ? row.development : row.defense
   rows.sort((a, b) => {
     // The homeworld heads the list by name; otherwise by the column, then by name.
     if (sort.key === 'name' && a.home !== b.home) return a.home ? -1 : 1
@@ -153,6 +157,7 @@ export default function ColonyOverview() {
                 {header('population', t('overview.population'))}
                 {header('morale', t('overview.morale'))}
                 {header('workers', t('overview.workers'))}
+                {header('development', t('overview.development'))}
                 <th scope="col" className="px-2 py-2 text-right font-medium">
                   {t('overview.output')}
                 </th>
@@ -227,6 +232,10 @@ export default function ColonyOverview() {
                       ) : (
                         <span className="text-slate-500">{t('overview.staffed')}</span>
                       )}
+                    </td>
+                    <td className="px-2 py-1.5 text-right tabular-nums">
+                      {row.development}
+                      <span className="text-slate-500"> / {DEVELOPMENT.maxLevel}</span>
                     </td>
                     <td className="px-2 py-1.5 text-right text-xs whitespace-nowrap tabular-nums">
                       <span title={t('topBar.credits')}>

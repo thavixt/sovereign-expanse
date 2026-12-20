@@ -69,7 +69,8 @@
     "besieged": "Under siege",
     "sprawl": "Empire too large to govern well",
     "agitators": "Foreign agents are stirring up the people",
-    "wartime": "The people hate this war"
+    "wartime": "The people hate this war",
+    "developed": "Developed"
   },
   "credits": {
     "title": "Credits per day",
@@ -261,6 +262,10 @@
     "defense": "Planetary defense",
     "defenseValue": "{{value}} / {{max}}",
     "besieged": "Besieged: production and construction have stopped.",
+    "development": "Development",
+    "developmentValue": "Level {{level}} of {{max}} (+{{morale}} morale, +{{defense}} defense)",
+    "develop": "Develop",
+    "developHint": "Every level adds {{morale}} morale and {{defense}} maximum defense. Each costs twice the last.",
     "daysShort_one": "{{count}} day",
     "daysShort_other": "{{count}} days",
     "tileHint": "Tap or point at a tile to see what is on it.",
@@ -459,6 +464,7 @@
     "showOnMap": "Show on the map",
     "openResearch": "Open the research panel",
     "openDiplomacy": "Open the diplomacy panel",
+    "colonyDeveloped": "{{planet}} is developed to level {{level}}.",
     "empireRenamed": "Our empire is now known as {{name}}.",
     "consideringWar": "{{empire}} is considering war against us. Gifts, or a stronger fleet, might change its mind.",
     "warEased": "{{empire}} no longer seems to be considering war against us."
@@ -466,6 +472,8 @@
   "error": {
     "notFound": "That no longer exists.",
     "notYourColony": "That is not your colony.",
+    "fullyDeveloped": "This colony is fully developed.",
+    "colonyBesieged": "Not while the colony is besieged.",
     "notYourFleet": "That is not your fleet.",
     "roughTerrain": "Rough ground can't be built on.",
     "tileOccupied": "That tile already has a building.",
@@ -693,6 +701,8 @@
       "bankrupt": "If your credits drop below zero, buildings (except Trade Hubs) shut down at random until your daily balance is no longer negative, and all construction and shipbuilding stop until you are back in the black.",
       "administrationTitle": "Administration",
       "administration": "Running a big empire costs credits: your first {{free}} colonies are free, and every colony beyond them costs administration that grows with the size of the empire ({{example}} credits a day with 5 colonies too many). Tap your credits in the top bar to see where the day's credits come from and go.",
+      "developmentTitle": "Developing colonies",
+      "development": "When there is nothing left to build, spend credits on a colony's development (Develop, in its planet view): up to {{max}} levels, each adding {{morale}} morale and {{defense}} maximum defense, which helps a big empire hold its colonies together. The first level costs {{first}} credits, and each one after costs twice as much, up to {{last}}.",
       "rushTitle": "Rush buying",
       "rush": "Short of time but not of credits? The ⚡ button next to the item at the front of a colony's construction or shipyard queue finishes it at the next daily update. It costs {{factor}}× the item's price (credits plus alloys) for the share of its days you skip, paid in credits. Rushing isn't refunded if you cancel.",
       "eventsTitle": "Random events",
@@ -1281,6 +1291,7 @@
     "population": "Population",
     "morale": "Morale",
     "workers": "Workers",
+    "development": "Developed",
     "output": "Output a day",
     "defense": "Defense",
     "construction": "Building",

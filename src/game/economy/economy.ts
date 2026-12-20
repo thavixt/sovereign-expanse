@@ -3,6 +3,8 @@
 import { TRADE_CREDITS, TRADE_PER_COLONY } from '../data/diplomacy'
 import { ADJACENCY, BUILDING_OUTPUT, BUILDING_UPKEEP, BUILDINGS } from '../data/buildings'
 import { ADMINISTRATION, AI_PRODUCTION, ALLOYS_PER_CREDIT, RUSH_COST_FACTOR, TAX_PER_POP } from '../data/economy'
+import { developmentOf } from './development'
+import { DEVELOPMENT } from '../data/economy'
 import { SPECIES, speciesOf } from '../data/species'
 import { BASE_MORALE, MORALE, MORALE_OUTPUT_PER_POINT } from '../data/morale'
 import { SHIPS } from '../data/ships'
@@ -48,7 +50,7 @@ export interface MoraleFactor {
   reason: MoraleReason
   points: number
 }
-export type MoraleReason = 'capital' | 'roomy' | 'crowded' | 'unemployment' | 'defended' | 'enemyFleet' | 'besieged' | 'agitators' | 'sprawl' | 'wartime'
+export type MoraleReason = 'capital' | 'roomy' | 'crowded' | 'unemployment' | 'defended' | 'enemyFleet' | 'besieged' | 'agitators' | 'sprawl' | 'wartime' | 'developed'
 
 export interface EmpireReport {
   population: number
@@ -130,6 +132,7 @@ function moraleOf(
   if (agitatedUntil !== null && state.tick < agitatedUntil) add('agitators', MORALE.agitators)
   const excess = coloniesOf(state, owner).length - ADMINISTRATION.freeColonies
   if (excess > 0) add('sprawl', Math.max(MORALE.sprawlMin, MORALE.sprawlPerColony * excess))
+  add('developed', developmentOf(planet) * DEVELOPMENT.moralePerLevel)
   // Some species hate war (the Aurel Concord).
   if (mods.warMorale !== 0 && inAWar(state, owner)) add('wartime', mods.warMorale)
   const morale = Math.max(mods.moraleFloor, Math.min(100, BASE_MORALE + factors.reduce((sum, f) => sum + f.points, 0)))

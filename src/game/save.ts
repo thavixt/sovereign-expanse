@@ -3,6 +3,7 @@
 // or outdated save is ignored rather than crashing the game later.
 import { TEMPERAMENTS } from './data/diplomacy'
 import { INTEL_LEVELS, SPY_FUNDINGS } from './data/espionage'
+import { DEVELOPMENT } from './data/economy'
 import { MAX_RIVALS_BY_SIZE, MIN_RIVALS } from './data/empires'
 import { MEGAPROJECT_IDS } from './data/megaprojects'
 import { SPECIES_IDS } from './data/species'
@@ -123,7 +124,8 @@ function isGameState(s: unknown): s is GameState {
       (c.rallyPoint === null || isPlanetId(c.rallyPoint)) &&
       isCount(c.unrest) &&
       (c.agitatedUntil === null || isCount(c.agitatedUntil)) &&
-      (c.buildMode === undefined || isOneOf(BUILD_MODES)(c.buildMode))
+      (c.buildMode === undefined || isOneOf(BUILD_MODES)(c.buildMode)) &&
+      (c.development === undefined || (Number.isInteger(c.development) && (c.development as number) >= 0 && (c.development as number) <= DEVELOPMENT.maxLevel))
     )
   }
 

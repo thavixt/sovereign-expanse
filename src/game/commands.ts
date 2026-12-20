@@ -2,6 +2,7 @@
 // applyCommand carries it out, or returns the state unchanged if it is invalid.
 import { defendingTroops, invade, invasionTroops, resolveInvasion, resolveShipBattle, startGroundBattle } from './combat/combat'
 import { renameEmpire, validateRename } from './rename'
+import { develop, validateDevelop } from './economy/development'
 import { bombardBlocker, orderBombard } from './combat/bombard'
 import { BUILDINGS } from './data/buildings'
 import { BASE_DEFENSE } from './data/combat'
@@ -312,6 +313,8 @@ export function validateCommand(state: GameState, cmd: Command): GameMessage | n
       return validateCancelTrade(state, cmd.empireId, cmd.target)
     case 'giveCredits':
       return validateGiveCredits(state, cmd.empireId, cmd.target, cmd.credits)
+    case 'develop':
+      return validateDevelop(state, cmd.empireId, cmd.planetId)
     case 'renameEmpire':
       return validateRename(state, cmd.empireId, cmd.name)
     case 'campaignSignal':
@@ -494,6 +497,8 @@ function apply(state: GameState, cmd: Command): GameState {
       return cancelTrade(state, cmd.empireId, cmd.target)
     case 'giveCredits':
       return giveCredits(state, cmd.empireId, cmd.target, cmd.credits)
+    case 'develop':
+      return develop(state, cmd.empireId, cmd.planetId)
     case 'renameEmpire':
       return renameEmpire(state, cmd.empireId, cmd.name)
     case 'campaignSignal':

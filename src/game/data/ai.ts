@@ -66,6 +66,11 @@ export const AI_CREDITS_PER_EXTRA_WARSHIP = 750
  */
 export const AI_RUSH_CREDITS = 800
 export const AI_RUSH_RESERVE = 400
+/**
+ * Developing colonies (development.ts): it buys a level when this many credits are left after paying,
+ * one a day. As much as AI_BOLD_CREDITS, so spending a treasury on it doesn't make the AI timid.
+ */
+export const AI_DEVELOP_RESERVE = 3000
 
 /** Bankrupt, it disbands ships until it makes enough to pay off its debt in this many days. */
 export const AI_DEBT_DAYS = 60

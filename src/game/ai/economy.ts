@@ -5,6 +5,7 @@ import {
   AI_ALLOY_RESERVE,
   AI_CREDIT_RESERVE,
   AI_DEBT_DAYS,
+  AI_DEVELOP_RESERVE,
   AI_MERCHANT_ALLOYS,
   AI_MAX_COLONIES,
   AI_MIN_INCOME,
@@ -19,12 +20,15 @@ import {
 import { BUILDINGS } from '../data/buildings'
 import { DEFENDERS_PER_POP } from '../data/combat'
 import { SHIPS } from '../data/ships'
-import { empireReport, rushCost } from '../economy/economy'
+import { colonyReport, empireReport, rushCost } from '../economy/economy'
+import { developmentCost, developmentOf } from '../economy/development'
+import { DEVELOPMENT } from '../data/economy'
+import { isBesieged } from '../state'
 import { offerOf } from '../events/merchants'
 import { dailyCost, funds, fundsChange, paysInAlloys, priceFor } from '../economy/money'
 import { hasTech, modifiersOf, shipUpkeep } from '../economy/modifiers'
 import { researchBlocker } from '../economy/research'
-import type { GameState, ShipType } from '../types'
+import type { GameState, Planet, ShipType } from '../types'
 import { act, canBombardTarget, colonyTargets, contextFor, frontier, type AiContext } from './context'
 import { chooseBuilding, freeTile } from '../economy/autoBuild'
 import { isWarship } from './strength'
@@ -174,6 +178,25 @@ export function planDisband(ctx: AiContext): GameState {
 }
 
 /** A rich AI rushes its shipyards' ships, then its construction, keeping AI_RUSH_RESERVE (every day, not just on its turns). */
+/**
+ * A rich empire develops a colony (one level a day): the least developed first, the one making the
+ * most among them (its morale is worth the most there), as long as AI_DEVELOP_RESERVE is left.
+ */
+export function planDevelopment(ctx: AiContext): GameState {
+  const s = ctx.state
+  const output = (planet: Planet) => {
+    const report = colonyReport(s, planet)
+    return report.credits + report.alloys + report.research
+  }
+  const candidates = ctx.colonies
+    .map((p) => s.planets[p.id])
+    .filter((p) => p.colony?.owner === ctx.empire.id && developmentOf(p) < DEVELOPMENT.maxLevel && !isBesieged(s, p))
+    .sort((a, b) => developmentOf(a) - developmentOf(b) || output(b) - output(a) || a.id.localeCompare(b.id))
+  const next = candidates[0]
+  if (!next || funds(s.empires[ctx.empire.id]) - developmentCost(developmentOf(next)) < AI_DEVELOP_RESERVE) return s
+  return act(s, { type: 'develop', empireId: ctx.empire.id, planetId: next.id })
+}
+
 export function planRush(ctx: AiContext): GameState {
   let s = ctx.state
   if (funds(s.empires[ctx.empire.id]) < AI_RUSH_CREDITS) return s

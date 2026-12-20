@@ -163,6 +163,8 @@ export interface Colony {
   agitatedUntil: number | null
   /** Who places its buildings (see autoBuild.ts); absent: by hand, as in saves from before it. */
   buildMode?: BuildMode
+  /** Development level bought with credits (development.ts), raising its buildings' output; absent: 0. */
+  development?: number
 }
 
 export interface Planet {
@@ -635,6 +637,8 @@ export type Command =
   | { type: 'giveCredits'; empireId: EmpireId; target: EmpireId; credits: number }
   /** Whether a colony places its own buildings (see autoBuild.ts). */
   | { type: 'setBuildMode'; empireId: EmpireId; planetId: PlanetId; mode: BuildMode }
+  /** The colony's next development level, for credits (see development.ts). */
+  | { type: 'develop'; empireId: EmpireId; planetId: PlanetId }
   /** A new name for the empire, for credits (see rename.ts). */
   | { type: 'renameEmpire'; empireId: EmpireId; name: string }
   /** Campaign: something the player did in the interface that a goal waits for (opening a planet, starting time). */

@@ -1,0 +1,46 @@
+import { useTranslation } from 'react-i18next'
+import { validateCommand } from '../game/commands'
+import { DEVELOPMENT } from '../game/data/economy'
+import { developmentCost, developmentOf } from '../game/economy/development'
+import { creditPrice } from '../game/economy/money'
+import type { Command, Planet } from '../game/types'
+import { formatMessage } from '../i18n/message'
+import { useGameStore } from '../store/gameStore'
+import Cost from './ui/Cost'
+
+/**
+ * A colony's development level in its planet view (see development.ts), and for the player's own
+ * colony a button buying the next level. A refused order says why in the button's tooltip.
+ */
+export default function DevelopmentRow({ planet, editable }: { planet: Planet; editable: boolean }) {
+  const { t } = useTranslation()
+  const game = useGameStore((s) => s.game)
+  const { issue } = useGameStore.getState()
+  if (!game) return null
+  const level = developmentOf(planet)
+  const top = level >= DEVELOPMENT.maxLevel
+  const empire = game.empires[game.playerId]
+  const command: Command = { type: 'develop', empireId: game.playerId, planetId: planet.id }
+  const problem = validateCommand(game, command)
+  const price = creditPrice(empire, developmentCost(level))
+  return (
+    <div className="flex items-center justify-between gap-3 text-sm sm:col-span-2">
+      <span className="text-slate-400">{t('planet.development')}</span>
+      <span className="flex items-center gap-2">
+        <span className="tabular-nums">{t('planet.developmentValue', { level, max: DEVELOPMENT.maxLevel, morale: level * DEVELOPMENT.moralePerLevel, defense: level * DEVELOPMENT.defensePerLevel })}</span>
+        {editable && !top && (
+          <button
+            type="button"
+            disabled={problem !== null}
+            onClick={() => issue(command)}
+            title={problem ? formatMessage(t, problem, game) : t('planet.developHint', { morale: DEVELOPMENT.moralePerLevel, defense: DEVELOPMENT.defensePerLevel })}
+            className="flex min-h-8 items-center gap-1.5 rounded-md border border-emerald-600/70 px-2 text-xs text-emerald-200 transition enabled:hover:border-emerald-400 disabled:opacity-50"
+          >
+            {t('planet.develop')}
+            <Cost credits={price.credits} alloys={price.alloys} have={empire} />
+          </button>
+        )}
+      </span>
+    </div>
+  )
+}

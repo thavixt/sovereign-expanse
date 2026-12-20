@@ -17,6 +17,8 @@ import {
 import { SHIPS, type DamageVs, type ShipSize } from '../data/ships'
 import { defenseMultiplier, maxHull, modifiersOf, shipAttack } from '../economy/modifiers'
 import { colonyReport } from '../economy/economy'
+import { developmentOf } from '../economy/development'
+import { DEVELOPMENT } from '../data/economy'
 import { atWar, noteBattle } from '../diplomacy/relations'
 import { earn } from '../economy/money'
 import { captureColony, dailyBombardment } from './bombard'
@@ -42,9 +44,9 @@ import type {
   SystemId,
 } from '../types'
 
-/** Highest planetary defense of a colony: the base plus its staffed Defense Batteries, times Planetary Shields. */
+/** Highest planetary defense of a colony: the base, its staffed Defense Batteries and its development, times Planetary Shields. */
 export const maxDefense = (state: GameState, planet: Planet): number =>
-  (BASE_DEFENSE + colonyReport(state, planet).defense) * defenseMultiplier(state.empires[planet.colony!.owner])
+  (BASE_DEFENSE + colonyReport(state, planet).defense + developmentOf(planet) * DEVELOPMENT.defensePerLevel) * defenseMultiplier(state.empires[planet.colony!.owner])
 
 /** Daily damage a colony deals to enemy ships in its system. */
 export const colonyAttack = (planet: Planet): number => (planet.colony ? planet.colony.defense * PLANET_ATTACK_PER_DEFENSE : 0)

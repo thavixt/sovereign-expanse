@@ -19,6 +19,14 @@ export const LOG_LIMIT = 200
  */
 export const AUTO_BUILD = { reserveCredits: 150, reserveAlloys: 50, defenseBatteries: 4 } as const
 /**
+ * Developing a colony (development.ts): up to `maxLevel` levels, the next costing `baseCost` × 2^level
+ * credits (500, 1,000, 2,000, 4,000, 8,000: 15,500 in all), each adding `moralePerLevel` morale and
+ * `defensePerLevel` maximum defense. Where a long game's treasury goes once there is nothing left to
+ * build: stability (it offsets the sprawl of a big empire) rather than income, which would only pile
+ * up more credits (a version adding 10% output a level raised treasuries in AI games).
+ */
+export const DEVELOPMENT = { maxLevel: 5, baseCost: 500, moralePerLevel: 2, defensePerLevel: 5 } as const
+/**
  * Administration: every colony beyond the first `freeColonies` costs credits a day, and more
  * the bigger the empire: `perExcessSquared` × (colonies − freeColonies)². Big empires pay for
  * their size, so a large treasury keeps having a use.

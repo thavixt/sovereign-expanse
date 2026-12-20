@@ -5,6 +5,7 @@ import { BUILDINGS } from '../game/data/buildings'
 import { PLANET_COLORS } from '../game/data/planets'
 import { maxDefense } from '../game/combat/combat'
 import { validateCommand } from '../game/commands'
+import DevelopmentRow from './DevelopmentRow'
 import { daysToSurrender, firingOn } from '../game/combat/bombard'
 import MegaprojectLabel from './MegaprojectLabel'
 import { BASE_MORALE } from '../game/data/morale'
@@ -185,6 +186,7 @@ export default function PlanetView({ planetId }: { planetId: PlanetId }) {
                         {t('planet.defenseValue', { value: Math.ceil(colony.defense), max: maxDefense(game, planet) })}
                       </span>
                     </div>
+                    <DevelopmentRow planet={planet} editable={mine && !game.outcome} />
                     <details className="text-sm sm:col-span-2">
                       <summary className="flex cursor-pointer list-none justify-between gap-3">
                         <span className="text-slate-400">{t('planet.morale')} ▸</span>
