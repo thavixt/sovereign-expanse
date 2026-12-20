@@ -1823,4 +1823,7 @@ later ideas there). Espionage (`docs/ESPIONAGE.md`) is built.
    **Megaprojects** (`docs/MEGAPROJECTS.md`): all three stages are built.
 <!-- 5. **Ship designer:** hulls with weapon / shield / engine slots, unlocked by research. -->
 3. **Ground combat with unit types** instead of one tank per transport.
+4. **Online multiplayer** (`docs/MULTIPLAYER.md`, designed, not built): friends join a hosted game by
+   link or code, peer to peer over Trystero as in Birdhouse; every device runs the same deterministic
+   simulation in lockstep on the host's clock, at a speed fixed in the lobby, pausing with a ready vote.
    <!-- 6. **Heroes/officers** who lead fleets and govern colonies. -->
