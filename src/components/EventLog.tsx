@@ -8,6 +8,7 @@ import { logAction, type LogAction } from './logActions'
 import { AGENTS_STRUCK } from '../settings'
 import { useGameStore } from '../store/gameStore'
 import Kbd from './ui/Kbd'
+import ScrollingText from './ui/ScrollingText'
 
 /** How many of the player's latest log entries the open log shows. */
 const SHOWN = 6
@@ -36,9 +37,9 @@ const WARNING_KEYS = new Set([
 ])
 
 /**
- * The player's latest events. Collapsed, it is a small button with a badge for events not
- * seen yet, and the latest event on one line beside it (cut short), so it hardly covers the map
- * on small screens. Clicking an event centres the map on where it happened (battle results also open their report), or opens the panel it
+ * The player's latest events. Collapsed, it is one small pill: a button that opens the log, with a
+ * badge for events not seen yet, and the latest event on one line beside it, scrolling when it doesn't
+ * fit (ScrollingText), so it hardly covers the map on small screens. Clicking an event centres the map on where it happened (battle results also open their report), or opens the panel it
  * belongs to (see logActions.ts).
  */
 export default function EventLog() {
@@ -89,14 +90,14 @@ export default function EventLog() {
     const urgent = unread.some((e) => WARNING_KEYS.has(e.message.key))
     const latestAction = latest ? logAction(latest, diplomacy) : null
     return (
-      <div className="flex max-w-[calc(100vw-2rem)] items-center gap-2">
+      <div className="pointer-events-auto flex max-w-[min(36rem,calc(100vw-2rem))] min-w-0 items-center rounded-full border border-slate-700/70 bg-slate-900/85 text-sm text-slate-300 shadow-xl">
         <button
           type="button"
           onClick={toggleEventLog}
           aria-expanded={false}
           title={t('log.show')}
           aria-keyshortcuts="E"
-          className="pointer-events-auto flex shrink-0 items-center gap-2 rounded-full border border-slate-700/70 bg-slate-900/85 py-1.5 pr-2.5 pl-3 text-sm text-slate-300 shadow-xl hover:text-white"
+          className="flex shrink-0 items-center gap-2 rounded-l-full py-1.5 pr-2.5 pl-3 last:rounded-r-full hover:text-white"
         >
           <span aria-hidden="true">📜</span>
           {t('log.title')}
@@ -111,16 +112,23 @@ export default function EventLog() {
           <Kbd k="E" />
         </button>
         {latest && (
-          <button
-            type="button"
-            disabled={!latestAction}
-            onClick={() => onEntry(latest, latestAction!)}
-            title={formatMessage(t, latest.message, names)}
-            className="pointer-events-auto flex min-w-0 max-w-[28rem] items-baseline gap-2 rounded-full border border-slate-700/70 bg-slate-900/85 px-3 py-1.5 text-left text-sm text-slate-300 shadow-xl enabled:hover:text-white"
-          >
-            <span className="shrink-0 text-xs text-slate-500 tabular-nums">{t('log.day', { day: dayOf(latest.tick) })}</span>
-            <span className={`truncate ${WARNING_KEYS.has(latest.message.key) ? 'text-red-300' : ''}`}>{formatMessage(t, latest.message, names)}</span>
-          </button>
+          <>
+            <span className="h-5 w-px shrink-0 bg-slate-700" aria-hidden="true" />
+            <button
+              type="button"
+              disabled={!latestAction}
+              onClick={() => onEntry(latest, latestAction!)}
+              title={formatMessage(t, latest.message, names)}
+              className="flex min-w-0 flex-1 items-baseline gap-1 rounded-r-full py-1.5 pr-2 pl-2.5 text-left enabled:hover:text-white"
+            >
+              <span className="shrink-0 text-xs text-slate-500 tabular-nums">{t('log.day', { day: dayOf(latest.tick) })}</span>
+              <ScrollingText
+                key={latest.id}
+                text={formatMessage(t, latest.message, names)}
+                className={WARNING_KEYS.has(latest.message.key) ? 'text-red-300' : ''}
+              />
+            </button>
+          </>
         )}
       </div>
     )
