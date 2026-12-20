@@ -6,6 +6,7 @@
   "start": {
     "newGame": "New game",
     "version": "Version: {{version}}",
+    "createdBy": "Created by",
     "builtAt": "Built {{date}}",
     "empireName": "Empire name",
     "empireNamePlaceholder": "Leave empty for a random name",

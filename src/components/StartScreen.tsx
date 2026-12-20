@@ -21,6 +21,10 @@ import SpeciesPreview from './SpeciesPreview'
 import { SPECIES_IDS } from '../game/data/species'
 import { speciesLabel } from './speciesText'
 
+/** The game's author, credited on the start screen (a handle, not translated). */
+const AUTHOR = 'thavixt@github'
+const AUTHOR_URL = 'https://github.com/thavixt'
+
 // The UI may use Math.random(); the simulation only sees the resulting seed string.
 const randomSeed = () => Math.floor(Math.random() * 36 ** 6).toString(36).padStart(6, '0')
 
@@ -80,13 +84,21 @@ export default function StartScreen() {
             <h1 className="text-3xl font-bold tracking-wide text-sky-300">{t('app.title')}</h1>
             <p className="mt-1 text-sm text-slate-400">{t('app.tagline')}</p>
           </div>
-          <button
-            type="button"
-            onClick={() => setRulesOpen(true)}
-            className="mt-3 shrink-0 rounded-full md:mt-0 border border-sky-500/40 px-3 py-1 text-sm text-sky-300 hover:border-sky-400 hover:bg-sky-500/10"
-          >
-            📖 {t('rules.open')}
-          </button>
+          <div className="mt-3 flex shrink-0 flex-col items-center gap-1.5 md:mt-0 md:items-end">
+            <p className="text-xs text-slate-400">
+              {t('start.createdBy')}{' '}
+              <a href={AUTHOR_URL} target="_blank" rel="noopener noreferrer" className="text-sky-300 underline-offset-2 hover:text-sky-200 hover:underline">
+                {AUTHOR}
+              </a>
+            </p>
+            <button
+              type="button"
+              onClick={() => setRulesOpen(true)}
+              className="shrink-0 rounded-full border border-sky-500/40 px-3 py-1 text-sm text-sky-300 hover:border-sky-400 hover:bg-sky-500/10"
+            >
+              📖 {t('rules.open')}
+            </button>
+          </div>
         </header>
 
         {(saved || savedMission) && (
