@@ -316,7 +316,7 @@ const nauleth: Shot = {
 export const TIDEBOUND_PROLOGUE: readonly Shot[] = [found, deepLibraries, elevenDays, nauleth]
 
 /** The Patient Mountain: the Lithari's oldest world, a great grey peak under a dusk sky. */
-function mountain(ctx: CanvasRenderingContext2D, w: number, h: number, t: number) {
+export function mountain(ctx: CanvasRenderingContext2D, w: number, h: number, t: number) {
   sky(ctx, w, h, t, { top: '#0f0a1e', bottom: '#3b2a4a', stars: 80, drift: 0.6 })
   // A rugged outline: a broad envelope roughened by a few waves of different lengths.
   const rough = (x: number, k: number) => Math.sin(x * 0.013 + k) * h * 0.03 + Math.sin(x * 0.041 + k * 2) * h * 0.016 + Math.sin(x * 0.11 + k * 3) * h * 0.006
