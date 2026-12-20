@@ -1,11 +1,9 @@
 @import "tailwindcss";
 
 /* The height of the game's top bar (set by TopBar; 0 without one). Panels and dialogs start
-   under it, so the bar and its Menu button stay usable on every screen. The campaign's goal tracker
-   (GoalTracker) sets --goal-tracker-h likewise: the panels and dialogs it sits over end above it. */
+   under it, so the bar and its Menu button stay usable on every screen. */
 :root {
   --top-bar-h: 0px;
-  --goal-tracker-h: 0px;
 }
 
 /* Padding that also keeps clear of a phone's camera cutout and rounded corners

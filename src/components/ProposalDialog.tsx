@@ -24,7 +24,7 @@ export default function ProposalDialog({ proposalId }: { proposalId: number }) {
   const button = 'rounded-lg px-4 py-2 text-sm transition'
 
   return (
-    <div className="pointer-events-auto fixed inset-x-0 bottom-(--goal-tracker-h) top-(--top-bar-h) z-30 flex items-center justify-center bg-slate-950/50 pad-safe-4" onClick={() => closeProposal(false)}>
+    <div className="pointer-events-auto fixed inset-x-0 bottom-0 top-(--top-bar-h) z-30 flex items-center justify-center bg-slate-950/50 pad-safe-4" onClick={() => closeProposal(false)}>
       <div
         role="dialog"
         aria-modal="true"

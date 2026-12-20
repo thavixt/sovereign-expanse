@@ -40,7 +40,7 @@ export default function DiplomacyPanel() {
   const button = 'rounded-lg border px-3 py-1.5 text-sm transition disabled:opacity-45'
 
   return (
-    <div className="pointer-events-auto fixed inset-x-0 bottom-(--goal-tracker-h) top-(--top-bar-h) z-20 flex items-center justify-center bg-slate-950/70 pad-safe-0 sm:pad-safe-4" onClick={close}>
+    <div className="pointer-events-auto fixed inset-x-0 bottom-0 top-(--top-bar-h) z-20 flex items-center justify-center bg-slate-950/70 pad-safe-0 sm:pad-safe-4" onClick={close}>
       <div
         role="dialog"
         aria-modal="true"

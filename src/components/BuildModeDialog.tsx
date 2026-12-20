@@ -19,7 +19,7 @@ export default function BuildModeDialog({ planetId }: { planetId: PlanetId }) {
   const planet = game.planets[planetId]
 
   return (
-    <div className="pointer-events-auto fixed inset-x-0 bottom-(--goal-tracker-h) top-(--top-bar-h) z-30 flex items-center justify-center bg-slate-950/50 pad-safe-4">
+    <div className="pointer-events-auto fixed inset-x-0 bottom-0 top-(--top-bar-h) z-30 flex items-center justify-center bg-slate-950/50 pad-safe-4">
       <div role="dialog" aria-modal="true" aria-labelledby="build-mode-dialog-title" className="w-full max-w-md rounded-2xl border border-slate-700 bg-slate-900 p-5 text-slate-200 shadow-2xl">
         <header className="mb-3 flex items-start gap-3">
           <div className="flex-1">

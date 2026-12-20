@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { MISSIONS } from '../../game/campaign/missions'
 import { dayOf } from '../../game/step'
@@ -23,8 +23,6 @@ export default function GoalTracker() {
   const current = mission?.goals[goal]
   const [hintOpen, setHintOpen] = useState(true)
   const target = !story && !over && hintOpen ? current?.hint : undefined
-  const shown = !!mission && !!current && !story && !over
-  const trackerRef = useRef<HTMLElement>(null)
 
   useEffect(() => {
     const root = document.documentElement
@@ -33,27 +31,9 @@ export default function GoalTracker() {
     return () => void delete root.dataset.hint
   }, [target])
 
-  // Panels and dialogs under it end above it (--goal-tracker-h, see index.css), so it hides none of them.
-  useEffect(() => {
-    const tracker = trackerRef.current
-    if (!shown || !tracker) return
-    const root = document.documentElement
-    const measure = () => root.style.setProperty('--goal-tracker-h', `${Math.ceil(window.innerHeight - tracker.getBoundingClientRect().top)}px`)
-    measure()
-    const observer = new ResizeObserver(measure)
-    observer.observe(tracker)
-    window.addEventListener('resize', measure)
-    return () => {
-      observer.disconnect()
-      window.removeEventListener('resize', measure)
-      root.style.setProperty('--goal-tracker-h', '0px')
-    }
-  }, [shown])
-
   if (!mission || !current || story || over) return null
   return (
     <section
-      ref={trackerRef}
       aria-live="polite"
       aria-label={t(`campaign.missions.${mission.id}`)}
       className="pointer-events-auto fixed bottom-[max(0.75rem,env(safe-area-inset-bottom))] left-1/2 z-35 w-[min(32rem,calc(100vw-1.5rem))] -translate-x-1/2 rounded-xl border border-amber-400/50 bg-slate-900/95 px-4 py-2.5 text-sm shadow-xl"
