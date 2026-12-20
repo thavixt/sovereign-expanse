@@ -18,7 +18,7 @@ import { addFleet, coloniesOf, hostileArmedFleetAt, isBesieged, logEvent, newShi
 import { inAWar } from '../diplomacy/relations'
 import { cantPay, charge, funds, fundsChange, paysInAlloys, priceFor } from './money'
 import { modifiersOf, shipUpkeep, type Modifiers } from './modifiers'
-import { addResearch } from './research'
+import { addResearch, payWaitingResearch } from './research'
 import type { BuildingType, Colony, Empire, EmpireId, FleetId, GameState, Planet, PlanetId, PlanetType, RushQueue } from '../types'
 
 /** Tiles (by index) whose buildings are switched off for the day, per planet. */
@@ -364,6 +364,8 @@ export function dailyEconomy(state: GameState): GameState {
     const paid = { ...before, credits: before.credits + report.credits, alloys: before.alloys + report.alloys }
     const bankrupt = funds(paid) < 0
     s = { ...s, empires: { ...s.empires, [empireId]: { ...paid, bankrupt } } }
+    // A queued tech that waited for money starts once it can be paid for, in time for today's points.
+    s = payWaitingResearch(s, empireId)
     const [worked, pointsLeft] = researchMegaproject(s, empireId, report.research)
     s = addResearch(worked, empireId, pointsLeft)
     if (bankrupt && !before.bankrupt) s = logEvent(s, empireId, { key: 'log.bankrupt' })

@@ -1,6 +1,8 @@
 import { useTranslation } from 'react-i18next'
 import { TECHS } from '../../game/data/techs'
+import type { Price } from '../../game/economy/money'
 import type { TechId } from '../../game/types'
+import Cost from '../ui/Cost'
 import { TECH_ICON } from '../icons'
 import { TECH_EFFECT_PARAMS } from './techText'
 
@@ -21,6 +23,10 @@ interface Props {
   onQueue?: () => void
   /** Take it out of the queue. */
   onUnqueue?: () => void
+  /** What starting it costs; null once paid for (or researched). */
+  price: Price | null
+  /** What the empire has, to mark what it can't afford. */
+  have: { credits: number; alloys: number }
 }
 
 const STATUS_CLASS: Record<TechStatus, string> = {
@@ -33,7 +39,7 @@ const STATUS_CLASS: Record<TechStatus, string> = {
 const QUEUED_CLASS = 'border-dashed border-sky-500/60 bg-slate-800/50'
 
 /** One technology in the tree: its name, effect, cost and what can be done with it. */
-export default function TechCard({ tech, status, progress, onResearch, onStop, queuePosition, onQueue, onUnqueue }: Props) {
+export default function TechCard({ tech, status, progress, onResearch, onStop, queuePosition, onQueue, onUnqueue, price, have }: Props) {
   const { t } = useTranslation()
   const def = TECHS[tech]
   const share = Math.min(1, progress / def.cost)
@@ -74,6 +80,17 @@ export default function TechCard({ tech, status, progress, onResearch, onStop, q
               ? t('research.progress', { points: Math.floor(progress), cost: def.cost })
               : t('research.cost', { cost: def.cost })}
         </span>
+        {status !== 'researched' && (
+          <span className="flex items-center gap-1.5 text-slate-400" title={t('research.priceHint')}>
+            {price ? (
+              <>
+                {t('research.price')} <Cost credits={price.credits} alloys={price.alloys} have={have} />
+              </>
+            ) : (
+              `✓ ${t('research.paid')}`
+            )}
+          </span>
+        )}
         {status === 'locked' && def.requires && !queued && (
           <span className="text-slate-500">{t('research.locked', { tech: t(`tech.${def.requires}`) })}</span>
         )}

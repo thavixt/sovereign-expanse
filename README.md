@@ -51,7 +51,7 @@ It installs as an app, works offline, and runs on desktop, tablets and phones.
 
 1. **Pick a small galaxy** with one rival.
 2. **Build on your homeworld.** Click its planet in the panel on the right, then drag buildings onto its tiles. A Research Lab is a good start.
-3. **Choose a technology** from the research counter in the top bar, or your labs' work is lost. You can queue subsequent research topics to automate your empire's development.
+3. **Choose a technology** from the research counter in the top bar, or your labs' work is lost. Each tech costs credits and alloys to start (economy techs mostly credits, ship designs mostly alloys). You can queue subsequent research topics to automate your empire's development.
 4. **Explore** with your Scout: select it, then right-click a star (on a tablet, hold your finger on it).
 5. **Settle a planet** with a Colony Ship from your Shipyard.
 6. **Build warships** before your rival does. To take a colony, wear down its defense, then land Troop Transports.

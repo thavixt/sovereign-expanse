@@ -1,10 +1,11 @@
 // The Research tab of the dev gallery (scripts/dev-pages.mjs): the whole tech tree as the research
 // panel lays it out (src/components/research/techTreeLayout.ts), every species' pair included, with
-// each tech's icon, cost and effect, then every tech in a table. All read from the game's own data.
+// each tech's icon, cost, price and effect, then every tech in a table. All read from the game's own data.
 import { SPECIES_IDS } from '../../src/game/data/species'
 import { SPECIES_TECHS, TECH_TREE, TECHS } from '../../src/game/data/techs'
 import type { TechId } from '../../src/game/types'
-import { SPECIES_ICON, TECH_ICON } from '../../src/components/icons'
+import { ALLOYS_ICON, CREDITS_ICON, SPECIES_ICON, TECH_ICON } from '../../src/components/icons'
+import { researchPrice } from '../../src/game/economy/research'
 import { TECH_EFFECT_PARAMS } from '../../src/components/research/techText'
 import { techTreeLayout, TREE_ROWS } from '../../src/components/research/techTreeLayout'
 import en from '../../src/i18n/en-us.json'
@@ -18,6 +19,11 @@ const SVG_NS = 'http://www.w3.org/2000/svg'
 
 /** An i18next-style text with its {{params}} filled in. */
 const fill = (text: string, params: Record<string, number | string>) => text.replace(/\{\{(\w+)\}\}/g, (_, key: string) => String(params[key] ?? `{{${key}}}`))
+/** What starting it costs an empire without bonuses. */
+const price = (tech: TechId) => {
+  const { credits, alloys } = researchPrice({ techs: [], machines: [], species: undefined }, tech)
+  return `${CREDITS_ICON} ${credits} ${ALLOYS_ICON} ${alloys}`
+}
 const effect = (tech: TechId) => fill(en.techEffect[tech], TECH_EFFECT_PARAMS[tech])
 
 const ROWS = [
@@ -69,7 +75,7 @@ function tree(): HTMLElement {
   for (const { tech, row, col } of layout.nodes) {
     const node = el(
       'div',
-      `<span class="icon">${TECH_ICON[tech]}</span><span><b>${en.tech[tech]}</b><small>${TECHS[tech].cost} · tier ${TECHS[tech].tier}</small><em>${effect(tech)}</em></span>`,
+      `<span class="icon">${TECH_ICON[tech]}</span><span><b>${en.tech[tech]}</b><small>${TECHS[tech].cost} pts · ${price(tech)}</small><em>${effect(tech)}</em></span>`,
       'node',
     )
     node.title = tech
@@ -86,10 +92,10 @@ function table(): HTMLElement {
   const rows = ROWS.flatMap((row) =>
     row.techs.map((tech) => {
       const needs = TECHS[tech].requires
-      return `<tr><td>${TECH_ICON[tech]}</td><td>${en.tech[tech]} <code>${tech}</code></td><td>${row.title}</td><td>${TECHS[tech].tier}</td><td>${TECHS[tech].cost}</td><td>${needs ? en.tech[needs] : '–'}</td><td>${effect(tech)}</td></tr>`
+      return `<tr><td>${TECH_ICON[tech]}</td><td>${en.tech[tech]} <code>${tech}</code></td><td>${row.title}</td><td>${TECHS[tech].tier}</td><td>${TECHS[tech].cost}</td><td>${price(tech)}</td><td>${needs ? en.tech[needs] : '–'}</td><td>${effect(tech)}</td></tr>`
     }),
   )
-  return el('table', `<thead><tr><th></th><th>Tech</th><th>Branch</th><th>Tier</th><th>Cost</th><th>Needs</th><th>Effect</th></tr></thead><tbody>${rows.join('')}</tbody>`, 'techs')
+  return el('table', `<thead><tr><th></th><th>Tech</th><th>Branch</th><th>Tier</th><th>Points</th><th>Price</th><th>Needs</th><th>Effect</th></tr></thead><tbody>${rows.join('')}</tbody>`, 'techs')
 }
 
 /** Fills the tab: no controls, the tree and the table. */

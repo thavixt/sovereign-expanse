@@ -858,7 +858,7 @@
       "battleWithdrawHow": "W: end a ship battle and send your ships to your nearest colony, or pull your troops back from an invasion"
     },
     "research": {
-      "intro": "Open the Research panel from the research counter in the top bar and pick one technology to work on. Your labs' daily points go into it until it is done; then pick the next one. Economy and Expansion have four tiers each and Military six, and a tier can only be researched after the one before it. You can also queue techs: when the current one is done, the next in the queue starts on its own, and queueing a tech that needs others queues those first. Points already put into a tech are kept if you switch to another, but points made while no project is selected are lost. The game pauses when a project is done.",
+      "intro": "Open the Research panel from the research counter in the top bar and pick one technology to work on. Your labs' daily points go into it until it is done; then pick the next one. Economy and Expansion have four tiers each and Military six, and a tier can only be researched after the one before it. You can also queue techs: when the current one is done, the next in the queue starts on its own, and queueing a tech that needs others queues those first. Points already put into a tech are kept if you switch to another, but points made while no project is selected are lost. Starting a technology also costs credits and alloys, paid once when it first becomes your project (switching back to it later is free): economy techs cost mostly credits, warship designs mostly alloys, and each tech's price is shown when you pick it in the panel. A queued tech you can't pay for yet waits, taking no points, until you can. The game pauses when a project is done.",
       "costs": "Costs by tier: {{costs}} research.",
       "shipbuilding": "The Shipbuilding branch opens once {{requires}} is researched. It unlocks new warships, and its five techs cost {{costs}}.",
       "superweapons": "The Superweapons branch opens once {{requires}} is researched, and its three techs cost {{costs}}. Each superweapon can be used only a few times per game: at most {{bombers}} Suicide Bombers and {{crackers}} Planet Crackers can be ordered, and the Atomic Bomb tech gives {{bombs}} bombs. A Suicide Bomber goes off when its fleet fights enemy ships, destroying all of them and itself (such battles are always simulated). A Planet Cracker in a planet's system can shatter it. A bomb can be dropped from the Research panel on any enemy colony you know of. Bombed and shattered planets can never be settled again.",
@@ -938,6 +938,10 @@
     "locked": "Requires {{tech}}",
     "queue": "Queue",
     "available": "Available",
+    "price": "To start:",
+    "paid": "Paid for",
+    "priceHint": "Paid once, when it first becomes your project. Switching away keeps what you paid and the points spent.",
+    "waiting": "{{tech}} is next, and starts as soon as you can pay for it:",
     "unavailable": "Locked",
     "treeLabel": "Technology tree",
     "nodeLabel": "{{tech}}: {{status}}",

@@ -1,7 +1,8 @@
-// Research: one project at a time per empire, fed daily by its Research Labs. What finished
-// techs do is in modifiers.ts.
+// Research: one project at a time per empire, fed daily by its Research Labs, and paid for in
+// credits and alloys when a tech first becomes the project. What finished techs do is in modifiers.ts.
 import { ATOMIC_BOMBS } from '../data/ships'
-import { TECH_EFFECTS, TECHS } from '../data/techs'
+import { RESEARCH_PRICE, TECH_EFFECTS, TECHS } from '../data/techs'
+import { cantPay, charge, priceFor, type Price } from './money'
 import { hasTech, modifiersOf } from './modifiers'
 import { logEvent } from '../state'
 import type { Empire, EmpireId, GameState, TechId } from '../types'
@@ -29,19 +30,67 @@ export function researchPath(empire: Empire, tech: TechId): TechId[] {
   return path
 }
 
-/** Starts the first queued tech that can be researched now (prerequisites come first in the queue), or none. */
-function startNext(empire: Empire): Empire {
-  const i = empire.researchQueue.findIndex((tech) => researchBlocker(empire, tech) === null)
-  if (i < 0) return { ...empire, researching: null }
-  return { ...empire, researching: empire.researchQueue[i], researchQueue: empire.researchQueue.filter((_, j) => j !== i) }
+/** Already paid for: it has an entry in the empire's research progress (started before, or stolen). */
+export const researchPaid = (empire: Empire, tech: TechId): boolean => empire.researchProgress[tech] !== undefined
+
+/** What starting `tech` costs the empire (RESEARCH_PRICE × its research cost), paid once. */
+export function researchPrice(empire: Pick<Empire, 'techs' | 'machines' | 'species'>, tech: TechId): Price {
+  const { cost, branch } = TECHS[tech]
+  const share = RESEARCH_PRICE[branch]
+  return priceFor(empire, { credits: cost * share.credits, alloys: cost * share.alloys })
 }
+
+/** What the empire still has to pay to start `tech`: nothing if it is paid already. */
+export const priceToStart = (empire: Empire, tech: TechId): Price => (researchPaid(empire, tech) ? { credits: 0, alloys: 0 } : researchPrice(empire, tech))
+
+/** Why the empire can't pay to start `tech` now, or null if it can (or needn't). */
+export const cantStart = (empire: Empire, tech: TechId) => cantPay(empire, priceToStart(empire, tech))
 
 const withEmpire = (state: GameState, empire: Empire): GameState => ({ ...state, empires: { ...state.empires, [empire.id]: empire } })
 
-/** Makes `tech` the current project (null: none). The queue stays, without that tech. */
-export function setResearch(state: GameState, empireId: EmpireId, tech: TechId | null): GameState {
+/** Makes `tech` the project, paying for it if it isn't paid yet (the caller checks it can). */
+function begin(state: GameState, empireId: EmpireId, tech: TechId): GameState {
   const empire = state.empires[empireId]
-  return withEmpire(state, { ...empire, researching: tech, researchQueue: empire.researchQueue.filter((t) => t !== tech) })
+  const paid = researchPaid(empire, tech) ? state : charge(state, empireId, researchPrice(empire, tech))
+  const e = paid.empires[empireId]
+  return withEmpire(paid, {
+    ...e,
+    researching: tech,
+    researchQueue: e.researchQueue.filter((t) => t !== tech),
+    researchProgress: { ...e.researchProgress, [tech]: researchProgress(e, tech) },
+  })
+}
+
+/**
+ * Starts the first queued tech that can be researched now (prerequisites come first in the queue),
+ * paying for it. One the empire can't pay for yet becomes the project unpaid: it waits, taking no
+ * points, and the daily update pays for it once it can (`payWaitingResearch`).
+ */
+function startNext(state: GameState, empireId: EmpireId): GameState {
+  const empire = { ...state.empires[empireId], researching: null }
+  const tech = empire.researchQueue.find((t) => researchBlocker(empire, t) === null)
+  const idle = withEmpire(state, empire)
+  if (!tech) return idle
+  if (!cantStart(empire, tech)) return begin(idle, empireId, tech)
+  return withEmpire(idle, { ...empire, researching: tech, researchQueue: empire.researchQueue.filter((t) => t !== tech) })
+}
+
+/** The project, if it came from the queue and waits for the money to start. */
+export function waitingResearch(empire: Empire): TechId | null {
+  return empire.researching && !researchPaid(empire, empire.researching) ? empire.researching : null
+}
+
+/** Daily, before the day's points: a project waiting for the money starts once the empire can pay. */
+export function payWaitingResearch(state: GameState, empireId: EmpireId): GameState {
+  const empire = state.empires[empireId]
+  const tech = waitingResearch(empire)
+  return tech && !cantStart(empire, tech) ? begin(state, empireId, tech) : state
+}
+
+/** Makes `tech` the current project (null: none), paying for it if new. The queue stays, without that tech. */
+export function setResearch(state: GameState, empireId: EmpireId, tech: TechId | null): GameState {
+  if (tech) return begin(state, empireId, tech)
+  return withEmpire(state, { ...state.empires[empireId], researching: null })
 }
 
 /**
@@ -52,7 +101,8 @@ export function queueResearch(state: GameState, empireId: EmpireId, tech: TechId
   const empire = state.empires[empireId]
   const planned = new Set<TechId | null>([empire.researching, ...empire.researchQueue])
   const queued = { ...empire, researchQueue: [...empire.researchQueue, ...researchPath(empire, tech).filter((t) => !planned.has(t))] }
-  return withEmpire(state, queued.researching ? queued : startNext(queued))
+  const s = withEmpire(state, queued)
+  return queued.researching ? s : startNext(s, empireId)
 }
 
 /** Takes `tech` out of the queue, together with the queued techs that need it. */
@@ -80,7 +130,8 @@ export function researchDaysLeft(empire: Empire, perDay: number): number | null 
 export function addResearch(state: GameState, empireId: EmpireId, points: number): GameState {
   const empire = state.empires[empireId]
   const tech = empire.researching
-  if (!tech || points <= 0) return state
+  // A project not paid for yet takes no points.
+  if (!tech || points <= 0 || !researchPaid(empire, tech)) return state
   const progress = researchProgress(empire, tech) + points
   if (progress < TECHS[tech].cost) {
     const updated = { ...empire, researchProgress: { ...empire.researchProgress, [tech]: progress } }
@@ -89,15 +140,15 @@ export function addResearch(state: GameState, empireId: EmpireId, points: number
 
   const remaining = { ...empire.researchProgress }
   delete remaining[tech]
-  let next = startNext({ ...empire, techs: [...empire.techs, tech], researchProgress: remaining })
+  let s = startNext(withEmpire(state, { ...empire, techs: [...empire.techs, tech], researchProgress: remaining }), empireId)
   // Tidal Archives: part of what was learnt carries over to the next project.
+  const next = s.empires[empireId]
   const carried = modifiersOf(next).archiveShare * TECHS[tech].cost
   if (carried > 0 && next.researching) {
     const target = next.researching
     const progress = Math.min(TECHS[target].cost - 1, researchProgress(next, target) + carried)
-    next = { ...next, researchProgress: { ...next.researchProgress, [target]: progress } }
+    s = withEmpire(s, { ...next, researchProgress: { ...next.researchProgress, [target]: progress } })
   }
-  let s: GameState = { ...state, empires: { ...state.empires, [empireId]: next } }
   // Atomic Bomb research gives the bombs themselves.
   if (tech === 'atomicBomb') {
     const e = s.empires[empireId]

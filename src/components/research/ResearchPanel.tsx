@@ -4,7 +4,8 @@ import { MEGAPROJECTS } from '../../game/data/megaprojects'
 import { SPECIES_TECHS, TECH_TREE, TECHS } from '../../game/data/techs'
 import { empireReport } from '../../game/economy/economy'
 import { hasTech } from '../../game/economy/modifiers'
-import { researchBlocker, researchDaysLeft, researchProgress } from '../../game/economy/research'
+import { researchBlocker, researchDaysLeft, researchPaid, researchPrice, researchProgress, waitingResearch } from '../../game/economy/research'
+import Cost from '../ui/Cost'
 import { activeSite, siteShare } from '../../game/megaprojects/sites'
 import type { TechId } from '../../game/types'
 import { useGameStore } from '../../store/gameStore'
@@ -29,6 +30,7 @@ export default function ResearchPanel() {
   const current = empire.researching
   const site = activeSite(game, empire.id)
   const daysLeft = researchDaysLeft(empire, perDay)
+  const waiting = waitingResearch(empire)
   const editable = !game.outcome
   // The five branches, and the empire's own species' two techs last.
   const rows: { id: string; title: string; techs: readonly TechId[] }[] = [
@@ -104,6 +106,11 @@ export default function ResearchPanel() {
                 {current && ` · ${t('megaprojects.techWaits', { tech: t(`tech.${current}`) })}`}
               </span>
             </div>
+          ) : waiting ? (
+            <p className="flex flex-wrap items-center gap-x-1.5 text-sm text-amber-300">
+              {t('research.waiting', { tech: t(`tech.${waiting}`) })}
+              <Cost credits={researchPrice(empire, waiting).credits} alloys={researchPrice(empire, waiting).alloys} have={empire} />
+            </p>
           ) : current ? (
             <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
               <span className="font-semibold text-sky-200">{t(`tech.${current}`)}</span>
@@ -169,6 +176,8 @@ export default function ResearchPanel() {
                 onResearch={editable ? keep(() => choose(selected)) : undefined}
                 onStop={editable ? keep(() => choose(null)) : undefined}
                 queuePosition={queuePosition(selected)}
+                price={researchPaid(empire, selected) ? null : researchPrice(empire, selected)}
+                have={empire}
                 onQueue={editable ? keep(() => queue(selected)) : undefined}
                 onUnqueue={editable ? keep(() => unqueue(selected)) : undefined}
               />

@@ -5,11 +5,11 @@ export const TECH_BRANCHES = ['economy', 'military', 'shipbuilding', 'expansion'
 export type TechBranch = (typeof TECH_BRANCHES)[number]
 
 /** Research cost by tier (economy and expansion have 4 tiers, military 6). */
-export const TIER_COSTS = [60, 150, 300, 500, 800, 1200] as const
+export const TIER_COSTS = [120, 300, 600, 1000, 1600, 2400] as const
 /** The shipbuilding branch: each tier unlocks a ship or helps a fleet, so it starts dearer. */
-export const SHIPBUILDING_COSTS = [150, 300, 500, 800, 1500] as const
+export const SHIPBUILDING_COSTS = [300, 600, 1000, 1600, 3000] as const
 /** The superweapons cost more, by their own tiers (1–3). */
-export const SUPERWEAPON_COSTS = [300, 500, 800] as const
+export const SUPERWEAPON_COSTS = [600, 1000, 1600] as const
 /** Research cost by branch and tier. */
 export const BRANCH_COSTS: Record<TechBranch, readonly number[]> = {
   economy: TIER_COSTS,
@@ -17,6 +17,18 @@ export const BRANCH_COSTS: Record<TechBranch, readonly number[]> = {
   shipbuilding: SHIPBUILDING_COSTS,
   expansion: TIER_COSTS,
   superweapons: SUPERWEAPON_COSTS,
+}
+/**
+ * What starting a tech costs, as shares of its research cost in credits and alloys: paid once, when
+ * it first becomes the project. Economy is mostly credits, ships mostly alloys.
+ */
+export const RESEARCH_PRICE: Record<TechBranch | 'species', { credits: number; alloys: number }> = {
+  economy: { credits: 1, alloys: 0.25 },
+  expansion: { credits: 0.75, alloys: 0.5 },
+  military: { credits: 0.5, alloys: 0.75 },
+  shipbuilding: { credits: 0.5, alloys: 1 },
+  superweapons: { credits: 1, alloys: 1 },
+  species: { credits: 0.75, alloys: 0.75 },
 }
 /** A branch's first tier normally needs nothing; these need a tech from another branch. */
 export const BRANCH_REQUIRES: Partial<Record<TechBranch, TechId>> = { shipbuilding: 'hardenedHulls', superweapons: 'targetingComputers' }
@@ -41,7 +53,7 @@ export const SPECIES_TECHS: Record<SpeciesId, readonly [TechId, TechId]> = {
   choir: ['reclamation', 'remnantProtocols'],
 }
 /** Research cost of a species' early and late tech. */
-export const SPECIES_TECH_COSTS = [150, 800] as const
+export const SPECIES_TECH_COSTS = [300, 1600] as const
 
 /** The tree, branch by branch, in tier order. */
 export const TECH_TREE: Record<TechBranch, readonly TechId[]> = {

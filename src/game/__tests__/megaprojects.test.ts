@@ -106,10 +106,13 @@ describe('working on it', () => {
     const [most, left] = researchMegaproject(s, s.playerId, limit + 5)
     expect([progress(most), left]).toEqual([limit, 5])
     // In the game itself.
-    const researching = edit(s, (d) => void (d.empires[d.playerId].researching = 'hardenedHulls'))
+    const researching = edit(s, (d) => {
+      d.empires[d.playerId].researching = 'hardenedHulls'
+      d.empires[d.playerId].researchProgress.hardenedHulls = 0
+    })
     const after = stepMany(researching, 5 * DAY)
     expect(progress(after)).toBeGreaterThan(0)
-    expect(after.empires[s.playerId].researchProgress).toEqual({})
+    expect(after.empires[s.playerId].researchProgress).toEqual({ hardenedHulls: 0 })
   })
 
   it('can be left for techs and taken up again', () => {

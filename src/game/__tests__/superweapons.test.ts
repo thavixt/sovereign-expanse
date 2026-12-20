@@ -156,6 +156,7 @@ describe('atomic bombs', () => {
     let s = setup(['planetaryLaser'])
     s = edit(s, (d) => {
       d.empires[d.playerId].researching = 'atomicBomb'
+      d.empires[d.playerId].researchProgress.atomicBomb = 0
     })
     s = addResearch(s, s.playerId, TECHS.atomicBomb.cost)
     expect(s.empires[s.playerId].atomicBombs).toBe(ATOMIC_BOMBS)

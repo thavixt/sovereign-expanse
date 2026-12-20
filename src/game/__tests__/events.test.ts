@@ -65,7 +65,10 @@ describe('random events', () => {
     expect(apply(rich, 'tradeWindfall').empires[rich.playerId].credits - rich.empires[rich.playerId].credits).toBe(days(richIncome, WINDFALL))
 
     expect(possibleEvents(s, s.playerId).has('breakthrough')).toBe(false)
-    s = edit(s, (d) => void (d.empires[d.playerId].researching = 'efficientMining'))
+    s = edit(s, (d) => {
+      d.empires[d.playerId].researching = 'efficientMining'
+      d.empires[d.playerId].researchProgress.efficientMining = 0
+    })
     s = apply(s, 'breakthrough')
     expect(s.empires[s.playerId].researchProgress.efficientMining).toBe(Math.ceil(TECHS.efficientMining.cost * BREAKTHROUGH_SHARE))
     expect(s.log.at(-1)!.message.key).toBe('log.event.breakthrough')

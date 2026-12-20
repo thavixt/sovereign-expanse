@@ -235,6 +235,7 @@ describe('special research', () => {
       d.fleets = {}
       fleetAt(d, d.playerId, homeworld(d).systemId, ['cruiser'], 'line')
       d.empires[d.playerId].researching = 'crystalHulls'
+      d.empires[d.playerId].researchProgress.crystalHulls = 0
       d.empires[d.playerId].techs.push('resonantLattice')
     })
     const done = addResearch(fleet, s.playerId, TECHS.crystalHulls.cost)
@@ -246,7 +247,10 @@ describe('special research', () => {
     const s = newGame()
     const archives = edit(knowing(s, 'tidebound', 'tidalArchives'), (d) => {
       d.empires[d.playerId].researching = 'efficientMining'
+      d.empires[d.playerId].researchProgress.efficientMining = 0
       d.empires[d.playerId].researchQueue = ['orbitalTrade']
+      d.empires[d.playerId].credits = 1000
+      d.empires[d.playerId].alloys = 1000
     })
     const done = addResearch(archives, s.playerId, TECHS.efficientMining.cost)
     expect(done.empires[s.playerId].researching).toBe('orbitalTrade')

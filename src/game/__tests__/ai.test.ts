@@ -35,8 +35,8 @@ describe('computer rivals', () => {
     const empire = s.empires[id]
     expect(Object.keys(empire.knowledge).length).toBeGreaterThan(Object.keys(s.systems).length / 2)
     expect(coloniesOf(s, id).length).toBeGreaterThanOrEqual(2)
-    expect(empire.techs.length).toBeGreaterThanOrEqual(1)
-    expect(empire.researching).not.toBeNull()
+    // Research is paid for, so between techs it may be saving up for the next one.
+    expect(empire.techs.length).toBeGreaterThanOrEqual(2)
     expect(warshipCount(s, id)).toBeGreaterThanOrEqual(1)
     expect(empire.credits).toBeGreaterThan(0)
   })

@@ -8,6 +8,7 @@ import { SHIPBUILDING_COSTS, TECH_EFFECTS, TECH_TREE, TECHS, TIER_COSTS } from '
 import { TICKS_PER_DAY } from '../data/time'
 import { maxDefense } from '../combat/combat'
 import { colonyReport, empireReport, habitabilityFor, housingOf, moraleOutput } from '../economy/economy'
+import { researchPrice } from '../economy/research'
 import { maxHull, modifiersOf, shipAttack, shipSpeed, shipUpkeep } from '../economy/modifiers'
 import { fleetSpeed } from '../fleets/movement'
 import { deserializeGame, serializeGame } from '../save'
@@ -21,6 +22,13 @@ const DAY = TICKS_PER_DAY
 const withTechs = (s: GameState, techs: TechId[]) =>
   edit(s, (d) => {
     d.empires[d.playerId].techs = techs
+  })
+
+/** The player has plenty to pay for research with (test setup). */
+const rich = (s: GameState) =>
+  edit(s, (d) => {
+    d.empires[d.playerId].credits = 100_000
+    d.empires[d.playerId].alloys = 100_000
   })
 
 /** Replaces a free plain tile of the homeworld with `count` Research Labs (test setup). */
@@ -51,7 +59,7 @@ describe('tech tree', () => {
 
 describe('research projects', () => {
   it('only allows techs whose previous tier is done, and not done ones', () => {
-    const s = newGame()
+    const s = rich(newGame())
     const set = (tech: TechId | null) => ({ type: 'setResearch', empireId: s.playerId, tech }) as const
     expect(() => run(s, set('orbitalTrade'))).toThrow(/techLocked/)
     expect(run(s, set('efficientMining')).empires[s.playerId].researching).toBe('efficientMining')
@@ -78,7 +86,7 @@ describe('research projects', () => {
   })
 
   it('keeps points when switching projects, and loses them with no project', () => {
-    let s = withLabs(newGame(), 2)
+    let s = withLabs(rich(newGame()), 2)
     const perDay = empireReport(s, s.playerId).research
     s = run(s, { type: 'setResearch', empireId: s.playerId, tech: 'efficientMining' })
     s = stepMany(s, DAY * 3)
@@ -277,8 +285,77 @@ describe('research queue', () => {
   })
 
   it('choosing a queued tech now takes it out of the queue', () => {
-    let s = queue(queue(newGame(), 'efficientMining'), 'hardenedHulls')
+    let s = queue(queue(rich(newGame()), 'efficientMining'), 'hardenedHulls')
     s = run(s, { type: 'setResearch', empireId: s.playerId, tech: 'hardenedHulls' })
     expect(player(s)).toMatchObject({ researching: 'hardenedHulls', researchQueue: [] })
+  })
+})
+
+describe('research prices', () => {
+  const player = (s: GameState) => s.empires[s.playerId]
+  const choose = (s: GameState, tech: TechId | null) => run(s, { type: 'setResearch', empireId: s.playerId, tech })
+  const funded = (s: GameState, credits: number, alloys: number) =>
+    edit(s, (d) => {
+      d.empires[d.playerId].credits = credits
+      d.empires[d.playerId].alloys = alloys
+    })
+
+  it('prices each tech by its branch: credits for the economy, alloys for ships', () => {
+    const e = player(newGame())
+    expect(researchPrice(e, 'efficientMining')).toEqual({ credits: 120, alloys: 30 })
+    expect(researchPrice(e, 'battleshipDesign')).toEqual({ credits: 1500, alloys: 3000 })
+    expect(researchPrice(e, 'hardenedHulls')).toEqual({ credits: 60, alloys: 90 })
+    expect(researchPrice(e, 'atomicBomb')).toEqual({ credits: 1600, alloys: 1600 })
+    expect(TIER_COSTS[0]).toBe(120)
+  })
+
+  it('charges when a tech first becomes the project, and not again after switching back', () => {
+    let s = funded(newGame(), 500, 500)
+    s = choose(s, 'efficientMining')
+    expect(player(s)).toMatchObject({ credits: 380, alloys: 470 })
+    s = choose(s, 'hardenedHulls')
+    expect(player(s)).toMatchObject({ credits: 320, alloys: 380 })
+    s = choose(choose(s, null), 'efficientMining')
+    s = choose(s, 'efficientMining')
+    expect(player(s)).toMatchObject({ credits: 320, alloys: 380, researching: 'efficientMining' })
+  })
+
+  it('refuses a tech the empire cannot pay for', () => {
+    const s = funded(newGame(), 100, 500)
+    expect(() => choose(s, 'efficientMining')).toThrow(/notEnoughCredits/)
+    expect(() => choose(funded(s, 500, 10), 'efficientMining')).toThrow(/notEnoughAlloys/)
+  })
+
+  it('a stolen head start counts as paid', () => {
+    const s = edit(funded(newGame(), 0, 0), (d) => {
+      d.empires[d.playerId].researchProgress = { efficientMining: 40 }
+    })
+    expect(player(choose(s, 'efficientMining')).researching).toBe('efficientMining')
+  })
+
+  it('a queued tech waits for the money, then starts at a daily update', () => {
+    let s = funded(newGame(), 10, 10)
+    s = run(s, { type: 'queueResearch', empireId: s.playerId, tech: 'efficientMining' })
+    // It is the project, but unpaid: it waits, taking no points.
+    expect(player(s)).toMatchObject({ researching: 'efficientMining', researchQueue: [], researchProgress: {} })
+    s = stepMany(withLabs(s, 2), DAY * 2)
+    expect(player(s).researchProgress).toEqual({})
+    s = stepMany(funded(s, 1000, 1000), DAY)
+    expect(player(s).researching).toBe('efficientMining')
+    expect(player(s).researchQueue).toEqual([])
+    // Paid 120 credits, less a day's income.
+    expect(player(s).credits).toBeLessThan(1000 - 100)
+  })
+
+  it('stopping keeps the queue paused, as before', () => {
+    let s = run(funded(newGame(), 1000, 1000), { type: 'queueResearch', empireId: newGame().playerId, tech: 'orbitalTrade' })
+    s = choose(s, null)
+    s = stepMany(s, DAY * 3)
+    expect(player(s)).toMatchObject({ researching: null, researchQueue: ['orbitalTrade'] })
+  })
+
+  it('the holder of Cryptocurrency pays alloys only', () => {
+    const e = { ...player(newGame()), machines: ['cryptocurrency' as const] }
+    expect(researchPrice(e, 'efficientMining')).toEqual({ credits: 0, alloys: 30 })
   })
 })

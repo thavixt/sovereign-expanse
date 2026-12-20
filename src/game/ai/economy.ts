@@ -10,6 +10,7 @@ import {
   AI_MAX_COLONIES,
   AI_MIN_INCOME,
   AI_RESEARCH_ORDER,
+  AI_RESEARCH_RESERVE,
   AI_RUSH_CREDITS,
   AI_RUSH_RESERVE,
   AI_SCOUTS,
@@ -27,7 +28,7 @@ import { isBesieged } from '../state'
 import { offerOf } from '../events/merchants'
 import { dailyCost, funds, fundsChange, paysInAlloys, priceFor } from '../economy/money'
 import { hasTech, modifiersOf, shipUpkeep } from '../economy/modifiers'
-import { researchBlocker } from '../economy/research'
+import { priceToStart, researchBlocker } from '../economy/research'
 import type { GameState, Planet, ShipType } from '../types'
 import { act, canBombardTarget, colonyTargets, contextFor, frontier, type AiContext } from './context'
 import { chooseBuilding, freeTile } from '../economy/autoBuild'
@@ -39,11 +40,18 @@ export function canAfford(ctx: AiContext, cost: { credits: number; alloys: numbe
   return (paysInAlloys(empire) || empire.credits - price.credits >= AI_CREDIT_RESERVE) && empire.alloys - price.alloys >= AI_ALLOY_RESERVE
 }
 
-/** Always have a research project: the first available one in AI_RESEARCH_ORDER. */
+/**
+ * Have a research project: the first available one in AI_RESEARCH_ORDER, once it has labs making
+ * points and can pay for it while keeping AI_RESEARCH_RESERVE (else it waits, and tries again daily).
+ */
 export function planResearch(ctx: AiContext): GameState {
-  if (ctx.empire.researching) return ctx.state
-  const tech = AI_RESEARCH_ORDER.find((t) => researchBlocker(ctx.empire, t) === null)
-  return tech ? act(ctx.state, { type: 'setResearch', empireId: ctx.empire.id, tech }) : ctx.state
+  const empire = ctx.state.empires[ctx.empire.id]
+  if (empire.researching || empireReport(ctx.state, empire.id).research <= 0) return ctx.state
+  const tech = AI_RESEARCH_ORDER.find((t) => researchBlocker(empire, t) === null)
+  if (!tech) return ctx.state
+  const price = priceToStart(empire, tech)
+  const keeps = (paysInAlloys(empire) || empire.credits - price.credits >= AI_RESEARCH_RESERVE.credits) && empire.alloys - price.alloys >= AI_RESEARCH_RESERVE.alloys
+  return keeps ? act(ctx.state, { type: 'setResearch', empireId: empire.id, tech }) : ctx.state
 }
 
 /** Each colony with an empty construction queue starts one building, if it can afford it. */

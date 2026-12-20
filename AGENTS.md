@@ -634,7 +634,7 @@ Stages 1–3 of `docs/SPECIES.md`. Numbers in `data/species.ts` (`SPECIES`).
   from `SPECIES_NAMES` (`generateName(rng, species)`), and `SpeciesPreview` (four warships) on
   the start screen's card and in How to play. The battle views pass each empire's species to
   `drawBattle` / `drawGroundBattle`.
-- **Special research** (stage 3; `SPECIES_TECHS`, `SPECIES_TECH_COSTS` 150 / 800 in `data/techs.ts`):
+- **Special research** (stage 3; `SPECIES_TECHS`, `SPECIES_TECH_COSTS` 300 / 1,600 in `data/techs.ts`):
   two techs per species, the late one needing the early one (`TechDef.species`; `researchBlocker`
   answers `otherSpecies` for other empires; Steal research never takes them). Free Ports (merchants
   ×2 as often, their ships ×0.75 price) and Grand Embassy (+20 attitude from rivals at peace, the
@@ -650,6 +650,18 @@ Stages 1–3 of `docs/SPECIES.md`. Numbers in `data/species.ts` (`SPECIES`).
 ### Research
 
 - **Where:** `research.ts`, `modifiers.ts`, the tree and numbers in `data/techs.ts`.
+- **Paid for** (`RESEARCH_PRICE` in `data/techs.ts`, `researchPrice`): starting a tech costs credits and
+  alloys, shares of its research cost by branch (economy 100% / 25%, expansion 75 / 50, military 50 / 75,
+  shipbuilding 50 / 100, superweapons 100 / 100, species 75 / 75; through `priceFor`, so alloys only with
+  Cryptocurrency). It is paid once, when the tech first becomes the project; a tech with an entry in
+  `researchProgress` counts as paid (`researchPaid`: started before, or stolen), so switching back is
+  free and nothing is refunded. `setResearch` the empire can't pay for is refused. A queued tech it can't
+  pay for becomes the project unpaid (`waitingResearch`): it takes no points, and the daily economy pays
+  for it once it can (`payWaitingResearch`, before the day's points); the research panel says it waits.
+  Stopping (`null`) still leaves the queue paused. Missions with research goals start with that
+  research's price on top (`data/campaign.ts`). In 8 AI games of 1,500 days against free research
+  (with costs doubled too): no bankruptcies, wars and captures alike, the first megaproject ~80 days
+  later, the median treasury at the end 6k rather than 8.6k, and most empires still done with the tree.
 - **One project at a time** (`Empire.researching`, set with the `setResearch` command;
   `null` stops). Its labs' daily points are added at the daily update, after production.
   Points made with no project are lost, and so is any surplus beyond a finished tech's cost.
@@ -749,8 +761,8 @@ the start screen; absent means off, as in rule tests). Rules in `megaprojects/`,
 
 A fifth research branch; rules in `superweapons.ts`, limits in `data/ships.ts`.
 
-- **The branch** opens after Targeting Computers: Suicide Bombers (300), Planetary Laser
-  (500, unlocks the Planet Cracker), Atomic Bomb (800) (`SUPERWEAPON_COSTS`,
+- **The branch** opens after Targeting Computers: Suicide Bombers (600), Planetary Laser
+  (1,000, unlocks the Planet Cracker), Atomic Bomb (1,600) (`SUPERWEAPON_COSTS`,
   `BRANCH_REQUIRES`). The AI doesn't research or use it.
 - **Limits:** at most 3 Suicide Bombers and 3 Planet Crackers per game
   (`SHIP_LIMITS`). They count when queued (`Empire.superweaponsBuilt`, also by
@@ -1049,7 +1061,8 @@ No Shots Fired, The Envoys, The Gathering Storm and the finale, The Quieting). R
   It decides whether a planet is free only while it sees it (or by its memory).
   Pathfinding uses the full lane map.
 - **Economy:**
-  - It always has a research project (`AI_RESEARCH_ORDER`), chosen again the day one is
+  - It researches in `AI_RESEARCH_ORDER`, once it has labs making points and can pay for the next tech
+    while keeping `AI_RESEARCH_RESERVE` (150 credits, 80 alloys); otherwise it tries again daily. Chosen again the day one is
     finished.
   - It builds one building per colony at a time (`chooseBuilding` in `economy/autoBuild.ts`, shared
     with the player's build modes), in this priority: Defense Batteries when
@@ -1556,8 +1569,9 @@ inline in logic.
   - **Expansion:** Improved Drives (+25% speed), Long-Range Sensors (+1 lane of sight),
     Frontier Medicine (colonies start at population 2, +1% growth), Xenoterraforming
     (barren and ice habitability +0.2).
-- Costs rise by tier: 60, 150, 300, 500 (military goes on: 800, 1,200); shipbuilding
-  150, 300, 500, 800, 1,500.
+- Costs rise by tier: 120, 300, 600, 1,000 (military goes on: 1,600, 2,400); shipbuilding
+  300, 600, 1,000, 1,600, 3,000. Starting one also costs credits and alloys by branch (economy mostly
+  credits, ships mostly alloys), paid once (see Research above).
 
 ### Computer rivals
 

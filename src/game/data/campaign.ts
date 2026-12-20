@@ -33,10 +33,11 @@ export const OVER_THE_WALL_GUARD: Record<Difficulty, { gate: number; outpost: nu
 export const OVER_THE_WALL_START = { credits: 450, alloys: 400, frigatesHome: 3, frigatesForward: 3 } as const
 
 /** Low Tide: what the Tidebound have left after the Brood's raid, and how built up each colony must be again. */
-export const LOW_TIDE = { credits: 250, alloys: 150, population: 2, rebuilt: 4 } as const
+// Missions with research goals start with what that research costs (data/techs.ts → RESEARCH_PRICE) on top.
+export const LOW_TIDE = { credits: 500, alloys: 250, population: 2, rebuilt: 4 } as const
 
 /** Pages in the Deep: what the player starts with, and the day the Brood return (three technologies by then). */
-export const PAGES_IN_THE_DEEP = { credits: 300, alloys: 200, deadline: 140 } as const
+export const PAGES_IN_THE_DEEP = { credits: 700, alloys: 500, deadline: 140 } as const
 
 /** Strangers: what the player starts with, and the day the peace with the Lithari must last to. */
 export const STRANGERS = {
@@ -133,7 +134,7 @@ export const LAST_TO_FALL = {
 export const SIEGE_GRACE_DAYS = 10
 
 /** Waking: the minds awake at the start, the population to reach, and the start. */
-export const WAKING = { start: 2, population: 30, credits: 450, alloys: 300 } as const
+export const WAKING = { start: 2, population: 30, credits: 700, alloys: 550 } as const
 
 /** Voices in the Dark: the Silent Halls' colonies, the minds in each, what each vault holds, and the start. */
 export const VOICES = {
@@ -148,8 +149,8 @@ export const VOICES = {
 
 /** The Loyal: what the player starts with (superweapon techs up to the Atomic Bomb's), and the Loyal's fleet by difficulty. */
 export const THE_LOYAL = {
-  credits: 800,
-  alloys: 700,
+  credits: 2400,
+  alloys: 2300,
   techs: ['reclamation', 'hardenedHulls', 'targetingComputers', 'destroyerDesign', 'cruiserDesign', 'suicideBomber', 'planetaryLaser'] as TechId[],
   fleet: { frigate: 6, destroyer: 4, cruiser: 2 },
   loyalFrigates: { easy: 4, normal: 6, hard: 9 } as Record<Difficulty, number>,
@@ -182,14 +183,14 @@ export const REFUSAL = {
 } as const
 
 /** Silver Tongues: what the player starts with (enough to be generous). */
-export const SILVER_TONGUES = { credits: 700, alloys: 300 } as const
+export const SILVER_TONGUES = { credits: 950, alloys: 550 } as const
 
 /** No Shots Fired: the attitude to win from the Brood (warm: the embassy alone makes them friendly), their swarm on the border by difficulty, and the start. */
 export const NO_SHOTS = {
   warm: 40,
   swarm: { easy: 6, normal: 9, hard: 12 } as Record<Difficulty, number>,
-  credits: 900,
-  alloys: 300,
+  credits: 2100,
+  alloys: 1500,
   techs: ['freePorts'] as TechId[],
 } as const
 

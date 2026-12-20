@@ -7,6 +7,11 @@ export const AI_TURN_DAYS = 5
 export const AI_CREDIT_RESERVE = 25
 /** Alloys an AI keeps in hand. */
 export const AI_ALLOY_RESERVE = 10
+/**
+ * What it keeps in hand after paying for research, so a new tech doesn't stop it settling and
+ * building (research is paid upfront; RESEARCH_PRICE in data/techs.ts).
+ */
+export const AI_RESEARCH_RESERVE = { credits: 150, alloys: 80 }
 /** It wants this many credits for each alloy (stock and income): below, it builds Trade Hubs rather than Mines. */
 export const AI_ALLOYS_PER_CREDIT = 0.8
 /** Below this many credits a day it builds Trade Hubs first and no more warships. */
