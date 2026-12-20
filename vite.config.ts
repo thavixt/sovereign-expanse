@@ -104,6 +104,6 @@ export default defineConfig(({ command }) => ({
   server: {
     port: 8345,
     host: true,
-    open: true,
+    // open: true,
   },
 }))

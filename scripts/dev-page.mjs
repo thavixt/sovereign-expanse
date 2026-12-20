@@ -63,8 +63,10 @@ async function serveLive(page) {
   })
   await server.listen()
   const url = server.resolvedUrls?.local[0]
-  console.log(`${page.title}: ${url} (reloads when its files change; Ctrl+C to stop)`)
-  if (url && !process.env.CI) openInBrowser(url)
+  const underscore = "\x1b[4m";
+  const blue = "\x1b[34m"
+  const reset = "\x1b[0m"
+  console.log(`${page.title}: ${underscore}${blue}${url}${reset}`)
 }
 
 /** Bundles the page into one HTML file that works without a server. */

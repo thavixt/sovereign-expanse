@@ -8,8 +8,8 @@
   },
   "scripts": {
     "build": "tsc -b && vite build",
-    "dev": "concurrently --names \"vite,test\" \"vite\" \"npm run test:watch\"",
-    "dev:utils": "node scripts/dev-gallery.mjs",
+    "dev": "concurrently --names \"game,pages\" \"vite\" \"npm run dev:pages\"",
+    "dev:pages": "node scripts/dev-pages.mjs",
     "lint": "oxlint",
     "narration": "node scripts/narration.mjs",
     "preview": "vite preview",
