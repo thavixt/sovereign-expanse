@@ -6,6 +6,7 @@
 // moment each is spoken (`at`): from the recording's timing marks when it is read aloud, else at
 // reading speed (as the shots' lengths are).
 import { BROOD_EPILOGUE, BROOD_PROLOGUE } from './brood'
+import { CHOIR_EPILOGUE, CHOIR_PROLOGUE } from './choir'
 import { LITHARI_EPILOGUE, LITHARI_PROLOGUE } from './lithari'
 import { TIDEBOUND_EPILOGUE, TIDEBOUND_PROLOGUE } from './tidebound'
 
@@ -81,6 +82,7 @@ export const SCENES: Partial<Record<string, { prologue?: Scene; epilogue?: Scene
   brood: { prologue: BROOD_PROLOGUE, epilogue: BROOD_EPILOGUE },
   tidebound: { prologue: TIDEBOUND_PROLOGUE, epilogue: TIDEBOUND_EPILOGUE },
   lithari: { prologue: LITHARI_PROLOGUE, epilogue: LITHARI_EPILOGUE },
+  choir: { prologue: CHOIR_PROLOGUE, epilogue: CHOIR_EPILOGUE },
 }
 
 /** The cinematic for a campaign's narrated beat, if it has one. */

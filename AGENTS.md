@@ -807,7 +807,7 @@ No Shots Fired, The Envoys, The Gathering Storm and the finale, The Quieting). R
   `CampaignScreen` (the campaigns in order, each mission done, next, locked or "coming soon", a
   difficulty, Play or Play again); `StoryDialog` (the speaker and their words, or for the prologue and the epilogue the
   campaign's name and a narrator's text; Continue or Space); a prologue or epilogue with a cinematic
-  (`render/cinematics/`: scenes drawn in code on a 2D canvas, `SCENES`; so far the Thorn Brood's, the Tidebound's and the Lithari's pairs, a file per species)
+  (`render/cinematics/`: scenes drawn in code on a 2D canvas, `SCENES`; so far the Thorn Brood's, the Tidebound's, the Lithari's and the Choir's pairs, a file per species)
   shows it beside the text (`NarratedStory`, `CinematicCanvas`): one shot per paragraph, each as long
   as it takes to read (`shotDurations`), cross-fading, the last one holding; the paragraph on screen is
   lit, a click on another plays its shot; still frames with reduced motion; with narration on (see
