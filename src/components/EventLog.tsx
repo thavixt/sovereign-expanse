@@ -37,8 +37,8 @@ const WARNING_KEYS = new Set([
 
 /**
  * The player's latest events. Collapsed, it is a small button with a badge for events not
- * seen yet, so it hardly covers the map on small screens. Clicking an event centres the
- * map on where it happened (battle results also open their report), or opens the panel it
+ * seen yet, and the latest event on one line beside it (cut short), so it hardly covers the map
+ * on small screens. Clicking an event centres the map on where it happened (battle results also open their report), or opens the panel it
  * belongs to (see logActions.ts).
  */
 export default function EventLog() {
@@ -56,33 +56,6 @@ export default function EventLog() {
   if (!log || !planets || !systems || !empires) return null
   const names = { planets, systems, empires }
   const all = log.filter((e) => e.empireId === playerId)
-
-  if (!open) {
-    const unread = all.filter((e) => e.id > seenId)
-    const urgent = unread.some((e) => WARNING_KEYS.has(e.message.key))
-    return (
-      <button
-        type="button"
-        onClick={toggleEventLog}
-        aria-expanded={false}
-        title={t('log.show')}
-        aria-keyshortcuts="E"
-        className="pointer-events-auto flex items-center gap-2 rounded-full border border-slate-700/70 bg-slate-900/85 py-1.5 pr-2.5 pl-3 text-sm text-slate-300 shadow-xl hover:text-white"
-      >
-        <span aria-hidden="true">📜</span>
-        {t('log.title')}
-        {unread.length > 0 && (
-          <span
-            className={`min-w-5 rounded-full px-1.5 text-center text-xs font-semibold tabular-nums ${urgent ? 'bg-red-500 text-white' : 'bg-sky-500 text-slate-950'}`}
-            aria-label={t('log.unread', { count: unread.length })}
-          >
-            {unread.length}
-          </span>
-        )}
-        <Kbd k="E" />
-      </button>
-    )
-  }
 
   const entries = all.slice(-SHOWN)
   const show = (systemId: SystemId) => {
@@ -109,6 +82,48 @@ export default function EventLog() {
     capital: t('log.showOnMap'),
     research: t('log.openResearch'),
     diplomacy: t('log.openDiplomacy'),
+  }
+  const latest = entries.at(-1)
+  if (!open) {
+    const unread = all.filter((e) => e.id > seenId)
+    const urgent = unread.some((e) => WARNING_KEYS.has(e.message.key))
+    const latestAction = latest ? logAction(latest, diplomacy) : null
+    return (
+      <div className="flex max-w-[calc(100vw-2rem)] items-center gap-2">
+        <button
+          type="button"
+          onClick={toggleEventLog}
+          aria-expanded={false}
+          title={t('log.show')}
+          aria-keyshortcuts="E"
+          className="pointer-events-auto flex shrink-0 items-center gap-2 rounded-full border border-slate-700/70 bg-slate-900/85 py-1.5 pr-2.5 pl-3 text-sm text-slate-300 shadow-xl hover:text-white"
+        >
+          <span aria-hidden="true">📜</span>
+          {t('log.title')}
+          {unread.length > 0 && (
+            <span
+              className={`min-w-5 rounded-full px-1.5 text-center text-xs font-semibold tabular-nums ${urgent ? 'bg-red-500 text-white' : 'bg-sky-500 text-slate-950'}`}
+              aria-label={t('log.unread', { count: unread.length })}
+            >
+              {unread.length}
+            </span>
+          )}
+          <Kbd k="E" />
+        </button>
+        {latest && (
+          <button
+            type="button"
+            disabled={!latestAction}
+            onClick={() => onEntry(latest, latestAction!)}
+            title={formatMessage(t, latest.message, names)}
+            className="pointer-events-auto flex min-w-0 max-w-[28rem] items-baseline gap-2 rounded-full border border-slate-700/70 bg-slate-900/85 px-3 py-1.5 text-left text-sm text-slate-300 shadow-xl enabled:hover:text-white"
+          >
+            <span className="shrink-0 text-xs text-slate-500 tabular-nums">{t('log.day', { day: dayOf(latest.tick) })}</span>
+            <span className={`truncate ${WARNING_KEYS.has(latest.message.key) ? 'text-red-300' : ''}`}>{formatMessage(t, latest.message, names)}</span>
+          </button>
+        )}
+      </div>
+    )
   }
 
   return (

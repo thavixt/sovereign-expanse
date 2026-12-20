@@ -1197,7 +1197,8 @@ audio files). The one exception is the story's narration, recorded ahead of time
 
 - **Event log:** collapsible, and collapsed on screens narrower than 768 px at the start
   (`eventLogOpen` in the store). Collapsed, it is a small "Events" button with a badge for
-  unread entries (red if one is a warning). Opening or closing the log marks everything as
+  unread entries (red if one is a warning), and the latest entry on one line beside it (cut short,
+  in full on hover, clickable like an open entry). Opening or closing the log marks everything as
   seen (`logSeenId`), and a continued game starts with its old entries seen. Open, it shows
   the last 6 entries under a header with a "Hide" button. Finished buildings and ships are
   not logged: they crowded it out.
