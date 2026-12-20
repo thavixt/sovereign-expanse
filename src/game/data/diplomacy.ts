@@ -78,6 +78,12 @@ export const TRADE_ATTITUDE = { accept: 10, offer: 25 } as const
 export const GIFTS = { creditsPerPoint: 20, max: 30, days: 200 } as const
 export const TRADE_ATTITUDE_BONUS = 15
 export const TRADE_CANCELLED = { points: -10, days: 200 } as const
+/**
+ * Alliances (alliances.ts): a rival offers one from attitude `offer` and accepts one from `accept` (with a
+ * trade agreement), and ends it below `leave`. An ally's attitude gains `bonus`; ending one costs `ended`
+ * points with the other side (fading over `endedDays`) and is followed by a truce of `truceDays`.
+ */
+export const ALLIANCE = { offer: 50, accept: 40, leave: 0, bonus: 20, ended: -15, endedDays: 300, truceDays: 60 } as const
 /** Spies of theirs it caught: points each, down to `min`, fading over `days`. */
 export const ESPIONAGE_ATTITUDE = { points: -15, min: -45, days: 200 } as const
 /** Gifts the diplomacy panel offers. */

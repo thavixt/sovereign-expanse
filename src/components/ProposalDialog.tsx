@@ -4,14 +4,25 @@ import { cssColor, empireName } from '../i18n/message'
 import { useGameStore } from '../store/gameStore'
 import Kbd from './ui/Kbd'
 
+/** Each kind of offer's icon and texts (`proposal.*` keys). */
+const KIND = {
+  peace: { icon: '🕊️', title: 'proposal.title', text: 'proposal.peace', accept: 'proposal.accept', decline: 'proposal.decline' },
+  trade: { icon: '🤝', title: 'proposal.tradeTitle', text: 'proposal.trade', accept: 'proposal.acceptTrade', decline: 'proposal.decline' },
+  alliance: { icon: '🛡️', title: 'proposal.allianceTitle', text: 'proposal.alliance', accept: 'proposal.acceptAlliance', decline: 'proposal.decline' },
+  joinWar: { icon: '⚔️', title: 'proposal.joinWarTitle', text: 'proposal.joinWar', accept: 'proposal.acceptCall', decline: 'proposal.refuseCall' },
+} as const
+
 /**
- * A computer rival's offer of peace or trade to the player (it paused the game): Accept, Decline, or
- * Later (the offer stays in the diplomacy panel until it lapses).
+ * An offer to the player of peace, trade or an alliance, or an ally's call to arms (it paused the game):
+ * Accept, Decline (refusing a call to arms ends the alliance), or Later (the offer stays in the diplomacy
+ * panel until it lapses; a call to arms that lapses counts as refused).
  */
 export default function ProposalDialog({ proposalId }: { proposalId: number }) {
   const { t } = useTranslation()
   const proposal = useGameStore((s) => s.game?.proposals.find((p) => p.id === proposalId))
   const from = useGameStore((s) => (proposal ? s.game?.empires[proposal.from] : undefined))
+  // A call to arms: the empire that declared war on the ally.
+  const enemy = useGameStore((s) => (proposal?.against ? s.game?.empires[proposal.against] : undefined))
   const tick = useGameStore((s) => s.game?.tick ?? 0)
   const { closeProposal, issue } = useGameStore.getState()
   if (!proposal || !from) {
@@ -34,10 +45,10 @@ export default function ProposalDialog({ proposalId }: { proposalId: number }) {
       >
         <header className="mb-3 flex items-center gap-3">
           <span className="text-3xl" aria-hidden="true">
-            {proposal.kind === 'peace' ? '🕊️' : '🤝'}
+            {KIND[proposal.kind].icon}
           </span>
           <h2 id="proposal-title" className="flex-1 text-lg font-semibold text-slate-100">
-            {t(proposal.kind === 'peace' ? 'proposal.title' : 'proposal.tradeTitle')}
+            {t(KIND[proposal.kind].title)}
           </h2>
           <button type="button" onClick={() => closeProposal(false)} aria-label={t('system.close')} className="text-slate-500 hover:text-white">
             ✕
@@ -47,7 +58,7 @@ export default function ProposalDialog({ proposalId }: { proposalId: number }) {
           <span className="font-semibold" style={{ color: cssColor(from.color) }}>
             {empireName(t, from)}
           </span>{' '}
-          {t(proposal.kind === 'peace' ? 'proposal.peace' : 'proposal.trade')}
+          {t(KIND[proposal.kind].text, { enemy: enemy ? empireName(t, enemy) : '' })}
         </p>
         <p className="mb-5 text-xs text-slate-400">{t('proposal.lapses', { count: Math.max(1, Math.ceil((proposal.expiresAt - tick) / TICKS_PER_DAY)) })}</p>
         <div className="flex flex-wrap justify-end gap-2">
@@ -56,10 +67,10 @@ export default function ProposalDialog({ proposalId }: { proposalId: number }) {
             <Kbd k="Space" />
           </button>
           <button type="button" onClick={() => answer(false)} className={`${button} border border-red-600/70 text-red-200 hover:border-red-400`}>
-            {t('proposal.decline')}
+            {t(KIND[proposal.kind].decline)}
           </button>
           <button type="button" autoFocus onClick={() => answer(true)} className={`${button} bg-emerald-500 font-semibold text-slate-950 hover:bg-emerald-400`}>
-            {t(proposal.kind === 'peace' ? 'proposal.accept' : 'proposal.acceptTrade')}
+            {t(KIND[proposal.kind].accept)}
           </button>
         </div>
       </div>

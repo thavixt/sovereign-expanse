@@ -258,6 +258,69 @@ rarely reach +25. The player can earn one with gifts.
 - the AI's acceptance;
 - gifts raise attitude and fade.
 
+## Stage 4: Alliances (built)
+
+Built as planned. In 8 AI games of 1,500 days no alliance formed: rivals signed only 3 trade
+agreements, the prerequisite, and the AI offers an alliance only at attitude 50. The games played
+out exactly as without alliances. The player can win a rival over with gifts and trade.
+
+A pact between two empires that trade, made and ended in the Diplomacy panel. Numbers in
+`ALLIANCE` (`data/diplomacy.ts`).
+
+**Forming one:**
+- **Propose:** `proposeAlliance { empireId, target }`, at peace **with a trade agreement in force**
+  (`error.needsTrade`), not already allied, no offer of it waiting.
+- **AI answer:** it accepts at attitude ≥ `ALLIANCE.accept` (40, warm), unless the proposer is at
+  war with one of its allies. It proposes to empires at ≥ `ALLIANCE.offer` (50), within the usual
+  `PROPOSAL_COOLDOWN_DAYS`. To a human it is a proposal, as peace and trade are.
+- **Logs:** `log.allianceFormed` to both.
+
+**What it does:**
+- **Shared sight:** each sees what the other's colonies and fleets see (their own sensors, not
+  their allies' or their spies'), added in `visibleSystems` like intel.
+- **Defence:** when an empire declares war on one of an ally's allies, each of the attacked side's
+  allies is **called to arms**:
+  - a computer ally joins the war at once (`log.allyJoinedWar` to all three), unless it has a truce
+    with the attacker or is allied with the attacker too (then it stays out);
+  - a **human is always asked**: a `joinWar` proposal ("X asks you to join its war against Y").
+    Accepting declares war; refusing ends the alliance (by the one who refused), and so does
+    letting it lapse.
+  - Joining is not a declaration of its own: it calls no one else's allies, so wars don't cascade.
+- **No offensive pact:** an empire that declares war itself calls no allies.
+- **Fighting together** needs nothing new: battles already involve everyone at war with a side.
+- **No trespassing** between allies: their warships in each other's systems cost no attitude.
+- **No war on an ally:** `declareWar` is refused (`error.allied`); the alliance must end first.
+
+**Ending one:** `endAlliance { empireId, target }`, or automatically on a refused call to arms. The
+other side holds it against the one who ended it (`ALLIANCE.ended`: −15, fading over 300 days), and
+a truce of `ALLIANCE.truceDays` (60) follows, so an alliance can't end in an ambush. A computer rival
+ends an alliance when its attitude falls below `ALLIANCE.leave` (0).
+
+**Attitude:** `allied` (+20) toward an ally; `allianceEnded` toward the one who ended it.
+
+**Allied victory:** the player wins when every rival still in the game is their ally
+(`outcome.allied`; the end screen says "Allied victory"). Online, allied humans will win together
+(`docs/MULTIPLAYER.md`).
+
+**Story missions:** alliances are locked in every mission (the `alliances` campaign lock, on for all
+missions without listing it): the buttons are hidden, the commands refused (`error.locked`), and the
+AI never proposes or forms one, since an alliance would break a mission's story. Missions whose story
+has "allies" (*The Gathering Storm*, *The Quieting*) keep binding them by treaty.
+
+**UI:**
+- The Diplomacy card: an **Allied** status, Propose alliance (at peace with trade), End alliance
+  (two clicks, in place of Declare war), and offers and calls to arms with Accept / Refuse.
+- `ProposalDialog` for alliance offers and calls to arms (auto-pause: "A rival offers peace, trade
+  or an alliance, or calls you to arms").
+- `RelationBadge` shows **Ally** on allied fleets and colonies.
+- How to play's Diplomacy tab explains it.
+
+**Tests:** forming (trade needed, AI acceptance), shared sight, a computer ally joining a war, a
+human ally asked and refusing (the alliance ends), no cascade, no war on an ally, ending with its
+truce and grudge, allied victory, the lock in missions, saves round trip.
+
+**Balance check:** done (above). `npm run simulate` counts alliances formed.
+
 ## Changes since
 
 - **Warnings of war:** a rival whose attitude toward the player falls to its war line (the same
@@ -268,7 +331,7 @@ rarely reach +25. The player can earn one with gifts.
 
 ## Later ideas (not in this plan)
 
-- **Alliances:** shared sight, and allies join each other's defensive wars.
+- ~~Alliances~~: built as stage 4.
 - **Demands:** tribute demands from strong rivals ("pay 300 credits or war").
 - **Victory:** a diplomatic victory, for example when every remaining rival is allied or at
   warm attitude for N days.

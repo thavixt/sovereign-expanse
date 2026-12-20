@@ -17,7 +17,9 @@ export const opensCampaign = (mission: Mission): boolean => CAMPAIGNS[mission.ca
 export const closesCampaign = (mission: Mission): boolean => CAMPAIGNS[mission.campaign].missions.at(-1) === mission.id
 
 /** Whether a mission keeps this feature out of the game. */
-export const isLocked = (state: GameState, lock: CampaignLock): boolean => state.campaign?.locks.includes(lock) ?? false
+/** Alliances are locked in every mission without being listed in its locks (they would break its story). */
+export const isLocked = (state: GameState, lock: CampaignLock): boolean =>
+  lock === 'alliances' ? state.campaign !== undefined : (state.campaign?.locks.includes(lock) ?? false)
 
 /**
  * A new game of a mission: its seed and size, its species and colour, no random events,

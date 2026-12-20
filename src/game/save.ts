@@ -12,6 +12,7 @@ import { PLANET_SIZE_SIDE } from './data/planets'
 import {
   BUILDING_TYPES,
   BUILD_MODES,
+  PROPOSAL_KINDS,
   CAMPAIGN_LOCKS,
   DIFFICULTIES,
   EMPIRE_TITLES,
@@ -251,7 +252,7 @@ function isGameState(s: unknown): s is GameState {
     Object.values(empires).every((e) => (s.empireOrder as unknown[]).includes(e.id) !== (e.pirate === true || e.sentinel === true)) &&
     isEmpireId(s.playerId) &&
     isArrayOf(s.log, validLogEntry) &&
-    (s.outcome === null || (isObject(s.outcome) && (s.outcome.result === 'victory' || s.outcome.result === 'defeat') && isCount(s.outcome.tick))) &&
+    (s.outcome === null || (isObject(s.outcome) && (s.outcome.result === 'victory' || s.outcome.result === 'defeat') && isCount(s.outcome.tick) && (s.outcome.allied === undefined || s.outcome.allied === true))) &&
     isArrayOf(s.pendingBattles, isSystemId) &&
     isArrayOf(
       s.pendingInvasions,
@@ -309,12 +310,21 @@ function isGameState(s: unknown): s is GameState {
         (r.tradeCancelled === null || (isObject(r.tradeCancelled) && (r.tradeCancelled.by === a || r.tradeCancelled.by === b) && isCount(r.tradeCancelled.tick))) &&
         isArrayOf(r.gifts, (g) => isObject(g) && (g.from === a || g.from === b) && isCount(g.credits) && isCount(g.tick)) &&
         isArrayOf(r.incidents, (x) => isObject(x) && (x.by === a || x.by === b) && isCount(x.tick)) &&
-        (r.hostile === undefined || isArrayOf(r.hostile, (x) => x === a || x === b))
+        (r.hostile === undefined || isArrayOf(r.hostile, (x) => x === a || x === b)) &&
+        (r.alliance === undefined || typeof r.alliance === 'boolean') &&
+        (r.allianceEnded === undefined || r.allianceEnded === null || (isObject(r.allianceEnded) && (r.allianceEnded.by === a || r.allianceEnded.by === b) && isCount(r.allianceEnded.tick)))
       )
     }) &&
     isArrayOf(
       s.proposals,
-      (p) => isObject(p) && isCount(p.id) && isEmpireId(p.from) && isEmpireId(p.to) && (p.kind === 'peace' || p.kind === 'trade') && isCount(p.expiresAt),
+      (p) =>
+        isObject(p) &&
+        isCount(p.id) &&
+        isEmpireId(p.from) &&
+        isEmpireId(p.to) &&
+        isOneOf(PROPOSAL_KINDS)(p.kind) &&
+        isCount(p.expiresAt) &&
+        (p.kind === 'joinWar' ? isEmpireId(p.against) : p.against === undefined),
     ) &&
     isArrayOf(
       s.megaprojects,

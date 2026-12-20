@@ -1,6 +1,8 @@
 // Elimination, victory and defeat. An empire that has lost its last colony is out of the
-// game, and its fleets disband. The player wins when every rival is out and loses when they are; the game then ends
+// game, and its fleets disband. The player wins when every rival is out (or every one left is an ally) and loses
+// when they are out; the game then ends
 // and its state no longer changes.
+import { allied } from './diplomacy/relations'
 import { logEvent } from './state'
 import type { EmpireId, GameState } from './types'
 
@@ -22,9 +24,12 @@ export function checkVictory(state: GameState): GameState {
 
   const player = s.empires[s.playerId]
   if (player.eliminatedAt !== null) return { ...s, outcome: { result: 'defeat', tick: s.tick } }
-  const rivalsLeft = s.empireOrder.some((id) => id !== s.playerId && s.empires[id].eliminatedAt === null)
+  const rivals = s.empireOrder.filter((id) => id !== s.playerId && s.empires[id].eliminatedAt === null)
   // A campaign mission is won by its goals (campaign/), not by taking every rival's last colony.
-  if (!rivalsLeft && !s.campaign) return { ...s, outcome: { result: 'victory', tick: s.tick } }
+  if (s.campaign) return s
+  if (rivals.length === 0) return { ...s, outcome: { result: 'victory', tick: s.tick } }
+  // Allied victory: every rival still in the game is the player's ally.
+  if (rivals.every((id) => allied(s, s.playerId, id))) return { ...s, outcome: { result: 'victory', tick: s.tick, allied: true } }
   return s
 }
 

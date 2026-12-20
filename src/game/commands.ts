@@ -22,6 +22,7 @@ import {
   validateProposePeace,
   validateProposeTrade,
 } from './diplomacy/diplomacy'
+import { endAlliance, proposeAlliance, validateEndAlliance, validateProposeAlliance } from './diplomacy/alliances'
 import { fundCounterIntel, fundNetwork } from './espionage/espionage'
 import { spyMission, validateSpyMission } from './espionage/missions'
 import { focusMegaproject, startMegaproject, syncMegaprojects, validateStartMegaproject } from './megaprojects/megaprojects'
@@ -311,6 +312,10 @@ export function validateCommand(state: GameState, cmd: Command): GameMessage | n
       return validateProposeTrade(state, cmd.empireId, cmd.target)
     case 'cancelTrade':
       return validateCancelTrade(state, cmd.empireId, cmd.target)
+    case 'proposeAlliance':
+      return validateProposeAlliance(state, cmd.empireId, cmd.target)
+    case 'endAlliance':
+      return validateEndAlliance(state, cmd.empireId, cmd.target)
     case 'giveCredits':
       return validateGiveCredits(state, cmd.empireId, cmd.target, cmd.credits)
     case 'develop':
@@ -495,6 +500,10 @@ function apply(state: GameState, cmd: Command): GameState {
       return proposeTrade(state, cmd.empireId, cmd.target)
     case 'cancelTrade':
       return cancelTrade(state, cmd.empireId, cmd.target)
+    case 'proposeAlliance':
+      return proposeAlliance(state, cmd.empireId, cmd.target)
+    case 'endAlliance':
+      return endAlliance(state, cmd.empireId, cmd.target)
     case 'giveCredits':
       return giveCredits(state, cmd.empireId, cmd.target, cmd.credits)
     case 'develop':

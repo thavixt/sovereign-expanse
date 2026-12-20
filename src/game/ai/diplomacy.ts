@@ -1,8 +1,10 @@
 // A computer rival's diplomacy, on its turns before its military plans: it offers peace in
-// wars it is weary of, trade to empires it likes, and declares war on an empire it dislikes enough once its fleets are
+// wars it is weary of, trade to empires it likes, an alliance to trade partners it likes warmly (and
+// leaves one it no longer likes), and declares war on an empire it dislikes enough once its fleets are
 // ready to attack one of its colonies. Through commands only, like everything the AI does.
 import { AI_AGGRESSION } from '../data/ai'
-import { PROPOSAL_COOLDOWN_DAYS, SECOND_WAR_STRENGTH, TRADE_ATTITUDE } from '../data/diplomacy'
+import { ALLIANCE, PROPOSAL_COOLDOWN_DAYS, SECOND_WAR_STRENGTH, TRADE_ATTITUDE } from '../data/diplomacy'
+import { acceptsAlliance, validateProposeAlliance } from '../diplomacy/alliances'
 import { TICKS_PER_DAY } from '../data/time'
 import { attitudeOf, warThreshold } from '../diplomacy/attitude'
 import { acceptsPeace, acceptsTrade, metEmpires, validateProposeTrade, warWeariness } from '../diplomacy/diplomacy'
@@ -35,8 +37,16 @@ export function planDiplomacy(ctx: AiContext): GameState {
   const cooldown = PROPOSAL_COOLDOWN_DAYS * TICKS_PER_DAY
 
   // Offers made to it (only an AI-controlled player's empire gets any, in simulations).
+  // A call to arms it always answers (a computer ally would have joined at once).
   for (const proposal of s.proposals.filter((p) => p.to === me)) {
-    const accept = proposal.kind === 'peace' ? acceptsPeace(s, me, proposal.from) : acceptsTrade(s, me, proposal.from)
+    const accept =
+      proposal.kind === 'peace'
+        ? acceptsPeace(s, me, proposal.from)
+        : proposal.kind === 'trade'
+          ? acceptsTrade(s, me, proposal.from)
+          : proposal.kind === 'alliance'
+            ? acceptsAlliance(s, me, proposal.from)
+            : true
     s = act(s, { type: 'answerProposal', empireId: me, proposalId: proposal.id, accept })
   }
 
@@ -56,7 +66,20 @@ export function planDiplomacy(ctx: AiContext): GameState {
     if (attitudeOf(s, me, other).attitude >= TRADE_ATTITUDE.offer && !validateProposeTrade(s, me, other)) s = act(s, { type: 'proposeTrade', empireId: me, target: other })
   }
 
-  // War: on the empire it dislikes most among those it would dare attack.
+  // Alliances: it leaves one it no longer likes, and offers one to trade partners it likes warmly.
+  for (const other of metEmpires(s, me)) {
+    const relation = relationOf(s, me, other)!
+    if (s.empires[other].eliminatedAt !== null) continue
+    const { attitude } = attitudeOf(s, me, other)
+    if (relation.alliance) {
+      if (attitude < ALLIANCE.leave) s = act(s, { type: 'endAlliance', empireId: me, target: other })
+      continue
+    }
+    if (relation.lastProposal !== null && s.tick - relation.lastProposal < cooldown) continue
+    if (attitude >= ALLIANCE.offer && !validateProposeAlliance(s, me, other)) s = act(s, { type: 'proposeAlliance', empireId: me, target: other })
+  }
+
+  // War: on the empire it dislikes most among those it would dare attack (never an ally).
   const aggression = AI_AGGRESSION[s.options.difficulty]
   if (s.tick / TICKS_PER_DAY < aggression.firstAttackDay) return s
   const military = ctx.fleets.military.filter((f) => s.fleets[f.id]).map((f) => s.fleets[f.id])
@@ -69,7 +92,7 @@ export function planDiplomacy(ctx: AiContext): GameState {
   let best: { id: EmpireId; attitude: number } | null = null
   for (const other of metEmpires(s, me)) {
     const relation = relationOf(s, me, other)!
-    if (relation.status !== 'peace' || s.empires[other].eliminatedAt !== null) continue
+    if (relation.status !== 'peace' || relation.alliance || s.empires[other].eliminatedAt !== null) continue
     if (relation.truceUntil !== null && s.tick < relation.truceUntil) continue
     const { attitude } = attitudeOf(s, me, other)
     if (attitude > threshold) continue

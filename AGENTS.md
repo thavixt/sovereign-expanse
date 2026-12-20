@@ -423,8 +423,8 @@ default, so 2D is the default):
 
 ### Diplomacy
 
-The three stages of `docs/DIPLOMACY.md`: war and peace, attitudes and AI diplomacy, trade
-and gifts. A new-game option, `GameOptions.diplomacy` (on by default on the start
+The four stages of `docs/DIPLOMACY.md`: war and peace, attitudes and AI diplomacy, trade
+and gifts, and alliances. A new-game option, `GameOptions.diplomacy` (on by default on the start
 screen; absent means off, as in older saves and in rule tests, `OPTIONS` in
 `__tests__/helpers.ts`). Numbers in `data/diplomacy.ts`.
 
@@ -466,6 +466,29 @@ screen; absent means off, as in older saves and in rule tests, `OPTIONS` in
     (`log.giftSent` / `log.giftReceived`) and the receiver remembers it.
   - Peace (`makePeace`; `log.peaceSigned`): a treaty with a truce of `TRUCE_DAYS` (100);
     battles between them end at the next round (nobody fires) and sieges lift at once.
+- **Alliances** (`alliances.ts`, `ALLIANCE` in `data/diplomacy.ts`; `Relation.alliance` and
+  `allianceEnded`, optional so older saves load; the lookups `allied` / `alliesOf` in `relations.ts`):
+  - `proposeAlliance`: at peace with a trade agreement in force (`error.needsTrade`). A rival answers at
+    once (`acceptsAlliance`: attitude ≥ `ALLIANCE.accept` (40), not if the proposer is at war with one of
+    its allies); a human gets an `alliance` proposal. `log.allianceFormed` / `log.allianceRefused`.
+  - **Shared sight:** `visibleSystems` adds each ally's own sight (its colonies' and fleets', not its
+    allies' or spies'); `visibilityInputsChanged` compares the alliances in force.
+  - **Call to arms** (`callToArms`, from `declareWar`): each ally of the attacked side that can join (not
+    allied with the attacker too, not at war with it already, no truce with it) is called. A rival joins at
+    once (`log.allyJoinedWar` to the three); a human always gets a `joinWar` proposal (`Proposal.against`,
+    `log.callToArms`): accepting joins, refusing or letting it lapse ends the alliance (`refuseCallToArms`,
+    `log.callRefused`). Joining calls nobody else's allies (no cascade) and breaks no treaty.
+  - No war on an ally (`error.allied`). `endAlliance` (or a refused call): a truce of
+    `ALLIANCE.truceDays` (60) and the `allianceEnded` attitude factor (−15, fading over 300 days) for the
+    other side; `log.allianceEnded`. Allies' warships don't count as trespassing; `allied` (+20) attitude.
+  - **AI** (`planDiplomacy`): offers one to trade partners at attitude ≥ `ALLIANCE.offer` (50), ends one
+    below `ALLIANCE.leave` (0), never declares war on an ally. In 8 AI games of 1,500 days none formed (only
+    3 trade agreements were signed); the player can win a rival over with gifts.
+  - **Locked in every mission** (`alliancesLocked`, and `isLocked(state, 'alliances')` for the interface,
+    without the missions listing it): no buttons, `error.locked`, and the AI never forms one.
+  - **UI:** the Diplomacy card's Allied status, Offer an alliance (disabled without trade), End alliance
+    (two clicks, in place of Declare war), offers and calls to arms; `ProposalDialog` for both;
+    `RelationBadge` shows Ally. Allied victory: see Victory and defeat.
 - **War-weariness** (`warWeariness`, after `MIN_WAR_DAYS` (90) at war): exhausted after
   `EXHAUSTED_WAR_DAYS` (400), losing (lost more colonies to them than it took), content
   (took colonies, after `CONTENT_WAR_DAYS` (240)), quiet (nothing fought for
@@ -810,7 +833,8 @@ No Shots Fired, The Envoys, The Gathering Storm and the finale, The Quieting). R
 - **Locks** (`CAMPAIGN_LOCKS`, `isLocked`): `research` (the research panel, R, Research Labs and
   research commands: `error.locked`), `buildModes` (the planet view's switch, `setBuildMode`) and
   `espionage` (the Diplomacy panel's spy sections and the spy commands, for every empire) and
-  `superweapons` (researching that branch).
+  `superweapons` (researching that branch), and `alliances`, locked in every mission without being
+  listed (see Diplomacy → Alliances).
   New colonies in a mission start manual, without asking.
 - **Dormant rivals** (`Empire.dormant`, optional): `runAi` skips them, and they take no offer of peace
   (`error.noPeaceWithThem`; the Diplomacy panel says so in place of Offer peace), so a story's foe,
@@ -996,7 +1020,9 @@ No Shots Fired, The Envoys, The Gathering Storm and the finale, The Quieting). R
   `log.empireEliminated` entry, its remaining fleets disband (so they can't besiege or
   block anyone), and it can't give orders any more.
 - The game ends with `outcome: { result, tick }`: defeat when the player is eliminated
-  (this wins over rivals falling at the same moment), victory when every rival is.
+  (this wins over rivals falling at the same moment), victory when every rival is, or an **allied
+  victory** (`outcome.allied`) when every rival still in the game is the player's ally (not in missions,
+  which are won by their goals). The end screen says "Allied victory".
 - From then on `step` returns the state unchanged and every command is rejected
   (`error.gameOver`).
 - The store pauses, drops the save and opens the end screen. The end screen shows days
@@ -1124,8 +1150,8 @@ the defaults. Defaults are the same on every device.
   `log.laneBattleStarted`), a colony is besieged or bombarded, a colony is lost, research is complete,
   a rival declares war (`log.warDeclared`), a rival is considering war (`log.consideringWar`, which also
   opens its dialog), foreign agents strike or are caught (`log.agentsStruck.*`,
-  `log.spiesCaught`), a rival offers peace or trade (`log.peaceProposed`,
-  `log.tradeProposed`, which also open its dialog), a random event happens (`log.event.*`, which also opens its dialog: see Random events).
+  `log.spiesCaught`), a rival offers peace, trade or an alliance, or calls you to arms (`log.peaceProposed`,
+  `log.tradeProposed`, `log.allianceProposed`, `log.callToArms`, which also open its dialog), a random event happens (`log.event.*`, which also opens its dialog: see Random events).
   The store's `shouldAutoPause` pauses when the player gets one of them.
 
 ### Sound

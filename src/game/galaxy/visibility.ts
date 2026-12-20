@@ -2,6 +2,7 @@
 // (in sensor range of its colonies now). Systems never seen are absent: "unknown".
 import { colonySensorRange, modifiersOf, shipSensorRange } from '../economy/modifiers'
 import { updateContacts } from '../diplomacy/diplomacy'
+import { alliesOf } from '../diplomacy/relations'
 import { intelLevel, networksOf, sameIntel } from '../espionage/networks'
 import { coloniesOf } from '../state'
 import { systemsInRange } from './graph'
@@ -17,13 +18,13 @@ export const knowledgeOf = (empire: Empire, id: SystemId): SystemKnowledge => em
  * where the empires they spy on have colonies, or with more intel also fleets. Everyone sees
  * the systems with a megaproject, and the holder of the Deep-Space Array sees all.
  */
-export function visibleSystems(state: GameState, empireId: EmpireId): Set<SystemId> {
+/** What an empire's own colonies and fleets see (not its allies' or its spies'). */
+function ownSight(state: GameState, empireId: EmpireId): Set<SystemId> {
   const colonies = new Set<SystemId>()
   for (const planet of Object.values(state.planets)) {
     if (planet.colony?.owner === empireId) colonies.add(planet.systemId)
   }
   const empire = state.empires[empireId]
-  if (modifiersOf(empire).seesAll) return new Set(Object.keys(state.systems) as SystemId[])
   const visible = systemsInRange(state, colonies, colonySensorRange(empire))
   for (const fleet of Object.values(state.fleets)) {
     if (fleet.owner !== empireId) continue
@@ -31,6 +32,15 @@ export function visibleSystems(state: GameState, empireId: EmpireId): Set<System
     const at = fleet.path.length > 0 ? [fleet.systemId, fleet.path[0]] : [fleet.systemId]
     for (const id of systemsInRange(state, at, range)) visible.add(id)
   }
+  return visible
+}
+
+export function visibleSystems(state: GameState, empireId: EmpireId): Set<SystemId> {
+  const empire = state.empires[empireId]
+  if (modifiersOf(empire).seesAll) return new Set(Object.keys(state.systems) as SystemId[])
+  const visible = ownSight(state, empireId)
+  // Allies share what their own colonies and fleets see.
+  for (const ally of alliesOf(state, empireId)) for (const id of ownSight(state, ally)) visible.add(id)
   // Megaprojects can't be hidden.
   for (const { planetId } of state.megaprojects) visible.add(state.planets[planetId].systemId)
   for (const [target, network] of networksOf(empire)) {
@@ -55,6 +65,7 @@ export function visibleSystems(state: GameState, empireId: EmpireId): Set<System
  */
 export function visibilityInputsChanged(before: GameState, after: GameState): boolean {
   if (before.planets !== after.planets || before.megaprojects !== after.megaprojects || before.empireOrder !== after.empireOrder) return true
+  if (before.relations !== after.relations && allianceKey(before) !== allianceKey(after)) return true
   for (const id of after.empireOrder) {
     const [old, now] = [before.empires[id], after.empires[id]]
     if (old?.techs !== now.techs || !sameIntel(old.networks, now.networks)) return true
@@ -68,6 +79,14 @@ export function visibilityInputsChanged(before: GameState, after: GameState): bo
   }
   return false
 }
+
+/** Every alliance in force, as one string (relations change every battle round; alliances rarely). */
+const allianceKey = (state: GameState): string =>
+  Object.entries(state.relations)
+    .filter(([, r]) => r.alliance)
+    .map(([key]) => key)
+    .sort()
+    .join(',')
 
 /** Recomputes every empire's knowledge. Empires whose knowledge didn't change keep their object. */
 export function updateVisibility(state: GameState): GameState {

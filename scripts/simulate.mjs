@@ -176,7 +176,7 @@ async function playGame({ bundle, options, days }) {
   // The computer plays the player's empire too, so it gets the difficulty's production like the rest.
   const seat = s.empires[s.playerId]
   s = { ...s, empires: { ...s.empires, [seat.id]: { ...seat, isPlayer: false } } }
-  const counts = { battles: 0, pirateBattles: 0, captures: 0, surrenders: 0, secessions: 0, wars: 0, treaties: 0, trades: 0, raids: 0, brokeDays: 0, thefts: 0, sabotages: 0, incitements: 0, failedMissions: 0, spiesCaught: 0 }
+  const counts = { battles: 0, pirateBattles: 0, captures: 0, surrenders: 0, secessions: 0, wars: 0, treaties: 0, trades: 0, alliances: 0, raids: 0, brokeDays: 0, thefts: 0, sabotages: 0, incitements: 0, failedMissions: 0, spiesCaught: 0 }
   // Log entries written once, for one empire, whenever the thing happens.
   const LOGGED = {
     'log.colonyCaptured': 'captures',
@@ -247,6 +247,8 @@ async function playGame({ bundle, options, days }) {
       if (now.status === 'war' && was?.status !== 'war') counts.wars++
       if (now.status === 'peace' && was?.status === 'war') counts.treaties++
       if (now.trade && !was?.trade) counts.trades++
+      // Older rules have no alliances.
+      if (now.alliance && !was?.alliance) counts.alliances++
     }
   }
 
@@ -289,7 +291,7 @@ function keepPlaying(s) {
 
 function printResults(results, source, days) {
   const alive = (r) => r.empires.filter((e) => e.eliminatedDay === null)
-  const COUNTS = ['battles', 'pirateBattles', 'captures', 'surrenders', 'secessions', 'wars', 'treaties', 'trades', 'raids', 'brokeDays', 'thefts', 'sabotages', 'incitements', 'failedMissions', 'spiesCaught']
+  const COUNTS = ['battles', 'pirateBattles', 'captures', 'surrenders', 'secessions', 'wars', 'treaties', 'trades', 'alliances', 'raids', 'brokeDays', 'thefts', 'sabotages', 'incitements', 'failedMissions', 'spiesCaught']
   console.log(`${results.length} AI-vs-AI games of up to ${days} days, rules from: ${source}\n`)
   const games = results.map((r) => {
     const { seed, galaxySize, rivals, difficulty } = r.options

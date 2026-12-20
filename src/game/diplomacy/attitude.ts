@@ -3,7 +3,7 @@
 // data/diplomacy.ts (ATTITUDE).
 import { fleetsStrength } from '../ai/strength'
 import { AI_BOLD_CREDITS } from '../data/ai'
-import { ATTITUDE, ATTITUDE_WORDS, ESPIONAGE_ATTITUDE, GIFTS, TRADE_ATTITUDE_BONUS, TRADE_CANCELLED, WAR_ATTITUDE, WAR_WEALTH_BOLDNESS } from '../data/diplomacy'
+import { ALLIANCE, ATTITUDE, ATTITUDE_WORDS, ESPIONAGE_ATTITUDE, GIFTS, TRADE_ATTITUDE_BONUS, TRADE_CANCELLED, WAR_ATTITUDE, WAR_WEALTH_BOLDNESS } from '../data/diplomacy'
 import { funds } from '../economy/money'
 import { MEGAPROJECT_ATTITUDE } from '../data/megaprojects'
 import { COLONISABLE } from '../data/planets'
@@ -34,6 +34,8 @@ export type AttitudeReason =
   | 'megaproject'
   | 'species'
   | 'embassy'
+  | 'allied'
+  | 'allianceEnded'
 
 export interface AttitudeFactor {
   reason: AttitudeReason
@@ -92,8 +94,8 @@ export function attitudeOf(state: GameState, ai: EmpireId, other: EmpireId): { a
   }
   add('reputation', Math.max(ATTITUDE.reputationMin, reputation))
 
-  // Their warships parked in its colony systems while at peace.
-  if (relation?.status === 'peace') {
+  // Their warships parked in its colony systems while at peace (an ally's are welcome).
+  if (relation?.status === 'peace' && !relation.alliance) {
     const ownSystems = new Set<SystemId>(own.map((p) => p.systemId))
     const trespassing = [...ownSystems].some((id) => fleetsAt(state, id).some((f) => f.owner === other && fleetAttack(f) > 0))
     if (trespassing) add('trespass', ATTITUDE.trespass)
@@ -109,6 +111,10 @@ export function attitudeOf(state: GameState, ai: EmpireId, other: EmpireId): { a
       relationOf(state, other, third)?.status === 'war',
   )
   if (common) add('commonEnemy', ATTITUDE.commonEnemy)
+
+  // An alliance, and one they ended.
+  if (relation?.alliance) add('allied', ALLIANCE.bonus)
+  if (relation?.allianceEnded?.by === other) add('allianceEnded', ALLIANCE.ended * fade(state.tick - relation.allianceEnded.tick, ALLIANCE.endedDays))
 
   // Trade and gifts.
   if (relation?.trade) add('trade', TRADE_ATTITUDE_BONUS)

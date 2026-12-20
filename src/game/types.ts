@@ -432,7 +432,8 @@ export interface GameState {
   /** Finished battles, newest last, capped at BATTLE_REPORT_LIMIT. */
   battleReports: BattleReport[]
   /** Set when the game ends; from then on the state no longer changes. */
-  outcome: { result: GameResult; tick: number } | null
+  /** `allied`: won with every rival left an ally (see alliances.ts). */
+  outcome: { result: GameResult; tick: number; allied?: true } | null
   /** A campaign mission being played (campaign/); absent in a skirmish game. */
   campaign?: CampaignState
   /** Memory of each computer-controlled empire. */
@@ -518,9 +519,15 @@ export interface Relation {
   incidents: { by: EmpireId; tick: number }[]
   /** Rivals of the pair currently at their war line toward the other (see warnings.ts); absent in older saves. */
   hostile?: EmpireId[]
+  /** An alliance is in force (see alliances.ts; only at peace, with trade); absent in older saves: none. */
+  alliance?: boolean
+  /** The last alliance ended: by whom, when (it sours the other side for a while); absent: never. */
+  allianceEnded?: { by: EmpireId; tick: number } | null
 }
 
-export type ProposalKind = 'peace' | 'trade'
+export const PROPOSAL_KINDS = ['peace', 'trade', 'alliance', 'joinWar'] as const
+/** Peace, a trade agreement, an alliance, or (to an ally) joining a war it was dragged into: a call to arms. */
+export type ProposalKind = (typeof PROPOSAL_KINDS)[number]
 
 /** A computer rival's offer to the player, waiting for an answer (see diplomacy.ts). */
 export interface Proposal {
@@ -530,6 +537,8 @@ export interface Proposal {
   kind: ProposalKind
   /** Tick it lapses unanswered. */
   expiresAt: number
+  /** A call to arms (`joinWar`): the empire that declared war on the caller. */
+  against?: EmpireId
 }
 
 /** A lost colony's shipyard orders, kept for its former owner. */
@@ -633,6 +642,10 @@ export type Command =
   | { type: 'proposeTrade'; empireId: EmpireId; target: EmpireId }
   /** Ends a trade agreement. */
   | { type: 'cancelTrade'; empireId: EmpireId; target: EmpireId }
+  /** Offers an alliance to an empire it trades with; a computer rival answers at once. */
+  | { type: 'proposeAlliance'; empireId: EmpireId; target: EmpireId }
+  /** Ends an alliance (a truce follows). */
+  | { type: 'endAlliance'; empireId: EmpireId; target: EmpireId }
   /** Gives credits to an empire it has met. */
   | { type: 'giveCredits'; empireId: EmpireId; target: EmpireId; credits: number }
   /** Whether a colony places its own buildings (see autoBuild.ts). */
@@ -663,7 +676,8 @@ export type Command =
 export type CommandType = Command['type']
 
 /** Features a campaign mission keeps out of the game until the story brings them in. */
-export const CAMPAIGN_LOCKS = ['research', 'buildModes', 'espionage', 'superweapons'] as const
+/** `alliances` is locked in every mission without being listed (see isLocked). */
+export const CAMPAIGN_LOCKS = ['research', 'buildModes', 'espionage', 'superweapons', 'alliances'] as const
 export type CampaignLock = (typeof CAMPAIGN_LOCKS)[number]
 
 /** Things the player does in the interface that a campaign goal can wait for. */

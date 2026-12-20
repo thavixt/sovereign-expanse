@@ -8,7 +8,7 @@ import { dailyCost, paysInAlloys } from '../game/economy/money'
 import { metEmpires } from '../game/diplomacy/diplomacy'
 import { coloniesOf } from '../game/state'
 import { relationOf } from '../game/diplomacy/relations'
-import type { EmpireId } from '../game/types'
+import type { EmpireId, GameState } from '../game/types'
 import { cssColor, empireName, formatRate } from '../i18n/message'
 import { useGameStore } from '../store/gameStore'
 import { SPY_FUNDINGS } from '../game/data/espionage'
@@ -23,15 +23,26 @@ import { speciesLabel } from './speciesText'
  * attitude toward the player (with the reasons), any offer it made, and buttons to declare
  * war (two clicks) or offer peace.
  */
+/** Each kind of offer's Accept label. */
+const ACCEPT = { peace: 'proposal.accept', trade: 'proposal.acceptTrade', alliance: 'proposal.acceptAlliance', joinWar: 'proposal.acceptCall' } as const
+
 export default function DiplomacyPanel() {
   const { t } = useTranslation()
   const game = useGameStore((s) => s.game)
   const { setDiplomacyOpen, issue } = useGameStore.getState()
   // The empire whose Declare war button was clicked once (a second click confirms).
   const [arming, setArming] = useState<EmpireId | null>(null)
+  // The ally whose End alliance button was clicked once (a second click confirms).
+  const [leaving, setLeaving] = useState<EmpireId | null>(null)
   if (!game) return null
-  // A campaign mission may keep spies out until its story brings them in.
+  // A campaign mission may keep spies out until its story brings them in; alliances are never in one.
   const spiesLocked = isLocked(game, 'espionage')
+  const alliancesLocked = isLocked(game, 'alliances')
+  const offerText = (offer: GameState['proposals'][number]) => {
+    const count = days(offer.expiresAt - game.tick)
+    if (offer.kind === 'joinWar') return t('diplomacy.callsToArms', { count, enemy: empireName(t, game.empires[offer.against!]) })
+    return t(offer.kind === 'peace' ? 'diplomacy.offersPeace' : offer.kind === 'trade' ? 'diplomacy.offersTrade' : 'diplomacy.offersAlliance', { count })
+  }
 
   const close = () => setDiplomacyOpen(false)
   const playerId = game.playerId
@@ -75,6 +86,7 @@ export default function DiplomacyPanel() {
             const empire = game.empires[id]
             const relation = relationOf(game, playerId, id)!
             const atWar = relation.status === 'war'
+            const ally = relation.alliance === true
             const truce = relation.truceUntil !== null && game.tick < relation.truceUntil ? days(relation.truceUntil - game.tick) : 0
             const colonies = Object.values(game.planets).filter((p) => p.colony?.owner === id && game.empires[playerId].knowledge[p.systemId]).length
             const out = empire.eliminatedAt !== null
@@ -96,9 +108,9 @@ export default function DiplomacyPanel() {
                     <span className="rounded-full bg-slate-700 px-2 py-0.5 text-xs text-slate-300">{t('diplomacy.eliminated')}</span>
                   ) : (
                     <span
-                      className={`rounded-full px-2 py-0.5 text-xs font-semibold ${atWar ? 'bg-red-500/20 text-red-200' : truce > 0 ? 'bg-sky-500/20 text-sky-200' : 'bg-emerald-500/20 text-emerald-200'}`}
+                      className={`rounded-full px-2 py-0.5 text-xs font-semibold ${atWar ? 'bg-red-500/20 text-red-200' : ally ? 'bg-violet-500/25 text-violet-200' : truce > 0 ? 'bg-sky-500/20 text-sky-200' : 'bg-emerald-500/20 text-emerald-200'}`}
                     >
-                      {atWar ? t('diplomacy.war') : truce > 0 ? t('diplomacy.truce', { count: truce }) : t('diplomacy.peace')}
+                      {atWar ? t('diplomacy.war') : ally ? t('diplomacy.allied') : truce > 0 ? t('diplomacy.truce', { count: truce }) : t('diplomacy.peace')}
                     </span>
                   )}
                 </div>
@@ -130,12 +142,12 @@ export default function DiplomacyPanel() {
                     {!spiesLocked && <IntelSection game={game} target={id} />}
                     {offers.map((offer) => (
                       <div key={offer.id} className="mt-3 flex flex-wrap items-center gap-2 rounded-lg border border-emerald-700/60 bg-emerald-500/10 px-3 py-2 text-sm">
-                        <span className="flex-1">{t(offer.kind === 'peace' ? 'diplomacy.offersPeace' : 'diplomacy.offersTrade', { count: days(offer.expiresAt - game.tick) })}</span>
+                        <span className="flex-1">{offerText(offer)}</span>
                         <button type="button" onClick={() => issue({ type: 'answerProposal', empireId: playerId, proposalId: offer.id, accept: false })} className={`${button} border-red-600/70 text-red-200 hover:border-red-400`}>
-                          {t('proposal.decline')}
+                          {t(offer.kind === 'joinWar' ? 'proposal.refuseCall' : 'proposal.decline')}
                         </button>
                         <button type="button" onClick={() => issue({ type: 'answerProposal', empireId: playerId, proposalId: offer.id, accept: true })} className={`${button} border-emerald-500 bg-emerald-500 font-semibold text-slate-950 hover:bg-emerald-400`}>
-                          {t('proposal.accept')}
+                          {t(ACCEPT[offer.kind])}
                         </button>
                       </div>
                     ))}
@@ -150,6 +162,24 @@ export default function DiplomacyPanel() {
                           className={`${button} border-emerald-600/70 text-emerald-200 hover:border-emerald-400`}
                         >
                           {t('diplomacy.proposePeace')}
+                        </button>
+                      ) : ally ? (
+                        // An ally can't be attacked: the alliance ends first (a truce follows).
+                        <button
+                          type="button"
+                          onClick={() => {
+                            if (leaving !== id) {
+                              setLeaving(id)
+                              return
+                            }
+                            setLeaving(null)
+                            issue({ type: 'endAlliance', empireId: playerId, target: id })
+                          }}
+                          onBlur={() => setLeaving(null)}
+                          title={t('diplomacy.endAllianceHint')}
+                          className={`${button} ${leaving === id ? 'border-violet-300 bg-violet-900/60 text-violet-100' : 'border-violet-500/70 text-violet-200 hover:border-violet-300'}`}
+                        >
+                          {leaving === id ? t('diplomacy.confirmEndAlliance') : t('diplomacy.endAlliance')}
                         </button>
                       ) : (
                         <button
@@ -187,6 +217,17 @@ export default function DiplomacyPanel() {
                             {t('diplomacy.proposeTrade')}
                           </button>
                         ))}
+                      {!atWar && !ally && !alliancesLocked && (
+                        <button
+                          type="button"
+                          disabled={!relation.trade}
+                          onClick={() => issue({ type: 'proposeAlliance', empireId: playerId, target: id })}
+                          title={relation.trade ? t('diplomacy.allianceHint') : t('diplomacy.allianceNeedsTrade')}
+                          className={`${button} border-violet-500/70 text-violet-200 enabled:hover:border-violet-300`}
+                        >
+                          {t('diplomacy.proposeAlliance')}
+                        </button>
+                      )}
                       {GIFT_AMOUNTS.map((amount) => (
                         <button
                           key={amount}

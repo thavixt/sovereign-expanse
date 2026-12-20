@@ -56,3 +56,10 @@ export function noteCapture(state: GameState, taker: EmpireId, loser: EmpireId):
   const captured = { ...relation.captured, [taker]: (relation.captured[taker] ?? 0) + 1 }
   return { ...state, relations: { ...state.relations, [key]: { ...relation, captured } } }
 }
+
+/** Whether two empires are allies (see alliances.ts). */
+export const allied = (state: Pick<GameState, 'relations'>, a: EmpireId, b: EmpireId): boolean => a !== b && relationOf(state, a, b)?.alliance === true
+
+/** An empire's allies still in the game, in turn order. */
+export const alliesOf = (state: Pick<GameState, 'relations' | 'empireOrder' | 'empires'>, empireId: EmpireId): EmpireId[] =>
+  state.empireOrder.filter((id) => state.empires[id].eliminatedAt === null && allied(state, empireId, id))

@@ -6,7 +6,8 @@ import { attitudeOf } from './attitude'
 import { CONTENT_WAR_DAYS, EXHAUSTED_WAR_DAYS, MIN_WAR_DAYS, PEACE_ATTITUDE_MIN, TRADE_ATTITUDE, PEACE_STRENGTH_RATIO, PROPOSAL_DAYS, QUIET_WAR_DAYS, TRUCE_DAYS } from '../data/diplomacy'
 import { charge, earn, paysInAlloys } from '../economy/money'
 import { TICKS_PER_DAY } from '../data/time'
-import { diplomacyOn, isOutsider, pairKey, relationOf } from './relations'
+import { allied, diplomacyOn, isOutsider, pairKey, relationOf } from './relations'
+import { answerAllianceProposal, callToArms, refuseCallToArms } from './alliances'
 import { logEvent } from '../state'
 import type { EmpireId, GameMessage, GameState, ProposalKind, Relation } from '../types'
 import { modifiersOf } from '../economy/modifiers'
@@ -31,7 +32,7 @@ export const firstRelation = (tick: number): Relation => ({
   incidents: [],
 })
 
-const withRelation = (state: GameState, a: EmpireId, b: EmpireId, change: Partial<Relation>): GameState => {
+export const withRelation = (state: GameState, a: EmpireId, b: EmpireId, change: Partial<Relation>): GameState => {
   const key = pairKey(a, b)
   const relation = { ...(state.relations[key] ?? firstRelation(state.tick)), ...change }
   return { ...state, relations: { ...state.relations, [key]: relation } }
@@ -56,6 +57,8 @@ export function validateDeclareWar(state: GameState, empireId: EmpireId, target:
   if (problem) return problem
   const relation = relationOf(state, empireId, target)!
   if (relation.status === 'war') return err('alreadyAtWar')
+  // An ally first has to be left (endAlliance).
+  if (relation.alliance) return err('allied')
   if (relation.truceUntil !== null && state.tick < relation.truceUntil) {
     return err('truce', { count: Math.ceil((relation.truceUntil - state.tick) / TICKS_PER_DAY) })
   }
@@ -90,7 +93,9 @@ export function declareWar(state: GameState, empireId: EmpireId, target: EmpireI
   // War ends any trade agreement.
   const s = withRelation(state, empireId, target, { status: 'war', since: state.tick, truceUntil: null, captured: {}, treaty: false, declaredBy: empireId, broken, trade: false })
   const params = { empire: empireId, target }
-  return logEvent(logEvent(s, empireId, { key: 'log.warDeclared', params }), target, { key: 'log.warDeclared', params })
+  const declared = logEvent(logEvent(s, empireId, { key: 'log.warDeclared', params }), target, { key: 'log.warDeclared', params })
+  // The attacked side's allies are called to arms.
+  return callToArms(declared, empireId, target)
 }
 
 /** A signed peace between the two, with a truce. Battles between them stop at the next round (nobody fires), and sieges lift. */
@@ -141,11 +146,18 @@ export function proposePeace(state: GameState, empireId: EmpireId, target: Empir
   return logEvent(s, empireId, { key: 'log.peaceRefused', params: { empire: target } })
 }
 
-/** An offer from a computer rival to the player, waiting in GameState.proposals. */
-function offerToPlayer(state: GameState, from: EmpireId, to: EmpireId, kind: ProposalKind): GameState {
-  const proposal = { id: state.nextId, from, to, kind, expiresAt: state.tick + PROPOSAL_DAYS * TICKS_PER_DAY }
+const PROPOSED_LOG: Record<ProposalKind, string> = {
+  peace: 'log.peaceProposed',
+  trade: 'log.tradeProposed',
+  alliance: 'log.allianceProposed',
+  joinWar: 'log.callToArms',
+}
+
+/** An offer to a human (from a computer rival or another human), waiting in GameState.proposals. `against`: a call to arms' enemy. */
+export function offerToPlayer(state: GameState, from: EmpireId, to: EmpireId, kind: ProposalKind, against?: EmpireId): GameState {
+  const proposal = { id: state.nextId, from, to, kind, expiresAt: state.tick + PROPOSAL_DAYS * TICKS_PER_DAY, ...(against ? { against } : {}) }
   const next = { ...state, nextId: state.nextId + 1, proposals: [...state.proposals, proposal] }
-  return logEvent(next, to, { key: kind === 'peace' ? 'log.peaceProposed' : 'log.tradeProposed', params: { empire: from, proposal: proposal.id } })
+  return logEvent(next, to, { key: PROPOSED_LOG[kind], params: { empire: from, proposal: proposal.id, ...(against ? { target: against } : {}) } })
 }
 
 // ---------------------------------------------------------------- trade and gifts
@@ -213,6 +225,7 @@ export function giveCredits(state: GameState, empireId: EmpireId, target: Empire
 export function answerProposal(state: GameState, proposalId: number, accept: boolean): GameState {
   const proposal = state.proposals.find((p) => p.id === proposalId)!
   const s = { ...state, proposals: state.proposals.filter((p) => p.id !== proposalId) }
+  if (proposal.kind === 'alliance' || proposal.kind === 'joinWar') return answerAllianceProposal(s, proposal, accept)
   const relation = relationOf(s, proposal.from, proposal.to)
   if (proposal.kind === 'trade') {
     if (accept && relation?.status === 'peace' && !relation.trade) return signTrade(s, proposal.from, proposal.to)
@@ -222,18 +235,28 @@ export function answerProposal(state: GameState, proposalId: number, accept: boo
   return logEvent(s, proposal.from, { key: 'log.peaceRefused', params: { empire: proposal.to } })
 }
 
-/** Daily: offers past their time, or no longer meaningful (peace or war came another way, an empire is out), lapse. */
+/** Whether an offer still means something: peace or war came another way, an empire is out… */
+function stillMeant(state: GameState, p: GameState['proposals'][number]): boolean {
+  if (state.empires[p.from].eliminatedAt !== null || state.empires[p.to].eliminatedAt !== null) return false
+  const relation = relationOf(state, p.from, p.to)
+  if (p.kind === 'peace') return relation?.status === 'war'
+  if (p.kind === 'trade') return relation?.status === 'peace' && !relation.trade
+  if (p.kind === 'alliance') return relation?.status === 'peace' && relation.trade && !relation.alliance
+  // A call to arms: the caller still an ally, still at war with the attacker, the called not yet.
+  return allied(state, p.from, p.to) && atWarWith(state, p.from, p.against!) && !atWarWith(state, p.to, p.against!) && state.empires[p.against!].eliminatedAt === null
+}
+const atWarWith = (state: GameState, a: EmpireId, b: EmpireId) => relationOf(state, a, b)?.status === 'war'
+
+/**
+ * Daily: offers past their time, or no longer meaningful, lapse. A call to arms left unanswered counts
+ * as refused: the alliance ends.
+ */
 export function expireProposals(state: GameState): GameState {
-  const live = state.proposals.filter(
-    (p) =>
-      p.expiresAt > state.tick &&
-      (p.kind === 'peace'
-        ? relationOf(state, p.from, p.to)?.status === 'war'
-        : relationOf(state, p.from, p.to)?.status === 'peace' && !relationOf(state, p.from, p.to)?.trade) &&
-      state.empires[p.from].eliminatedAt === null &&
-      state.empires[p.to].eliminatedAt === null,
-  )
-  return live.length === state.proposals.length ? state : { ...state, proposals: live }
+  const lapsed = state.proposals.filter((p) => p.expiresAt <= state.tick || !stillMeant(state, p))
+  if (lapsed.length === 0) return state
+  let s: GameState = { ...state, proposals: state.proposals.filter((p) => !lapsed.includes(p)) }
+  for (const p of lapsed) if (p.kind === 'joinWar' && p.expiresAt <= state.tick && stillMeant(state, p)) s = refuseCallToArms(s, p)
+  return s
 }
 
 /**
