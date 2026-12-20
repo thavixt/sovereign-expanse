@@ -7,7 +7,7 @@ import { useTranslation } from 'react-i18next'
 const SECTIONS = {
   galaxy: ['pan', 'select', 'selectSeveral', 'cycle', 'move', 'home', 'rename'],
   time: ['pause', 'speed'],
-  panels: ['planet', 'research', 'diplomacy', 'fleets', 'events', 'goal', 'tooltip', 'close', 'menu', 'mute'],
+  panels: ['planet', 'research', 'diplomacy', 'fleets', 'overview', 'events', 'goal', 'tooltip', 'close', 'menu', 'mute'],
   planets: ['build', 'ships'],
   battles: ['battleSelect', 'battleOrders', 'battlePause', 'battleAutoResolve', 'battleWithdraw'],
 } as const

@@ -59,6 +59,8 @@ export interface GameStore extends FleetSelection {
   optionsOpen: boolean
   /** The dialog renaming the empire is open. */
   renameOpen: boolean
+  /** The table of the player's colonies (ColonyOverview) is open. */
+  overviewOpen: boolean
   /** A campaign mission's hint is shown with its goal (both goal cards share it). */
   goalHintOpen: boolean
   /** The atomic bomb targeting dialog is open. */
@@ -124,6 +126,7 @@ export interface GameStore extends FleetSelection {
   setFleetListOpen: (open: boolean) => void
   setOptionsOpen: (open: boolean) => void
   setRenameOpen: (open: boolean) => void
+  setOverviewOpen: (open: boolean) => void
   setGoalHintOpen: (open: boolean) => void
   setBombTargetingOpen: (open: boolean) => void
   /** Closes the random event dialog; `resume`: and lets time run again at the last speed. */
@@ -263,7 +266,7 @@ function endGame(game: GameState, before: GameState): Partial<GameStore> {
   const blasts = game.log.filter((e) => e.id >= before.nextId && e.empireId === game.playerId && FX_OF_LOG[e.message.key])
   const wait = Math.max(0, ...blasts.map((e) => FX_DURATION[FX_OF_LOG[e.message.key]] * 1000))
   if (wait > 0) setTimeout(() => useGameStore.getState().game === game && useGameStore.setState({ endScreenOpen: true }), wait)
-  return { speed: 0, endScreenOpen: wait === 0, selectedPlanetId: null, openReportId: null, researchOpen: false, diplomacyOpen: false, bombTargetingOpen: false, randomEventId: null, proposalId: null, warWarningId: null }
+  return { speed: 0, endScreenOpen: wait === 0, selectedPlanetId: null, openReportId: null, researchOpen: false, diplomacyOpen: false, overviewOpen: false, bombTargetingOpen: false, randomEventId: null, proposalId: null, warWarningId: null }
 }
 
 /** Store state for showing `game` from the start: paused, home system selected and centred. */
@@ -285,6 +288,7 @@ function openGame(game: GameState): Partial<GameStore> {
     diplomacyOpen: false,
     optionsOpen: false,
     renameOpen: false,
+    overviewOpen: false,
     bombTargetingOpen: false,
     randomEventId: null,
     proposalId: null,
@@ -324,6 +328,7 @@ export const useGameStore = create<GameStore>()((set, get) => ({
   fleetListOpen: false,
   optionsOpen: false,
   renameOpen: false,
+  overviewOpen: false,
   goalHintOpen: true,
   bombTargetingOpen: false,
   randomEventId: null,
@@ -572,6 +577,7 @@ export const useGameStore = create<GameStore>()((set, get) => ({
   setFleetListOpen: (open) => set({ fleetListOpen: open }),
   setOptionsOpen: (open) => set({ optionsOpen: open }),
   setRenameOpen: (open) => set({ renameOpen: open }),
+  setOverviewOpen: (open) => set({ overviewOpen: open }),
   setGoalHintOpen: (open) => set({ goalHintOpen: open }),
   setBombTargetingOpen: (open) => set({ bombTargetingOpen: open }),
   closeProposal: (resume) => {
@@ -650,6 +656,7 @@ export const useGameStore = create<GameStore>()((set, get) => ({
     else if (s.diplomacyOpen) s.setDiplomacyOpen(false)
     else if (s.openReportId !== null) s.openReport(null)
     else if (s.selectedPlanetId) s.openPlanet(null)
+    else if (s.overviewOpen) s.setOverviewOpen(false)
     else return false
     return true
   },

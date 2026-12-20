@@ -78,7 +78,7 @@ yet.*
 | Close a panel | Space | ✕ |
 | Menu (options, main menu) | Esc, or Menu in the top bar | Menu in the top bar |
 
-More keys: **R** research, **T** diplomacy and spies, **L** fleet list, **P** planet, **E** events, **M** sound on or off.
+More keys: **R** research, **T** diplomacy and spies, **O** all your colonies, **L** fleet list, **P** planet, **E** events, **M** sound on or off.
 
 ## Good to know
 

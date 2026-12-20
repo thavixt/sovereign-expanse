@@ -31,6 +31,7 @@ import PlanetView from './PlanetView'
 import SystemPanel from './SystemPanel'
 import TopBar from './TopBar'
 import FpsCounter from './FpsCounter'
+import ColonyOverview from './ColonyOverview'
 import { SHOW_FPS } from '../debug'
 import { isLocked } from '../game/campaign/campaign'
 
@@ -54,6 +55,7 @@ export default function GameScreen() {
   const openReportId = useGameStore((s) => s.openReportId)
   const endScreenOpen = useGameStore((s) => s.endScreenOpen)
   const researchOpen = useGameStore((s) => s.researchOpen)
+  const overviewOpen = useGameStore((s) => s.overviewOpen)
   const diplomacyOpen = useGameStore((s) => s.diplomacyOpen)
   const optionsOpen = useGameStore((s) => s.optionsOpen)
   const bombTargetingOpen = useGameStore((s) => s.bombTargetingOpen)
@@ -110,6 +112,8 @@ export default function GameScreen() {
         store.sendSelectedFleet()
       } else if (e.key === 'p' || e.key === 'P') {
         store.togglePlanet()
+      } else if (e.key === 'o' || e.key === 'O') {
+        store.setOverviewOpen(!store.overviewOpen)
       } else if (e.key === 'l' || e.key === 'L') {
         store.setFleetListOpen(!store.fleetListOpen)
       } else if (e.key === 'e' || e.key === 'E') {
@@ -155,6 +159,8 @@ export default function GameScreen() {
           </div>
         </div>
       </div>
+      {/* Under the planet view, which a row opens over it. */}
+      {overviewOpen && <ColonyOverview />}
       {selectedPlanetId && <PlanetView key={selectedPlanetId} planetId={selectedPlanetId} />}
       {openReportId !== null && <BattleReportView key={openReportId} reportId={openReportId} />}
       {researchOpen && <ResearchPanel />}

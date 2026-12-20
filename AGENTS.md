@@ -1297,7 +1297,7 @@ instead (`dev-gallery.html`, git-ignored).
 `npm run shots` (`scripts/screenshots.mjs`) opens the running dev server (`--url`, default
 `https://localhost:8345`) in headless Chromium with a fresh profile per shot (your save and options are
 never touched), reaches each scene through `window.__sovereignStore` (start, map, planet, research,
-diplomacy, fleets, mission, goal; `--scene`) and saves it per size (`--size`) in `screenshots/` (git-ignored),
+diplomacy, fleets, mission, goal, overview; `--scene`) and saves it per size (`--size`) in `screenshots/` (git-ignored),
 listing console errors. After installing packages, restart the dev server: its prebundled dependencies
 go stale and the map's lazily loaded PixiJS chunk fails (a 504). `.mcp.json` adds a Playwright MCP
 server (headless, isolated) for agents such as `playtester` to drive the game in a browser.
@@ -1548,7 +1548,7 @@ inline in logic.
   (`closeTopPanel`: the menu, the event and offer dialogs, which then let time run, patrol
   picking, the atomic bomb dialog, research, diplomacy, a battle report, the planet view; a
   dialog over a panel, such as the megaproject site dialog or How to play, closes itself first),
-  or with none open pauses or resumes at the last speed used, 0 pauses and 1 / 2 / 3 set the speed (1×, 2×, 4×), R opens or closes the research panel, T the diplomacy panel (with diplomacy on), L the
+  or with none open pauses or resumes at the last speed used, 0 pauses and 1 / 2 / 3 set the speed (1×, 2×, 4×), R opens or closes the research panel, T the diplomacy panel (with diplomacy on), O the colonies table, L the
   fleet list, F
   sends the selected fleet to the system under the mouse pointer (or else the open system
   panel's; `sendSelectedFleet`, fed by the map's `onHover`), P opens or closes the planet of
@@ -1577,6 +1577,14 @@ inline in logic.
   (`pointerWithin`), and the dragged label follows the pointer (`followPointer` in
   `dragPointer.ts`): centred on a mouse, just above a finger so it isn't hidden.
 - **Fleet panel:** ships in the selected fleet, orders, split/merge, invade, patrol.
+- **Colonies** (`ColonyOverview`; O, or Colonies 🪐 in the top bar; `overviewOpen` in the store): every
+  colony of the player's in a table, the homeworld first: population and cap, morale (red to 30, amber
+  below 50) with any unrest, workers (idle, or buildings unstaffed), output, defense or Besieged, the
+  head of its construction and ship queues (Idle in amber when empty, unless a build mode picks its
+  buildings; ♾ for continuous production) and its build mode (a select). Columns sort; a name opens the
+  planet view over the table (Space closes that first, `closeTopPanel`), ⌖ centres the map on it.
+  Ticked colonies get a build mode at once (ordinary `setBuildMode` orders). It scrolls sideways on
+  narrow screens.
 - **Fleet list** (`FleetList`; L, or Fleets in the top bar; `fleetListOpen` in the store):
   the player's fleets in creation order, top left above the event log: each one's name,
   where it is and what it does (stopped, in battle, en route with days left, patrolling),
@@ -1739,7 +1747,7 @@ src/
                            // PlanetView (SurfaceGrid + SurfaceTile, BuildPalette + DraggableTool, ShipyardPanel,
                            // ShipQueue, RallyPointPicker; CompactQueue for both queues, under the grid;
                            // rush.ts: rush buttons), CreditsBreakdown (top bar), EventLog, BattleReportView, EndScreen,
-                           // FleetList, Notice, OptionsDialog, AtomicBombDialog, RandomEventDialog, FpsCounter, StartScreen,
+                           // FleetList, ColonyOverview, Notice, OptionsDialog, AtomicBombDialog, RandomEventDialog, FpsCounter, StartScreen,
                            // ContinueCard, StarfieldBackground, PatrolPickBanner, MerchantOfferCard, icons.ts, ui/, rules/ (How to play),
                            // MegaprojectList, MegaprojectLabel, DiplomacyPanel (IntelSection, SpyMissions: spies), ProposalDialog, RelationBadge, research/ (ResearchPanel, TechCard, MegaprojectSection), battle/ (TacticalBattleView,
                            // GroundBattleView)

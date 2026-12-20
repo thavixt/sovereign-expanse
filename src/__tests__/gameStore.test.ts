@@ -168,6 +168,19 @@ describe('the Space key', () => {
     // Nothing left: Space pauses instead.
     expect(close()).toBe(false)
   })
+
+  it('closes a planet opened from the colonies table before the table', () => {
+    useGameStore.getState().newGame(options)
+    const game = useGameStore.getState().game!
+    const home = Object.values(game.planets).find((p) => p.colony?.owner === game.playerId)!
+    useGameStore.setState({ overviewOpen: true, selectedPlanetId: home.id })
+    const close = () => useGameStore.getState().closeTopPanel()
+    expect(close()).toBe(true)
+    expect(useGameStore.getState()).toMatchObject({ overviewOpen: true, selectedPlanetId: null })
+    expect(close()).toBe(true)
+    expect(useGameStore.getState().overviewOpen).toBe(false)
+    expect(close()).toBe(false)
+  })
 })
 
 describe('build modes of new colonies', () => {

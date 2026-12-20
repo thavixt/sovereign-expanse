@@ -69,7 +69,7 @@ export default function TopBar() {
       root.style.setProperty('--top-bar-h', '0px')
     }
   }, [shown])
-  const { setSpeed, focusSystem, toggleRevealMap, setEndScreenOpen, setResearchOpen, setDiplomacyOpen, setFleetListOpen, setOptionsOpen, setRenameOpen } = useGameStore.getState()
+  const { setSpeed, focusSystem, toggleRevealMap, setEndScreenOpen, setResearchOpen, setDiplomacyOpen, setFleetListOpen, setOptionsOpen, setRenameOpen, setOverviewOpen } = useGameStore.getState()
   if (!player) return null
 
   const button = 'min-h-9 rounded-md px-2 py-1 text-sm transition lg:px-2.5'
@@ -135,6 +135,18 @@ export default function TopBar() {
             <Kbd k="R" wideOnly />
           </button>
         )}
+        <button
+          type="button"
+          onClick={() => setOverviewOpen(true)}
+          disabled={inBattle}
+          title={t('overview.open')}
+          aria-keyshortcuts="O"
+          className="-my-1 flex min-h-9 items-center gap-1.5 rounded-md px-1.5 py-1 enabled:hover:bg-slate-800 disabled:opacity-40"
+        >
+          <span aria-hidden="true">🪐</span>
+          <span className="sr-only xl:not-sr-only">{t('overview.button')}</span>
+          <Kbd k="O" wideOnly />
+        </button>
         <button
           type="button"
           onClick={() => setFleetListOpen(!fleetListOpen)}

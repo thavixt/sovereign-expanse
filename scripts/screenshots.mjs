@@ -73,9 +73,18 @@ const SCENES = {
     await new Promise((resolve) => setTimeout(resolve, 300))
     document.querySelector('[data-mission-chip]')?.click()
   },
+  // The colonies table, in a mission that starts with four colonies (The Last to Fall).
+  overview: () => {
+    const store = window.__sovereignStore
+    store.getState().startMission('lastToFall', 'normal', { empire: 'The Assembly', rival: 'The Choir' })
+    for (let i = 0; i < 4 && store.getState().game?.campaign?.story; i++) {
+      store.getState().issue({ type: 'campaignContinue', empireId: store.getState().game.playerId })
+    }
+    store.getState().setOverviewOpen(true)
+  },
 }
 /** Scenes that start a mission themselves rather than a custom game. */
-const MISSION_SCENES = new Set(['mission', 'goal'])
+const MISSION_SCENES = new Set(['mission', 'goal', 'overview'])
 
 const args = process.argv.slice(2)
 const option = (name) => {
