@@ -7,6 +7,7 @@
 // reading speed (as the shots' lengths are).
 import { BROOD_EPILOGUE, BROOD_PROLOGUE } from './brood'
 import { CHOIR_EPILOGUE, CHOIR_PROLOGUE } from './choir'
+import { CONCORD_EPILOGUE, CONCORD_PROLOGUE } from './concord'
 import { LITHARI_EPILOGUE, LITHARI_PROLOGUE } from './lithari'
 import { TIDEBOUND_EPILOGUE, TIDEBOUND_PROLOGUE } from './tidebound'
 
@@ -83,6 +84,7 @@ export const SCENES: Partial<Record<string, { prologue?: Scene; epilogue?: Scene
   tidebound: { prologue: TIDEBOUND_PROLOGUE, epilogue: TIDEBOUND_EPILOGUE },
   lithari: { prologue: LITHARI_PROLOGUE, epilogue: LITHARI_EPILOGUE },
   choir: { prologue: CHOIR_PROLOGUE, epilogue: CHOIR_EPILOGUE },
+  concord: { prologue: CONCORD_PROLOGUE, epilogue: CONCORD_EPILOGUE },
 }
 
 /** The cinematic for a campaign's narrated beat, if it has one. */

@@ -20,7 +20,7 @@ const machineNodes = (w: number, h: number) =>
   })
 
 /** A spiral galaxy seen at an angle, its core glowing `core` bright (0–1). Returns its centre. */
-function galaxy(ctx: CanvasRenderingContext2D, w: number, h: number, t: number, core: number) {
+export function galaxy(ctx: CanvasRenderingContext2D, w: number, h: number, t: number, core: number) {
   const cx = w / 2
   const cy = h / 2
   const spin = t * 0.02
@@ -39,7 +39,7 @@ function galaxy(ctx: CanvasRenderingContext2D, w: number, h: number, t: number, 
 }
 
 /** A galaxy position for seed `i` along its arms (as `galaxy` draws them). */
-function armPoint(w: number, h: number, i: number, t: number) {
+export function armPoint(w: number, h: number, i: number, t: number) {
   const d = 0.35 + rand(i) * 0.6
   const a = d * 4.2 + (i % 2) * Math.PI + t * 0.02 + (rand(i + 5) - 0.5) * 0.4
   const r = d * Math.min(w, h) * 0.46
