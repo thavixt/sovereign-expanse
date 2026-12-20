@@ -45,7 +45,9 @@ export default function CinematicCanvas({ scene, durations, cues, seek, follow, 
     let frame = 0
     let last = performance.now()
     const draw = (now: number) => {
-      const dt = Math.min(0.1, (now - last) / 1000)
+      // A frame's timestamp can be a little before the performance.now() read when the loop began, so
+      // never let time run backwards (a shot drawn at t < 0 can give a negative radius).
+      const dt = Math.min(0.1, Math.max(0, (now - last) / 1000))
       last = now
       const { durations: d, cues: at, follow: auto, onShot: tell } = latest.current
       const c = clock.current

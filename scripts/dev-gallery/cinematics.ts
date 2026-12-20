@@ -351,7 +351,8 @@ export function mountCinematics(bar: HTMLElement, root: HTMLElement) {
 
   let last = performance.now()
   const tick = (now: number) => {
-    const dt = Math.min(0.1, (now - last) / 1000)
+    // A frame's timestamp can be a little before the performance.now() read above: never run backwards.
+    const dt = Math.min(0.1, Math.max(0, (now - last) / 1000))
     last = now
     for (const card of cards) {
       if (card.reading) {
