@@ -1282,6 +1282,7 @@ Same base as the sibling project `../birdhouse`, plus PixiJS for the map:
 - **vite-plugin-pwa**: installable, offline-capable PWA
 - **vite-plugin-mkcert**: local HTTPS for `dev` (`https://localhost:8345`) and `preview` (`https://localhost:4173`)
 - **vitest** for tests, **oxlint** for linting
+- **marked** (dev only): renders the docs in the dev gallery's Docs tab
 - **playwright** and **@playwright/mcp** (dev only): `npm run shots` and the browser for agents (`.mcp.json`)
 - **kokoro-js** and **wasm-media-encoders** (dev only): `npm run narration` records the story's narration
   with the Kokoro voice model and encodes it as MP3
@@ -1295,20 +1296,24 @@ Same base as the sibling project `../birdhouse`, plus PixiJS for the map:
 | `npm run lint`       | oxlint                                                            |
 | `npm run preview`    | Serve the production build (HTTPS)                                |
 | `npm run test`       | vitest: every `__tests__/*.test.ts` under `src/`                  |
-| `npm run dev:pages`  | Only the dev gallery: ships, species, effects, campaign, cinematics, sounds |
+| `npm run dev:pages`  | Only the dev gallery: docs, campaign, cinematics, effects, ships, species, sounds |
 | `npm run simulate`   | Plays AI-vs-AI games and prints balance statistics                |
 | `npm run narration`  | Records the story's narration with Kokoro (changed paragraphs)    |
 | `npm run shots`      | Screenshots of the screens at desktop, tablet and phone sizes     |
 
 Requires Node.js v26.
 
-The dev gallery (`scripts/dev-pages.mjs`, one page with a tab each for ships, species, effects,
-the campaign, its cinematics and sounds, kept in the address as `#ships` / `#species` / `#effects` /
-`#campaign` / `#cinematics` / `#sounds`; served by `dev-page.mjs`) runs a small Vite dev server of its
+The dev gallery (`scripts/dev-pages.mjs`, one page with a tab each for the docs, the campaign, its
+cinematics, effects, ships, species and sounds, kept in the address as `#docs` / `#campaign` /
+`#cinematics` / `#effects` / `#ships` / `#species` / `#sounds`; served by `dev-page.mjs`) runs a small Vite dev server of its
 own (from port 5180, with a cache of its own, `node_modules/.vite-dev-pages`) and prints its address;
 it reloads by itself when a file it uses changes. `npm run dev` starts it beside the game's server.
 With `--file` (`npm run dev:pages -- --file`) it writes a standalone HTML file instead
-(`dev-gallery.html`, git-ignored) and opens it in the default browser.
+(`dev-gallery.html`, git-ignored) and opens it in the default browser. The Docs tab, first
+(`scripts/dev-gallery/docs.ts`), shows every Markdown document about the game, a tab each: README.md
+first, then AGENTS.md, then every file in `docs/` (a new one gets its tab by itself; `#docs/<name>`),
+rendered with `marked`. Headings get GitHub's ids, so links to a section work, and a link to another
+of them, or its name in code (`docs/SOUND.md`), opens its tab.
 
 `npm run shots` (`scripts/screenshots.mjs`) opens the running dev server (`--url`, default
 `https://localhost:8345`) in headless Chromium with a fresh profile per shot (your save and options are
@@ -1778,7 +1783,7 @@ src/
                            // (what makes which sound), battleSounds.ts, compose.ts + music.ts (music),
                            // useAudio.ts (hooks it all up)
   __tests__/               // store, persistence and wake lock tests
-scripts/                   // dev-pages.mjs (npm run dev:pages: the dev gallery's ships, species, effects, campaign, cinematics and sounds tabs) and its page code
+scripts/                   // dev-pages.mjs (npm run dev:pages: the dev gallery's docs, campaign, cinematics, effects, ships, species and sounds tabs) and its page code
                            // in dev-gallery/, dev-page.mjs (serves such a page live, or writes it),
                            // simulate.mjs (npm run simulate: batches of AI-vs-AI games),
                            // narration.mjs (npm run narration: the story's narration, recorded with Kokoro),

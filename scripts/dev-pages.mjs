@@ -1,5 +1,5 @@
 // The dev gallery: one page, with a tab for each look at the game's own code without the game.
-// Ships: every ship type as the 2D battles draw it (src/tactical/shipShapes.ts). Species: every
+// Docs: every Markdown document about the game (README.md, AGENTS.md, docs/), rendered. Ships: every ship type as the 2D battles draw it (src/tactical/shipShapes.ts). Species: every
 // species' numbers, trait, techs, names, ships and ground units (src/game/data/species.ts). Effects:
 // the superweapons going off, with their sounds (src/render/superweaponFx.ts), and the lasers of
 // lance bombardments and simulated battles (src/render/combatFx.ts). Campaign: every mission with
@@ -104,9 +104,39 @@ await devPage({
   button.sound:hover { border-color: #38bdf8; }
   button.sound.on { border-color: #fbbf24; background: #422006; }
   button.sound b { display: block; font-size: 14px; }
-  button.sound span { display: block; color: #94a3b8; font-size: 11px; margin-top: 2px; }`,
+  button.sound span { display: block; color: #94a3b8; font-size: 11px; margin-top: 2px; }
+  #docs .controls { padding: 8px 0; }
+  #docs .doc-tabs { display: flex; flex-wrap: wrap; gap: 4px; }
+  #docs .doc-tabs a { padding: 4px 10px; border-radius: 999px; border: 1px solid #334155; color: #94a3b8; text-decoration: none; font-size: 13px; }
+  #docs .doc-tabs a:hover { color: #e2e8f0; border-color: #64748b; }
+  #docs .doc-tabs a.on { background: #1e293b; border-color: #38bdf8; color: #e2e8f0; font-weight: 600; }
+  #docs .doc { max-width: 920px; padding: 8px 0 48px; color: #cbd5e1; font-size: 15px; line-height: 1.6; }
+  #docs .doc h1, #docs .doc h2, #docs .doc h3, #docs .doc h4 { color: #f1f5f9; scroll-margin-top: 110px; position: relative; }
+  #docs .doc h1 { font-size: 28px; margin: 24px 0 8px; }
+  #docs .doc h2 { font-size: 22px; margin: 32px 0 8px; padding-bottom: 4px; border-bottom: 1px solid #334155; }
+  #docs .doc h3 { font-size: 18px; margin: 24px 0 6px; }
+  #docs .doc h4 { font-size: 15px; margin: 18px 0 4px; }
+  #docs .doc .anchor { position: absolute; left: -20px; color: #475569; text-decoration: none; opacity: 0; }
+  #docs .doc :is(h1, h2, h3, h4):hover .anchor { opacity: 1; }
+  #docs .doc p { color: #cbd5e1; font-size: 15px; margin: 8px 0; }
+  #docs .doc a { color: #7dd3fc; }
+  #docs .doc ul, #docs .doc ol { padding-left: 24px; margin: 6px 0; }
+  #docs .doc li { margin: 3px 0; }
+  #docs .doc code { font: 13px ui-monospace, monospace; background: #1e293b; color: #fcd34d; padding: 1px 5px; border-radius: 4px; }
+  #docs .doc pre { background: #020617; border: 1px solid #1e293b; border-radius: 8px; padding: 12px 14px; overflow-x: auto; }
+  #docs .doc pre code { background: none; padding: 0; color: #e2e8f0; }
+  #docs .doc table { border-collapse: collapse; margin: 10px 0; font-size: 13px; display: block; overflow-x: auto; }
+  #docs .doc th, #docs .doc td { border: 1px solid #334155; padding: 5px 10px; text-align: left; }
+  #docs .doc th { background: #1e293b; color: #e2e8f0; }
+  #docs .doc blockquote { margin: 10px 0; padding: 4px 14px; border-left: 3px solid #fbbf24; background: #1e293b80; }
+  #docs .doc img { max-width: 100%; height: auto; border-radius: 8px; }
+  #docs .doc hr { border: none; border-top: 1px solid #334155; margin: 24px 0; }`,
   body: `<nav id="tabs"></nav>
-<section id="ships">
+<section id="docs">
+<div class="controls"></div>
+<div class="gallery"></div>
+</section>
+<section id="ships" hidden>
 <h1>Ships in 2D battles</h1>
 <p>Drawn by the battles' own code (src/tactical/shipShapes.ts). Change a shape and save: the page reloads by itself.</p>
 <div class="controls"></div>

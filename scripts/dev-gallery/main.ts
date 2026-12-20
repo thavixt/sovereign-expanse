@@ -1,14 +1,17 @@
-// The dev gallery page (bundled by scripts/dev-pages.mjs): tabs for the ships, the species, the
-// effects, the campaign, its cinematics and the sounds. The tab shown is kept in the address (#ships,
-// #species, #effects, #campaign, #cinematics, #sounds), so a reload after a change stays on it.
+// The dev gallery page (bundled by scripts/dev-pages.mjs): tabs for the docs, the campaign, its
+// cinematics, the effects, the ships, the species and the sounds. The tab shown is kept in the address
+// (#docs, #campaign, #cinematics, #effects, #ships, #species, #sounds; a tab may add more after a
+// slash, as #docs/readme does), so a reload after a change stays on it.
 import { mountShips } from './ships'
 import { mountSounds } from './sounds'
 import { mountSpecies } from './species'
 import { mountEffects } from './effects'
 import { mountCampaign } from './campaign'
 import { mountCinematics } from './cinematics'
+import { mountDocs } from './docs'
 
 const TABS = [
+  { id: 'docs', title: 'Docs', mount: mountDocs },
   { id: 'campaign', title: 'Campaign', mount: mountCampaign },
   { id: 'cinematics', title: 'Cinematics', mount: mountCinematics },
   { id: 'effects', title: 'Effects', mount: mountEffects },
@@ -28,7 +31,7 @@ for (const tab of TABS) {
 }
 
 function show() {
-  const current = TABS.find((t) => `#${t.id}` === location.hash)?.id ?? TABS[0].id
+  const current = TABS.find((t) => `#${t.id}` === location.hash.split('/')[0])?.id ?? TABS[0].id
   for (const tab of TABS) document.getElementById(tab.id)!.hidden = tab.id !== current
   for (const link of nav.querySelectorAll('a')) link.classList.toggle('on', link.hash === `#${current}`)
 }
