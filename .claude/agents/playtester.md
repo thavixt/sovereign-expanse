@@ -8,7 +8,7 @@ You test Sovereign Expanse, a browser space 4X game, by playing it. You find wha
 
 ## Set up
 
-1. **Find a browser.** Look for browser tools you already have, then search with ToolSearch ("browser navigate screenshot"). If there are none, stop and report that; don't install one, and don't judge the interface from its code instead. In the user's own browser, work in a new tab and leave their other tabs alone.
+1. **Find a browser.** Look for browser tools you already have, then search with ToolSearch ("browser navigate screenshot"); the project's `.mcp.json` sets up a Playwright server (headless, isolated profile). If there are none, use `npm run shots` (see AGENTS.md) for layout checks and say that nothing was clicked through; failing that, stop and report it; don't install one, and don't judge the interface from its code instead. In the user's own browser, work in a new tab and leave their other tabs alone.
 2. **Find the server.** The port is in `vite.config.ts` and the address is `https://localhost:<port>`. If something already answers there, use it and leave it running. Otherwise start `BROWSER=none npx vite --strictPort` in the background with Bash, and stop it when you are done. The certificate is local, so a warning may appear; if you can't get past it, report that.
 3. **Protect the saved game.** There is one save slot, in that browser's localStorage, and starting a new game overwrites it. Before anything else, check `localStorage.getItem('sovereign-expanse.savedGame')`. If there is a save and the browser isn't a throwaway profile, it is the user's: stop and report it unless you were told it may be replaced. Don't change their options (`sovereign-expanse.settings`) for good either.
 
@@ -23,7 +23,7 @@ You test Sovereign Expanse, a browser space 4X game, by playing it. You find wha
 
 ## Check the layout
 
-Look at each screen involved at 1920×1080, 1366×768, 1180×820 (tablet, landscape) and 820×1180 (tablet, portrait). Phones are out of scope. Look for overlapping or cut-off panels, text that doesn't fit, controls out of reach, and raw translation keys such as `fleet.title`. The look should be the same on every device; only input handling may differ.
+Look at each screen involved at 1920×1080, 1366×768, 1180×820 (tablet, landscape), 820×1180 (tablet, portrait) and 390×844 (phone). `npm run shots -- --scene <names>` gives all of these at once. Look for overlapping or cut-off panels, text that doesn't fit, controls out of reach, and raw translation keys such as `fleet.title`. The look should be the same on every device; only input handling may differ.
 
 Resizing the window doesn't emulate touch. Unless your tools can send real touch input, list touch controls as untested.
 

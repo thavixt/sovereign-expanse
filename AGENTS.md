@@ -1263,6 +1263,7 @@ Same base as the sibling project `../birdhouse`, plus PixiJS for the map:
 - **vite-plugin-pwa**: installable, offline-capable PWA
 - **vite-plugin-mkcert**: local HTTPS for `dev` (`https://localhost:8345`) and `preview` (`https://localhost:4173`)
 - **vitest** for tests, **oxlint** for linting
+- **playwright** and **@playwright/mcp** (dev only): `npm run shots` and the browser for agents (`.mcp.json`)
 - **kokoro-js** and **wasm-media-encoders** (dev only): `npm run narration` records the story's narration
   with the Kokoro voice model and encodes it as MP3
 
@@ -1278,6 +1279,7 @@ Same base as the sibling project `../birdhouse`, plus PixiJS for the map:
 | `npm run dev:utils`  | Live dev gallery: ships, species, effects, campaign, cinematics, sounds |
 | `npm run simulate`   | Plays AI-vs-AI games and prints balance statistics                |
 | `npm run narration`  | Records the story's narration with Kokoro (changed paragraphs)    |
+| `npm run shots`      | Screenshots of the screens at desktop, tablet and phone sizes     |
 
 Requires Node.js v26.
 
@@ -1287,6 +1289,14 @@ the campaign, its cinematics and sounds, kept in the address as `#ships` / `#spe
 own (from port 5180) and opens the page in the default browser; it reloads by itself when a file it
 uses changes. With `--file` (`npm run dev:utils -- --file`) it writes a standalone HTML file
 instead (`dev-gallery.html`, git-ignored).
+
+`npm run shots` (`scripts/screenshots.mjs`) opens the running dev server (`--url`, default
+`https://localhost:8345`) in headless Chromium with a fresh profile per shot (your save and options are
+never touched), reaches each scene through `window.__sovereignStore` (start, map, planet, research,
+diplomacy, fleets, mission; `--scene`) and saves it per size (`--size`) in `screenshots/` (git-ignored),
+listing console errors. After installing packages, restart the dev server: its prebundled dependencies
+go stale and the map's lazily loaded PixiJS chunk fails (a 504). `.mcp.json` adds a Playwright MCP
+server (headless, isolated) for agents such as `playtester` to drive the game in a browser.
 
 CI (`.github/workflows/test.yml`) runs `npm test` on every push to any branch.
 
@@ -1741,7 +1751,8 @@ src/
 scripts/                   // dev-gallery.mjs (npm run dev:utils: ships, species, effects, campaign, cinematics and sounds tabs) and its page code
                            // in dev-gallery/, dev-page.mjs (serves such a page live, or writes it),
                            // simulate.mjs (npm run simulate: batches of AI-vs-AI games),
-                           // narration.mjs (npm run narration: the story's narration, recorded with Kokoro)
+                           // narration.mjs (npm run narration: the story's narration, recorded with Kokoro),
+                           // screenshots.mjs (npm run shots: the screens at every size, with Playwright)
 public/                    // icon.svg: app icon source (PWA icons are generated from it)
 ```
 

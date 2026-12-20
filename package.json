@@ -13,6 +13,7 @@
     "lint": "oxlint",
     "narration": "node scripts/narration.mjs",
     "preview": "vite preview",
+    "shots": "node scripts/screenshots.mjs",
     "simulate": "node scripts/simulate.mjs",
     "test": "vitest run --isolate",
     "test:watch": "vitest --watch --isolate"
@@ -30,6 +31,7 @@
   },
   "devDependencies": {
     "@babel/core": "^7.29.7",
+    "@playwright/mcp": "^0.0.88",
     "@rolldown/plugin-babel": "^0.3.0",
     "@types/babel__core": "^7.20.5",
     "@types/node": "^26.6.11",
@@ -41,6 +43,7 @@
     "concurrently": "^10.0.7",
     "kokoro-js": "^1.2.1",
     "oxlint": "^1.90.0",
+    "playwright": "^1.66.1",
     "typescript": "~7.0.2",
     "vite": "^8.3.6",
     "vite-plugin-mkcert": "^2.1.0",
