@@ -90,7 +90,8 @@ what they can spend.
   `RallyHereDialog`) sets it for several shipyards at once: it lists the player's other colonies
   with a Shipyard, nearest first, with their current rally point; those within 6 lanes start
   ticked (all, if none is), and it gives each ticked one an ordinary `setRallyPoint` (to this
-  colony, or none with "Keep them home").
+  colony, or none with "Keep them home"). Rallying here also clears this colony's own rally point, so
+  its new ships stay (a note says so, and the button works with none ticked).
 - **Retaken colonies** (`colonyOrders.ts`): when an empire loses a colony (captured or
   seceded), its ship queue (the ship types), continuous production and rally point are kept
   for it in `GameState.rememberedOrders` (by planet, then former owner; `rememberOrders` in

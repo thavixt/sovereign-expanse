@@ -1255,9 +1255,11 @@
     "stays": "Keeps them where they are built",
     "lanes_one": "{{count}} lane",
     "lanes_other": "{{count}} lanes",
+    "set_zero": "Keep its own ships here",
     "set_one": "Send here from {{count}} shipyard",
     "set_other": "Send here from {{count}} shipyards",
     "clear": "Keep them home",
+    "keepOwn": "{{planet}} now sends its own new ships to {{other}}. Rallying here keeps them at {{planet}}.",
     "noShipyards": "None of your other colonies has a Shipyard yet.",
     "close": "Close"
   },

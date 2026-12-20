@@ -14,7 +14,8 @@ const NEAR_LANES = 6
  * "Rally ships here": makes one colony the rally point of several of the player's shipyards at
  * once, by giving each the ordinary setRallyPoint order. Lists every other colony with a
  * Shipyard, nearest first, with its current rally point; the near ones start ticked (or all,
- * if none is near).
+ * if none is near). Rallying ships here also keeps this colony's own new ships here: a rally point
+ * of its own is cleared.
  */
 export default function RallyHereDialog({ planetId, onClose }: { planetId: PlanetId; onClose: () => void }) {
   const { t } = useTranslation()
@@ -47,6 +48,8 @@ export default function RallyHereDialog({ planetId, onClose }: { planetId: Plane
 
   if (!game || !target) return null
   const chosen = shipyards.filter((p) => ticked.has(p.id))
+  // Where this colony's own shipyard sends its new ships, if anywhere: they stay here once it is a rally point.
+  const ownRally = target.colony?.rallyPoint ?? null
   const toggle = (id: PlanetId) => {
     const next = new Set(ticked)
     if (!next.delete(id)) next.add(id)
@@ -54,6 +57,7 @@ export default function RallyHereDialog({ planetId, onClose }: { planetId: Plane
   }
   const give = (rally: PlanetId | null) => {
     const orders: Command[] = chosen.map((p) => ({ type: 'setRallyPoint', empireId: game.playerId, planetId: p.id, target: rally }))
+    if (rally === planetId && ownRally) orders.push({ type: 'setRallyPoint', empireId: game.playerId, planetId, target: null })
     if (issueAll(orders)) onClose()
   }
   const button = 'rounded-lg border px-3 py-1.5 text-sm transition disabled:opacity-40'
@@ -114,11 +118,16 @@ export default function RallyHereDialog({ planetId, onClose }: { planetId: Plane
             </ul>
           </>
         )}
+        {ownRally && (
+          <p className="border-t border-slate-800 px-5 py-2 text-xs text-amber-200/90">
+            {t('rally.keepOwn', { planet: planetName(game, target), other: planetName(game, game.planets[ownRally]) })}
+          </p>
+        )}
         <footer className="flex flex-wrap justify-end gap-2 border-t border-slate-700/70 px-5 py-3">
           <button type="button" onClick={() => give(null)} disabled={chosen.length === 0} className={`${button} border-slate-600 text-slate-300 enabled:hover:border-slate-400`}>
             {t('rally.clear')}
           </button>
-          <button type="button" onClick={() => give(planetId)} disabled={chosen.length === 0} className={`${button} border-sky-500 bg-sky-500 font-semibold text-slate-950 enabled:hover:bg-sky-400`}>
+          <button type="button" onClick={() => give(planetId)} disabled={chosen.length === 0 && !ownRally} className={`${button} border-sky-500 bg-sky-500 font-semibold text-slate-950 enabled:hover:bg-sky-400`}>
             {t('rally.set', { count: chosen.length })}
           </button>
         </footer>
