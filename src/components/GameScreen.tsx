@@ -144,8 +144,7 @@ export default function GameScreen() {
             {selectedSystemId && <SystemPanel key={selectedSystemId} systemId={selectedSystemId} />}
           </div>
           {/* Left: a campaign mission's goal and the fleet list at the top, the event log at the bottom; the
-              list shrinks to leave the log room. The goal tracker stays above panels and dialogs (z-35 in the
-              screen's stacking context), so the things its hints ring inside them can be seen with it. */}
+              list shrinks to leave the log room. Panels and dialogs open over them all. */}
           <div className="absolute top-3 bottom-3 left-3 flex flex-col items-start gap-3 sm:top-4 sm:bottom-4 sm:left-4">
             <GoalTracker />
             <MegaprojectList />

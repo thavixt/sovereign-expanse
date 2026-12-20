@@ -817,7 +817,7 @@ No Shots Fired, The Envoys, The Gathering Storm and the finale, The Quieting). R
   and draws with the moment each is spoken (`sceneCues`: by the recording's timing marks when read
   aloud, else at reading speed; a test checks every phrase is still in its text). The dev gallery's
   Cinematics tab plays, slows, scrubs and steps them, with contact sheets (`?sheet` opens them all);
-  `GoalTracker` (top left, above the fleet list and over panels: the goal and a hint, which can be hidden, the days left or held, what
+  `GoalTracker` (top left, above the fleet list, under panels and dialogs: the goal and a hint, which can be hidden, the days left or held, what
   not to do, and the mission's `targets` as chips that centre the map on them) sets `data-hint` on the
   page, and `index.css` rings the element marked with the same `data-hint` (the planet in the system
   panel, the Mine, the Habitat Dome, the speed buttons, the Colony Ship, the Frigate, the Troop Transport,

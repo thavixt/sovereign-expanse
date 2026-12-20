@@ -36,7 +36,7 @@ export default function GoalTracker() {
     <section
       aria-live="polite"
       aria-label={t(`campaign.missions.${mission.id}`)}
-      className="pointer-events-auto relative z-35 w-96 max-w-[calc(100vw-2rem)] shrink-0 rounded-xl border border-amber-400/50 bg-slate-900/95 px-4 py-2.5 text-sm shadow-xl"
+      className="pointer-events-auto w-96 max-w-[calc(100vw-2rem)] shrink-0 rounded-xl border border-amber-400/50 bg-slate-900/95 px-4 py-2.5 text-sm shadow-xl"
     >
       <div className="flex items-baseline justify-between gap-3">
         <span className="text-xs font-semibold tracking-wider text-amber-300/80 uppercase">
