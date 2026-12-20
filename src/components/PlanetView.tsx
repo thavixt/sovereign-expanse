@@ -83,7 +83,7 @@ export default function PlanetView({ planetId }: { planetId: PlanetId }) {
 
   return (
     <div
-      className="pointer-events-auto fixed inset-x-0 bottom-0 top-(--top-bar-h) z-20 flex items-center justify-center bg-slate-950/70 pad-safe-4"
+      className="pointer-events-auto fixed inset-x-0 bottom-(--goal-tracker-h) top-(--top-bar-h) z-20 flex items-center justify-center bg-slate-950/70 pad-safe-4"
       onPointerDown={(e) => (pressedBackdrop.current = e.target === e.currentTarget)}
       onClick={() => pressedBackdrop.current && openPlanet(null)}
     >

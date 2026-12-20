@@ -60,7 +60,7 @@ export default function MegaprojectSiteDialog({ game, project, onClose }: { game
   }
 
   return (
-    <div className="pointer-events-auto fixed inset-x-0 bottom-0 top-(--top-bar-h) z-30 flex items-center justify-center bg-slate-950/70 pad-safe-0 sm:pad-safe-4" onClick={onClose}>
+    <div className="pointer-events-auto fixed inset-x-0 bottom-(--goal-tracker-h) top-(--top-bar-h) z-30 flex items-center justify-center bg-slate-950/70 pad-safe-0 sm:pad-safe-4" onClick={onClose}>
       <div
         role="dialog"
         aria-modal="true"
