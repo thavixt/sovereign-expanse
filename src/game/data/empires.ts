@@ -45,4 +45,4 @@ export const SENSOR_RANGE = 1
 export const START_SHIPS: readonly ShipType[] = ['scout']
 
 /** Renaming the empire in a game costs this many credits per unit of population in all its colonies, at least `min`. */
-export const RENAME_COST = { perPopulation: 5, min: 50 } as const
+export const RENAME_COST = { perPopulation: 50, min: 500 } as const

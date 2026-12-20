@@ -123,8 +123,8 @@ what they can spend.
   default; ✕ or Space leaves it manual). The planet view has a switch (`BuildModeControl`), and the
   system panel tags such colonies.
 - **Renaming the empire** (`rename.ts`; `renameEmpire`): a new name (trimmed, 1–`EMPIRE_NAME_MAX`
-  characters, not the current one) costs `RENAME_COST` (5 credits per unit of population in all
-  its colonies, at least 50; `renameCost`, paid through `creditPrice`, so in alloys with
+  characters, not the current one) costs `RENAME_COST` (50 credits per unit of population in all
+  its colonies, at least 500; `renameCost`, paid through `creditPrice`, so in alloys with
   Cryptocurrency). The name replaces any generated title (`title: null`), and `log.empireRenamed`
   records it. The player opens it by clicking their name in the top bar; the AI doesn't rename.
 - **Administration** (`administrationCost`, `ADMINISTRATION` in `data/economy.ts`): every
