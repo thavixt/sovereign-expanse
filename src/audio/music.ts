@@ -2,7 +2,7 @@
 // shared reverb, on the music bus. A scheduler looks ahead and queues notes on the audio
 // clock, so the timing stays steady whatever the frame rate. Changing pieces crossfades.
 import { createPiece, midiToFreq, seededRandom, type Instrument, type Note, type Piece, type PieceId } from './compose'
-import { onAudioStart } from './engine'
+import { onAudioStart, setMusicOverride } from './engine'
 
 /** Notes are queued this far ahead (s)… */
 const LOOKAHEAD = 0.3
@@ -11,6 +11,8 @@ const TIMER = 60
 /** Changing pieces fades over this long (s); cues come in faster. */
 const CROSSFADE = 2.5
 const CUE_FADE = 0.4
+/** The story's music (the cinematics) always plays at this music volume, whatever the Music setting (Mute still silences it). */
+export const STORY_MUSIC_VOLUME = 0.55
 
 interface Playing {
   id: PieceId
@@ -47,6 +49,7 @@ onAudioStart((ctx, bus) => {
 export function playMusic(id: PieceId | null): void {
   if (id === wanted) return
   wanted = id
+  setMusicOverride(id === 'story' ? STORY_MUSIC_VOLUME : null)
   if (kit) start(id)
 }
 

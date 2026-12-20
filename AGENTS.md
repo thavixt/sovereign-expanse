@@ -1149,7 +1149,8 @@ audio files). The one exception is the story's narration, recorded ahead of time
   (pad, drone, bell, pluck, bass, stab, kick, snare, hat) through a reverb made in code. A
   scheduler queues notes 0.3 s ahead on the audio clock. `pieceFor`: Title (D Lydian, 70 BPM)
   on the start screen, Expanse (A minor, 55 BPM) in a game, Story (D minor, 48 BPM, quiet: a drone,
-  pads and a few soft bells under the voice) while a prologue or epilogue plays its cinematic, Battle (the same chords as Expanse, 110 BPM)
+  pads and a few soft bells under the voice; always at a music volume of 55%, `STORY_MUSIC_VOLUME`,
+  whatever the Music setting, though Mute silences it) while a prologue or epilogue plays its cinematic, Battle (the same chords as Expanse, 110 BPM)
   while a 2D battle waits (`isWaiting`), and a Victory or Defeat cue on the end screen.
   Changing pieces crossfades over 2.5 s. It plays on while the game is paused.
 - **Narration** (`narration.ts`): the campaign's prologues and epilogues that have a cinematic are

@@ -39,6 +39,8 @@ let engine: Engine | null = null
 /** When a sound last started (performance.now()), for soundJustPlayed. */
 let lastStart = -Infinity
 let volumes: Volumes = { master: 0.7, music: 0.5, effects: 0.7, muted: false }
+/** A music volume that wins over the player's Music setting while set (the story's cinematics). */
+let musicOverride: number | null = null
 const listeners = new Set<(ctx: AudioContext, musicBus: GainNode) => void>()
 
 const AudioContextClass: typeof AudioContext | undefined =
@@ -122,13 +124,20 @@ function applyVolumes(e: Engine, now = false): void {
   }
   set(e.master.gain, volumes.muted ? 0 : volumes.master)
   // Squared, so the sliders feel even to the ear.
-  set(e.music.gain, volumes.music ** 2)
+  set(e.music.gain, (musicOverride ?? volumes.music) ** 2)
   set(e.effects.gain, volumes.effects ** 2)
 }
 
 /** The volumes (from the settings). */
 export function setVolumes(next: Volumes): void {
   volumes = next
+  if (engine) applyVolumes(engine)
+}
+
+/** A music volume (0–1) to use instead of the Music setting, or null to follow it again. */
+export function setMusicOverride(volume: number | null): void {
+  if (volume === musicOverride) return
+  musicOverride = volume
   if (engine) applyVolumes(engine)
 }
 
