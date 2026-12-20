@@ -75,7 +75,10 @@ It installs as an app, works offline, and runs on desktop, tablets and phones.
 | In a 2D battle: pause / auto-resolve / withdraw | Space / A / W | Buttons at the top |
 | Read what a button does | Point at it | Hold a finger on it |
 | Close a panel | Space | ✕ |
-| Menu (options, main menu) | Esc, or Menu in the top bar | Menu in the top bar |
+| Menu (options, exit to menu) | Esc, or Menu in the top bar | Menu in the top bar |
+| Exit to the main menu | Q with the menu open | Exit to menu in the menu |
+| Rename your empire | N, or click its name in the top bar | Rename empire in the menu |
+| Start screen: campaign / new game | C / N | Buttons |
 
 More keys: **R** research, **T** diplomacy and spies, **O** all your colonies, **L** fleet list, **P** planet, **E** events, **M** sound on or off.
 

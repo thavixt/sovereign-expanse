@@ -4,7 +4,6 @@
     "tagline": "Chart the stars - vanquish your enemies - rule the expanse!"
   },
   "start": {
-    "newGame": "New game",
     "version": "Version: {{version}}",
     "createdBy": "Created by",
     "builtAt": "Built {{date}}",
@@ -97,6 +96,7 @@
     "speedLabel": "Speed {{speed}}× (key {{key}}). Space pauses or resumes at the last speed",
     "home": "Centre on homeworld",
     "menu": "Menu",
+    "exitToMenu": "Exit to menu",
     "research": "Research",
     "perDay": "{{value}}",
     "perDayTitle": "{{name}}: {{value}} per day",
@@ -828,9 +828,10 @@
       "overviewHow": "O, or Colonies (🪐) in the top bar: sort the table, open a planet, set build modes in bulk",
       "goal": "See a mission's goal",
       "goalHow": "The card top left, or 🎯 in the top bar, which shows it over open panels",
-      "menu": "Menu (options, main menu)",
+      "menu": "Menu (options, exit to menu)",
       "menuHow": "Esc, on any screen, or Menu in the top bar (on a phone, in its ⋯ list); Esc again closes it",
       "section": {
+        "start": "Start screen",
         "galaxy": "Galaxy map",
         "time": "Time",
         "panels": "Panels",
@@ -840,7 +841,13 @@
       "home": "Centre on your homeworld",
       "homeHow": "Click the coloured dot before your empire's name in the top bar (on a phone, Centre on homeworld in its ⋯ list)",
       "rename": "Rename your empire",
-      "renameHow": "Click your empire's name in the top bar, or Rename empire in the menu (it costs credits)",
+      "renameHow": "N, or click your empire's name in the top bar, or Rename empire in the menu (it costs credits)",
+      "exitToMenu": "Exit to the main menu (saves the game)",
+      "exitToMenuHow": "Q while the menu is open (Esc, then Q), or Exit to menu in it",
+      "campaign": "Open the campaign",
+      "campaignHow": "C on the start screen, or the Campaign button",
+      "newGame": "Start a new game",
+      "newGameHow": "N on the start screen (Enter from the name or seed field), or Start new game",
       "diplomacy": "Diplomacy and spies",
       "diplomacyHow": "T, or Diplomacy in the top bar (with diplomacy on)",
       "build": "Place a building",
@@ -1366,7 +1373,7 @@
     "ticked_other": "{{count}} colonies ticked: give them a build mode"
   },
   "rename": {
-    "open": "Rename your empire",
+    "open": "Rename your empire (N)",
     "menu": "Rename empire…",
     "title": "Rename your empire",
     "name": "Empire name",

@@ -89,6 +89,7 @@ export default function TopBar() {
           disabled={outcome !== null}
           title={t('rename.open')}
           aria-haspopup="dialog"
+          aria-keyshortcuts="N"
           className="hidden max-w-36 truncate font-semibold enabled:hover:text-white enabled:hover:underline 2xl:block"
         >
           {empireName(t, player)}
@@ -138,6 +139,21 @@ export default function TopBar() {
             <Kbd k="R" wideOnly />
           </button>
         )}
+        {diplomacy && (
+          <button
+            type="button"
+            onClick={() => setDiplomacyOpen(true)}
+            disabled={inBattle}
+            title={t('diplomacy.open')}
+            aria-keyshortcuts="T"
+            data-hint="diplomacy"
+            className="-my-1 hidden min-h-9 md:flex items-center gap-1.5 rounded-md px-1.5 py-1 enabled:hover:bg-slate-800 disabled:opacity-40"
+          >
+            <span aria-hidden="true">🤝</span>
+            <span className="sr-only 2xl:not-sr-only">{t('diplomacy.title')}</span>
+            <Kbd k="T" wideOnly />
+          </button>
+        )}
         <button
           type="button"
           onClick={() => setOverviewOpen(true)}
@@ -164,21 +180,6 @@ export default function TopBar() {
           <span className="sr-only 2xl:not-sr-only">{t('fleetList.title')}</span>
           <Kbd k="L" wideOnly />
         </button>
-        {diplomacy && (
-          <button
-            type="button"
-            onClick={() => setDiplomacyOpen(true)}
-            disabled={inBattle}
-            title={t('diplomacy.open')}
-            aria-keyshortcuts="T"
-            data-hint="diplomacy"
-            className="-my-1 hidden min-h-9 md:flex items-center gap-1.5 rounded-md px-1.5 py-1 enabled:hover:bg-slate-800 disabled:opacity-40"
-          >
-            <span aria-hidden="true">🤝</span>
-            <span className="sr-only 2xl:not-sr-only">{t('diplomacy.title')}</span>
-            <Kbd k="T" wideOnly />
-          </button>
-        )}
       </div>
 
       <div className="ml-auto flex items-center gap-x-2 lg:gap-x-3">

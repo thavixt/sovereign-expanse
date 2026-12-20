@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import { useEffect, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useGameStore } from '../store/gameStore'
 import { AUTO_PAUSE_OPTIONS, AUTOSAVE_INTERVALS, VOLUME_STEP } from '../settings'
@@ -8,6 +8,8 @@ import { BUILD_MODES } from '../game/types'
 import SegmentedControl from './ui/SegmentedControl'
 import Toggle from './ui/Toggle'
 import CloseButton from './ui/CloseButton'
+import Kbd from './ui/Kbd'
+import { isLetter } from './keys'
 
 /** The volume sliders: the setting and the name's key. */
 const VOLUME_OPTIONS = [
@@ -41,6 +43,16 @@ export default function OptionsDialog() {
   const { setOptionsOpen, updateSettings, quitToMenu, setRenameOpen } = useGameStore.getState()
   const close = () => setOptionsOpen(false)
 
+  // Q exits to the main menu while this menu is open in a game (N, renaming, is a game key: GameScreen).
+  useEffect(() => {
+    if (!inGame) return
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (isLetter(e, 'q')) quitToMenu()
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [inGame, quitToMenu])
+
 
   return (
     <div className="pointer-events-auto fixed inset-x-0 bottom-0 top-(--top-bar-h) z-45 flex items-center justify-center bg-slate-950/70 pad-safe-4" onClick={close}>
@@ -70,17 +82,21 @@ export default function OptionsDialog() {
                       close()
                       setRenameOpen(true)
                     }}
-                    className="shrink-0 rounded-lg border border-slate-600 px-4 py-2 text-sm text-slate-200 transition hover:border-slate-400 hover:text-white"
+                    aria-keyshortcuts="N"
+                    className="flex shrink-0 items-center gap-2 rounded-lg border border-slate-600 px-4 py-2 text-sm text-slate-200 transition hover:border-slate-400 hover:text-white"
                   >
                     {t('rename.menu')}
+                    <Kbd k="N" />
                   </button>
                 )}
                 <button
                   type="button"
                   onClick={quitToMenu}
-                  className="shrink-0 rounded-lg border border-slate-600 px-4 py-2 text-sm text-slate-200 transition hover:border-slate-400 hover:text-white"
+                  aria-keyshortcuts="Q"
+                  className="flex shrink-0 items-center gap-2 rounded-lg border border-slate-600 px-4 py-2 text-sm text-slate-200 transition hover:border-slate-400 hover:text-white"
                 >
-                  {t('topBar.menu')}
+                  {t('topBar.exitToMenu')}
+                  <Kbd k="Q" />
                 </button>
               </div>
             )}

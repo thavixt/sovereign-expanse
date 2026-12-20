@@ -1601,7 +1601,7 @@ inline in logic.
   at the top, a fullscreen button top right (browser tabs only: hidden in the installed app,
   which opens full screen anyway; `fullscreen.ts`, `FullscreenButton`), new game (empire name, colour, galaxy size, number of rivals, difficulty,
   species (with a card describing it), seed: random or typed, random events on or off, diplomacy on or off; megaprojects on or off; all of it but the seed is remembered in localStorage as it was last left,
-  `sovereign-expanse.startOptions`, via `loadStartOptions` / `saveStartOptions`), Options, continue the saved custom game or campaign mission (a card each), and "How to play": a tabbed
+  `sovereign-expanse.startOptions`, via `loadStartOptions` / `saveStartOptions`), Options, continue the saved custom game or campaign mission (a card each, side by side from `md` when there are both), Campaign (C) and Start new game (N; keys from `components/keys.ts`, not while typing or under a dialog), and "How to play": a tabbed
   rules dialog (`components/rules/`) covering the goal and flow of a game, resources and
   research, colonies, fleets, combat and controls. Its numbers and the building and ship
   tables come from `src/game/data/`, so it stays in step with the rules: when a rule
@@ -1622,7 +1622,7 @@ inline in logic.
   day's credits come from and go: `CreditsBreakdown`; the top bar's popovers close with a click outside them, `useClickOutside`), alloys (stockpiles with thousands as "k" and
   millions as "M", `formatAmount`), research
   per day and the current project, speed controls (pause, 1×, 2×, 4×: keys 0 to 3, which their keycaps show;
-  the pause button, an icon, only pauses, Space toggles), the menu (⚙: Options, Main menu)
+  the pause button, an icon, only pauses, Space toggles), the menu (⚙: Options, Rename empire… (N), Exit to menu (Q, while the menu is open; `OptionsDialog`))
   (and Results after the game ends), and a mute button. Keys (in `GameScreen`): Space closes the topmost panel
   (`closeTopPanel`: the menu, the event and offer dialogs, which then let time run, patrol
   picking, the atomic bomb dialog, research, diplomacy, a battle report, the planet view; a
@@ -1632,7 +1632,7 @@ inline in logic.
   sends the selected fleet to the system under the mouse pointer (or else the open system
   panel's; `sendSelectedFleet`, fed by the map's `onHover`), P opens or closes the planet of
   the selected system or fleet (`togglePlanet`), E opens or closes the event log, M mutes or
-  unmutes, Page Down / Page Up step to the next or previous of the player's colonies, or fleets with
+  unmutes, N renames the empire, Page Down / Page Up step to the next or previous of the player's colonies, or fleets with
   one selected (`cycleSelection`, `store/cycle.ts`: colonies homeworld first, fleets in the fleet
   list's order; an open planet view moves to the next colony; centred on the map; not under the
   research, diplomacy and other panels). Esc opens and closes the menu (Options) on every screen, the start screen and 2D
@@ -1731,7 +1731,7 @@ on both. Phones get a compact layout (see Interface → Phones); `npm run shots`
   - One save per slot. The store saves when a game starts (so a new game replaces the old
     save of its kind), every `settings.autosaveDays` game days in `advance` (in idle time,
     `scheduleAutosave`: it saves the game as it is by then, or nothing if the player has
-    left it), and on "Main menu", which needs no confirmation because it saves.
+    left it), and on "Exit to menu", which needs no confirmation because it saves.
     `GameScreen` installs `saveWhenLeaving` (`visibilitychange` → hidden, `pagehide`, and
     `blur` if the option is on).
   - The start screen reads both slots once and offers Continue for each (`ContinueCard`; a mission's
@@ -1739,7 +1739,7 @@ on both. Phones get a compact layout (see Interface → Phones); `npm run shots`
     paused on the homeworld.
   - A finished game is never kept: `saveGame` clears its slot instead when
     `state.outcome` is set. The store does this as soon as the game ends, and every later
-    save attempt (leaving the page, "Main menu") does the same.
+    save attempt (leaving the page, "Exit to menu") does the same.
 - **Debug logging:** a silent logger hook in `src/game/logger.ts`, connected to the
   console in debug mode (dev builds, `?debug=1`, or
   `localStorage.setItem('sovereign-expanse.debug', '1')`). Log new games with their seed,

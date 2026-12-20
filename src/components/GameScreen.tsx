@@ -33,9 +33,8 @@ import FpsCounter from './FpsCounter'
 import ColonyOverview from './ColonyOverview'
 import { SHOW_FPS } from '../debug'
 import { isLocked } from '../game/campaign/campaign'
+import { isTyping } from './keys'
 
-const isTyping = (e: KeyboardEvent) =>
-  e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement || e.target instanceof HTMLSelectElement
 
 /** Number keys (top row or numpad) that set the game speed. */
 const SPEED_KEYS: Record<string, GameSpeed> = { '0': 0, '1': 1, '2': 2, '3': 4 }
@@ -119,6 +118,9 @@ export default function GameScreen() {
         store.toggleEventLog()
       } else if (e.key === 'm' || e.key === 'M') {
         store.updateSettings({ muted: !store.settings.muted })
+      } else if ((e.key === 'n' || e.key === 'N') && !gameOver) {
+        store.setOptionsOpen(false)
+        store.setRenameOpen(true)
       } else if ((e.key === 'PageDown' || e.key === 'PageUp') && !overPlanetView(store)) {
         // Steps through colonies or fleets instead of scrolling.
         e.preventDefault()

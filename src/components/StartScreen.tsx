@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { SYSTEM_COUNT } from '../game/data/galaxy'
 import { DEFAULT_RIVALS_BY_SIZE, EMPIRE_COLORS, EMPIRE_NAME_MAX, MAX_RIVALS, MAX_RIVALS_BY_SIZE, MIN_RIVALS } from '../game/data/empires'
@@ -16,6 +16,7 @@ import StarfieldBackground from './StarfieldBackground'
 import SegmentedControl from './ui/SegmentedControl'
 import Toggle from './ui/Toggle'
 import Kbd from './ui/Kbd'
+import { isLetter } from './keys'
 import SpeciesCard from './SpeciesCard'
 import SpeciesPreview from './SpeciesPreview'
 import { SPECIES_IDS } from '../game/data/species'
@@ -52,10 +53,22 @@ export default function StartScreen() {
   const [rulesOpen, setRulesOpen] = useState(false)
   const closeRules = () => setRulesOpen(false)
 
+  const begin = () => newGame({ ...options, seed: seed.trim() || randomSeed() })
   const start = (e: React.FormEvent) => {
     e.preventDefault()
-    newGame({ ...options, seed: seed.trim() || randomSeed() })
+    begin()
   }
+  // C opens the campaign, N starts a new game: not while typing, nor under a dialog.
+  const dialogOpen = rulesOpen || campaignOpen || optionsOpen
+  useEffect(() => {
+    if (dialogOpen) return
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (isLetter(e, 'c')) setCampaignScreenOpen(true)
+      else if (isLetter(e, 'n')) begin()
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  })
 
   const label = 'mb-1.5 block text-xs font-semibold tracking-wider text-slate-400 uppercase'
 
@@ -102,11 +115,11 @@ export default function StartScreen() {
         </header>
 
         {(saved || savedMission) && (
-          <>
+          // Side by side from the wide layout.
+          <div className={`grid gap-3 ${saved && savedMission ? 'md:grid-cols-2' : ''}`}>
             {saved && <ContinueCard saved={saved} />}
             {savedMission && <ContinueCard saved={savedMission} />}
-            <h2 className="border-t border-slate-700/70 pt-4 md:border-0 md:pt-0 text-sm font-semibold text-slate-300">{t('start.newGame')}</h2>
-          </>
+          </div>
         )}
 
         <div>
@@ -256,15 +269,19 @@ export default function StartScreen() {
             <button
               type="button"
               onClick={() => setCampaignScreenOpen(true)}
-              className="whitespace-nowrap max-sm:flex-1 rounded-lg border border-amber-400/60 bg-amber-400/10 p-4 font-semibold text-amber-200 transition hover:border-amber-300 hover:bg-amber-400/20"
+              aria-keyshortcuts="C"
+              className="flex items-center justify-center gap-2 whitespace-nowrap max-sm:flex-1 rounded-lg border border-amber-400/60 bg-amber-400/10 p-4 font-semibold text-amber-200 transition hover:border-amber-300 hover:bg-amber-400/20"
             >
               🎖️ {t('campaign.open')}
+              <Kbd k="C" colors="border-amber-300/50 bg-amber-950/40 text-amber-200/80" />
             </button>
             <button
               type="submit"
-              className="whitespace-nowrap max-sm:flex-1 rounded-lg bg-sky-500 p-4 font-semibold text-slate-950 transition hover:bg-sky-400"
+              aria-keyshortcuts="N"
+              className="flex items-center justify-center gap-2 whitespace-nowrap max-sm:flex-1 rounded-lg bg-sky-500 p-4 font-semibold text-slate-950 transition hover:bg-sky-400"
             >
               {t('start.begin')}
+              <Kbd k="N" colors="border-slate-950/30 bg-sky-400/60 text-slate-950/80" />
             </button>
           </div>
         </div>
