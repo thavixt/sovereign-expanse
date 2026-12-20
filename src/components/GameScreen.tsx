@@ -146,8 +146,11 @@ export default function GameScreen() {
             {groupSelected ? <FleetGroupPanel /> : selectedFleetId && <FleetPanel key={selectedFleetId} fleetId={selectedFleetId} />}
             {selectedSystemId && <SystemPanel key={selectedSystemId} systemId={selectedSystemId} />}
           </div>
-          {/* Left: the fleet list at the top, the event log at the bottom; the list shrinks to leave the log room. */}
+          {/* Left: a campaign mission's goal and the fleet list at the top, the event log at the bottom; the
+              list shrinks to leave the log room. The goal tracker stays above panels and dialogs (z-35 in the
+              screen's stacking context), so the things its hints ring inside them can be seen with it. */}
           <div className="absolute top-3 bottom-3 left-3 flex flex-col items-start gap-3 sm:top-4 sm:bottom-4 sm:left-4">
+            <GoalTracker />
             <MegaprojectList />
             {fleetListOpen && <FleetList />}
             <div className="mt-auto shrink-0">
@@ -171,8 +174,7 @@ export default function GameScreen() {
         <GroundBattleView key={`${pendingInvasion.fleetId}-${pendingInvasion.planetId}`} invasion={pendingInvasion} />
       )}
       <Notice />
-      {/* A campaign mission: its goal and hint, and its story beats. */}
-      <GoalTracker />
+      {/* A campaign mission's story beats (its goal tracker is top left). */}
       <StoryDialog />
       {SHOW_FPS && <FpsCounter />}
       {endScreenOpen && <EndScreen />}

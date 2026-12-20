@@ -5,7 +5,7 @@ import { dayOf } from '../../game/step'
 import { useGameStore } from '../../store/gameStore'
 
 /**
- * A campaign mission's current goal, bottom centre over the map and the planet view, with a hint
+ * A campaign mission's current goal, top left over the map and the planet view, with a hint
  * on how to do it. While the goal has a hint target, the thing to use is ringed: the tracker
  * sets `data-hint` on the page, and index.css rings the element with the same `data-hint`.
  */
@@ -36,7 +36,7 @@ export default function GoalTracker() {
     <section
       aria-live="polite"
       aria-label={t(`campaign.missions.${mission.id}`)}
-      className="pointer-events-auto fixed bottom-[max(0.75rem,env(safe-area-inset-bottom))] left-1/2 z-35 w-[min(32rem,calc(100vw-1.5rem))] -translate-x-1/2 rounded-xl border border-amber-400/50 bg-slate-900/95 px-4 py-2.5 text-sm shadow-xl"
+      className="pointer-events-auto relative z-35 w-96 max-w-[calc(100vw-2rem)] shrink-0 rounded-xl border border-amber-400/50 bg-slate-900/95 px-4 py-2.5 text-sm shadow-xl"
     >
       <div className="flex items-baseline justify-between gap-3">
         <span className="text-xs font-semibold tracking-wider text-amber-300/80 uppercase">
