@@ -17,7 +17,7 @@ export default function Kbd({ k, className = '', colors = DARK, wideOnly = false
   return (
     <kbd
       aria-hidden="true"
-      className={`${wideOnly ? 'hidden 2xl:inline-block' : 'inline-block'} min-w-4 rounded border px-1 text-center font-sans text-[10px] leading-4 font-medium ${colors} ${className}`}
+      className={`${wideOnly ? 'hidden xl:inline-block' : 'inline-block'} min-w-4 rounded border px-1 text-center font-sans text-[10px] leading-4 font-medium ${colors} ${className}`}
     >
       {k in NAMED ? t(NAMED[k as keyof typeof NAMED]) : k}
     </kbd>
