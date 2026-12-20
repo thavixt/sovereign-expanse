@@ -871,7 +871,7 @@
       "habitabilityTitle": "Where they thrive",
       "habitability": "Population each buildable tile holds, by planet type (Xenoterraforming adds 20 points on barren and ice worlds). The homeworld's type is highlighted.",
       "techsTitle": "Special research",
-      "techs": "Each species has two techs only it can research, in a column of their own in the research panel: an early one ({{early}} points) and a late one ({{late}} points) that needs it. Spies can't steal them."
+      "techs": "Each species has two techs only it can research, in a row of their own in the research panel: an early one ({{early}} points) and a late one ({{late}} points) that needs it. Spies can't steal them."
     }
   },
   "researchBranch": {
@@ -937,6 +937,11 @@
     "pause": "Stop",
     "locked": "Requires {{tech}}",
     "queue": "Queue",
+    "available": "Available",
+    "unavailable": "Locked",
+    "treeLabel": "Technology tree",
+    "nodeLabel": "{{tech}}: {{status}}",
+    "treeHint": "Pick a technology to see what it does and research or queue it.",
     "queueHint": "Research it after what is planned (its prerequisites are queued first)",
     "queued": "#{{position}} in queue",
     "unqueue": "Remove {{tech}} from the queue",

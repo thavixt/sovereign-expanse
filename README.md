@@ -121,4 +121,4 @@ your system may ask for permission.
 | `npm run lint` | Lint |
 | `npm run simulate` | Play AI-against-AI games and print balance statistics |
 | `npm run narration` | Record the campaign's narration (prologues and epilogues) with the Kokoro voice model, after their texts change |
-| `npm run dev:pages` | Only the dev pages: a live page with every document about the game (this README first), every ship as 2D battles draw it, every species side by side, the superweapon effects, the campaign's missions and cinematics, and every sound and piece of music |
+| `npm run dev:pages` | Only the dev pages: a live page with every document about the game (this README first), every ship as 2D battles draw it, every species side by side, the tech tree, the superweapon effects, the campaign's missions and cinematics, and every sound and piece of music |

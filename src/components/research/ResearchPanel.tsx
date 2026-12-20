@@ -1,6 +1,7 @@
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { MEGAPROJECTS } from '../../game/data/megaprojects'
-import { SPECIES_TECHS, TECH_BRANCHES, TECH_TREE, TECHS } from '../../game/data/techs'
+import { SPECIES_TECHS, TECH_TREE, TECHS } from '../../game/data/techs'
 import { empireReport } from '../../game/economy/economy'
 import { hasTech } from '../../game/economy/modifiers'
 import { researchBlocker, researchDaysLeft, researchProgress } from '../../game/economy/research'
@@ -10,13 +11,16 @@ import { useGameStore } from '../../store/gameStore'
 import { RESEARCH_ICON } from '../icons'
 import MegaprojectSection from './MegaprojectSection'
 import TechCard, { type TechStatus } from './TechCard'
+import TechTree from './TechTree'
+import { TREE_ROWS } from './techTreeLayout'
 import CloseButton from '../ui/CloseButton'
 import { speciesLabel } from '../speciesText'
 
-/** The tech tree: the current project and its progress, then the branches. */
+/** The tech tree: the current project, its progress and the queue, then the tree as a graph and the picked tech in full. */
 export default function ResearchPanel() {
   const { t } = useTranslation()
   const game = useGameStore((s) => s.game)
+  const [picked, setPicked] = useState<TechId | null>(null)
   const { setResearchOpen, setBombTargetingOpen, issue } = useGameStore.getState()
   if (!game) return null
 
@@ -26,14 +30,10 @@ export default function ResearchPanel() {
   const site = activeSite(game, empire.id)
   const daysLeft = researchDaysLeft(empire, perDay)
   const editable = !game.outcome
-  // Within a column, the techs still to research first (in tier order), the researched ones under them.
-  const finishedLast = (techs: readonly TechId[]) => [...techs.filter((id) => !empire.techs.includes(id)), ...techs.filter((id) => empire.techs.includes(id))]
   // The five branches, and the empire's own species' two techs last.
-  const columns: { id: string; title: string; techs: readonly TechId[] }[] = [
-    ...TECH_BRANCHES.map((branch) => ({ id: branch, title: t(`researchBranch.${branch}`), techs: finishedLast(TECH_TREE[branch]) })),
-    ...(empire.species
-      ? [{ id: 'species', title: t('researchBranch.species', { species: speciesLabel(t, empire.species) }), techs: finishedLast(SPECIES_TECHS[empire.species]) }]
-      : []),
+  const rows: { id: string; title: string; techs: readonly TechId[] }[] = [
+    ...TREE_ROWS.map((branch) => ({ id: branch, title: t(`researchBranch.${branch}`), techs: TECH_TREE[branch] })),
+    ...(empire.species ? [{ id: 'species', title: t('researchBranch.species', { species: speciesLabel(t, empire.species) }), techs: SPECIES_TECHS[empire.species] }] : []),
   ]
   const close = () => setResearchOpen(false)
   const choose = (tech: TechId | null) => issue({ type: 'setResearch', empireId: empire.id, tech })
@@ -46,6 +46,19 @@ export default function ResearchPanel() {
 
   const statusOf = (tech: TechId): TechStatus =>
     hasTech(empire, tech) ? 'researched' : tech === current ? 'researching' : researchBlocker(empire, tech) ? 'locked' : 'available'
+  // Until one is picked, the first tech that can be started or queued, so its buttons (and a hint's ring) show.
+  const allTechs = rows.flatMap((row) => row.techs)
+  const selected =
+    picked ??
+    allTechs.find((tech) => statusOf(tech) === 'available' && queuePosition(tech) === undefined) ??
+    current ??
+    allTechs.find((tech) => statusOf(tech) !== 'researched') ??
+    null
+  // Acting on the tech shown keeps it shown, rather than moving on to the next one to start.
+  const keep = (action: () => void) => () => {
+    setPicked(selected)
+    action()
+  }
 
   return (
     <div className="pointer-events-auto fixed inset-x-0 bottom-0 top-(--top-bar-h) z-20 flex items-center justify-center bg-slate-950/70 pad-safe-0 sm:pad-safe-4" onClick={close}>
@@ -54,7 +67,7 @@ export default function ResearchPanel() {
         aria-modal="true"
         aria-labelledby="research-title"
         onClick={(e) => e.stopPropagation()}
-        className="flex h-full w-full flex-col overflow-hidden border-slate-700 bg-slate-900 text-slate-200 shadow-2xl sm:h-auto sm:max-h-[90dvh] sm:max-w-6xl sm:rounded-2xl sm:border"
+        className="flex h-full w-full flex-col overflow-hidden border-slate-700 bg-slate-900 text-slate-200 shadow-2xl sm:h-auto sm:max-h-[90dvh] sm:max-w-7xl sm:rounded-2xl sm:border"
       >
         <header className="flex items-start gap-3 border-b border-slate-700/70 px-5 py-4">
           <div className="flex-1">
@@ -139,34 +152,30 @@ export default function ResearchPanel() {
         </section>
 
         <div className="min-h-0 flex-1 space-y-4 overflow-y-auto px-5 py-4">
-          <div className={`grid grid-cols-1 gap-4 md:grid-cols-3 ${columns.length > 5 ? 'xl:grid-cols-6' : 'xl:grid-cols-5'}`}>
-            {columns.map(({ id: branch, title, techs }) => (
-              <section key={branch} aria-labelledby={`branch-${branch}`}>
-                <h3 id={`branch-${branch}`} className={`mb-2 text-sm font-semibold ${branch === 'species' ? 'text-amber-200' : 'text-violet-300'}`}>
-                  {title}
-                </h3>
-                <ol className="space-y-2">
-                  {techs.map((tech) => {
-                    const status = statusOf(tech)
-                    return (
-                      <li key={tech}>
-                        <TechCard
-                          tech={tech}
-                          status={status}
-                          progress={researchProgress(empire, tech)}
-                          onResearch={editable ? () => choose(tech) : undefined}
-                          onStop={editable ? () => choose(null) : undefined}
-                          queuePosition={queuePosition(tech)}
-                          onQueue={editable ? () => queue(tech) : undefined}
-                          onUnqueue={editable ? () => unqueue(tech) : undefined}
-                        />
-                      </li>
-                    )
-                  })}
-                </ol>
-              </section>
-            ))}
-          </div>
+          <TechTree
+            rows={rows}
+            statusOf={statusOf}
+            progressOf={(tech) => researchProgress(empire, tech)}
+            queuePositionOf={queuePosition}
+            selected={selected}
+            onSelect={setPicked}
+          />
+          {selected ? (
+            <section aria-live="polite" className="max-w-xl">
+              <TechCard
+                tech={selected}
+                status={statusOf(selected)}
+                progress={researchProgress(empire, selected)}
+                onResearch={editable ? keep(() => choose(selected)) : undefined}
+                onStop={editable ? keep(() => choose(null)) : undefined}
+                queuePosition={queuePosition(selected)}
+                onQueue={editable ? keep(() => queue(selected)) : undefined}
+                onUnqueue={editable ? keep(() => unqueue(selected)) : undefined}
+              />
+            </section>
+          ) : (
+            <p className="text-sm text-slate-400">{t('research.treeHint')}</p>
+          )}
           {game.options.megaprojects && <MegaprojectSection game={game} />}
         </div>
       </div>

@@ -643,7 +643,7 @@ Stages 1–3 of `docs/SPECIES.md`. Numbers in `data/species.ts` (`SPECIES`).
   (hull ×1.15, ships built too, repairs ×2); Tidal Archives (20% of a finished tech's cost to the
   next project, in `addResearch`) and Ocean Seeding (+0.3 desert and ice); Reclamation (demolishing
   refunds half) and Remnant Protocols (invaded colonies keep everyone). The research panel shows
-  the pair as a sixth column; the AI has them in `AI_RESEARCH_ORDER`.
+  the pair as a sixth row; the AI has them in `AI_RESEARCH_ORDER`.
 - **Balance:** `npm run simulate` gives the first empire each species in turn and prints a table
   per species. After tuning, 20 games of 1,200 days had every species surviving at similar rates.
 
@@ -680,6 +680,9 @@ Stages 1–3 of `docs/SPECIES.md`. Numbers in `data/species.ts` (`SPECIES`).
 - **Displays** that show game numbers use the viewing empire's modifiers: the build
   palette's effects, habitability in the planet view, the fleet panel's hull. The How to
   play rules show the base numbers, plus a Research tab listing the tree.
+- **Dev gallery:** its Research tab (`scripts/dev-gallery/research.ts`) draws the whole tree with the
+  research panel's layout, every species' pair included, each node with its icon, cost and effect,
+  then every tech in a table.
 
 ### Megaprojects
 
@@ -1331,7 +1334,7 @@ Same base as the sibling project `../birdhouse`, plus PixiJS for the map:
 | `npm run lint`       | oxlint                                                            |
 | `npm run preview`    | Serve the production build (HTTPS)                                |
 | `npm run test`       | vitest: every `__tests__/*.test.ts` under `src/`                  |
-| `npm run dev:pages`  | Only the dev gallery: docs, campaign, cinematics, effects, ships, species, sounds |
+| `npm run dev:pages`  | Only the dev gallery: docs, campaign, cinematics, effects, ships, species, research, sounds |
 | `npm run simulate`   | Plays AI-vs-AI games and prints balance statistics                |
 | `npm run narration`  | Records the story's narration with Kokoro (changed paragraphs)    |
 | `npm run shots`      | Screenshots of the screens at desktop, tablet and phone sizes     |
@@ -1339,8 +1342,8 @@ Same base as the sibling project `../birdhouse`, plus PixiJS for the map:
 Requires Node.js v26.
 
 The dev gallery (`scripts/dev-pages.mjs`, one page with a tab each for the docs, the campaign, its
-cinematics, effects, ships, species and sounds, kept in the address as `#docs` / `#campaign` /
-`#cinematics` / `#effects` / `#ships` / `#species` / `#sounds`; served by `dev-page.mjs`) runs a small Vite dev server of its
+cinematics, effects, ships, species, the research tree and sounds, kept in the address as `#docs` / `#campaign` /
+`#cinematics` / `#effects` / `#ships` / `#species` / `#research` / `#sounds`; served by `dev-page.mjs`) runs a small Vite dev server of its
 own (from port 5180, with a cache of its own, `node_modules/.vite-dev-pages`) and prints its address;
 it reloads by itself when a file it uses changes. `npm run dev` starts it beside the game's server.
 With `--file` (`npm run dev:pages -- --file`) it writes a standalone HTML file instead
@@ -1651,10 +1654,15 @@ inline in logic.
   Clicking one selects it and centres the map on it.
 - **Research panel** (opened from the research counter in the top bar): the current
   project with its progress and days left, and the queue under it (each entry removable),
-  then the five branches as columns of tech cards (researched / researching / queued /
-  available / locked, with any points already spent), in tier order with the researched ones at the
-  bottom of their column. Available and locked cards have a
-  Queue button; queued ones show their place and a remove button.
+  then the tech tree as a graph (`TechTree`): a row per branch (the species' pair last), a node per
+  tech with its icon (`TECH_ICON` in `icons.ts`), name and cost, progress or ✓, and a line from each
+  tech to those it opens. Columns are steps down the chain of prerequisites (`techTreeLayout.ts`,
+  shared with the dev gallery), so Shipbuilding starts a column after Hardened Hulls and Superweapons
+  two after. Nodes and lines look researched / researching / available / locked; queued nodes are
+  dashed with their place as a badge. The graph scrolls sideways where it doesn't fit. Clicking a node
+  shows it in full below the graph (`TechCard`: effect, cost, what it needs, Research / Stop, Queue or
+  remove); until one is picked, the first tech that can be started or queued is shown, so its Queue
+  button is there for a hint.
 - **Event log:** timestamped, clickable entries (`logAction` in `logActions.ts`): one with a place
   centres the map on it (a battle result also opens its report); without one, research entries
   open the research panel, entries about other empires (war, offers, spies) the diplomacy panel,
@@ -1809,7 +1817,7 @@ src/
                            // rush.ts: rush buttons), CreditsBreakdown (top bar), EventLog, BattleReportView, EndScreen,
                            // FleetList, ColonyOverview, Notice, OptionsDialog, AtomicBombDialog, RandomEventDialog, FpsCounter, StartScreen,
                            // ContinueCard, StarfieldBackground, PatrolPickBanner, MerchantOfferCard, icons.ts, ui/, rules/ (How to play),
-                           // MegaprojectList, MegaprojectLabel, DiplomacyPanel (IntelSection, SpyMissions: spies), ProposalDialog, RelationBadge, research/ (ResearchPanel, TechCard, MegaprojectSection), battle/ (TacticalBattleView,
+                           // MegaprojectList, MegaprojectLabel, DiplomacyPanel (IntelSection, SpyMissions: spies), ProposalDialog, RelationBadge, research/ (ResearchPanel, TechTree + techTreeLayout.ts, TechCard, MegaprojectSection), battle/ (TacticalBattleView,
                            // GroundBattleView)
   i18n/                    // index.ts, message.ts, en-us.json, __tests__/
   persistence.ts           // localStorage: saved game, options; autosave timing, saveWhenLeaving
@@ -1821,7 +1829,7 @@ src/
                            // (what makes which sound), battleSounds.ts, compose.ts + music.ts (music),
                            // useAudio.ts (hooks it all up)
   __tests__/               // store, persistence and wake lock tests
-scripts/                   // dev-pages.mjs (npm run dev:pages: the dev gallery's docs, campaign, cinematics, effects, ships, species and sounds tabs) and its page code
+scripts/                   // dev-pages.mjs (npm run dev:pages: the dev gallery's docs, campaign, cinematics, effects, ships, species, research and sounds tabs) and its page code
                            // in dev-gallery/, dev-page.mjs (serves such a page live, or writes it),
                            // simulate.mjs (npm run simulate: batches of AI-vs-AI games),
                            // narration.mjs (npm run narration: the story's narration, recorded with Kokoro),

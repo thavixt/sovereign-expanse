@@ -1,6 +1,6 @@
 // Icons only: every name comes from the dictionary.
 import type { SpeciesId } from '../game/data/species'
-import type { BuildingType, ShipType, Terrain } from '../game/types'
+import type { BuildingType, ShipType, TechId, Terrain } from '../game/types'
 
 export const BUILDING_ICON: Record<BuildingType, string> = {
   habitatDome: '🏠',
@@ -37,6 +37,42 @@ export const SPECIES_ICON: Record<SpeciesId, string> = {
   lithari: '💎',
   tidebound: '🌊',
   choir: '📡',
+}
+
+/** Each technology's symbol, on its node in the research tree. */
+export const TECH_ICON: Record<TechId, string> = {
+  efficientMining: '⛏️',
+  orbitalTrade: '💱',
+  arcologyDesign: '🏙️',
+  automatedLabs: '🤖',
+  hardenedHulls: '🧱',
+  targetingComputers: '🎯',
+  planetaryShields: '🛡️',
+  compositeArmor: '🦾',
+  plasmaWeapons: '🔥',
+  fieldRepairs: '🔧',
+  destroyerDesign: '🗡️',
+  cruiserDesign: '🚢',
+  siegeMonitors: '🏰',
+  fleetLogistics: '📦',
+  battleshipDesign: '⚓',
+  improvedDrives: '🚀',
+  longRangeSensors: '📡',
+  frontierMedicine: '💊',
+  xenoterraforming: '🌍',
+  suicideBomber: '💣',
+  planetaryLaser: '🔱',
+  atomicBomb: '☢️',
+  freePorts: '⛵',
+  grandEmbassy: '🏛️',
+  spawningPools: '🥚',
+  bioShips: '🧬',
+  resonantLattice: '🔷',
+  crystalHulls: '💠',
+  tidalArchives: '📚',
+  oceanSeeding: '🌊',
+  reclamation: '♻️',
+  remnantProtocols: '👻',
 }
 
 export const CREDITS_ICON = '🪙'

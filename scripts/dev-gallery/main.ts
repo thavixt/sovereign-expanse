@@ -1,10 +1,11 @@
 // The dev gallery page (bundled by scripts/dev-pages.mjs): tabs for the docs, the campaign, its
-// cinematics, the effects, the ships, the species and the sounds. The tab shown is kept in the address
-// (#docs, #campaign, #cinematics, #effects, #ships, #species, #sounds; a tab may add more after a
+// cinematics, the effects, the ships, the species, the research tree and the sounds. The tab shown is kept in the address
+// (#docs, #campaign, #cinematics, #effects, #ships, #species, #research, #sounds; a tab may add more after a
 // slash, as #docs/readme does), so a reload after a change stays on it.
 import { mountShips } from './ships'
 import { mountSounds } from './sounds'
 import { mountSpecies } from './species'
+import { mountResearch } from './research'
 import { mountEffects } from './effects'
 import { mountCampaign } from './campaign'
 import { mountCinematics } from './cinematics'
@@ -17,6 +18,7 @@ const TABS = [
   { id: 'effects', title: 'Effects', mount: mountEffects },
   { id: 'ships', title: 'Ships', mount: mountShips },
   { id: 'species', title: 'Species', mount: mountSpecies },
+  { id: 'research', title: 'Research', mount: mountResearch },
   { id: 'sounds', title: 'Sounds and music', mount: mountSounds },
 ] as const
 

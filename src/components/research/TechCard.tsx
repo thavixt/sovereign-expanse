@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import { TECHS } from '../../game/data/techs'
 import type { TechId } from '../../game/types'
+import { TECH_ICON } from '../icons'
 import { TECH_EFFECT_PARAMS } from './techText'
 
 export type TechStatus = 'researched' | 'researching' | 'available' | 'locked'
@@ -41,9 +42,11 @@ export default function TechCard({ tech, status, progress, onResearch, onStop, q
   const queueButton = 'rounded-md border border-slate-600 px-2 py-0.5 text-slate-300 hover:border-sky-400 hover:text-white'
 
   return (
-    <div className={`rounded-lg border p-2.5 text-sm ${queued ? QUEUED_CLASS : STATUS_CLASS[status]}`}>
+    <div className={`min-h-44 rounded-lg border p-2.5 text-sm ${queued ? QUEUED_CLASS : STATUS_CLASS[status]}`}>
       <div className="flex items-baseline justify-between gap-2">
-        <span className="font-semibold text-slate-100">{t(`tech.${tech}`)}</span>
+        <span className="font-semibold text-slate-100">
+          <span aria-hidden="true">{TECH_ICON[tech]}</span> {t(`tech.${tech}`)}
+        </span>
         <span className="shrink-0 text-xs text-slate-500">{t('research.tier', { tier: def.tier })}</span>
       </div>
       <p className="mt-1 text-xs leading-snug text-slate-300">{t(`techEffect.${tech}`, TECH_EFFECT_PARAMS[tech])}</p>

@@ -1,6 +1,7 @@
 // The dev gallery: one page, with a tab for each look at the game's own code without the game.
 // Docs: every Markdown document about the game (README.md, AGENTS.md, docs/), rendered. Ships: every ship type as the 2D battles draw it (src/tactical/shipShapes.ts). Species: every
-// species' numbers, trait, techs, names, ships and ground units (src/game/data/species.ts). Effects:
+// species' numbers, trait, techs, names, ships and ground units (src/game/data/species.ts). Research:
+// the tech tree as the research panel lays it out, with every tech's icon, cost and effect. Effects:
 // the superweapons going off, with their sounds (src/render/superweaponFx.ts), and the lasers of
 // lance bombardments and simulated battles (src/render/combatFx.ts). Campaign: every mission with
 // its plan (docs/CAMPAIGN.md), and what of it is built (src/game/campaign/). Sounds: every
@@ -46,6 +47,20 @@ await devPage({
   #species .bar i { display: block; height: 8px; border-radius: 4px; background: #38bdf8; }
   #species .bar b { text-align: right; font-weight: normal; color: #cbd5e1; }
   #species canvas { display: block; border-radius: 6px; max-width: 100%; }
+  #research .scroller { overflow-x: auto; padding: 4px 0 12px; }
+  #research .tree { position: relative; }
+  #research .tree svg { position: absolute; inset: 0; pointer-events: none; }
+  #research .tree path { fill: none; stroke: #64748b; stroke-width: 2; }
+  #research .tree path.cross { stroke: #a78bfa; }
+  #research .row-label { position: absolute; left: 0; margin: 0; display: flex; align-items: center; color: #c4b5fd; font-size: 14px; }
+  #research .node { position: absolute; box-sizing: border-box; display: flex; gap: 8px; padding: 8px; background: #1e293b; border: 1px solid #475569; border-radius: 8px; overflow: hidden; }
+  #research .node .icon { font-size: 26px; width: 40px; height: 40px; flex: none; display: flex; align-items: center; justify-content: center; background: #334155; border-radius: 6px; }
+  #research .node b { display: block; font-size: 13px; color: #f1f5f9; }
+  #research .node small { display: block; font-size: 11px; color: #94a3b8; margin: 1px 0 3px; }
+  #research .node em { display: block; font-style: normal; font-size: 11px; line-height: 1.3; color: #cbd5e1; }
+  #research .techs { border-collapse: collapse; font-size: 13px; }
+  #research .techs th, #research .techs td { padding: 4px 10px; border-bottom: 1px solid #334155; text-align: left; vertical-align: top; }
+  #research .techs code { font-size: 11px; color: #64748b; }
   #effects .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(480px, 1fr)); gap: 12px; }
   #effects .card { background: #1e293b; border-radius: 8px; padding: 10px; display: flex; flex-direction: column; gap: 8px; }
   #effects canvas { display: block; border-radius: 6px; max-width: 100%; }
@@ -145,6 +160,12 @@ await devPage({
 <section id="species" hidden>
 <h1>Species</h1>
 <p>Every species as the game's data and drawing code have it (src/game/data/species.ts, data/techs.ts, tactical/shapes/). Change one and save: the page reloads by itself.</p>
+<div class="controls"></div>
+<div class="gallery"></div>
+</section>
+<section id="research" hidden>
+<h1>Research</h1>
+<p>The tech tree as the research panel lays it out (src/components/research/techTreeLayout.ts), every species' own pair included, with the icons (src/components/icons.ts: TECH_ICON), costs (src/game/data/techs.ts) and effect texts (en-us.json). Change one and save: the page reloads by itself.</p>
 <div class="controls"></div>
 <div class="gallery"></div>
 </section>
