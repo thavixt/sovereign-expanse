@@ -66,6 +66,8 @@ export function validateProposePeace(state: GameState, empireId: EmpireId, targe
   const problem = diplomaticTarget(state, empireId, target)
   if (problem) return problem
   if (relationOf(state, empireId, target)!.status !== 'war') return err('notAtWar')
+  // A campaign's dormant rival is the story's foe: its war ends only one way.
+  if (state.empires[target].dormant) return err('noPeaceWithThem')
   if (state.proposals.some((p) => p.from === empireId && p.to === target && p.kind === 'peace')) return err('proposalPending')
   // Not while a 2D battle between them waits to be fought.
   const waiting = state.pendingBattles.some((systemId) =>

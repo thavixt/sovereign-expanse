@@ -140,7 +140,10 @@ export default function DiplomacyPanel() {
                       </div>
                     ))}
                     <div className="mt-3 flex flex-wrap gap-2">
-                      {atWar ? (
+                      {atWar && game.empires[id].dormant ? (
+                        // A campaign's dormant rival is the story's foe: no peace to offer.
+                        <span className="self-center text-xs text-slate-500 italic">{t('diplomacy.noPeace')}</span>
+                      ) : atWar ? (
                         <button
                           type="button"
                           onClick={() => issue({ type: 'proposePeace', empireId: playerId, target: id })}

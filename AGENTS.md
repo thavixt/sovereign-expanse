@@ -797,7 +797,9 @@ No Shots Fired, The Envoys, The Gathering Storm and the finale, The Quieting). R
   `espionage` (the Diplomacy panel's spy sections and the spy commands, for every empire) and
   `superweapons` (researching that branch).
   New colonies in a mission start manual, without asking.
-- **Dormant rivals** (`Empire.dormant`, optional): `runAi` skips them.
+- **Dormant rivals** (`Empire.dormant`, optional): `runAi` skips them, and they take no offer of peace
+  (`error.noPeaceWithThem`; the Diplomacy panel says so in place of Offer peace), so a story's foe,
+  such as the finale's Choirhall, can't be talked out of its war.
 - **Sentinels** (`campaign/sentinels.ts`, `data/sentinels.ts`): the Dominion's guard faction, one
   pseudo-empire (`SENTINEL_ID`, `Empire.sentinel`, optional) like the pirates: in `state.empires`,
   never in `empireOrder`, always at war, no log, never eliminated, no colonies, drawn with the Ashen

@@ -149,6 +149,13 @@ describe('making peace', () => {
     expect(validateCommand(peace, { type: 'declareWar', empireId: rival, target: s.playerId })?.key).toBe('error.truce')
   })
 
+  it("a campaign's dormant rival takes no offer of peace", () => {
+    const s = diplomatic()
+    const rival = s.empireOrder[1]
+    const dormant = edit(meet({ ...s, tick: MIN_WAR_DAYS * DAY }, s.playerId, rival, 'war', 0), (d) => void (d.empires[rival].dormant = true))
+    expect(validateCommand(dormant, { type: 'proposePeace', empireId: s.playerId, target: rival })?.key).toBe('error.noPeaceWithThem')
+  })
+
   it('lifts a siege and ends the battle', () => {
     let s = diplomatic()
     const rival = s.empireOrder[1]
