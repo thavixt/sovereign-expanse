@@ -1360,6 +1360,9 @@ server (headless, isolated) for agents such as `playtester` to drive the game in
 
 CI (`.github/workflows/test.yml`) runs `npm test` on every push to any branch.
 
+> Scripts: Python should not be used in this project. Write throwaway scripts (bulk edits, data checks)
+> in Node.js (`node script.mjs`, or `node -e`), as the project's own scripts are.
+
 > Windows note: run vitest from a path with an upper-case drive letter (`C:\...`).
 > With a `c:\...` cwd vitest loads two module copies and every suite fails with
 > "Vitest failed to find the current suite".
