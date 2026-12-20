@@ -5,7 +5,7 @@
 // lance bombardments and simulated battles (src/render/combatFx.ts). Campaign: every mission with
 // its plan (docs/CAMPAIGN.md), and what of it is built (src/game/campaign/). Sounds: every
 // sound effect and piece of music, played by the game's audio code (src/audio/), for tuning by
-// ear. `npm run dev:utils` serves it live (see dev-page.mjs).
+// ear. `npm run dev:pages` serves it live (see dev-page.mjs), and `npm run dev` with the game.
 import { devPage } from './dev-page.mjs'
 
 await devPage({

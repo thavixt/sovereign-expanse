@@ -1,4 +1,4 @@
-// The Campaign tab of the dev gallery (scripts/dev-gallery.mjs): every campaign's missions in
+// The Campaign tab of the dev gallery (scripts/dev-pages.mjs): every campaign's missions in
 // playing order, with the plan for each (read from docs/CAMPAIGN.md, so the tab follows the plan),
 // and for the missions built, their goals, hints, story texts and setup (from the game's own data
 // and en-us.json). A badge marks each mission: ready (built, every text there), WIP (built, some

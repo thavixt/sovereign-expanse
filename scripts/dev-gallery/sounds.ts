@@ -1,4 +1,4 @@
-// The Sounds tab of the dev gallery (scripts/dev-gallery.mjs): a button per sound effect and per
+// The Sounds tab of the dev gallery (scripts/dev-pages.mjs): a button per sound effect and per
 // piece of music, played by the game's own engine, with the volumes and a few battle demos.
 import { playSound, setVolumes, unlockAudio, type Volumes } from '../../src/audio/engine'
 import { playMusic } from '../../src/audio/music'

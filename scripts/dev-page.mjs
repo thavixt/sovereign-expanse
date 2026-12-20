@@ -1,7 +1,7 @@
-// The dev gallery (npm run dev:utils, scripts/dev-gallery.mjs): a page that uses the game's own code
-// without the game. By default a page is served live by a small Vite dev server and opens in the
-// default browser; it reloads by itself whenever a file it uses changes (Ctrl+C stops it). With
-// `--file` (e.g. `npm run dev:utils -- --file`) it is bundled into a standalone HTML file instead.
+// The dev gallery (npm run dev:pages, scripts/dev-pages.mjs): a page that uses the game's own code
+// without the game. By default a page is served live by a small Vite dev server, whose address is
+// printed; it reloads by itself whenever a file it uses changes (Ctrl+C stops it). With `--file`
+// (e.g. `npm run dev:pages -- --file`) it is bundled into a standalone HTML file, opened in the browser.
 import { spawn } from 'node:child_process'
 import { writeFileSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'

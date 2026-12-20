@@ -392,7 +392,7 @@ default, so 2D is the default):
     ships without orders engage the nearest enemy.
   - **Ship looks** (`shipShapes.ts`, shapes by species in `shapes/`): each type has its own silhouette (`drawShip`) and size
     (`SHIP_SIZE`, from 8 for a Scout to 28 for a Battleship), solid if armed, outlined if not.
-    The dev gallery's Ships tab (`npm run dev:utils`, see Tech stack → Commands; page code in
+    The dev gallery's Ships tab (`npm run dev:pages`, see Tech stack → Commands; page code in
     `scripts/dev-gallery/ships.ts`) draws every ship with the same code, live.
   - **Controls:** click or drag selects, right-click moves or attacks (touch: see Touch
     screens); Space pauses; 1× / 2×; Auto-resolve (or A) fights it out with every ship on its own; Withdraw (or W).
@@ -1205,7 +1205,7 @@ audio files). The one exception is the story's narration, recorded ahead of time
     text read aloud, seeks reading on from their shot (a card not fully recorded says so and plays silently).
 - **Options:** Volume, Music, Sound effects and Narration (0–100 in steps of 5; 70 / 50 / 70 / 80), Read the story aloud and Mute,
   also the speaker button (`MuteButton`) in the top bar and on the start screen, and M in a game.
-- **Sound gallery:** the dev gallery's Sounds tab (`npm run dev:utils`; page code in
+- **Sound gallery:** the dev gallery's Sounds tab (`npm run dev:pages`; page code in
   `scripts/dev-gallery/sounds.ts`) has a button for every sound and piece of music, the volumes,
   and battle demos that fire many sounds at once to hear the limits. It reloads when a recipe is
   saved.
@@ -1290,24 +1290,25 @@ Same base as the sibling project `../birdhouse`, plus PixiJS for the map:
 
 | Command              | Purpose                                                           |
 | -------------------- | ----------------------------------------------------------------- |
-| `npm run dev`        | Dev server (HTTPS, `https://localhost:8345`)                      |
+| `npm run dev`        | Dev server (HTTPS, `https://localhost:8345`) and the dev gallery    |
 | `npm run build`      | Type-check (`tsc -b`) + build                                     |
 | `npm run lint`       | oxlint                                                            |
 | `npm run preview`    | Serve the production build (HTTPS)                                |
 | `npm run test`       | vitest: every `__tests__/*.test.ts` under `src/`                  |
-| `npm run dev:utils`  | Live dev gallery: ships, species, effects, campaign, cinematics, sounds |
+| `npm run dev:pages`  | Only the dev gallery: ships, species, effects, campaign, cinematics, sounds |
 | `npm run simulate`   | Plays AI-vs-AI games and prints balance statistics                |
 | `npm run narration`  | Records the story's narration with Kokoro (changed paragraphs)    |
 | `npm run shots`      | Screenshots of the screens at desktop, tablet and phone sizes     |
 
 Requires Node.js v26.
 
-The dev gallery (`scripts/dev-gallery.mjs`, one page with a tab each for ships, species, effects,
+The dev gallery (`scripts/dev-pages.mjs`, one page with a tab each for ships, species, effects,
 the campaign, its cinematics and sounds, kept in the address as `#ships` / `#species` / `#effects` /
 `#campaign` / `#cinematics` / `#sounds`; served by `dev-page.mjs`) runs a small Vite dev server of its
-own (from port 5180) and opens the page in the default browser; it reloads by itself when a file it
-uses changes. With `--file` (`npm run dev:utils -- --file`) it writes a standalone HTML file
-instead (`dev-gallery.html`, git-ignored).
+own (from port 5180, with a cache of its own, `node_modules/.vite-dev-pages`) and prints its address;
+it reloads by itself when a file it uses changes. `npm run dev` starts it beside the game's server.
+With `--file` (`npm run dev:pages -- --file`) it writes a standalone HTML file instead
+(`dev-gallery.html`, git-ignored) and opens it in the default browser.
 
 `npm run shots` (`scripts/screenshots.mjs`) opens the running dev server (`--url`, default
 `https://localhost:8345`) in headless Chromium with a fresh profile per shot (your save and options are
@@ -1777,7 +1778,7 @@ src/
                            // (what makes which sound), battleSounds.ts, compose.ts + music.ts (music),
                            // useAudio.ts (hooks it all up)
   __tests__/               // store, persistence and wake lock tests
-scripts/                   // dev-gallery.mjs (npm run dev:utils: ships, species, effects, campaign, cinematics and sounds tabs) and its page code
+scripts/                   // dev-pages.mjs (npm run dev:pages: the dev gallery's ships, species, effects, campaign, cinematics and sounds tabs) and its page code
                            // in dev-gallery/, dev-page.mjs (serves such a page live, or writes it),
                            // simulate.mjs (npm run simulate: batches of AI-vs-AI games),
                            // narration.mjs (npm run narration: the story's narration, recorded with Kokoro),

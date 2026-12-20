@@ -197,6 +197,6 @@ and that the same seed gives the same notes.
 
 ## Scripts and tools
 
-- **The sound gallery** (built; since then the Sounds tab of `npm run dev:utils`, beside the ships): a page, live, that plays every sound
+- **The sound gallery** (built; since then the Sounds tab of the dev gallery, `npm run dev:pages`, beside the ships): a page, live, that plays every sound
   and piece of music with the game's own code, with the volumes and battle demos that fire many
   sounds at once to hear the limits. Save a recipe and the page reloads by itself.

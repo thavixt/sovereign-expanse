@@ -1,4 +1,4 @@
-// The Ships tab of the dev gallery (scripts/dev-gallery.mjs): every ship type of a species drawn by
+// The Ships tab of the dev gallery (scripts/dev-pages.mjs): every ship type of a species drawn by
 // the same code as the 2D battles, large and at battle scale, in a few empire colours, and every
 // species' ground units.
 import { SHIPS } from '../../src/game/data/ships'

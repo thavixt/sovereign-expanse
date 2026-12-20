@@ -1,4 +1,4 @@
-// The Cinematics tab of the dev gallery (scripts/dev-gallery.mjs): every cinematic, drawn by the
+// The Cinematics tab of the dev gallery (scripts/dev-pages.mjs): every cinematic, drawn by the
 // game's own code (src/render/cinematics/), beside the narration it goes with (en-us.json), to play,
 // slow down, scrub, step shot by shot and see as reduced motion shows it; and a contact sheet of every
 // shot at a few moments, to compare them at a glance (also `?sheet` in the address opens them all).

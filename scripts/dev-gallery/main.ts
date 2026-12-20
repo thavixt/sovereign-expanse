@@ -1,4 +1,4 @@
-// The dev gallery page (bundled by scripts/dev-gallery.mjs): tabs for the ships, the species, the
+// The dev gallery page (bundled by scripts/dev-pages.mjs): tabs for the ships, the species, the
 // effects, the campaign, its cinematics and the sounds. The tab shown is kept in the address (#ships,
 // #species, #effects, #campaign, #cinematics, #sounds), so a reload after a change stays on it.
 import { mountShips } from './ships'

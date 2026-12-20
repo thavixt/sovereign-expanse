@@ -1,4 +1,4 @@
-// The Species tab of the dev gallery (scripts/dev-gallery.mjs): every species' numbers side by side,
+// The Species tab of the dev gallery (scripts/dev-pages.mjs): every species' numbers side by side,
 // then a card each with its trait, habitability, temperaments, techs, sample names, ships and ground
 // units, all read from the game's own data and drawing code.
 import { TROOPS_PER_TRANSPORT } from '../../src/game/data/combat'

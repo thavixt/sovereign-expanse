@@ -109,16 +109,17 @@ npm install
 npm run dev
 ```
 
-It opens at **https://localhost:8345**. The first run sets up a local HTTPS certificate, so
+The game is at **https://localhost:8345**, and the dev pages (see below) at the address it prints,
+from **http://localhost:5180**. The first run sets up a local HTTPS certificate, so
 your system may ask for permission.
 
 | Command | Purpose |
 | --- | --- |
-| `npm run dev` | Dev server, with the tests running alongside |
+| `npm run dev` | Dev server for the game, and the dev pages beside it |
 | `npm run build` | Type-check and build for production |
 | `npm run preview` | Serve the production build, which works offline |
 | `npm run test` | Run the tests once |
 | `npm run lint` | Lint |
 | `npm run simulate` | Play AI-against-AI games and print balance statistics |
 | `npm run narration` | Record the campaign's narration (prologues and epilogues) with the Kokoro voice model, after their texts change |
-| `npm run dev:utils` | A live page with every ship as 2D battles draw it, every species side by side, the superweapon effects, the campaign's missions and cinematics, and every sound and piece of music |
+| `npm run dev:pages` | Only the dev pages: a live page with every ship as 2D battles draw it, every species side by side, the superweapon effects, the campaign's missions and cinematics, and every sound and piece of music |

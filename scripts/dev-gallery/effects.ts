@@ -1,4 +1,4 @@
-// The Effects tab of the dev gallery (scripts/dev-gallery.mjs): each superweapon's effect, drawn by
+// The Effects tab of the dev gallery (scripts/dev-pages.mjs): each superweapon's effect, drawn by
 // the same code as the map (src/render/superweaponFx.ts) with its sound (src/audio/sounds.ts), to
 // play, slow down, scrub through and tune; then the lasers that last as long as a fight
 // (src/render/combatFx.ts): the Orbital Lances bombarding a planet, and simulated battles.
