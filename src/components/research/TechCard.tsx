@@ -5,6 +5,7 @@ import type { TechId } from '../../game/types'
 import Cost from '../ui/Cost'
 import { TECH_ICON } from '../icons'
 import { TECH_EFFECT_PARAMS } from './techText'
+import Button from '../ui/Button'
 
 export type TechStatus = 'researched' | 'researching' | 'available' | 'locked'
 
@@ -101,27 +102,26 @@ export default function TechCard({ tech, status, progress, onResearch, onStop, q
           <span className="flex items-center gap-1.5">
             <span className="font-semibold text-sky-300">{t('research.queued', { position: queuePosition })}</span>
             {onUnqueue && (
-              <button type="button" onClick={onUnqueue} aria-label={t('research.unqueue', { tech: t(`tech.${tech}`) })} className={queueButton}>
+              <Button onClick={onUnqueue} aria-label={t('research.unqueue', { tech: t(`tech.${tech}`) })} className={queueButton}>
                 ✕
-              </button>
+              </Button>
             )}
           </span>
         )}
         {(status === 'available' || status === 'locked') && (
           <span className="flex items-center gap-1.5">
             {!queued && onQueue && (
-              <button type="button" onClick={onQueue} title={t('research.queueHint')} className={queueButton} data-hint="tech-queue">
+              <Button onClick={onQueue} title={t('research.queueHint')} className={queueButton} data-hint="tech-queue">
                 {t('research.queue')}
-              </button>
+              </Button>
             )}
             {status === 'available' && onResearch && (
-              <button
-                type="button"
+              <Button
                 onClick={onResearch}
                 className="rounded-md bg-sky-500 px-2.5 py-1 font-semibold text-slate-950 hover:bg-sky-400"
               >
                 {progress > 0 ? t('research.resume') : t('research.start')}
-              </button>
+              </Button>
             )}
           </span>
         )}
@@ -129,9 +129,9 @@ export default function TechCard({ tech, status, progress, onResearch, onStop, q
           <span className="flex items-center gap-2">
             <span className="font-semibold text-sky-300">{t('research.researching')}</span>
             {onStop && (
-              <button type="button" onClick={onStop} className="rounded-md border border-slate-600 px-2 py-0.5 text-slate-300 hover:border-slate-400">
+              <Button onClick={onStop} className="rounded-md border border-slate-600 px-2 py-0.5 text-slate-300 hover:border-slate-400">
                 {t('research.pause')}
-              </button>
+              </Button>
             )}
           </span>
         )}

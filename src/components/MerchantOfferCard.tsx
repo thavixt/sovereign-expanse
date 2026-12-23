@@ -4,6 +4,7 @@ import { offerCost, offerDaysLeft } from '../game/events/merchants'
 import type { TradeOffer } from '../game/types'
 import { useGameStore } from '../store/gameStore'
 import { ALLOYS_ICON, CREDITS_ICON, SHIP_ICON } from './icons'
+import Button from './ui/Button'
 
 interface Props {
   offer: TradeOffer
@@ -48,21 +49,19 @@ export default function MerchantOfferCard({ offer, onAnswered }: Props) {
         {!affordable && <span className="ml-2 text-red-300">{t('merchant.cannotAfford')}</span>}
       </p>
       <div className="mt-2 flex gap-2">
-        <button
-          type="button"
+        <Button
           disabled={!affordable}
           onClick={() => answer('acceptOffer')}
           className="rounded-lg bg-amber-500 px-3 py-1.5 text-sm font-semibold text-slate-950 transition hover:bg-amber-400 disabled:opacity-45"
         >
           {t('merchant.accept')}
-        </button>
-        <button
-          type="button"
+        </Button>
+        <Button
           onClick={() => answer('declineOffer')}
           className="rounded-lg border border-slate-600 px-3 py-1.5 text-sm text-slate-200 transition hover:border-slate-400 hover:text-white"
         >
           {t('merchant.decline')}
-        </button>
+        </Button>
       </div>
     </div>
   )

@@ -5,6 +5,7 @@ import { BUILD_MODES, type PlanetId } from '../game/types'
 import { planetName } from '../i18n/message'
 import { useGameStore } from '../store/gameStore'
 import Kbd from './ui/Kbd'
+import Button from './ui/Button'
 
 /**
  * Asks who should place a new colony's buildings (the option "New colonies" set to Ask). The
@@ -28,15 +29,14 @@ export default function BuildModeDialog({ planetId }: { planetId: PlanetId }) {
             </h2>
             <p className="text-sm text-slate-400">{t('buildMode.question')}</p>
           </div>
-          <button type="button" onClick={() => chooseBuildMode('manual', false, false)} aria-label={t('buildMode.close')} className="text-slate-500 hover:text-white">
+          <Button onClick={() => chooseBuildMode('manual', false, false)} aria-label={t('buildMode.close')} className="text-slate-500 hover:text-white">
             ✕
-          </button>
+          </Button>
         </header>
         <ul className="space-y-2">
           {BUILD_MODES.map((mode) => (
             <li key={mode}>
-              <button
-                type="button"
+              <Button
                 onClick={() => chooseBuildMode(mode, remember, true)}
                 aria-keyshortcuts={mode === 'manual' ? 'Space' : undefined}
                 className="w-full rounded-lg border border-slate-700 bg-slate-800/50 px-3 py-2 text-left hover:border-sky-400"
@@ -46,7 +46,7 @@ export default function BuildModeDialog({ planetId }: { planetId: PlanetId }) {
                   {mode === 'manual' && <Kbd k="Space" />}
                 </span>
                 <span className="block text-xs text-slate-400">{t(`buildMode.hint.${mode}`, { count: AUTO_BUILD.defenseBatteries })}</span>
-              </button>
+              </Button>
             </li>
           ))}
         </ul>

@@ -1,6 +1,7 @@
 import { useSyncExternalStore } from 'react'
 import { useTranslation } from 'react-i18next'
 import { canFullscreen, isFullscreen, isInstalledApp, onFullscreenChange, toggleFullscreen } from '../fullscreen'
+import Button from './ui/Button'
 
 /** Enters or leaves fullscreen. Hidden in the installed app and where fullscreen is unavailable. */
 export default function FullscreenButton({ className = '' }: { className?: string }) {
@@ -10,8 +11,7 @@ export default function FullscreenButton({ className = '' }: { className?: strin
 
   const label = fullscreen ? t('start.exitFullscreen') : t('start.fullscreen')
   return (
-    <button
-      type="button"
+    <Button
       onClick={() => void toggleFullscreen()}
       aria-label={label}
       title={label}
@@ -24,6 +24,6 @@ export default function FullscreenButton({ className = '' }: { className?: strin
           <path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" />
         )}
       </svg>
-    </button>
+    </Button>
   )
 }

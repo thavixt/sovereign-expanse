@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import { useGameStore } from '../store/gameStore'
 import Kbd from './ui/Kbd'
+import Button from './ui/Button'
 
 /** Turns all sound off or on (also the M key in a game). */
 /** `shortcut`: show the M key (in a game, where it works), on wide screens only with `wide`. */
@@ -10,8 +11,7 @@ export default function MuteButton({ className = '', shortcut }: { className?: s
   const { updateSettings } = useGameStore.getState()
   const label = muted ? t('sound.unmute') : t('sound.mute')
   return (
-    <button
-      type="button"
+    <Button
       onClick={() => updateSettings({ muted: !muted })}
       aria-label={label}
       aria-pressed={muted}
@@ -25,6 +25,6 @@ export default function MuteButton({ className = '', shortcut }: { className?: s
         {muted ? <path d="M17 9l5 6M22 9l-5 6" /> : <path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12" />}
       </svg>
       {shortcut !== undefined && <Kbd k="M" wideOnly={shortcut === 'wide'} />}
-    </button>
+    </Button>
   )
 }

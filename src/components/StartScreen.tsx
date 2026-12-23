@@ -21,6 +21,7 @@ import SpeciesCard from './SpeciesCard'
 import SpeciesPreview from './SpeciesPreview'
 import { SPECIES_IDS } from '../game/data/species'
 import { speciesLabel } from './speciesText'
+import Button from './ui/Button'
 
 /** The game's author, credited on the start screen (a handle, not translated). */
 const AUTHOR = 'thavixt@github'
@@ -106,13 +107,12 @@ export default function StartScreen() {
                 {AUTHOR}
               </a>
             </p>
-            <button
-              type="button"
+            <Button
               onClick={() => setRulesOpen(true)}
               className="shrink-0 rounded-full border border-sky-500/40 px-3 py-1 text-sm text-sky-300 hover:border-sky-400 hover:bg-sky-500/10"
             >
               📖 {t('rules.open')}
-            </button>
+            </Button>
           </div>
         </header>
 
@@ -158,9 +158,8 @@ export default function StartScreen() {
               <span className={label}>{t('start.color')}</span>
               <div className="flex flex-wrap gap-2.5">
                 {EMPIRE_COLORS.map((color, i) => (
-                  <button
+                  <Button
                     key={color}
-                    type="button"
                     aria-label={t('start.colorOption', { index: i + 1 })}
                     aria-pressed={color === empireColor}
                     onClick={() => change({ empireColor: color })}
@@ -220,13 +219,12 @@ export default function StartScreen() {
                   onChange={(e) => setSeed(e.target.value)}
                   className="min-w-0 flex-1 rounded-lg border border-slate-600 bg-slate-950 px-3 py-2 font-mono text-slate-100 focus:border-sky-400 focus:outline-none"
                 />
-                <button
-                  type="button"
+                <Button
                   onClick={() => setSeed(randomSeed())}
                   className="rounded-lg border border-slate-600 px-3 text-sm text-slate-300 hover:border-slate-400 hover:text-white"
                 >
                   {t('start.randomSeed')}
-                </button>
+                </Button>
               </div>
             </div>
 
@@ -257,34 +255,32 @@ export default function StartScreen() {
         </div>
 
         <div className="mt-8 flex flex-wrap justify-between gap-2">
-          <button
-            type="button"
+          <Button
             onClick={() => setOptionsOpen(true)}
             aria-keyshortcuts="Escape"
             className="flex items-center gap-2 rounded-lg border border-slate-600 p-4 text-sm text-slate-300 hover:border-slate-400 hover:text-white"
           >
             <span aria-hidden="true">⚙</span> {t('start.options')}
             <Kbd k="Escape" />
-          </button>
+          </Button>
           {/* On a narrow screen these two take a row of their own. */}
           <div className="flex gap-2 max-sm:w-full">
-            <button
-              type="button"
+            <Button
               onClick={() => setCampaignScreenOpen(true)}
               aria-keyshortcuts="C"
               className="flex items-center justify-center gap-2 whitespace-nowrap max-sm:flex-1 rounded-lg border border-amber-400/60 bg-amber-400/10 p-4 font-semibold text-amber-200 transition hover:border-amber-300 hover:bg-amber-400/20"
             >
               🎖️ {t('campaign.open')}
               <Kbd k="C" colors="border-amber-300/50 bg-amber-950/40 text-amber-200/80" />
-            </button>
-            <button
+            </Button>
+            <Button
               type="submit"
               aria-keyshortcuts="N"
               className="flex items-center justify-center gap-2 whitespace-nowrap max-sm:flex-1 rounded-lg bg-sky-500 p-4 font-semibold text-slate-950 transition hover:bg-sky-400"
             >
               {t('start.begin')}
               <Kbd k="N" colors="border-slate-950/30 bg-sky-400/60 text-slate-950/80" />
-            </button>
+            </Button>
           </div>
         </div>
       </form>

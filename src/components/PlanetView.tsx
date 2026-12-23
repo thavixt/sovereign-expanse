@@ -27,6 +27,7 @@ import RallyHereDialog from './RallyHereDialog'
 import ShipyardPanel from './ShipyardPanel'
 import SurfaceGrid from './SurfaceGrid'
 import CloseButton from './ui/CloseButton'
+import Button from './ui/Button'
 
 /** A planet's surface and, for the player's colonies, building and shipbuilding. */
 export default function PlanetView({ planetId }: { planetId: PlanetId }) {
@@ -116,15 +117,14 @@ export default function PlanetView({ planetId }: { planetId: PlanetId }) {
             )}
           </div>
           {mine && !game.outcome && (
-            <button
-              type="button"
+            <Button
               onClick={() => setRallying(true)}
               title={t('rally.buttonHint')}
               aria-haspopup="dialog"
               className="shrink-0 rounded-lg border border-slate-600 px-3 py-1.5 text-xs text-slate-300 hover:border-sky-400 hover:text-white"
             >
               {t('rally.button')}
-            </button>
+            </Button>
           )}
           <CloseButton onClick={() => openPlanet(null)} label={t('system.close')} />
         </header>

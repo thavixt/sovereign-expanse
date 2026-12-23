@@ -10,6 +10,7 @@ import Toggle from './ui/Toggle'
 import CloseButton from './ui/CloseButton'
 import Kbd from './ui/Kbd'
 import { isLetter } from './keys'
+import Button from './ui/Button'
 
 /** The volume sliders: the setting and the name's key. */
 const VOLUME_OPTIONS = [
@@ -76,8 +77,7 @@ export default function OptionsDialog() {
                 <p className="min-w-0 flex-1 text-xs text-slate-400">{t('topBar.menuHint')}</p>
                 {/* Renaming is also here: the top bar hides the empire's name on narrower screens. */}
                 {!over && (
-                  <button
-                    type="button"
+                  <Button
                     onClick={() => {
                       close()
                       setRenameOpen(true)
@@ -87,17 +87,16 @@ export default function OptionsDialog() {
                   >
                     {t('rename.menu')}
                     <Kbd k="N" />
-                  </button>
+                  </Button>
                 )}
-                <button
-                  type="button"
+                <Button
                   onClick={quitToMenu}
                   aria-keyshortcuts="Q"
                   className="flex shrink-0 items-center gap-2 rounded-lg border border-slate-600 px-4 py-2 text-sm text-slate-200 transition hover:border-slate-400 hover:text-white"
                 >
                   {t('topBar.exitToMenu')}
                   <Kbd k="Q" />
-                </button>
+                </Button>
               </div>
             )}
           </header>

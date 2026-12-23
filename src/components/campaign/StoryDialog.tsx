@@ -5,6 +5,7 @@ import { SPECIES_ICON } from '../icons'
 import Kbd from '../ui/Kbd'
 import { sceneFor } from '../../render/cinematics/cinematic'
 import NarratedStory from './NarratedStory'
+import Button from '../ui/Button'
 
 /**
  * A campaign story beat: the prologue that opens a species' campaign or the epilogue that closes it
@@ -70,18 +71,16 @@ export default function StoryDialog() {
           {choosing ? (
             // A choice has no Continue: one of its answers must be picked.
             mission.choice!.map((answer) => (
-              <button
+              <Button
                 key={answer}
-                type="button"
                 onClick={() => choose(answer)}
                 className="rounded-lg border border-amber-400/70 px-4 py-2 font-semibold text-amber-100 hover:bg-amber-400 hover:text-slate-950"
               >
                 {t(`campaign.${mission.id}.choice.${answer}`)}
-              </button>
+              </Button>
             ))
           ) : (
-            <button
-              type="button"
+            <Button
               autoFocus
               aria-keyshortcuts="Space"
               onClick={read}
@@ -89,7 +88,7 @@ export default function StoryDialog() {
             >
               {t('campaign.story.continue')}
               <Kbd k="Space" colors="border-slate-900/50 bg-amber-100 text-slate-950" />
-            </button>
+            </Button>
           )}
         </div>
       </div>

@@ -21,6 +21,7 @@ import {
 } from '../../tactical/ground'
 import { drawGroundBattle } from '../../tactical/groundDraw'
 import Kbd from '../ui/Kbd'
+import Button from '../ui/Button'
 
 interface Snapshot {
   sides: { side: GroundSide; units: number; troops: number }[]
@@ -234,14 +235,13 @@ export default function GroundBattleView({ invasion }: { invasion: PendingInvasi
           ))}
         </ul>
         <div className="ml-auto flex flex-wrap gap-2">
-          <button type="button" className={button} onClick={() => setPaused((p) => !p)} aria-keyshortcuts="Space" disabled={!!ended}>
+          <Button className={button} onClick={() => setPaused((p) => !p)} aria-keyshortcuts="Space" disabled={!!ended}>
             {paused ? t('tactical.resume') : t('tactical.pause')} <Kbd k="Space" className="ml-1" />
-          </button>
-          <button type="button" className={button} onClick={() => setSpeed((s) => (s === 1 ? 2 : 1))} disabled={!!ended}>
+          </Button>
+          <Button className={button} onClick={() => setSpeed((s) => (s === 1 ? 2 : 1))} disabled={!!ended}>
             {t('tactical.speed', { speed })}
-          </button>
-          <button
-            type="button"
+          </Button>
+          <Button
             className={button}
             disabled={!!ended}
             onClick={() => {
@@ -250,9 +250,8 @@ export default function GroundBattleView({ invasion }: { invasion: PendingInvasi
             }}
           >
             {t('tactical.selectAll')}
-          </button>
-          <button
-            type="button"
+          </Button>
+          <Button
             className={button}
             disabled={!!ended}
             aria-keyshortcuts="A"
@@ -264,11 +263,11 @@ export default function GroundBattleView({ invasion }: { invasion: PendingInvasi
             }}
           >
             {t('tactical.autoResolve')} <Kbd k="A" className="ml-1" />
-          </button>
+          </Button>
           {playerSide === 'invaders' && (
-            <button type="button" className={`${button} border-amber-600/70 text-amber-200`} disabled={!!ended} aria-keyshortcuts="W" onClick={finish}>
+            <Button className={`${button} border-amber-600/70 text-amber-200`} disabled={!!ended} aria-keyshortcuts="W" onClick={finish}>
               {t('ground.retreat')} <Kbd k="W" className="ml-1" />
-            </button>
+            </Button>
           )}
         </div>
       </header>
@@ -288,9 +287,9 @@ export default function GroundBattleView({ invasion }: { invasion: PendingInvasi
                   </li>
                 ))}
               </ul>
-              <button type="button" className="mt-5 w-full rounded-lg bg-sky-500 py-2 font-semibold text-slate-950 hover:bg-sky-400" onClick={finish}>
+              <Button className="mt-5 w-full rounded-lg bg-sky-500 py-2 font-semibold text-slate-950 hover:bg-sky-400" onClick={finish}>
                 {t('tactical.continue')}
-              </button>
+              </Button>
             </div>
           </div>
         )}

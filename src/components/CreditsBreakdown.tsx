@@ -9,6 +9,7 @@ import { useGameStore } from '../store/gameStore'
 import { CREDITS_ICON } from './icons'
 import Resource from './ui/Resource'
 import { useClickOutside } from './ui/useClickOutside'
+import Button from './ui/Button'
 
 /**
  * The credits in the top bar. A click or tap opens where the day's credits come from and go
@@ -58,7 +59,7 @@ export default function CreditsBreakdown() {
 
   return (
     <span ref={ref} className="relative">
-      <button type="button" onClick={() => setOpen(!open)} aria-expanded={open} className="-my-1 rounded-md px-1.5 py-1 hover:bg-slate-800">
+      <Button onClick={() => setOpen(!open)} aria-expanded={open} className="-my-1 rounded-md px-1.5 py-1 hover:bg-slate-800">
         {r.inAlloys ? (
           <span className="text-slate-500" title={t('credits.frozen')}>
             <span role="img" aria-label={t('credits.frozen')} className="opacity-60 grayscale">
@@ -69,7 +70,7 @@ export default function CreditsBreakdown() {
         ) : (
           <Resource icon={CREDITS_ICON} name={t('topBar.credits')} value={credits} rate={r.net} />
         )}
-      </button>
+      </Button>
       {open && (
         <div
           role="dialog"

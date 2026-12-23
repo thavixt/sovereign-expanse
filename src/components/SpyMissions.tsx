@@ -7,6 +7,7 @@ import { coloniesOf } from '../game/state'
 import type { EmpireId, GameState, PlanetId } from '../game/types'
 import { formatMessage, planetName } from '../i18n/message'
 import { useGameStore } from '../store/gameStore'
+import Button from './ui/Button'
 
 interface Props {
   game: GameState
@@ -63,8 +64,7 @@ export default function SpyMissions({ game, target }: Props) {
                       : t('espionage.missionOdds', { success: percent(odds.success), caught: percent(odds.caught) })}
                   </p>
                 </div>
-                <button
-                  type="button"
+                <Button
                   disabled={blocker !== null}
                   aria-expanded={onColony ? chosen : undefined}
                   onClick={() => {
@@ -75,20 +75,19 @@ export default function SpyMissions({ game, target }: Props) {
                   className={`${button} ${chosen && !onColony ? armed : idle}`}
                 >
                   {chosen && !onColony ? t('espionage.confirm') : t(`espionage.mission.${m}`)}
-                </button>
+                </Button>
               </div>
               {chosen && onColony && (
                 <div className="mt-2 flex flex-wrap items-center gap-2">
                   <span className="text-slate-400">{colonies.length > 0 ? t('espionage.chooseColony') : t('espionage.noColonies')}</span>
                   {colonies.map((p) => (
-                    <button
+                    <Button
                       key={p.id}
-                      type="button"
                       onClick={() => (arming === p.id ? run(m, p.id) : setArming(p.id))}
                       className={`${button} ${arming === p.id ? armed : idle}`}
                     >
                       {arming === p.id ? t('espionage.confirm') : planetName(game, p)}
-                    </button>
+                    </Button>
                   ))}
                 </div>
               )}

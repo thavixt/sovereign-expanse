@@ -9,6 +9,7 @@ import { AGENTS_STRUCK } from '../settings'
 import { useGameStore } from '../store/gameStore'
 import Kbd from './ui/Kbd'
 import ScrollingText from './ui/ScrollingText'
+import Button from './ui/Button'
 
 /** How many of the player's latest log entries the open log shows. */
 const SHOWN = 6
@@ -91,8 +92,7 @@ export default function EventLog() {
     const latestAction = latest ? logAction(latest, diplomacy) : null
     return (
       <div className="pointer-events-auto flex max-w-[min(36rem,calc(100vw-2rem))] min-w-0 items-center rounded-full border border-slate-700/70 bg-slate-900/85 text-sm text-slate-300 shadow-xl">
-        <button
-          type="button"
+        <Button
           onClick={toggleEventLog}
           aria-expanded={false}
           title={t('log.show')}
@@ -110,12 +110,11 @@ export default function EventLog() {
             </span>
           )}
           <Kbd k="E" />
-        </button>
+        </Button>
         {latest && (
           <>
             <span className="h-5 w-px shrink-0 bg-slate-700" aria-hidden="true" />
-            <button
-              type="button"
+            <Button
               disabled={!latestAction}
               onClick={() => onEntry(latest, latestAction!)}
               title={formatMessage(t, latest.message, names)}
@@ -127,7 +126,7 @@ export default function EventLog() {
                 text={formatMessage(t, latest.message, names)}
                 className={WARNING_KEYS.has(latest.message.key) ? 'text-red-300' : ''}
               />
-            </button>
+            </Button>
           </>
         )}
       </div>
@@ -141,8 +140,7 @@ export default function EventLog() {
     >
       <header className="flex items-center justify-between border-b border-slate-700/60 py-1 pr-1 pl-3">
         <h2 className="text-xs font-semibold tracking-wider text-slate-500 uppercase">{t('log.title')}</h2>
-        <button
-          type="button"
+        <Button
           onClick={toggleEventLog}
           aria-expanded={true}
           title={t('log.hideHint')}
@@ -151,7 +149,7 @@ export default function EventLog() {
         >
           {t('log.hide')} <span aria-hidden="true">▾</span>
           <Kbd k="E" />
-        </button>
+        </Button>
       </header>
       {entries.length === 0 ? (
         <p className="px-3 py-2 text-xs text-slate-500">{t('log.empty')}</p>
@@ -161,8 +159,7 @@ export default function EventLog() {
             const action = logAction(entry, diplomacy)
             return (
               <li key={entry.id}>
-                <button
-                  type="button"
+                <Button
                   disabled={!action}
                   onClick={() => onEntry(entry, action!)}
                   title={typeof entry.message.params?.report === 'number' ? t('log.viewReport') : action ? hints[action] : undefined}
@@ -170,7 +167,7 @@ export default function EventLog() {
                 >
                   <span className="shrink-0 text-xs leading-5 text-slate-500 tabular-nums">{t('log.day', { day: dayOf(entry.tick) })}</span>
                   <span className={WARNING_KEYS.has(entry.message.key) ? 'text-red-300' : ''}>{formatMessage(t, entry.message, names)}</span>
-                </button>
+                </Button>
               </li>
             )
           })}

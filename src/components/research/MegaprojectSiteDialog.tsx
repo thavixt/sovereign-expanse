@@ -12,6 +12,7 @@ import { MEGAPROJECT_ICON } from '../icons'
 import Cost from '../ui/Cost'
 import SystemPickMap from '../ui/SystemPickMap'
 import CloseButton from '../ui/CloseButton'
+import Button from '../ui/Button'
 
 /**
  * Where to build a megaproject: a small map of the known galaxy with the colonies that can host
@@ -98,28 +99,26 @@ export default function MegaprojectSiteDialog({ game, project, onClose }: { game
               <ul className="max-h-72 space-y-1 overflow-y-auto">
                 {planets.map((p) => (
                   <li key={p.id}>
-                    <button
-                      type="button"
+                    <Button
                       onClick={() => setChosen(p.id)}
                       aria-pressed={chosen === p.id}
                       className={`flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-sm hover:bg-slate-800 ${chosen === p.id ? 'bg-slate-800 ring-1 ring-amber-400' : ''}`}
                     >
                       <span className="flex-1">{planetName(game, p)}</span>
                       {p.systemId === home && <span className="text-xs text-slate-400">{t('megaprojects.capital')}</span>}
-                    </button>
+                    </Button>
                   </li>
                 ))}
               </ul>
             )}
             <p className="text-xs text-slate-400">{t('megaprojects.siteHint')}</p>
-            <button
-              type="button"
+            <Button
               disabled={!selected}
               onClick={confirm}
               className="rounded-md bg-amber-500 px-3 py-2 text-sm font-semibold text-slate-950 hover:bg-amber-400 disabled:opacity-40"
             >
               {selected ? t('megaprojects.startOn', { planet: planetName(game, selected) }) : t('megaprojects.pickPlanet')}
-            </button>
+            </Button>
           </div>
         </div>
       </div>

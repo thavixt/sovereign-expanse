@@ -7,6 +7,7 @@ import { renameCost } from '../game/rename'
 import { empireName, formatMessage } from '../i18n/message'
 import { useGameStore } from '../store/gameStore'
 import Cost from './ui/Cost'
+import Button from './ui/Button'
 
 /** A new name for the player's empire (from the top bar), for credits by population (rename.ts). */
 export default function RenameEmpireDialog({ onClose }: { onClose: () => void }) {
@@ -54,9 +55,9 @@ export default function RenameEmpireDialog({ onClose }: { onClose: () => void })
           <h2 id="rename-title" className="flex-1 text-lg font-semibold">
             {t('rename.title')}
           </h2>
-          <button type="button" onClick={onClose} aria-label={t('rename.close')} className="text-slate-500 hover:text-white">
+          <Button onClick={onClose} aria-label={t('rename.close')} className="text-slate-500 hover:text-white">
             ✕
-          </button>
+          </Button>
         </header>
         <input
           type="text"
@@ -73,13 +74,13 @@ export default function RenameEmpireDialog({ onClose }: { onClose: () => void })
         </p>
         <p className="mt-1 text-xs text-slate-400">{t('rename.hint', { credits: RENAME_COST.perPopulation, min: RENAME_COST.min })}</p>
         {shown && <p className="mt-2 text-xs text-red-300">{shown}</p>}
-        <button
+        <Button
           type="submit"
           disabled={problem !== null || unchanged}
           className="mt-4 w-full rounded-lg bg-sky-500 py-2 font-semibold text-slate-950 hover:bg-sky-400 disabled:opacity-40"
         >
           {t('rename.confirm')}
-        </button>
+        </Button>
       </form>
     </div>
   )

@@ -5,6 +5,7 @@ import { formatMessage, planetName } from '../i18n/message'
 import { useGameStore } from '../store/gameStore'
 import MerchantOfferCard from './MerchantOfferCard'
 import Kbd from './ui/Kbd'
+import Button from './ui/Button'
 
 const EVENT_ICON: Record<RandomEvent, string> = {
   oreDiscovery: '⛏️',
@@ -97,9 +98,9 @@ export default function RandomEventDialog({ entryId }: { entryId: number }) {
           <h2 id="random-event-title" className={`flex-1 text-lg font-semibold ${bad ? 'text-red-200' : 'text-slate-100'}`}>
             {t(`randomEvent.title.${event}`)}
           </h2>
-          <button type="button" onClick={() => closeRandomEvent(false)} aria-label={t('system.close')} className="text-slate-500 hover:text-white">
+          <Button onClick={() => closeRandomEvent(false)} aria-label={t('system.close')} className="text-slate-500 hover:text-white">
             ✕
-          </button>
+          </Button>
         </header>
         <p className="mb-5 text-sm text-slate-300">{formatMessage(t, entry.message, { planets, systems, empires })}</p>
         {event === 'merchant' && (
@@ -109,8 +110,7 @@ export default function RandomEventDialog({ entryId }: { entryId: number }) {
         )}
         <div className="flex flex-wrap justify-end gap-2">
           {show && (
-            <button
-              type="button"
+            <Button
               onClick={() => {
                 closeRandomEvent(false)
                 show.go()
@@ -118,10 +118,9 @@ export default function RandomEventDialog({ entryId }: { entryId: number }) {
               className="rounded-lg border border-slate-600 px-4 py-2 text-sm text-slate-200 transition hover:border-slate-400 hover:text-white"
             >
               {show.label}
-            </button>
+            </Button>
           )}
-          <button
-            type="button"
+          <Button
             autoFocus
             onClick={() => closeRandomEvent(true)}
             aria-keyshortcuts="Space"
@@ -129,7 +128,7 @@ export default function RandomEventDialog({ entryId }: { entryId: number }) {
           >
             {t(offer ? 'merchant.later' : 'randomEvent.continue')}
             <Kbd k="Space" colors="border-slate-900/50 bg-sky-100 text-slate-950" />
-          </button>
+          </Button>
         </div>
       </div>
     </div>

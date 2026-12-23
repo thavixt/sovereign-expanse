@@ -1,3 +1,4 @@
+import Button from './Button'
 interface Option<T> {
   value: T
   label: string
@@ -19,9 +20,8 @@ export default function SegmentedControl<T extends string | number>({ value, opt
   return (
     <div className="grid auto-cols-fr grid-flow-col gap-0.5 rounded-lg border border-slate-600 bg-slate-950 p-0.5">
       {options.map((o) => (
-        <button
+        <Button
           key={o.value}
-          type="button"
           aria-pressed={o.value === value}
           disabled={o.disabled}
           title={o.title}
@@ -30,7 +30,7 @@ export default function SegmentedControl<T extends string | number>({ value, opt
         >
           {o.label}
           {o.hint && <span className="block text-[10px] text-slate-500">{o.hint}</span>}
-        </button>
+        </Button>
       ))}
     </div>
   )

@@ -11,6 +11,7 @@ import { planetName } from '../i18n/message'
 import { useGameStore } from '../store/gameStore'
 import { ALLOYS_ICON, BUILDING_ICON, CREDITS_ICON, RESEARCH_ICON, SHIP_ICON } from './icons'
 import CloseButton from './ui/CloseButton'
+import Button from './ui/Button'
 
 /** Morale at or below this is shown in red (unrest builds up below 15), up to `OK` in amber. */
 const MORALE_LOW = 30
@@ -109,12 +110,12 @@ export default function ColonyOverview() {
 
   const header = (key: SortKey, label: string, align = 'text-right') => (
     <th scope="col" className={`px-2 py-2 font-medium ${align}`} aria-sort={sort.key === key ? (sort.descending ? 'descending' : 'ascending') : 'none'}>
-      <button type="button" onClick={() => sortBy(key)} className="inline-flex min-h-8 items-center gap-1 hover:text-white">
+      <Button onClick={() => sortBy(key)} className="inline-flex min-h-8 items-center gap-1 hover:text-white">
         {label}
         <span aria-hidden="true" className={sort.key === key ? 'text-sky-300' : 'invisible'}>
           {sort.descending ? '▾' : '▴'}
         </span>
-      </button>
+      </Button>
     </th>
   )
 
@@ -136,24 +137,22 @@ export default function ColonyOverview() {
       ),
       name: (
         <div className="flex min-w-0 items-center gap-1">
-          <button
-            type="button"
+          <Button
             onClick={() => openPlanet(row.planet.id)}
             title={t('overview.openPlanet')}
             className="min-h-8 truncate text-left font-medium text-slate-100 hover:text-sky-300 hover:underline"
           >
             {row.name}
             {row.home && <span className="ml-1.5 text-xs text-amber-300">★</span>}
-          </button>
-          <button
-            type="button"
+          </Button>
+          <Button
             onClick={() => showOnMap(row)}
             title={t('overview.showOnMap')}
             aria-label={t('overview.showOnMap')}
             className="-my-1 shrink-0 rounded p-1.5 text-xs text-slate-500 hover:bg-slate-800 hover:text-white"
           >
             ⌖
-          </button>
+          </Button>
         </div>
       ),
       population: (
@@ -308,15 +307,14 @@ export default function ColonyOverview() {
                 ))}
               </select>
             </label>
-            <button
-              type="button"
+            <Button
               onClick={() => setSort((s) => ({ ...s, descending: !s.descending }))}
               aria-label={sort.descending ? t('overview.descending') : t('overview.ascending')}
               title={sort.descending ? t('overview.descending') : t('overview.ascending')}
               className="min-h-8 min-w-8 rounded-md border border-slate-600 text-sky-300"
             >
               {sort.descending ? '▾' : '▴'}
-            </button>
+            </Button>
           </div>
           <ul className="divide-y divide-slate-800 lg:hidden">
             {rows.map((row) => {
@@ -398,15 +396,14 @@ export default function ColonyOverview() {
           <footer className="flex flex-wrap items-center gap-2 border-t border-slate-700/70 px-5 py-3 text-sm">
             <span className="flex-1 text-xs text-slate-400">{t('overview.ticked', { count: chosen.length })}</span>
             {BUILD_MODES.map((m) => (
-              <button
+              <Button
                 key={m}
-                type="button"
                 disabled={chosen.length === 0}
                 onClick={() => setMode(chosen, m)}
                 className="min-h-9 rounded-lg border border-slate-600 px-3 text-sm text-slate-200 transition enabled:hover:border-slate-400 enabled:hover:text-white disabled:opacity-40"
               >
                 {t(`buildMode.${m}`)}
-              </button>
+              </Button>
             ))}
           </footer>
         )}

@@ -6,6 +6,7 @@ import { cssColor, empireName } from '../i18n/message'
 import { useGameStore } from '../store/gameStore'
 import { speciesLabel } from './speciesText'
 import { MISSION_ORDER, MISSIONS } from '../game/campaign/missions'
+import Button from './ui/Button'
 
 /** Victory or defeat (or a campaign mission won or lost): the player's summary and how every empire ended up. */
 export default function EndScreen() {
@@ -107,43 +108,39 @@ export default function EndScreen() {
         </table>
 
         <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
-          <button
-            type="button"
+          <Button
             onClick={() => setEndScreenOpen(false)}
             className="rounded-lg border border-slate-600 px-4 py-2 text-slate-200 hover:border-slate-400 hover:text-white"
           >
             {t('end.viewGalaxy')}
-          </button>
+          </Button>
           {mission ? (
             <>
-              <button
-                type="button"
+              <Button
                 onClick={retry}
                 className={`rounded-lg px-4 py-2 ${won ? 'border border-slate-600 text-slate-200 hover:border-slate-400 hover:text-white' : 'bg-sky-500 font-semibold text-slate-950 hover:bg-sky-400'}`}
               >
                 {t('campaign.end.retry')}
-              </button>
-              <button
-                type="button"
+              </Button>
+              <Button
                 onClick={toCampaign}
                 className={`rounded-lg px-4 py-2 ${won ? 'bg-amber-400 font-semibold text-slate-950 hover:bg-amber-300' : 'border border-slate-600 text-slate-200 hover:border-slate-400 hover:text-white'}`}
               >
                 🎖️ {t('campaign.end.toCampaign')}
-              </button>
+              </Button>
               {nextMission && (
-                <button type="button" onClick={() => play(nextMission)} className="rounded-lg bg-sky-500 px-4 py-2 font-semibold text-slate-950 hover:bg-sky-400">
+                <Button onClick={() => play(nextMission)} className="rounded-lg bg-sky-500 px-4 py-2 font-semibold text-slate-950 hover:bg-sky-400">
                   {t('campaign.end.next', { mission: t(`campaign.missions.${nextMission}`) })}
-                </button>
+                </Button>
               )}
             </>
           ) : (
-            <button
-              type="button"
+            <Button
               onClick={quitToMenu}
               className={`rounded-lg px-4 py-2 font-semibold text-slate-950 ${won ? 'bg-amber-400 hover:bg-amber-300' : 'bg-sky-500 hover:bg-sky-400'}`}
             >
               {t('end.mainMenu')}
-            </button>
+            </Button>
           )}
         </div>
       </div>

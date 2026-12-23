@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import Button from './ui/Button'
 
 interface Item {
   icon: string
@@ -39,15 +40,14 @@ export default function CompactQueue({ items, onCancel, rush }: Props) {
     <div className="flex items-center gap-1.5 overflow-x-auto">
       <div className="flex min-w-36 shrink-0 items-center gap-2 rounded-md bg-slate-800/70 px-2 py-1">
         {onCancel && (
-          <button
-            type="button"
+          <Button
             onClick={() => onCancel(0)}
             title={cancelLabel(head)}
             aria-label={cancelLabel(head)}
             className="-m-1.5 p-1.5 text-xs text-slate-500 hover:text-red-300"
           >
             ✕
-          </button>
+          </Button>
         )}
         <span className="text-lg">{head.icon}</span>
         <span className="min-w-0 flex-1">
@@ -67,8 +67,7 @@ export default function CompactQueue({ items, onCancel, rush }: Props) {
           </span>
         </span>
         {rush && rush.cost !== null && (
-          <button
-            type="button"
+          <Button
             disabled={!rush.affordable}
             onPointerDown={(e) => (pointer.current = e.pointerType)}
             onClick={() => {
@@ -87,14 +86,13 @@ export default function CompactQueue({ items, onCancel, rush }: Props) {
             className={`shrink-0 rounded px-2 py-1 text-xs tabular-nums transition enabled:hover:bg-amber-400/20 disabled:opacity-40 ${rushArmed ? 'bg-amber-400/30 text-amber-100 ring-1 ring-amber-300' : 'text-amber-300'}`}
           >
             ⚡{rush.cost}
-          </button>
+          </Button>
         )}
       </div>
       {rest.map((item, i) =>
         onCancel ? (
-          <button
+          <Button
             key={i}
-            type="button"
             onPointerDown={(e) => (pointer.current = e.pointerType)}
             onClick={() => {
               const touch = pointer.current === 'touch' || pointer.current === 'pen'
@@ -117,7 +115,7 @@ export default function CompactQueue({ items, onCancel, rush }: Props) {
             >
               ✕
             </span>
-          </button>
+          </Button>
         ) : (
           <span key={i} title={item.name} className="flex size-8 shrink-0 items-center justify-center rounded-md bg-slate-800/50 text-lg">
             {item.icon}

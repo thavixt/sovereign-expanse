@@ -19,6 +19,7 @@ import Resource from './ui/Resource'
 import Kbd from './ui/Kbd'
 import { isLocked } from '../game/campaign/campaign'
 import { envFlag } from '../debug'
+import Button from './ui/Button'
 
 const SPEEDS: Exclude<GameSpeed, 0>[] = [1, 2, 4]
 /** The dev tool "Reveal map" (ignores fog of war) shows only with VITE_REVEAL_MAP set, to anything but "0" or "false". */
@@ -80,11 +81,10 @@ export default function TopBar() {
       {/* The colour dot centres the map on the homeworld; the name renames the empire. Phones have
           room for neither (below md): Home is in the ⋯ list, renaming in the menu. */}
       <div className="hidden items-center gap-2 md:flex">
-        <button type="button" onClick={() => focusSystem(player.homeSystemId)} title={t('topBar.home')} aria-label={t('topBar.home')} className="-m-3 rounded-full p-3 hover:bg-slate-800">
+        <Button onClick={() => focusSystem(player.homeSystemId)} title={t('topBar.home')} aria-label={t('topBar.home')} className="-m-3 rounded-full p-3 hover:bg-slate-800">
           <span className="block size-3 rounded-full" style={{ backgroundColor: cssColor(player.color) }} />
-        </button>
-        <button
-          type="button"
+        </Button>
+        <Button
           onClick={() => setRenameOpen(true)}
           disabled={outcome !== null}
           title={t('rename.open')}
@@ -93,7 +93,7 @@ export default function TopBar() {
           className="hidden max-w-36 truncate font-semibold enabled:hover:text-white enabled:hover:underline 2xl:block"
         >
           {empireName(t, player)}
-        </button>
+        </Button>
       </div>
       {renaming && <RenameEmpireDialog onClose={() => setRenameOpen(false)} />}
       <MissionChip />
@@ -103,8 +103,7 @@ export default function TopBar() {
         <CreditsBreakdown />
         <Resource icon={ALLOYS_ICON} name={t('topBar.alloys')} value={player.alloys} rate={report.alloys} />
         {!researchLocked && (
-          <button
-            type="button"
+          <Button
             onClick={() => setResearchOpen(true)}
             disabled={inBattle}
             title={t('research.open')}
@@ -137,11 +136,10 @@ export default function TopBar() {
               <span className={`text-xs ${report.research > 0 ? 'font-semibold text-amber-300' : 'text-slate-500'}`}>· {t('research.topBarNone')}</span>
             )}
             <Kbd k="R" wideOnly />
-          </button>
+          </Button>
         )}
         {diplomacy && (
-          <button
-            type="button"
+          <Button
             onClick={() => setDiplomacyOpen(true)}
             disabled={inBattle}
             title={t('diplomacy.open')}
@@ -152,10 +150,9 @@ export default function TopBar() {
             <span aria-hidden="true">🤝</span>
             <span className="sr-only 2xl:not-sr-only">{t('diplomacy.title')}</span>
             <Kbd k="T" wideOnly />
-          </button>
+          </Button>
         )}
-        <button
-          type="button"
+        <Button
           onClick={() => setOverviewOpen(true)}
           disabled={inBattle}
           title={t('overview.open')}
@@ -165,9 +162,8 @@ export default function TopBar() {
           <span aria-hidden="true">🪐</span>
           <span className="sr-only 2xl:not-sr-only">{t('overview.button')}</span>
           <Kbd k="O" wideOnly />
-        </button>
-        <button
-          type="button"
+        </Button>
+        <Button
           onClick={() => setFleetListOpen(!fleetListOpen)}
           disabled={inBattle}
           title={t('fleetList.open')}
@@ -179,7 +175,7 @@ export default function TopBar() {
           <span aria-hidden="true">{SHIP_ICON.frigate}</span>
           <span className="sr-only 2xl:not-sr-only">{t('fleetList.title')}</span>
           <Kbd k="L" wideOnly />
-        </button>
+        </Button>
       </div>
 
       <div className="ml-auto flex items-center gap-x-2 lg:gap-x-3">
@@ -193,8 +189,7 @@ export default function TopBar() {
         )}
         {/* From lg: below it the bar has no room (Mute is in Options, and M works everywhere; phones have it in ⋯). */}
         <MuteButton className={`${button} hidden items-center gap-1.5 text-slate-400 hover:text-white lg:flex`} shortcut="wide" />
-        <button
-          type="button"
+        <Button
           onClick={() => setOptionsOpen(true)}
           title={t('topBar.options')}
           aria-label={t('topBar.options')}
@@ -203,22 +198,20 @@ export default function TopBar() {
         >
           <span aria-hidden="true">⚙</span>
           <Kbd k="Escape" wideOnly />
-        </button>
+        </Button>
         {outcome ? (
           <>
             <span className="hidden text-sm font-semibold text-amber-300 lg:inline">{t('topBar.gameOver')}</span>
-            <button
-              type="button"
+            <Button
               onClick={() => setEndScreenOpen(true)}
               className={`${button} bg-amber-400/20 text-amber-200 hover:bg-amber-400/30`}
             >
               {t('topBar.results')}
-            </button>
+            </Button>
           </>
         ) : (
           <div className="flex gap-1 rounded-lg bg-slate-950/70 p-0.5" data-hint="speed">
-            <button
-              type="button"
+            <Button
               onClick={() => setSpeed(0)}
               aria-pressed={speed === 0}
               title={speed === 0 ? t('topBar.pausedHint') : t('topBar.pause')}
@@ -231,21 +224,19 @@ export default function TopBar() {
                 <rect x="14" y="5" width="4" height="14" rx="1" />
               </svg>
               <Kbd k="0" wideOnly />
-            </button>
+            </Button>
             {/* Below lg: one button for the speed, stepping 1× → 2× → 4× (and resuming when paused). */}
-            <button
-              type="button"
+            <Button
               onClick={() => setSpeed(speed === 0 ? resumeSpeed : SPEEDS[(SPEEDS.indexOf(speed) + 1) % SPEEDS.length])}
               aria-label={t('topBar.speedStep', { speed: speed === 0 ? resumeSpeed : speed })}
               title={t('topBar.speedStep', { speed: speed === 0 ? resumeSpeed : speed })}
               className={`${button} min-w-11 tabular-nums lg:hidden ${speed === 0 ? 'text-slate-400' : 'bg-sky-500/25 text-sky-200'}`}
             >
               {t('topBar.speed', { speed: speed === 0 ? resumeSpeed : speed })}
-            </button>
+            </Button>
             {SPEEDS.map((s) => (
-              <button
+              <Button
                 key={s}
-                type="button"
                 onClick={() => setSpeed(s)}
                 aria-pressed={speed === s}
                 title={t('topBar.speedLabel', { speed: s, key: SPEED_KEY[s] })}
@@ -254,7 +245,7 @@ export default function TopBar() {
               >
                 {t('topBar.speed', { speed: s })}
                 <Kbd k={SPEED_KEY[s]} wideOnly />
-              </button>
+              </Button>
             ))}
           </div>
         )}

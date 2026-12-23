@@ -7,6 +7,7 @@ import { useGameStore } from '../store/gameStore'
 import { selectedIds } from '../store/selection'
 import { SHIP_ICON } from './icons'
 import Kbd from './ui/Kbd'
+import Button from './ui/Button'
 
 /**
  * The player's fleets in one list: where each is and what it is doing, its ships by type
@@ -51,10 +52,10 @@ export default function FleetList() {
     >
       <header className="flex items-center justify-between border-b border-slate-700/60 py-1 pr-1 pl-3">
         <h2 className="text-xs font-semibold tracking-wider text-slate-500 uppercase">{t('fleetList.heading', { count: own.length })}</h2>
-        <button type="button" onClick={() => setFleetListOpen(false)} aria-label={t('fleetList.close')} aria-keyshortcuts="L" className="flex items-center gap-1.5 px-2 py-1 text-slate-500 hover:text-white">
+        <Button onClick={() => setFleetListOpen(false)} aria-label={t('fleetList.close')} aria-keyshortcuts="L" className="flex items-center gap-1.5 px-2 py-1 text-slate-500 hover:text-white">
           <Kbd k="L" />
           <span aria-hidden="true">✕</span>
-        </button>
+        </Button>
       </header>
       {own.length === 0 ? (
         <p className="p-3 text-slate-500">{t('fleetList.none')}</p>
@@ -78,8 +79,7 @@ export default function FleetList() {
                     className="size-4 accent-sky-500"
                   />
                 </label>
-                <button
-                  type="button"
+                <Button
                   onClick={(e) => (e.shiftKey ? toggleFleet(fleet.id) : focus(fleet))}
                   aria-current={selected.has(fleet.id)}
                   className="min-w-0 flex-1 px-1.5 py-1.5 text-left"
@@ -106,7 +106,7 @@ export default function FleetList() {
                       )
                     })}
                   </span>
-                </button>
+                </Button>
               </li>
             )
           })}

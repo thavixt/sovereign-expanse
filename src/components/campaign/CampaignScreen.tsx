@@ -8,6 +8,7 @@ import { useGameStore } from '../../store/gameStore'
 import { SPECIES_ICON } from '../icons'
 import CloseButton from '../ui/CloseButton'
 import SegmentedControl from '../ui/SegmentedControl'
+import Button from '../ui/Button'
 
 /**
  * The campaign, from the start screen: the five campaigns in playing order, each with its
@@ -89,13 +90,12 @@ export default function CampaignScreen() {
                       </span>
                       {done && <span className="text-xs text-emerald-300">✓ {t('campaign.done', { difficulty: t(`difficulty.${done}`) })}</span>}
                       {open ? (
-                        <button
-                          type="button"
+                        <Button
                           onClick={() => play(missionId)}
                           className={`rounded-lg px-3 py-1.5 text-sm font-semibold ${done ? 'border border-slate-600 text-slate-200 hover:border-slate-400' : 'bg-sky-500 text-slate-950 hover:bg-sky-400'}`}
                         >
                           {done ? t('campaign.playAgain') : t('campaign.play')}
-                        </button>
+                        </Button>
                       ) : (
                         <span className="text-xs text-slate-500">{built ? `🔒 ${t('campaign.locked')}` : t('campaign.comingSoon')}</span>
                       )}

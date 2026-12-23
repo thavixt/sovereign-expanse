@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import { useGameStore } from '../store/gameStore'
 import Kbd from './ui/Kbd'
+import Button from './ui/Button'
 
 /** Shown while the player picks the two systems of a patrol on the map: what to pick next, and Cancel (or Space). */
 export default function PatrolPickBanner() {
@@ -12,10 +13,10 @@ export default function PatrolPickBanner() {
   return (
     <div className="pointer-events-auto flex items-center gap-3 rounded-xl border border-amber-500/60 bg-slate-900/90 px-4 py-2 text-sm text-amber-100 shadow-xl">
       <span>{firstName ? t('fleet.patrolPickSecond', { system: firstName }) : t('fleet.patrolPickFirst')}</span>
-      <button type="button" onClick={cancelPatrolPick} aria-keyshortcuts="Space" className="flex items-center gap-1.5 rounded-md border border-slate-600 px-2 py-0.5 text-slate-200 hover:border-amber-400 hover:text-white">
+      <Button onClick={cancelPatrolPick} aria-keyshortcuts="Space" className="flex items-center gap-1.5 rounded-md border border-slate-600 px-2 py-0.5 text-slate-200 hover:border-amber-400 hover:text-white">
         {t('fleet.patrolPickCancel')}
         <Kbd k="Space" />
-      </button>
+      </Button>
     </div>
   )
 }

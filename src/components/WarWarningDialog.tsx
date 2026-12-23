@@ -4,6 +4,7 @@ import type { EmpireId } from '../game/types'
 import { cssColor, empireName } from '../i18n/message'
 import { useGameStore } from '../store/gameStore'
 import Kbd from './ui/Kbd'
+import Button from './ui/Button'
 
 /**
  * A rival is considering war on the player (it paused the game; see warnings.ts): who, its
@@ -37,9 +38,9 @@ export default function WarWarningDialog({ entryId }: { entryId: number }) {
           <h2 id="war-warning-title" className="flex-1 text-lg font-semibold text-amber-200">
             {t('warWarning.title')}
           </h2>
-          <button type="button" onClick={() => closeWarWarning(false)} aria-label={t('warWarning.close')} className="text-slate-500 hover:text-white">
+          <Button onClick={() => closeWarWarning(false)} aria-label={t('warWarning.close')} className="text-slate-500 hover:text-white">
             ✕
-          </button>
+          </Button>
         </header>
         <p className="text-sm text-slate-300">
           <span className="font-semibold" style={{ color: cssColor(rival.color) }}>
@@ -58,12 +59,11 @@ export default function WarWarningDialog({ entryId }: { entryId: number }) {
         </ul>
         <p className="mt-3 text-xs text-slate-400">{t('warWarning.advice')}</p>
         <div className="mt-4 flex flex-wrap justify-end gap-2">
-          <button type="button" onClick={() => closeWarWarning(true)} aria-keyshortcuts="Space" className={`${button} flex items-center gap-2 border border-slate-600 text-slate-200 hover:border-slate-400 hover:text-white`}>
+          <Button onClick={() => closeWarWarning(true)} aria-keyshortcuts="Space" className={`${button} flex items-center gap-2 border border-slate-600 text-slate-200 hover:border-slate-400 hover:text-white`}>
             {t('warWarning.continue')}
             <Kbd k="Space" />
-          </button>
-          <button
-            type="button"
+          </Button>
+          <Button
             autoFocus
             onClick={() => {
               closeWarWarning(false)
@@ -72,7 +72,7 @@ export default function WarWarningDialog({ entryId }: { entryId: number }) {
             className={`${button} bg-amber-500 font-semibold text-slate-950 hover:bg-amber-400`}
           >
             {t('warWarning.diplomacy')}
-          </button>
+          </Button>
         </div>
       </div>
     </div>

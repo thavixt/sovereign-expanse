@@ -11,6 +11,7 @@ import { MEGAPROJECT_ICON, RESEARCH_ICON } from '../icons'
 import Cost from '../ui/Cost'
 import { MEGAPROJECT_EFFECT_PARAMS } from './techText'
 import MegaprojectSiteDialog from './MegaprojectSiteDialog'
+import Button from '../ui/Button'
 
 /**
  * The megaprojects: what each does, who is working on it or holds it, and starting one:
@@ -36,9 +37,9 @@ export default function MegaprojectSection({ game }: { game: GameState }) {
         </h3>
         <p className="min-w-0 flex-1 text-xs text-slate-400">{t('megaprojects.hint')}</p>
         {site && !game.outcome && (
-          <button type="button" onClick={() => issue({ type: 'focusMegaproject', empireId: me, on: !empire.megaprojectFocus })} className={`${button} ${idle}`}>
+          <Button onClick={() => issue({ type: 'focusMegaproject', empireId: me, on: !empire.megaprojectFocus })} className={`${button} ${idle}`}>
             {t(empire.megaprojectFocus ? 'megaprojects.workOnTechs' : 'megaprojects.workOnSite')}
-          </button>
+          </Button>
         )}
       </div>
       <ul className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-5">
@@ -87,9 +88,9 @@ export default function MegaprojectSection({ game }: { game: GameState }) {
                           {RESEARCH_ICON} {def.cost}
                         </span>{' '}
                       </span>
-                      <button type="button" disabled={blocker !== null} aria-haspopup="dialog" onClick={() => setPicking(project)} className={`${button} ${idle}`} data-hint={`start-${project}`}>
+                      <Button disabled={blocker !== null} aria-haspopup="dialog" onClick={() => setPicking(project)} className={`${button} ${idle}`} data-hint={`start-${project}`}>
                         {t('megaprojects.start')}
-                      </button>
+                      </Button>
                     </div>
                     {blocker && <p className="mt-1 text-xs text-slate-400">{formatMessage(t, blocker, game)}</p>}
                   </>

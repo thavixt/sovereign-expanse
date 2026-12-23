@@ -13,6 +13,7 @@ import RelationBadge from './RelationBadge'
 import { useGameStore } from '../store/gameStore'
 import { ownSelected, selectedIds } from '../store/selection'
 import Kbd from './ui/Kbd'
+import Button from './ui/Button'
 
 const PLANET_DOT_SIZE = { small: 'size-3', medium: 'size-4', large: 'size-5' } as const
 
@@ -54,9 +55,9 @@ export default function SystemPanel({ systemId }: { systemId: SystemId }) {
             {known && ` · ${t('system.lanes', { count: system.neighbours.length })}`}
           </p>
         </div>
-        <button type="button" onClick={() => selectSystem(null)} aria-label={t('system.close')} className="text-slate-500 hover:text-white">
+        <Button onClick={() => selectSystem(null)} aria-label={t('system.close')} className="text-slate-500 hover:text-white">
           ✕
-        </button>
+        </Button>
       </header>
 
       {game.battles[systemId] && (knowledge === 'visible' || game.battles[systemId].sides.some((s) => s.empireId === game.playerId)) && (
@@ -65,8 +66,7 @@ export default function SystemPanel({ systemId }: { systemId: SystemId }) {
 
       {sendable.length > 0 && (
         <div className="border-b border-slate-700/70 p-2">
-          <button
-            type="button"
+          <Button
             onClick={() => sendFleets(systemId)}
             title={t('system.sendFleetHint')}
             aria-keyshortcuts="F"
@@ -74,7 +74,7 @@ export default function SystemPanel({ systemId }: { systemId: SystemId }) {
           >
             {sendable.length === 1 ? t('system.sendFleet', { fleet: fleetLabel(t, sendable[0]) }) : t('system.sendFleets', { count: sendable.length })}
             <Kbd k="F" colors="border-sky-300/60 bg-sky-800/60 text-sky-100" />
-          </button>
+          </Button>
         </div>
       )}
 
@@ -88,8 +88,7 @@ export default function SystemPanel({ systemId }: { systemId: SystemId }) {
               const owner = colony ? game.empires[colony.owner] : null
               return (
                 <li key={pid}>
-                  <button
-                    type="button"
+                  <Button
                     onClick={() => openPlanet(pid)}
                     data-hint="system-planet"
                     title={t('system.openPlanetHint')}
@@ -130,21 +129,20 @@ export default function SystemPanel({ systemId }: { systemId: SystemId }) {
                       </span>
                     )}
                     {pid === system.planetIds[0] && <Kbd k="P" className="self-start" />}
-                  </button>
+                  </Button>
                 </li>
               )
             })}
           </ul>
           {ownColony && !game.outcome && (
-            <button
-              type="button"
+            <Button
               onClick={() => setRallying(true)}
               title={t('rally.buttonHint')}
               aria-haspopup="dialog"
               className="mx-2 mt-1 rounded-lg border border-slate-600 px-3 py-1 text-xs text-slate-300 hover:border-sky-400 hover:text-white"
             >
               {t('rally.button')}
-            </button>
+            </Button>
           )}
           {rallying && ownColony && <RallyHereDialog planetId={ownColony.id} onClose={() => setRallying(false)} />}
           {fleets.length > 0 && (
@@ -153,8 +151,7 @@ export default function SystemPanel({ systemId }: { systemId: SystemId }) {
               <ul>
                 {fleets.map((fleet) => (
                   <li key={fleet.id}>
-                    <button
-                      type="button"
+                    <Button
                       onClick={(e) => (e.shiftKey ? toggleFleet(fleet.id) : selectFleet(fleet.id))}
                       aria-pressed={selected.has(fleet.id)}
                       className={`flex w-full items-center gap-3 rounded-lg px-2 py-1.5 text-left text-sm hover:bg-slate-800 ${selected.has(fleet.id) ? 'bg-slate-800' : ''}`}
@@ -167,7 +164,7 @@ export default function SystemPanel({ systemId }: { systemId: SystemId }) {
                           <RelationBadge empireId={fleet.owner} />
                         </span>
                       )}
-                    </button>
+                    </Button>
                   </li>
                 ))}
               </ul>

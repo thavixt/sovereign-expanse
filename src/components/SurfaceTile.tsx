@@ -3,6 +3,7 @@ import { BUILDINGS } from '../game/data/buildings'
 import type { BuildingType, Tile } from '../game/types'
 import type { SurfaceTool } from './BuildPalette'
 import { BUILDING_ICON, TERRAIN_CLASS } from './icons'
+import Button from './ui/Button'
 
 interface Props {
   tile: Tile
@@ -33,9 +34,8 @@ export default function SurfaceTile({ tile, index, description, idle, bonus, que
   const progress = queued?.first ? 1 - queued.daysLeft / BUILDINGS[queued.building].days : 0
 
   return (
-    <button
+    <Button
       ref={setNodeRef}
-      type="button"
       title={description}
       aria-label={description}
       disabled={!onClick}
@@ -52,6 +52,6 @@ export default function SurfaceTile({ tile, index, description, idle, bonus, que
           <span className="block h-full rounded-full bg-sky-400" style={{ width: `${progress * 100}%` }} />
         </span>
       )}
-    </button>
+    </Button>
   )
 }

@@ -5,6 +5,7 @@ import { TECH_ICON } from '../icons'
 import { techTreeLayout } from './techTreeLayout'
 import type { TechStatus } from './TechCard'
 import { TECH_EFFECT_PARAMS } from './techText'
+import Button from '../ui/Button'
 
 interface Props {
   /** A row per branch, top to bottom, with its title. */
@@ -103,14 +104,13 @@ export default function TechTree({ rows, statusOf, progressOf, queuePositionOf, 
           const name = t(`tech.${tech}`)
           const isSelected = tech === selected
           return (
-            <button
+            <Button
               key={tech}
-              type="button"
               onClick={() => onSelect(tech)}
               aria-pressed={isSelected}
               aria-label={t('research.nodeLabel', { tech: name, status: statusWord(status, queued) })}
               title={`${name}: ${t(`techEffect.${tech}`, TECH_EFFECT_PARAMS[tech])}`}
-              className={`absolute flex items-center gap-2 rounded-lg border px-1.5 text-left transition-colors ${NODE_CLASS[status]} ${queued !== undefined ? 'border-dashed !border-sky-400/80' : ''} ${isSelected ? 'ring-2 ring-amber-300 ring-offset-2 ring-offset-slate-900' : ''}`}
+              className={`absolute flex items-center gap-2 rounded-lg border px-1.5 text-left ${NODE_CLASS[status]} ${queued !== undefined ? 'border-dashed !border-sky-400/80' : ''} ${isSelected ? 'ring-2 ring-amber-300 ring-offset-2 ring-offset-slate-900' : ''}`}
               style={{ left: x(col), top: y(row), width: NODE_W, height: NODE_H }}
             >
               <span className={`flex size-9 shrink-0 items-center justify-center rounded-md text-lg ${ICON_CLASS[status]}`} aria-hidden="true">
@@ -133,7 +133,7 @@ export default function TechTree({ rows, statusOf, progressOf, queuePositionOf, 
                   {queued}
                 </span>
               )}
-            </button>
+            </Button>
           )
         })}
       </div>

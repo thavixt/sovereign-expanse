@@ -6,6 +6,27 @@
   --top-bar-h: 0px;
 }
 
+/* Scrollbars: a thumb in the accent colour (sky-500, as checkboxes and sliders) over no track.
+   scrollbar-color is the standard (Chrome, Edge, Firefox); Safari only knows ::-webkit-scrollbar,
+   which browsers that support scrollbar-color ignore. */
+* {
+  scrollbar-color: var(--color-sky-500) transparent;
+  scrollbar-width: thin;
+}
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+  background: transparent;
+}
+::-webkit-scrollbar-track,
+::-webkit-scrollbar-corner {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background-color: var(--color-sky-500);
+  border-radius: 9999px;
+}
+
 /* Padding that also keeps clear of a phone's camera cutout and rounded corners
    (`viewport-fit=cover` in index.html lets the page draw under them).
    pad-safe-4 = at least p-4 on every side, more where the screen needs it. */

@@ -1700,13 +1700,15 @@ on both. Phones get a compact layout (see Interface → Phones); `npm run shots`
   does it.
 - **Styling:** Tailwind utility classes only. Components are function components, one
   per file, PascalCase filenames.
+- **Buttons:** always `ui/Button`, never a bare `<button>`: it takes every `<button>` prop, defaults
+  to `type="button"` and grows ×1.15 under a mouse pointer (not when disabled or with reduced motion).
 - **Same look on every device.** No per-device visual or quality modes; a visual trade-off
   is either applied everywhere or offered as an option with one default for all. Input
   handling (mouse vs touch) may differ.
 - **Controls are documented where players look.** Every key binding, click modifier and gesture
   is listed in How to play → Controls (`ControlsRules`, by screen) and in the README's controls
   table. Adding or changing one means updating both, and a button that a key works shows
-  it: a keycap (`ui/Kbd`, `wideOnly` in the crowded top bar, shown from `xl`) plus
+  it: a keycap (`ui/Kbd`: shown from `lg` with a mouse or trackpad, `any-pointer-fine`; `wideOnly` in the crowded top bar, from `xl`) plus
   `aria-keyshortcuts`; a ✕ that Space closes is `ui/CloseButton`.
 - **No hardcoded user-facing text.** Every string comes from `src/i18n/en-us.json`
   through `t()` (a test checks that every key used in components exists). English is the
@@ -1753,7 +1755,7 @@ on both. Phones get a compact layout (see Interface → Phones); `npm run shots`
 ```
 src/
   main.tsx                 // entry: loads i18n, starts debug logging, mounts <App/>
-  index.css                // Tailwind, and the pad-safe-* utility (safe areas)
+  index.css                // Tailwind, scrollbars (accent thumb, no track), and the pad-safe-* utility (safe areas)
   vite-env.d.ts            // __APP_VERSION__, __BUILD_TIME__ (set in vite.config.ts)
   App.tsx                  // picks the screen from the store
   loop.ts                  // fixed-timestep game loop (rAF), speed, tickFraction() for the renderer

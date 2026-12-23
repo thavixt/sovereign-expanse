@@ -1,4 +1,5 @@
 import { useEffect, useRef, type ReactNode } from 'react'
+import Button from './Button'
 
 /** Holding the button: the first repeat comes after this long (ms)… */
 const FIRST_REPEAT_MS = 400
@@ -51,8 +52,7 @@ export default function HoldButton({
   }
 
   return (
-    <button
-      type="button"
+    <Button
       disabled={disabled}
       title={title}
       aria-label={label}
@@ -74,6 +74,6 @@ export default function HoldButton({
       }}
     >
       {children}
-    </button>
+    </Button>
   )
 }

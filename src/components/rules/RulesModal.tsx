@@ -11,6 +11,7 @@ import OverviewRules from './OverviewRules'
 import ResearchRules from './ResearchRules'
 import SpeciesRules from './SpeciesRules'
 import CloseButton from '../ui/CloseButton'
+import Button from '../ui/Button'
 
 const TABS = {
   overview: OverviewRules,
@@ -61,9 +62,8 @@ export default function RulesModal({ onClose }: { onClose: () => void }) {
 
         <nav className="flex shrink-0 gap-1 overflow-x-auto border-b border-slate-700/70 px-3 py-2" aria-label={t('rules.title')}>
           {TAB_IDS.map((id) => (
-            <button
+            <Button
               key={id}
-              type="button"
               onClick={(e) => {
                 setTab(id)
                 // On narrow screens the tab row scrolls: keep the chosen tab fully in view.
@@ -73,7 +73,7 @@ export default function RulesModal({ onClose }: { onClose: () => void }) {
               className={`shrink-0 rounded-md px-3 py-1.5 text-sm transition ${tab === id ? 'bg-sky-500/20 text-sky-200' : 'text-slate-400 hover:text-white'}`}
             >
               {t(`rules.tabs.${id}`)}
-            </button>
+            </Button>
           ))}
         </nav>
 

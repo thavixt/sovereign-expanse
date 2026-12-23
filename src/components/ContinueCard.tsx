@@ -4,6 +4,7 @@ import { dayOf } from '../game/step'
 import type { GameState } from '../game/types'
 import { cssColor, empireName } from '../i18n/message'
 import { useGameStore } from '../store/gameStore'
+import Button from './ui/Button'
 
 /** A saved game on the start screen (a custom game, or a campaign mission), with a button to resume it. */
 export default function ContinueCard({ saved }: { saved: GameState }) {
@@ -27,13 +28,12 @@ export default function ContinueCard({ saved }: { saved: GameState }) {
               })}
         </p>
       </div>
-      <button
-        type="button"
+      <Button
         onClick={() => continueGame(saved)}
         className="rounded-lg bg-sky-500 px-4 py-2 font-semibold text-slate-950 transition hover:bg-sky-400"
       >
         {t('start.continue')}
-      </button>
+      </Button>
     </div>
   )
 }

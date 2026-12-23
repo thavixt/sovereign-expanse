@@ -17,6 +17,7 @@ import IntelSection from './IntelSection'
 import FundingButtons from './ui/FundingButtons'
 import CloseButton from './ui/CloseButton'
 import { speciesLabel } from './speciesText'
+import Button from './ui/Button'
 
 /**
  * Relations with every empire the player has met: war, peace or truce, since when, its
@@ -143,12 +144,12 @@ export default function DiplomacyPanel() {
                     {offers.map((offer) => (
                       <div key={offer.id} className="mt-3 flex flex-wrap items-center gap-2 rounded-lg border border-emerald-700/60 bg-emerald-500/10 px-3 py-2 text-sm">
                         <span className="flex-1">{offerText(offer)}</span>
-                        <button type="button" onClick={() => issue({ type: 'answerProposal', empireId: playerId, proposalId: offer.id, accept: false })} className={`${button} border-red-600/70 text-red-200 hover:border-red-400`}>
+                        <Button onClick={() => issue({ type: 'answerProposal', empireId: playerId, proposalId: offer.id, accept: false })} className={`${button} border-red-600/70 text-red-200 hover:border-red-400`}>
                           {t(offer.kind === 'joinWar' ? 'proposal.refuseCall' : 'proposal.decline')}
-                        </button>
-                        <button type="button" onClick={() => issue({ type: 'answerProposal', empireId: playerId, proposalId: offer.id, accept: true })} className={`${button} border-emerald-500 bg-emerald-500 font-semibold text-slate-950 hover:bg-emerald-400`}>
+                        </Button>
+                        <Button onClick={() => issue({ type: 'answerProposal', empireId: playerId, proposalId: offer.id, accept: true })} className={`${button} border-emerald-500 bg-emerald-500 font-semibold text-slate-950 hover:bg-emerald-400`}>
                           {t(ACCEPT[offer.kind])}
-                        </button>
+                        </Button>
                       </div>
                     ))}
                     <div className="mt-3 flex flex-wrap gap-2">
@@ -156,17 +157,15 @@ export default function DiplomacyPanel() {
                         // A campaign's dormant rival is the story's foe: no peace to offer.
                         <span className="self-center text-xs text-slate-500 italic">{t('diplomacy.noPeace')}</span>
                       ) : atWar ? (
-                        <button
-                          type="button"
+                        <Button
                           onClick={() => issue({ type: 'proposePeace', empireId: playerId, target: id })}
                           className={`${button} border-emerald-600/70 text-emerald-200 hover:border-emerald-400`}
                         >
                           {t('diplomacy.proposePeace')}
-                        </button>
+                        </Button>
                       ) : ally ? (
                         // An ally can't be attacked: the alliance ends first (a truce follows).
-                        <button
-                          type="button"
+                        <Button
                           onClick={() => {
                             if (leaving !== id) {
                               setLeaving(id)
@@ -180,10 +179,9 @@ export default function DiplomacyPanel() {
                           className={`${button} ${leaving === id ? 'border-violet-300 bg-violet-900/60 text-violet-100' : 'border-violet-500/70 text-violet-200 hover:border-violet-300'}`}
                         >
                           {leaving === id ? t('diplomacy.confirmEndAlliance') : t('diplomacy.endAlliance')}
-                        </button>
+                        </Button>
                       ) : (
-                        <button
-                          type="button"
+                        <Button
                           disabled={truce > 0}
                           onClick={() => {
                             if (arming !== id) {
@@ -197,47 +195,43 @@ export default function DiplomacyPanel() {
                           className={`${button} ${arming === id ? 'border-red-400 bg-red-900/60 text-red-100' : 'border-red-600/70 text-red-200 enabled:hover:border-red-400'}`}
                         >
                           {arming === id ? t('diplomacy.confirmWar') : t('diplomacy.declareWar')}
-                        </button>
+                        </Button>
                       )}
                       {!atWar &&
                         (relation.trade ? (
-                          <button
-                            type="button"
+                          <Button
                             onClick={() => issue({ type: 'cancelTrade', empireId: playerId, target: id })}
                             className={`${button} border-slate-600 text-slate-300 hover:border-slate-400`}
                           >
                             {t('diplomacy.cancelTrade')}
-                          </button>
+                          </Button>
                         ) : (
-                          <button
-                            type="button"
+                          <Button
                             onClick={() => issue({ type: 'proposeTrade', empireId: playerId, target: id })}
                             className={`${button} border-amber-600/70 text-amber-200 hover:border-amber-400`}
                           >
                             {t('diplomacy.proposeTrade')}
-                          </button>
+                          </Button>
                         ))}
                       {!atWar && !ally && !alliancesLocked && (
-                        <button
-                          type="button"
+                        <Button
                           disabled={!relation.trade}
                           onClick={() => issue({ type: 'proposeAlliance', empireId: playerId, target: id })}
                           title={relation.trade ? t('diplomacy.allianceHint') : t('diplomacy.allianceNeedsTrade')}
                           className={`${button} border-violet-500/70 text-violet-200 enabled:hover:border-violet-300`}
                         >
                           {t('diplomacy.proposeAlliance')}
-                        </button>
+                        </Button>
                       )}
                       {GIFT_AMOUNTS.map((amount) => (
-                        <button
+                        <Button
                           key={amount}
-                          type="button"
                           disabled={game.empires[playerId].credits < amount || paysInAlloys(game.empires[playerId])}
                           onClick={() => issue({ type: 'giveCredits', empireId: playerId, target: id, credits: amount })}
                           className={`${button} border-slate-600 text-slate-300 enabled:hover:border-slate-400`}
                         >
                           {t('diplomacy.gift', { amount })}
-                        </button>
+                        </Button>
                       ))}
                     </div>
                   </>

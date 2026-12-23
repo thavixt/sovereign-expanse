@@ -4,6 +4,7 @@ import { MISSIONS } from '../../game/campaign/missions'
 import { useGameStore } from '../../store/gameStore'
 import { useClickOutside } from '../ui/useClickOutside'
 import GoalTracker from './GoalTracker'
+import Button from '../ui/Button'
 
 /**
  * A campaign mission's goal in the top bar: a chip with the goal's number that opens the goal card
@@ -51,8 +52,7 @@ export default function MissionChip() {
   const fresh = seen !== goalKey && !open
   return (
     <div ref={ref} className="relative">
-      <button
-        type="button"
+      <Button
         onClick={() => {
           setOpen(!open)
           setSeen(goalKey)
@@ -68,7 +68,7 @@ export default function MissionChip() {
         <span className="max-[359px]:hidden">
           {goal + 1}/{mission.goals.length}
         </span>
-      </button>
+      </Button>
       {open && (
         <div className="absolute top-full left-0 mt-2 whitespace-normal">
           <GoalTracker onClose={() => setOpen(false)} />

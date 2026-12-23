@@ -6,6 +6,7 @@ import { fleetLabel } from '../i18n/message'
 import { useGameStore } from '../store/gameStore'
 import { ownSelected } from '../store/selection'
 import { SHIP_ICON } from './icons'
+import Button from './ui/Button'
 
 /** Several of the player's fleets selected together: what they are, and orders for all of them. */
 export default function FleetGroupPanel() {
@@ -50,60 +51,58 @@ export default function FleetGroupPanel() {
             })}
           </p>
         </div>
-        <button type="button" onClick={() => selectFleet(null)} aria-label={t('fleet.close')} className="text-slate-500 hover:text-white">
+        <Button onClick={() => selectFleet(null)} aria-label={t('fleet.close')} className="text-slate-500 hover:text-white">
           ✕
-        </button>
+        </Button>
       </header>
 
       <div className="space-y-3 p-3">
         <ul className="max-h-48 space-y-0.5 overflow-y-auto">
           {fleets.map((fleet) => (
             <li key={fleet.id} className="flex items-center gap-2 rounded-md px-1.5 py-1 text-sm hover:bg-slate-800/70">
-              <button type="button" onClick={() => selectFleet(fleet.id)} className="min-w-0 flex-1 text-left">
+              <Button onClick={() => selectFleet(fleet.id)} className="min-w-0 flex-1 text-left">
                 <span className="block truncate">{fleetLabel(t, fleet)}</span>
                 <span className="block truncate text-xs text-slate-400">
                   {isDocked(fleet)
                     ? t('fleet.docked', { system: game.systems[fleet.systemId].name })
                     : t('fleet.moving', { system: game.systems[fleet.path[fleet.path.length - 1]].name })}
                 </span>
-              </button>
-              <button
-                type="button"
+              </Button>
+              <Button
                 onClick={() => toggleFleet(fleet.id)}
                 aria-label={t('fleetGroup.remove', { fleet: fleetLabel(t, fleet) })}
                 className="px-1 text-slate-500 hover:text-white"
               >
                 ✕
-              </button>
+              </Button>
             </li>
           ))}
         </ul>
         <p className="text-xs text-slate-400">{t('fleetGroup.moveHint')}</p>
         <div className="flex flex-wrap gap-2">
           {moving.length > 0 && (
-            <button type="button" className={action} onClick={() => issueAll(moving.map((f) => ({ type: 'stopFleet', empireId, fleetId: f.id })))}>
+            <Button className={action} onClick={() => issueAll(moving.map((f) => ({ type: 'stopFleet', empireId, fleetId: f.id })))}>
               {t('fleet.stop')}
-            </button>
+            </Button>
           )}
           {armed.length > 0 && (
-            <button
-              type="button"
+            <Button
               className={`${action} border-amber-600/70 text-amber-200 hover:border-amber-400`}
               title={t('fleetGroup.guardHint', { range: GUARD_RANGE })}
               onClick={() => issueAll(armed.map((f) => ({ type: 'setGuard', empireId, fleetId: f.id, guard: { post: f.path.at(-1) ?? f.systemId, retake: true } })))}
             >
               {t('fleet.guard')}
-            </button>
+            </Button>
           )}
           {guards.length > 0 && (
-            <button type="button" className={action} onClick={() => issueAll(guards.map((f) => ({ type: 'setGuard', empireId, fleetId: f.id, guard: null })))}>
+            <Button className={action} onClick={() => issueAll(guards.map((f) => ({ type: 'setGuard', empireId, fleetId: f.id, guard: null })))}>
               {t('fleet.stopGuard')}
-            </button>
+            </Button>
           )}
           {merges.length > 0 && (
-            <button type="button" className={action} title={t('fleetGroup.mergeHint')} onClick={() => issueAll(merges)}>
+            <Button className={action} title={t('fleetGroup.mergeHint')} onClick={() => issueAll(merges)}>
               {t('fleetGroup.merge')}
-            </button>
+            </Button>
           )}
         </div>
       </div>

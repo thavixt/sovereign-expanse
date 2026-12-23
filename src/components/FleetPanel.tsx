@@ -15,6 +15,7 @@ import RelationBadge from './RelationBadge'
 import { useGameStore } from '../store/gameStore'
 import { SHIP_ICON } from './icons'
 import HoldButton from './ui/HoldButton'
+import Button from './ui/Button'
 
 export default function FleetPanel({ fleetId }: { fleetId: FleetId }) {
   const { t } = useTranslation()
@@ -105,9 +106,9 @@ export default function FleetPanel({ fleetId }: { fleetId: FleetId }) {
             </p>
           )}
         </div>
-        <button type="button" onClick={() => selectFleet(null)} aria-label={t('fleet.close')} className="text-slate-500 hover:text-white">
+        <Button onClick={() => selectFleet(null)} aria-label={t('fleet.close')} className="text-slate-500 hover:text-white">
           ✕
-        </button>
+        </Button>
       </header>
 
       <div className="space-y-3 p-3">
@@ -165,68 +166,63 @@ export default function FleetPanel({ fleetId }: { fleetId: FleetId }) {
             )}
             <div className="flex flex-wrap gap-2">
               {!docked && (
-                <button type="button" className={action} onClick={() => issue({ type: 'stopFleet', empireId, fleetId })}>
+                <Button className={action} onClick={() => issue({ type: 'stopFleet', empireId, fleetId })}>
                   {t('fleet.stop')}
-                </button>
+                </Button>
               )}
-              <button
-                type="button"
+              <Button
                 className={`${action} border-amber-600/70 text-amber-200 hover:border-amber-400`}
                 title={t('fleet.patrolHint')}
                 data-hint="fleet-patrol"
                 onClick={() => startPatrolPick(fleetId)}
               >
                 {t('fleet.patrol')}
-              </button>
+              </Button>
               {fleet.patrol && (
-                <button type="button" className={action} onClick={() => issue({ type: 'setPatrol', empireId, fleetId, systems: null })}>
+                <Button className={action} onClick={() => issue({ type: 'setPatrol', empireId, fleetId, systems: null })}>
                   {t('fleet.stopPatrol')}
-                </button>
+                </Button>
               )}
               {guard ? (
-                <button type="button" className={action} onClick={() => issue({ type: 'setGuard', empireId, fleetId, guard: null })}>
+                <Button className={action} onClick={() => issue({ type: 'setGuard', empireId, fleetId, guard: null })}>
                   {t('fleet.stopGuard')}
-                </button>
+                </Button>
               ) : (
                 fleetAttack(fleet) > 0 && (
-                  <button
-                    type="button"
+                  <Button
                     className={`${action} border-amber-600/70 text-amber-200 hover:border-amber-400`}
                     title={t('fleet.guardHint', { range: GUARD_RANGE })}
                     data-hint="fleet-guard"
                     onClick={() => issue({ type: 'setGuard', empireId, fleetId, guard: { post: destination ?? fleet.systemId, retake: true } })}
                   >
                     {t('fleet.guard')}
-                  </button>
+                  </Button>
                 )
               )}
               {others.map((other) => (
-                <button
+                <Button
                   key={other.id}
-                  type="button"
                   className={action}
                   onClick={() => issue({ type: 'mergeFleets', empireId, fleetId, otherFleetId: other.id })}
                 >
                   {t('fleet.mergeWith', { fleet: fleetLabel(t, other) })}
-                </button>
+                </Button>
               ))}
               {colonyTargets.map((planet) => (
-                <button
+                <Button
                   key={planet.id}
-                  type="button"
                   className={`${action} border-emerald-600/70 text-emerald-200 hover:border-emerald-400`}
                   data-hint="fleet-colonise"
                   onClick={() => issue({ type: 'colonise', empireId, fleetId, planetId: planet.id })}
                 >
                   {t('fleet.colonise', { planet: `${planetName(game, planet)} (${t(`planetType.${planet.type}`)})` })}
-                </button>
+                </Button>
               ))}
               {invasionTargets.map((planet) => {
                 const defenders = Math.floor(defendingTroops(planet))
                 return (
-                  <button
+                  <Button
                     key={planet.id}
-                    type="button"
                     data-hint="fleet-invade"
                     className={`${action} border-red-600/70 text-red-200 hover:border-red-400`}
                     onClick={() => issue({ type: 'invade', empireId, fleetId, planetId: planet.id, tactical: !settings.simulatedGroundBattles })}
@@ -235,7 +231,7 @@ export default function FleetPanel({ fleetId }: { fleetId: FleetId }) {
                     <span className={`block text-xs ${troops > defendingTroops(planet) ? 'text-emerald-300' : 'text-red-300'}`}>
                       {t('fleet.invadeOdds', { troops, defenders })}
                     </span>
-                  </button>
+                  </Button>
                 )
               })}
               {bombardTargets.map((planet) => {
@@ -243,9 +239,8 @@ export default function FleetPanel({ fleetId }: { fleetId: FleetId }) {
                 // With it, or as it is if it already does.
                 const days = daysToSurrender(game, planet, [...bombardersOf(game, planet).filter((f) => f.id !== fleet.id), fleet])
                 return (
-                  <button
+                  <Button
                     key={planet.id}
-                    type="button"
                     aria-pressed={on}
                     data-hint="fleet-bombard"
                     className={`${action} border-orange-600/70 text-orange-200 hover:border-orange-400 ${on ? 'bg-orange-900/60' : ''}`}
@@ -254,13 +249,12 @@ export default function FleetPanel({ fleetId }: { fleetId: FleetId }) {
                   >
                     {t(on ? 'fleet.stopBombard' : 'fleet.bombard', { planet: planetName(game, planet) })}
                     {days !== null && <span className="block text-xs text-orange-300">{t('fleet.surrender', { count: days })}</span>}
-                  </button>
+                  </Button>
                 )
               })}
               {laserTargets.map((planet) => (
-                <button
+                <Button
                   key={planet.id}
-                  type="button"
                   className={`${action} border-fuchsia-600/70 text-fuchsia-200 hover:border-fuchsia-400 ${laserTarget === planet.id ? 'bg-fuchsia-900/60' : ''}`}
                   onClick={() => {
                     if (laserTarget !== planet.id) setLaserTarget(planet.id)
@@ -268,11 +262,10 @@ export default function FleetPanel({ fleetId }: { fleetId: FleetId }) {
                   }}
                 >
                   {t(laserTarget === planet.id ? 'fleet.laserConfirm' : 'fleet.laser', { planet: planetName(game, planet) })}
-                </button>
+                </Button>
               ))}
               {canSplit && (
-                <button
-                  type="button"
+                <Button
                   className={action}
                   disabled={!docked || splitIds.length === 0 || splitIds.length === fleet.ships.length}
                   onClick={() => {
@@ -280,10 +273,9 @@ export default function FleetPanel({ fleetId }: { fleetId: FleetId }) {
                   }}
                 >
                   {splitIds.length > 0 ? t('fleet.splitN', { count: splitIds.length }) : t('fleet.split')}
-                </button>
+                </Button>
               )}
-              <button
-                type="button"
+              <Button
                 className={`${action} ${disbanding ? 'border-red-400 bg-red-900/60 text-red-100' : ''}`}
                 title={t('fleet.disbandHint')}
                 onBlur={() => setDisbanding(false)}
@@ -298,7 +290,7 @@ export default function FleetPanel({ fleetId }: { fleetId: FleetId }) {
                 }}
               >
                 {disbanding ? t('fleet.disbandConfirm', { count: splitIds.length || fleet.ships.length }) : t('fleet.disband')}
-              </button>
+              </Button>
             </div>
           </>
         )}

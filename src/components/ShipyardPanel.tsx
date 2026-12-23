@@ -7,6 +7,7 @@ import { priceFor } from '../game/economy/money'
 import Cost from './ui/Cost'
 import { shipsLeft } from '../game/combat/superweapons'
 import RallyPointPicker from './RallyPointPicker'
+import Button from './ui/Button'
 
 interface Props {
   planet: Planet
@@ -68,8 +69,7 @@ export default function ShipyardPanel({ planet, empire, working, editable }: Pro
             const left = shipsLeft(empire, ship)
             return (
               <li key={ship} className="flex gap-1" data-hint={ship === 'colonyShip' ? 'shipyard-colony' : ship === 'frigate' ? 'shipyard-frigate' : ship === 'troopTransport' ? 'shipyard-transport' : ship === 'planetCracker' ? 'shipyard-cracker' : undefined}>
-                <button
-                  type="button"
+                <Button
                   disabled={locked || left === 0}
                   onClick={(e) => onShipClick(ship, e)}
                   title={locked ? t('planet.locked', { tech: t(`tech.${def.requires}`) }) : t('planet.shipButtonHint')}
@@ -95,9 +95,8 @@ export default function ShipyardPanel({ planet, empire, working, editable }: Pro
                       {[t(`shipClass.${def.size}`), ...damageBonuses(ship).map(({ target, value }) => t('shipClass.bonus', { value, target: t(`shipClass.target.${target}`) }))].join(' · ')}
                     </span>
                   </span>
-                </button>
-                <button
-                  type="button"
+                </Button>
+                <Button
                   disabled={locked || left === 0}
                   onClick={() => buildBatch(ship)}
                   aria-label={t('planet.buildFive', { ship: t(`ship.${ship}`) })}
@@ -105,9 +104,8 @@ export default function ShipyardPanel({ planet, empire, working, editable }: Pro
                   className={`${sideButton} border-slate-700 text-slate-300`}
                 >
                   ×5
-                </button>
-                <button
-                  type="button"
+                </Button>
+                <Button
                   disabled={locked || (left === 0 && repeat !== ship)}
                   onClick={() => toggleRepeat(ship)}
                   aria-pressed={repeat === ship}
@@ -116,7 +114,7 @@ export default function ShipyardPanel({ planet, empire, working, editable }: Pro
                   className={`${sideButton} ${repeat === ship ? 'border-violet-400 bg-violet-500/20 text-violet-200' : 'border-slate-700 text-slate-300'}`}
                 >
                   ♾
-                </button>
+                </Button>
               </li>
             )
           })}

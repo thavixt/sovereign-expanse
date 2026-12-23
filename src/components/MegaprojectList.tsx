@@ -3,6 +3,7 @@ import { siteOwner, siteShare } from '../game/megaprojects/sites'
 import { cssColor, empireName } from '../i18n/message'
 import { useGameStore } from '../store/gameStore'
 import { MEGAPROJECT_ICON } from './icons'
+import Button from './ui/Button'
 
 /** Every megaproject site and machine in the galaxy; clicking one centres the map on it. Nothing while there are none. */
 export default function MegaprojectList() {
@@ -21,8 +22,7 @@ export default function MegaprojectList() {
         const { systemId } = planets[m.planetId]
         return (
           <li key={m.planetId}>
-            <button
-              type="button"
+            <Button
               onClick={() => {
                 focusSystem(systemId)
                 selectSystem(systemId)
@@ -37,7 +37,7 @@ export default function MegaprojectList() {
               <span className="text-slate-400 tabular-nums">
                 {m.finishedAt !== null ? t('megaprojects.done') : t('megaprojects.percent', { value: Math.floor(siteShare(m) * 100) })}
               </span>
-            </button>
+            </Button>
           </li>
         )
       })}

@@ -5,6 +5,7 @@ import { useGameStore } from '../store/gameStore'
 import CompactQueue from './CompactQueue'
 import { SHIP_ICON } from './icons'
 import { rushControl } from './rush'
+import Button from './ui/Button'
 
 interface Props {
   planet: Planet
@@ -28,13 +29,12 @@ export default function ShipQueue({ planet, editable }: Props) {
         <p className="mb-2 flex items-center gap-2 rounded-md bg-violet-500/10 px-2 py-1 text-xs text-violet-200">
           <span className="flex-1">♾ {t('planet.repeating', { ship: t(`ship.${repeat}`) })}</span>
           {editable && (
-            <button
-              type="button"
+            <Button
               onClick={() => issue({ type: 'setRepeatShip', empireId: owner, planetId: planet.id, ship: null })}
               className="rounded px-1.5 text-violet-300 hover:bg-violet-500/20 hover:text-white"
             >
               {t('planet.stopRepeating')}
-            </button>
+            </Button>
           )}
         </p>
       )}
