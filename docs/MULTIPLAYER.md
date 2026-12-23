@@ -1,7 +1,8 @@
 # Multiplayer — online play by link
 
-> Status: **steps 1 to 4 of the [Plan](#plan) are built** (several humans in one game; the lockstep
-> core; a proof over the real network; the lobby and joining); the rest is design. When a step is built, mark it in the Plan and move what it settled into `AGENTS.md`.
+> Status: **steps 1 to 5 of the [Plan](#plan) are built** (several humans in one game; the lockstep
+> core; a proof over the real network; the lobby and joining; the game itself); resilience and polish are
+> still to come. When a step is built, mark it in the Plan and move what it settled into `AGENTS.md`.
 
 ## Goal
 
@@ -385,8 +386,13 @@ type HostMessage =
    word (a taken colour is refused). Ahead of step 5, the interface's orders already go through the session
    (checked locally for the notice, the empire's own only), the game loop and speed buttons do nothing
    online, and an online game is never written to the solo save slots.
-5. **In game:** guests' orders, the speed text, the pause bar and ready vote, events that don't
-   pause, the Online section of the menu.
+5. ✅ **In game:** guests' orders, the speed text, the pause bar and ready vote, events that don't
+   pause, the Online section of the menu. Built: see `AGENTS.md` → Online play. Settled on the way: the
+   store's own orders (merges, invasions, build modes) are worked out after every frame and sent once
+   (`AUTO_RESEND_TICKS`, as a state-based one like an invasion would be sent every frame until it takes
+   effect), their refusals silent; the pause key (0) pauses as Space does; a fallen player's Keep watching /
+   Leave came here rather than step 6. Seen once in manual testing and not again in two reruns: a guest
+   that stayed at the pause's tick after the countdown, while the host ran on. Watch for it.
 6. **Resilience:** host save and Continue, guest Rejoin, a disconnect pausing, Let the AI play and
    Free the seat, catching up and snapshots for a guest far behind, reconnect on wake, version refusal.
 7. **Polish:** How to play and Controls, the README, `AGENTS.md`, a bundle check (Trystero lazy).

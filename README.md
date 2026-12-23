@@ -69,6 +69,7 @@ It installs as an app, works offline, and runs on desktop, tablets and phones.
 | Send the selected fleets | Right-click a system, or point at it and press F | Hold a finger on a system |
 | Pause / 1× / 2× / 4× | 0 / 1 / 2 / 3 | Top bar |
 | Pause, or resume at the last speed | Space (with no panel open) | Top bar speeds |
+| Online: pause for everyone / take back your ready vote | Space or 0 / Space | Pause button; Ready in the pause bar |
 | Build on a planet | Drag a building onto a tile | Hold, then drag |
 | In a 2D battle: select | Click, or drag a box | Tap, or drag a box |
 | In a 2D battle: move or attack | Right-click | Tap the ground or an enemy |

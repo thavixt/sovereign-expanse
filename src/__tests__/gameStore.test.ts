@@ -306,3 +306,62 @@ describe('several humans: the empire this device commands', () => {
     expect(ownOrders(before, after, host, settings).state).toBe(after)
   })
 })
+
+describe('online: what the store does after each frame', () => {
+  /** The rival homeworld besieged by our fleet with a transport, enough to take it. */
+  const siege = () => {
+    useGameStore.getState().newGame(options)
+    const base = useGameStore.getState().game!
+    const rival = base.empireOrder[1]
+    const planet = Object.values(base.planets).find((p) => p.colony?.owner === rival)!
+    const game: GameState = structuredClone(base)
+    game.fleets = {}
+    game.planets[planet.id].colony!.population = 2
+    game.planets[planet.id].colony!.defense = 0
+    game.fleets['mine' as never] = {
+      id: 'mine' as never,
+      owner: base.playerId,
+      ships: [{ id: 'mine-0' as never, type: 'troopTransport', hull: 30 }],
+      systemId: planet.systemId,
+      path: [],
+      progress: 0,
+    }
+    return game
+  }
+
+  it("sends the store's own orders once instead of applying them, and never pauses", () => {
+    const game = siege()
+    const sent: { type: string; auto: boolean }[] = []
+    const paused: number[] = []
+    const online = { role: 'guest' as const, order: (c: { type: string }, auto = false) => void sent.push({ type: c.type, auto }), pause: () => void paused.push(1), leave: () => {} }
+    useGameStore.getState().updateSettings({ autoInvade: true })
+    useGameStore.getState().enterOnline(game, game.playerId, online)
+    // Frame after frame, the invasion is sent once (it takes effect after the order delay).
+    let next = { ...game, tick: game.tick + 1 }
+    useGameStore.getState().onlineFrame(next)
+    next = { ...next, tick: next.tick + 1 }
+    useGameStore.getState().onlineFrame(next)
+    expect(sent).toEqual([{ type: 'invade', auto: true }])
+    expect(useGameStore.getState().game!.planets).toBe(game.planets) // nothing applied here
+    // Still pending 30 ticks later: sent again.
+    useGameStore.getState().onlineFrame({ ...next, tick: next.tick + 30 })
+    expect(sent).toHaveLength(2)
+    // Speed keys do nothing online; pause (Space, 0) goes to the session.
+    useGameStore.getState().setSpeed(4)
+    useGameStore.getState().setSpeed(0)
+    useGameStore.getState().togglePause()
+    expect(useGameStore.getState().speed).toBe(0)
+    expect(paused).toHaveLength(2)
+  })
+
+  it('opens a random event without pausing, and closing it runs nothing', () => {
+    const game = siege()
+    const online = { role: 'host' as const, order: () => {}, pause: () => {}, leave: () => {} }
+    useGameStore.getState().enterOnline(game, game.playerId, online)
+    const next = logEvent({ ...game, tick: game.tick + 1 }, game.playerId, { key: 'log.event.tradeWindfall', params: { amount: 50 } })
+    useGameStore.getState().onlineFrame(next)
+    expect(useGameStore.getState().randomEventId).toBe(next.log.at(-1)!.id)
+    useGameStore.getState().closeRandomEvent(true)
+    expect(useGameStore.getState()).toMatchObject({ randomEventId: null, speed: 0 })
+  })
+})

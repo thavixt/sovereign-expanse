@@ -15,6 +15,9 @@ import FleetPanel from './FleetPanel'
 import GalaxyCanvas from './GalaxyCanvas'
 import MegaprojectList from './MegaprojectList'
 import Notice from './Notice'
+import PauseBar from './online/PauseBar'
+import FallenDialog from './online/FallenDialog'
+import { useNetStore } from '../multiplayer/netStore'
 import OptionsDialog from './OptionsDialog'
 import GroundBattleView from './battle/GroundBattleView'
 import { isWaiting } from '../game/step'
@@ -65,6 +68,11 @@ export default function GameScreen() {
   const fleetListOpen = useGameStore((s) => s.fleetListOpen)
   const pendingBattle = useGameStore((s) => s.game?.pendingBattles[0] ?? null)
   const pendingInvasion = useGameStore((s) => s.game?.pendingInvasions[0] ?? null)
+
+  // Online, a human whose empire fell while the game goes on chooses to watch or leave.
+  const online = useGameStore((s) => s.online !== null)
+  const fallen = useGameStore((s) => !!s.online && !!s.me && !s.game?.outcome && s.game?.empires[s.me]?.eliminatedAt != null)
+  const watching = useNetStore((s) => s.watching)
 
   useEffect(() => startGameLoop(), [])
   // Tablets and phones: the screen stays on while a game is shown.
@@ -176,6 +184,8 @@ export default function GameScreen() {
       {!pendingBattle && pendingInvasion && (
         <GroundBattleView key={`${pendingInvasion.fleetId}-${pendingInvasion.planetId}`} invasion={pendingInvasion} />
       )}
+      {online && <PauseBar />}
+      {fallen && !watching && <FallenDialog />}
       <Notice />
       {/* A campaign mission's story beats (its goal tracker is top left). */}
       <StoryDialog />

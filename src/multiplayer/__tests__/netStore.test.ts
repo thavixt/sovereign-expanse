@@ -13,7 +13,7 @@ let storage: Map<string, string>
 beforeEach(() => {
   storage = new Map()
   vi.stubGlobal('localStorage', { getItem: (k: string) => storage.get(k) ?? null, setItem: (k: string, v: string) => void storage.set(k, v), removeItem: (k: string) => void storage.delete(k) })
-  vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval', 'setTimeout', 'clearTimeout', 'performance'] })
+  vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval', 'setTimeout', 'clearTimeout', 'performance', 'Date'] })
   net = createMemoryNetwork()
   let n = 0
   setConnector(async () => net.join(`device-${n++}`))
@@ -146,5 +146,37 @@ describe('net store: joining', () => {
     net.flush()
     net.flush()
     expect(useNetStore.getState()).toMatchObject({ status: 'refused', refused: 'full' })
+  })
+})
+
+describe('net store: pausing', () => {
+  it('pauses from the game store, shows the vote, and resumes after the countdown once everyone is ready', async () => {
+    await useNetStore.getState().host({ name: 'Host', color: 0xf87171, species: 'concord' }, { galaxySize: 'small', speed: 1, seed: 'net-pause' })
+    let guestGame: GameState | null = null
+    const guest = createGuestSession({ transport: net.join('friend'), name: 'Ann', getGame: () => guestGame, setGame: (g) => void (guestGame = g) })
+    net.flush()
+    useNetStore.getState().start()
+    net.flush()
+    passes(500)
+
+    // Space in the game: the host pauses for everyone.
+    useGameStore.getState().togglePause()
+    net.flush()
+    const at = useGameStore.getState().game!.tick
+    expect(useNetStore.getState().pauseState).toMatchObject({ paused: true, by: 0, reason: 'player', ready: [] })
+    expect(guest.state().pause).toMatchObject({ paused: true, by: 0 })
+    passes(1000)
+    expect(useGameStore.getState().game!.tick).toBe(at)
+
+    // Both ready: a 3-second countdown, then time runs again.
+    useNetStore.getState().ready(true)
+    guest.ready(true)
+    net.flush()
+    expect(useNetStore.getState().pauseState.resumeAt).not.toBeNull()
+    passes(2000)
+    expect(useGameStore.getState().game!.tick).toBe(at)
+    passes(1500)
+    expect(useNetStore.getState().pauseState.paused).toBe(false)
+    expect(useGameStore.getState().game!.tick).toBeGreaterThan(at)
   })
 })

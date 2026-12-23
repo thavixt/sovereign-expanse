@@ -21,6 +21,7 @@ import { isLocked } from '../game/campaign/campaign'
 import { envFlag } from '../debug'
 import Button from './ui/Button'
 import clsx from 'clsx'
+import OnlineTimeControls from './online/OnlineTimeControls'
 
 const SPEEDS: Exclude<GameSpeed, 0>[] = [1, 2, 4]
 /** The dev tool "Reveal map" (ignores fog of war) shows only with VITE_REVEAL_MAP set, to anything but "0" or "false". */
@@ -43,6 +44,7 @@ export default function TopBar() {
   )
   const site = useGameStore((s) => (s.game ? activeSite(s.game, s.me!) : null))
   const speed = useGameStore((s) => s.speed)
+  const online = useGameStore((s) => s.online !== null)
   const resumeSpeed = useGameStore((s) => s.resumeSpeed)
   const revealMap = useGameStore((s) => s.revealMap)
   const diplomacy = useGameStore((s) => s.game?.options.diplomacy === true)
@@ -210,6 +212,9 @@ export default function TopBar() {
               {t('topBar.results')}
             </Button>
           </>
+        ) : online ? (
+          // Online: the pause (for everyone, with a ready vote to go on) and the lobby's fixed speed.
+          <OnlineTimeControls button={button} />
         ) : (
           <div className="flex gap-1 rounded-lg bg-slate-950/70 p-0.5" data-hint="speed">
             <Button

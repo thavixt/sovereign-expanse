@@ -5,12 +5,14 @@ import './i18n'
 import App from './App.tsx'
 import { initDebugLogging, MULTIPLAYER_DEBUG } from './debug'
 import { useGameStore } from './store/gameStore'
+import { useNetStore } from './multiplayer/netStore'
 
 initDebugLogging()
 
 // Dev builds: the store on `window.__sovereignStore`, for poking at the game from the console
 // (e.g. `__sovereignStore.getState().game`) and for scripted UI checks.
-if (import.meta.env.DEV) Object.assign(window, { __sovereignStore: useGameStore })
+// (And the online session's store on `window.__netStore`.)
+if (import.meta.env.DEV) Object.assign(window, { __sovereignStore: useGameStore, __netStore: useNetStore })
 
 // Online play's dev tools (docs/MULTIPLAYER.md). `import.meta.env.VITE_MULTIPLAYER_DEBUG` is checked as
 // it is, so builds without it drop both imports (and their files) entirely.

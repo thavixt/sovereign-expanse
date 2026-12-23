@@ -27,10 +27,27 @@ import { resultFor } from '../game/players'
  */
 export type OnlineGame = {
   role: 'host' | 'guest'
-  /** Sends an order for our empire (validated here first, for the notice). */
-  order: (command: Command) => void
+  /** Sends an order for our empire (validated here first, for the notice). `auto`: one the store gives by itself (a refusal shows no notice). */
+  order: (command: Command, auto?: boolean) => void
+  /** The pause button: pauses, or while paused takes back our ready vote. */
+  pause: () => void
   /** Leaves the session (Exit to menu). */
   leave: () => void
+}
+
+/** An automatic order (merging, invading, a build mode) isn't sent again within this many ticks: it takes effect after the order delay. */
+const AUTO_RESEND_TICKS = 30
+/** Automatic orders sent lately, by their JSON, with the tick each was sent at. */
+const autoSent = new Map<string, number>()
+
+/** Sends one of the store's own orders online, unless the same one went out lately. */
+function sendAuto(online: OnlineGame, command: Command, tick: number): void {
+  const key = JSON.stringify(command)
+  const at = autoSent.get(key)
+  if (at !== undefined && tick - at < AUTO_RESEND_TICKS && tick >= at) return
+  autoSent.set(key, tick)
+  for (const [k, t] of autoSent) if (tick - t >= AUTO_RESEND_TICKS || t > tick) autoSent.delete(k)
+  online.order(command, true)
 }
 
 export interface GameStore extends FleetSelection {
@@ -181,6 +198,11 @@ export interface GameStore extends FleetSelection {
   setMe: (id: EmpireId) => void
   /** Shows an online game (the net store, when it starts or is joined), commanding `me`. */
   enterOnline: (game: GameState, me: EmpireId, online: OnlineGame) => void
+  /**
+   * The online game moved on (a frame, or a snapshot): what `advance` does after time runs offline, but the
+   * store's own orders are sent (not applied) and nothing pauses: dialogs just open.
+   */
+  onlineFrame: (next: GameState) => void
 }
 
 /** The empire this device commands, in components shown only during a game. */
@@ -466,14 +488,16 @@ export const useGameStore = create<GameStore>()((set, get) => ({
   },
 
   setSpeed: (speed) => {
-    // Online the speed is the lobby's, and time is the session's (pausing comes with the vote).
-    if (get().online) return
+    // Online the speed is the lobby's and time is the session's: 0 (the pause key) pauses, as Space does.
+    const { online } = get()
+    if (online) return speed === 0 ? online.pause() : undefined
     set(speed === 0 ? { speed } : { speed, resumeSpeed: speed })
     if (speed > 0) signal('timeRunning')
   },
 
   togglePause: () => {
-    if (get().online) return
+    const { online } = get()
+    if (online) return online.pause()
     const { speed, resumeSpeed } = get()
     set({ speed: speed === 0 ? resumeSpeed : 0 })
     if (speed === 0) signal('timeRunning')
@@ -651,17 +675,17 @@ export const useGameStore = create<GameStore>()((set, get) => ({
   setBombTargetingOpen: (open) => set({ bombTargetingOpen: open }),
   closeProposal: (resume) => {
     const { game, resumeSpeed } = get()
-    const canRun = resume && game !== null && !game.outcome && !isWaiting(game)
+    const canRun = resume && game !== null && !game.outcome && !isWaiting(game) && !get().online
     set({ proposalId: null, ...(canRun ? { speed: resumeSpeed } : {}) })
   },
   closeWarWarning: (resume) => {
     const { game, resumeSpeed } = get()
-    const canRun = resume && game !== null && !game.outcome && !isWaiting(game)
+    const canRun = resume && game !== null && !game.outcome && !isWaiting(game) && !get().online
     set({ warWarningId: null, ...(canRun ? { speed: resumeSpeed } : {}) })
   },
   closeRandomEvent: (resume) => {
     const { game, resumeSpeed } = get()
-    const canRun = resume && game !== null && !game.outcome && !isWaiting(game)
+    const canRun = resume && game !== null && !game.outcome && !isWaiting(game) && !get().online
     set({ randomEventId: null, ...(canRun ? { speed: resumeSpeed } : {}) })
   },
 
@@ -707,7 +731,7 @@ export const useGameStore = create<GameStore>()((set, get) => ({
     if (mode !== 'manual' && game.planets[planetId].colony?.owner === me) issue({ type: 'setBuildMode', empireId: me, planetId, mode })
     if (remember) updateSettings({ newColonyBuildMode: mode })
     const after = get().game!
-    const canRun = resume && rest.length === 0 && !after.outcome && !isWaiting(after)
+    const canRun = resume && rest.length === 0 && !after.outcome && !isWaiting(after) && !get().online
     set({ buildModeQueue: rest, ...(canRun ? { speed: resumeSpeed } : {}) })
   },
 
@@ -744,6 +768,32 @@ export const useGameStore = create<GameStore>()((set, get) => ({
 
   enterOnline: (game, me, online) => {
     gameLog('info', `Online game (${online.role}), seed "${game.options.seed}"`)
+    autoSent.clear()
     set({ ...openGame(game, me), online })
+  },
+
+  onlineFrame: (next) => {
+    const { game, me, online, settings, patrolPick } = get()
+    if (!game || !me || !online) return set({ game: next })
+    // The store's own orders for our empire, sent like any order (once).
+    const { ask } = ownOrders(game, next, me, settings, (state, command) => {
+      sendAuto(online, command, next.tick)
+      return state
+    })
+    const bombsArrived = next.empires[me].atomicBombs > game.empires[me].atomicBombs
+    const randomEvent = settings.autoPause.randomEvent ? newRandomEvent(game, next, me) : null
+    const warWarning = settings.autoPause.consideringWar ? newPlayerEntry(game, next, 'log.consideringWar', me) : null
+    const proposal = settings.autoPause.proposal ? next.proposals.find((p) => p.to === me && !game.proposals.some((q) => q.id === p.id)) : undefined
+    set({
+      game: next,
+      ...(ask.length > 0 ? { buildModeQueue: [...get().buildModeQueue, ...ask] } : {}),
+      ...(bombsArrived ? { bombTargetingOpen: true, researchOpen: false } : {}),
+      ...(randomEvent !== null ? { randomEventId: randomEvent } : {}),
+      ...(warWarning !== null ? { warWarningId: warWarning } : {}),
+      ...(proposal ? { proposalId: proposal.id } : {}),
+      ...(gameJustEnded(game, next) ? endGame(next, game, me) : {}),
+      ...refreshSelection(get(), next),
+      ...(patrolPick && !next.fleets[patrolPick.fleetId] ? { patrolPick: null } : {}),
+    })
   },
 }))

@@ -1055,10 +1055,10 @@ empire)` (its own, else `options.difficulty`): production (`AI_PRODUCTION`), the
 
 ### Online play
 
-Steps 2 to 4 of `docs/MULTIPLAYER.md`: the lockstep core in `src/multiplayer/`, plain TypeScript, tested
-over an in-memory network (`memoryTransport.ts`), played over the real network (Trystero), and the lobby
-and joining. Still to come: the in-game parts (the speed shown, the pause bar and vote, the store's own
-orders, events that don't pause), resilience (saves, rejoin, disconnects) and polish.
+Steps 2 to 5 of `docs/MULTIPLAYER.md`: the lockstep core in `src/multiplayer/`, plain TypeScript, tested
+over an in-memory network (`memoryTransport.ts`), played over the real network (Trystero), the lobby and
+joining, and the game itself. Still to come: resilience (saves, rejoin, Let the AI play, catching up) and
+polish.
 
 - **Lockstep** (`lockstep.ts`): every device runs the same simulation and only commands travel. The host
   steps the game and sends a `frame` each tick ("these commands, then step to tick N"); guests apply
@@ -1116,6 +1116,22 @@ orders, events that don't pause), resilience (saves, rejoin, disconnects) and po
   empire only, for the notice and the sound) and sends it to the session, which applies it after the order
   delay (`showNotice` shows the host's refusals too); `advance`, `setSpeed` and `togglePause` do nothing;
   nothing is saved to the solo slots (autosave, leaving the page, the end); Exit to menu leaves the session.
+- **In the game** (step 5): every frame (or snapshot) goes to the game store's `onlineFrame`, which does
+  what `advance` does after time runs offline, without pausing: the store's own orders (`ownOrders`:
+  merges, invasions, build modes) are sent, not applied, each at most once per `AUTO_RESEND_TICKS` (30), and
+  a refusal of one shows no notice (`autoOrders` in the net store); the random event, war warning, offer
+  and build mode dialogs open (as their auto-pause options say) but time runs on, and closing them runs
+  nothing; the atomic bomb dialog, the end of the game (`resultFor`) and the selection follow as offline.
+  The top bar shows `OnlineTimeControls`: the pause button (Space or 0: `togglePause` / `setSpeed(0)` call
+  `online.pause`; it pauses, or while paused takes back our ready vote; watchers can't) and the lobby's
+  speed as text; speed keys do nothing. The net store keeps `pauseState` (the host's, or what a guest was
+  told), `ready`, `resumeWithoutThem`; `PauseBar` (under the top bar while paused) shows who paused or who
+  lost the connection, the Ready button, who is ready and whom the vote waits for (`seats.ts`: `inPlay`,
+  `voters`, `missing`), the countdown, and the host's Resume without them after two minutes. A human whose
+  empire falls while the game goes on gets `FallenDialog`: Keep watching (the map revealed, `watching` in
+  the net store) or Leave. The menu's `OnlineMenuSection`: the room code (Copy) and every seat's state
+  (hosting, connected, disconnected, computer, out of the game); its hint says Exit to menu ends the game
+  for everyone (the host) or leaves it. In dev builds the net store is on `window.__netStore`.
 - **Screens** (`components/online/`): **Play online** (`PlayOnlineDialog`, O on the start screen): the
   player's empire (`EmpireFields`, remembered with the start options), joining by code or link
   (`parseRoomCode`, Paste), and hosting with the galaxy (`GalaxyFields`) and speed. An invite link
@@ -1950,7 +1966,7 @@ src/
                            // ShipQueue, RallyPointPicker; CompactQueue for both queues, under the grid;
                            // rush.ts: rush buttons), CreditsBreakdown (top bar), EventLog, BattleReportView, EndScreen,
                            // FleetList, ColonyOverview, Notice, OptionsDialog, AtomicBombDialog, RandomEventDialog, FpsCounter, StartScreen,
-                           // ContinueCard, StarfieldBackground, newGame/ (NewGameDialog, EmpireFields, GalaxyFields), online/ (PlayOnlineDialog, LobbyScreen, DevMultiplayerDebug), PatrolPickBanner, MerchantOfferCard, icons.ts, ui/, rules/ (How to play),
+                           // ContinueCard, StarfieldBackground, newGame/ (NewGameDialog, EmpireFields, GalaxyFields), online/ (PlayOnlineDialog, LobbyScreen, OnlineTimeControls, PauseBar, FallenDialog, OnlineMenuSection, seats.ts, DevMultiplayerDebug), PatrolPickBanner, MerchantOfferCard, icons.ts, ui/, rules/ (How to play),
                            // MegaprojectList, MegaprojectLabel, DiplomacyPanel (IntelSection, SpyMissions: spies), ProposalDialog, RelationBadge, research/ (ResearchPanel, TechTree + techTreeLayout.ts, TechCard, MegaprojectSection), battle/ (TacticalBattleView,
                            // GroundBattleView)
   i18n/                    // index.ts, message.ts, en-us.json, __tests__/
@@ -1999,7 +2015,7 @@ later ideas there). Espionage (`docs/ESPIONAGE.md`) is built.
 **Megaprojects** (`docs/MEGAPROJECTS.md`): all three stages are built.
 <!-- 5. **Ship designer:** hulls with weapon / shield / engine slots, unlocked by research. -->
 3. **Ground combat with unit types** instead of one tank per transport.
-4. **Online multiplayer** (`docs/MULTIPLAYER.md`, in progress: steps 1 to 4, several humans in one game, the lockstep core, a proof over the network and the lobby, are built): friends join a hosted game by
+4. **Online multiplayer** (`docs/MULTIPLAYER.md`, in progress: steps 1 to 5, several humans in one game, the lockstep core, a proof over the network, the lobby and the game itself, are built; resilience and polish remain): friends join a hosted game by
    link or code, peer to peer over Trystero as in Birdhouse; every device runs the same deterministic
    simulation in lockstep on the host's clock, at a speed fixed in the lobby, pausing with a ready vote.
    <!-- 6. **Heroes/officers** who lead fleets and govern colonies. -->

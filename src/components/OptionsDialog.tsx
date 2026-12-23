@@ -11,6 +11,7 @@ import CloseButton from './ui/CloseButton'
 import Kbd from './ui/Kbd'
 import { isLetter } from './keys'
 import Button from './ui/Button'
+import OnlineMenuSection from './online/OnlineMenuSection'
 
 /** The volume sliders: the setting and the name's key. */
 const VOLUME_OPTIONS = [
@@ -41,6 +42,7 @@ export default function OptionsDialog() {
   const settings = useGameStore((s) => s.settings)
   const inGame = useGameStore((s) => s.game !== null)
   const over = useGameStore((s) => s.game?.outcome != null)
+  const onlineRole = useGameStore((s) => s.online?.role ?? null)
   const { setOptionsOpen, updateSettings, quitToMenu, setRenameOpen } = useGameStore.getState()
   const close = () => setOptionsOpen(false)
 
@@ -74,7 +76,7 @@ export default function OptionsDialog() {
             </div>
             {inGame && (
               <div className="flex items-center gap-4">
-                <p className="min-w-0 flex-1 text-xs text-slate-400">{t('topBar.menuHint')}</p>
+                <p className="min-w-0 flex-1 text-xs text-slate-400">{onlineRole === 'host' ? t('online.menuHintHost') : onlineRole ? t('online.menuHintGuest') : t('topBar.menuHint')}</p>
                 {/* Renaming is also here: the top bar hides the empire's name on narrower screens. */}
                 {!over && (
                   <Button
@@ -100,6 +102,7 @@ export default function OptionsDialog() {
               </div>
             )}
           </header>
+          {inGame && <OnlineMenuSection />}
           {/* Two columns on wide screens, as on the start screen. */}
           <div className="p-5 md:grid md:grid-cols-2 md:gap-x-8 md:pt-2">
             <ul className="divide-y divide-slate-800">
