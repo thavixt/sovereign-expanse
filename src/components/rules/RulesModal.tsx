@@ -7,6 +7,7 @@ import DiplomacyRules from './DiplomacyRules'
 import ControlsRules from './ControlsRules'
 import EconomyRules from './EconomyRules'
 import FleetRules from './FleetRules'
+import OnlineRules from './OnlineRules'
 import OverviewRules from './OverviewRules'
 import ResearchRules from './ResearchRules'
 import SpeciesRules from './SpeciesRules'
@@ -23,6 +24,7 @@ const TABS = {
   fleets: FleetRules,
   combat: CombatRules,
   diplomacy: DiplomacyRules,
+  online: OnlineRules,
   controls: ControlsRules,
 } as const
 type Tab = keyof typeof TABS
@@ -61,7 +63,7 @@ export default function RulesModal({ onClose }: { onClose: () => void }) {
           <CloseButton onClick={onClose} label={t('rules.close')} />
         </header>
 
-        <nav className="flex shrink-0 gap-1 overflow-x-auto border-b border-slate-700/70 px-3 py-2" aria-label={t('rules.title')}>
+        <nav className="flex shrink-0 gap-1 overflow-x-auto border-b sm:flex-wrap border-slate-700/70 px-3 py-2" aria-label={t('rules.title')}>
           {TAB_IDS.map((id) => (
             <Button
               key={id}

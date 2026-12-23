@@ -42,10 +42,13 @@ The game is playable from start to finish, and still under active development.
   win back what you lost there, and send the new ships of all your shipyards to the front at once.
 - **Sound and music made in code.** Every effect and every note is synthesised as you play:
   a calm theme for the galaxy, a tense one for battles.
+- **Play online with friends.** Host a game and send a link or a code; everyone plays their own empire
+  from their own device, with computer players too if you like. No account and no server: the browsers
+  connect to each other directly. Anyone can pause, and play goes on when everyone is ready.
 - **A different galaxy every time.** 6 to 100 star systems and 1 to 10 rivals, generated from a
   seed you can share. Pirates, merchants, epidemics and lucky finds shake things up.
 
-It installs as an app, works offline, and runs on desktop, tablets and phones.
+It installs as an app, works offline (online play aside), and runs on desktop, tablets and phones.
 
 ## Your first game
 

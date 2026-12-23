@@ -1,8 +1,7 @@
 # Multiplayer — online play by link
 
-> Status: **steps 1 to 6 of the [Plan](#plan) are built** (several humans in one game; the lockstep
-> core; a proof over the real network; the lobby and joining; the game itself; resilience); polish is
-> still to come. When a step is built, mark it in the Plan and move what it settled into `AGENTS.md`.
+> Status: **built**: every step of the [Plan](#plan). What remains is testing on real devices and networks
+> (see the [Acceptance criteria](#acceptance-criteria) still open, and Tests → Manual). When a step is built, mark it in the Plan and move what it settled into `AGENTS.md`.
 
 ## Goal
 
@@ -404,23 +403,31 @@ type HostMessage =
    guest showed no pause; the same overtaking may explain the frozen guest seen once in step 5. Rejoining
    through the public relays failed now and then (two browsers that never found each other within 20 s),
    so a failed connection offers Try again. Reconnecting on wake is tested only in code, not on a phone.
-7. **Polish:** How to play and Controls, the README, `AGENTS.md`, a bundle check (Trystero lazy).
+7. ✅ **Polish:** How to play and Controls, the README, `AGENTS.md`, a bundle check (Trystero lazy).
+   Built: How to play → Playing online (`OnlineRules`, its numbers from the code), the controls online,
+   the README's features. Bundle: Trystero only in its own lazy file (151 kB, 53 kB gzipped), loaded when a
+   room opens, not precached; the dev harness and inspector are left out of builds without
+   `VITE_MULTIPLAYER_DEBUG`.
 
 ## Acceptance criteria
 
 - [ ] A host and two guests on separate devices play a game to the end screen, each commanding their
-      own empire, with AI empires in the galaxy.
-- [ ] Every device's daily hash matches through a whole game (no desyncs), and a desync forced in a
-      test is repaired by a snapshot.
-- [ ] Pausing stops every device at the same tick; play resumes only when every connected human is
+      own empire, with AI empires in the galaxy. (So far: two browsers on one machine, a few minutes; the
+      full game test plays a host and two guests for 500 days over the in-memory network.)
+- [x] Every device's daily hash matches through a whole game (no desyncs), and a desync forced in a
+      test is repaired by a snapshot. (500 days in the full game test; to be watched in real games.)
+- [x] Pausing stops every device at the same tick; play resumes only when every connected human is
       ready (or the host resumes without them after 2 minutes), after a 3-second countdown.
-- [ ] The speed chosen in the lobby holds for the whole game; nobody can change it.
-- [ ] Orders from the host and from guests take effect after the same delay.
-- [ ] A defeated player can keep watching with the map revealed, or leave, without pausing anyone.
-- [ ] Each AI seat plays at the difficulty chosen for it.
-- [ ] A guest who reloads rejoins their empire; a host who reloads continues the room.
-- [ ] Solo games and missions behave as before (all earlier tests unchanged) and never load Trystero.
-- [ ] `npm run test`, `npm run build` and `npm run lint` pass.
+- [x] The speed chosen in the lobby holds for the whole game; nobody can change it.
+- [x] Orders from the host and from guests take effect after the same delay.
+- [x] A defeated player can keep watching with the map revealed, or leave, without pausing anyone.
+      (Tested in code; the dialog not yet in a real game.)
+- [x] Each AI seat plays at the difficulty chosen for it.
+- [x] A guest who reloads rejoins their empire; a host who reloads continues the room. (Tried in two
+      browsers with Exit to menu, which goes through the same saves; rejoining through the public relays
+      sometimes needs Try again.)
+- [x] Solo games and missions behave as before (all earlier tests unchanged) and never load Trystero.
+- [x] `npm run test`, `npm run build` and `npm run lint` pass.
 
 ## Decided
 

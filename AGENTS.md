@@ -41,6 +41,9 @@ text from any published game.
 - **Species** (`docs/SPECIES.md`, stages 1–3): five species, each with a trait, its own habitability
   and homeworld type, its own ships and ground units, and two techs of its own, chosen on the start
   screen.
+- **Online play** (`docs/MULTIPLAYER.md`): friends play one galaxy from their own devices, by link or code,
+  peer to peer (Trystero), every device running the same game in lockstep: a lobby, pausing with a ready
+  vote, saves to continue or rejoin, and AI empires alongside. See Online play below.
 - **Campaign** (`docs/CAMPAIGN.md`): the campaign screen, the engine (missions, goals, story beats,
   hints, locks, the sentinels, scripted doings, a story choice) and all five species' campaigns, the
   finale last (25 missions, the tutorial first).
@@ -1055,9 +1058,10 @@ empire)` (its own, else `options.difficulty`): production (`AI_PRODUCTION`), the
 
 ### Online play
 
-Steps 2 to 6 of `docs/MULTIPLAYER.md`: the lockstep core in `src/multiplayer/`, plain TypeScript, tested
-over an in-memory network (`memoryTransport.ts`), played over the real network (Trystero), the lobby and
-joining, the game itself, and resilience.
+All of `docs/MULTIPLAYER.md` (steps 2 to 7; step 1 is Several humans above): the lockstep core in
+`src/multiplayer/`, plain TypeScript, tested over an in-memory network (`memoryTransport.ts`), played over the
+real network (Trystero), the lobby and joining, the game itself, and resilience. How to play has a Playing
+online tab (`OnlineRules`). Still to do: testing on separate devices and networks (the doc's open criteria).
 
 - **Lockstep** (`lockstep.ts`): every device runs the same simulation and only commands travel. The host
   steps the game and sends a `frame` each tick ("these commands, then step to tick N"); guests apply
@@ -1743,7 +1747,7 @@ inline in logic.
   at the top, a fullscreen button top right (browser tabs only: hidden in the installed app,
   which opens full screen anyway; `fullscreen.ts`, `FullscreenButton`), continue the saved custom game or campaign mission (a card each, side by side from `md` when there are both), Start new game (N), Campaign (C) and Play online (O; see Online play) (keys from `components/keys.ts`, not while typing or under a dialog), Options, and "How to play". Each of them opens its own dialog, so the screen itself stays light.
   **Start new game** opens `NewGameDialog` (`components/newGame/`; full screen on phones, two columns from `md`): "Your empire" (`EmpireFields`: species with its card and ships, name, colour) and "Galaxy" (`GalaxyFields`: size, seed, random or typed, random events, diplomacy and megaprojects), plus a solo game's rivals and difficulty (`GalaxyFields`' `extra`). `EmpireFields` and `GalaxyFields` are shared with the online game's dialog to come (`EmpireFields` takes the colours other seats hold). All of it but the seed is remembered in localStorage as it was last left (`sovereign-expanse.startOptions`, via `loadStartOptions` / `saveStartOptions`). N again (or Enter in a field) starts the game, Space (not while typing) or ✕ closes it. "How to play" is a tabbed
-  rules dialog (`components/rules/`) covering the goal and flow of a game, resources and
+  rules dialog (`components/rules/`) covering the goal and flow of a game, playing online, resources and
   research, colonies, fleets, combat and controls. Its numbers and the building and ship
   tables come from `src/game/data/`, so it stays in step with the rules: when a rule
   changes, update its text in `rules.*` in `en-us.json` too. (A language switch comes with
@@ -2028,7 +2032,7 @@ later ideas there). Espionage (`docs/ESPIONAGE.md`) is built.
 **Megaprojects** (`docs/MEGAPROJECTS.md`): all three stages are built.
 <!-- 5. **Ship designer:** hulls with weapon / shield / engine slots, unlocked by research. -->
 3. **Ground combat with unit types** instead of one tank per transport.
-4. **Online multiplayer** (`docs/MULTIPLAYER.md`, in progress: steps 1 to 6, several humans in one game, the lockstep core, a proof over the network, the lobby, the game itself and resilience, are built; polish remains): friends join a hosted game by
+4. **Online multiplayer** (`docs/MULTIPLAYER.md`: built; testing on separate devices and networks remains): friends join a hosted game by
    link or code, peer to peer over Trystero as in Birdhouse; every device runs the same deterministic
    simulation in lockstep on the host's clock, at a speed fixed in the lobby, pausing with a ready vote.
    <!-- 6. **Heroes/officers** who lead fleets and govern colonies. -->
