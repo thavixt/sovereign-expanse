@@ -78,7 +78,7 @@ It installs as an app, works offline, and runs on desktop, tablets and phones.
 | Menu (options, exit to menu) | Esc, or Menu in the top bar | Menu in the top bar |
 | Exit to the main menu | Q with the menu open | Exit to menu in the menu |
 | Rename your empire | N, or click its name in the top bar | Rename empire in the menu |
-| Start screen: campaign / new game | C / N | Buttons |
+| Start screen: campaign / new game | C / N (N again starts it, Space closes it) | Buttons |
 
 More keys: **R** research, **T** diplomacy and spies, **O** all your colonies, **L** fleet list, **P** planet, **E** events, **M** sound on or off.
 

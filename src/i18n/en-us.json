@@ -31,7 +31,12 @@
     "exitFullscreen": "Leave full screen",
     "megaprojects": "Megaprojects",
     "megaprojectsHint": "Game-changing projects, worked on in plain sight of everyone",
-    "species": "Species"
+    "species": "Species",
+    "newGameTitle": "New game",
+    "closeNewGame": "Close",
+    "yourEmpire": "Your empire",
+    "galaxy": "Galaxy",
+    "launch": "Start"
   },
   "galaxySize": {
     "tiny": "Tiny",
@@ -871,7 +876,7 @@
       "campaign": "Open the campaign",
       "campaignHow": "C on the start screen, or the Campaign button",
       "newGame": "Start a new game",
-      "newGameHow": "N on the start screen (Enter from the name or seed field), or Start new game",
+      "newGameHow": "N on the start screen, or Start new game, opens its options; there, N again (or Enter from the name or seed field) starts it, Space closes them",
       "diplomacy": "Diplomacy and spies",
       "diplomacyHow": "T, or Diplomacy in the top bar (with diplomacy on)",
       "build": "Place a building",

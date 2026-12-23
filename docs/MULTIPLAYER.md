@@ -70,8 +70,10 @@ this game runs in real time.
 
 ## User flow
 
-1. **Host:** the start screen gets a **🌐 Play online** section. **Host an online game** opens a room
-   and the lobby, with the host's seat filled from their start options (name, colour, species).
+1. **Host:** the start screen gets a **🌐 Play online** button beside Start new game. Like it, it opens a
+   dialog, made of the same pieces (`components/newGame/`: `EmpireFields` for the player's species, name
+   and colour, `GalaxyFields` for the galaxy), with a code box to join instead. **Host an online game**
+   opens a room and the lobby, with the host's seat filled from those choices.
 2. **Invite:** the lobby shows the **code** large (**Copy code**) and the **link**
    (`https://<site>/#join=<code>`; **Copy link**, **Share** where the Web Share API exists).
 3. **Guest:** opens the link (or types or pastes the code in **Play online**), enters a name, and joins.
@@ -305,7 +307,8 @@ type HostMessage =
 
 ## Interface and text
 
-- **Start screen:** the **🌐 Play online** section (host; code box with Paste; Continue / Rejoin cards).
+- **Start screen:** the **🌐 Play online** button, opening its dialog (host; code box with Paste), and
+  Continue / Rejoin cards.
 - **Lobby** (host and guest): the galaxy options (the host edits, guests see), the speed, the seats with
   each one's name, colour, species and connection, and the host's seat controls. Colours already taken
   are disabled for the others.

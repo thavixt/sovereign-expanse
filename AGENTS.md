@@ -1205,8 +1205,8 @@ console harness; no lobby or interface yet.
 
 ### Options
 
-⚙ in the top bar, and next to Launch on the start screen (`OptionsDialog`; two columns from the
-`md` breakpoint, like the start screen). Player
+⚙ in the top bar, and Options on the start screen (`OptionsDialog`; two columns from the
+`md` breakpoint, like the new game dialog). Player
 settings live in `src/settings.ts`, kept in localStorage (`sovereign-expanse.settings`,
 via `persistence.ts`), not in the saved game. Unknown or invalid stored values fall back to
 the defaults. Defaults are the same on every device.
@@ -1687,9 +1687,8 @@ inline in logic.
 - **Start screen** (over a slowly drifting starfield, `StarfieldBackground`: three
   parallax layers whose drift direction wanders, still with reduced motion): the version
   at the top, a fullscreen button top right (browser tabs only: hidden in the installed app,
-  which opens full screen anyway; `fullscreen.ts`, `FullscreenButton`), new game (empire name, colour, galaxy size, number of rivals, difficulty,
-  species (with a card describing it), seed: random or typed, random events on or off, diplomacy on or off; megaprojects on or off; all of it but the seed is remembered in localStorage as it was last left,
-  `sovereign-expanse.startOptions`, via `loadStartOptions` / `saveStartOptions`), Options, continue the saved custom game or campaign mission (a card each, side by side from `md` when there are both), Campaign (C) and Start new game (N; keys from `components/keys.ts`, not while typing or under a dialog), and "How to play": a tabbed
+  which opens full screen anyway; `fullscreen.ts`, `FullscreenButton`), continue the saved custom game or campaign mission (a card each, side by side from `md` when there are both), Start new game (N) and Campaign (C) (keys from `components/keys.ts`, not while typing or under a dialog), Options, and "How to play". Each of them opens its own dialog, so the screen itself stays light.
+  **Start new game** opens `NewGameDialog` (`components/newGame/`; full screen on phones, two columns from `md`): "Your empire" (`EmpireFields`: species with its card and ships, name, colour) and "Galaxy" (`GalaxyFields`: size, seed, random or typed, random events, diplomacy and megaprojects), plus a solo game's rivals and difficulty (`GalaxyFields`' `extra`). `EmpireFields` and `GalaxyFields` are shared with the online game's dialog to come (`EmpireFields` takes the colours other seats hold). All of it but the seed is remembered in localStorage as it was last left (`sovereign-expanse.startOptions`, via `loadStartOptions` / `saveStartOptions`). N again (or Enter in a field) starts the game, Space (not while typing) or ✕ closes it. "How to play" is a tabbed
   rules dialog (`components/rules/`) covering the goal and flow of a game, resources and
   research, colonies, fleets, combat and controls. Its numbers and the building and ship
   tables come from `src/game/data/`, so it stays in step with the rules: when a rule
@@ -1924,7 +1923,7 @@ src/
                            // ShipQueue, RallyPointPicker; CompactQueue for both queues, under the grid;
                            // rush.ts: rush buttons), CreditsBreakdown (top bar), EventLog, BattleReportView, EndScreen,
                            // FleetList, ColonyOverview, Notice, OptionsDialog, AtomicBombDialog, RandomEventDialog, FpsCounter, StartScreen,
-                           // ContinueCard, StarfieldBackground, PatrolPickBanner, MerchantOfferCard, icons.ts, ui/, rules/ (How to play),
+                           // ContinueCard, StarfieldBackground, newGame/ (NewGameDialog, EmpireFields, GalaxyFields), PatrolPickBanner, MerchantOfferCard, icons.ts, ui/, rules/ (How to play),
                            // MegaprojectList, MegaprojectLabel, DiplomacyPanel (IntelSection, SpyMissions: spies), ProposalDialog, RelationBadge, research/ (ResearchPanel, TechTree + techTreeLayout.ts, TechCard, MegaprojectSection), battle/ (TacticalBattleView,
                            // GroundBattleView)
   i18n/                    // index.ts, message.ts, en-us.json, __tests__/
