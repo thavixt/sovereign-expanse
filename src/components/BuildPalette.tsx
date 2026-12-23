@@ -8,7 +8,7 @@ import Cost from './ui/Cost'
 import DraggableTool from './DraggableTool'
 import { isLocked } from '../game/campaign/campaign'
 import { useGameStore } from '../store/gameStore'
-import clsx from 'clsx'
+import { cn } from './ui/cn'
 
 /** What a click on a tile (or a drop on one) does: place a building, or demolish one. */
 export type SurfaceTool = BuildingType | 'demolish' | null
@@ -50,7 +50,7 @@ export default function BuildPalette({ empire, tool, onToolChange }: Props) {
                 tool={b}
                 selected={selected}
                 onClick={() => onToolChange(selected ? null : b)}
-                className={clsx('flex w-full cursor-grab items-center gap-2.5 rounded-lg border px-2.5 py-1.5 text-left transition', selected ? 'border-sky-400 bg-sky-500/15' : 'border-slate-700 hover:border-slate-500')}
+                className={cn('flex w-full cursor-grab items-center gap-2.5 rounded-lg border px-2.5 py-1.5 text-left transition', selected ? 'border-sky-400 bg-sky-500/15' : 'border-slate-700 hover:border-slate-500')}
               >
                 <span className="text-xl">{BUILDING_ICON[b]}</span>
                 <span className="min-w-0 flex-1">
@@ -74,7 +74,7 @@ export default function BuildPalette({ empire, tool, onToolChange }: Props) {
         tool="demolish"
         selected={tool === 'demolish'}
         onClick={() => onToolChange(tool === 'demolish' ? null : 'demolish')}
-        className={clsx('mt-2 w-full cursor-grab rounded-lg border px-2.5 py-1.5 text-sm transition', tool === 'demolish' ? 'border-red-400 bg-red-500/15 text-red-200' : 'border-slate-700 text-slate-400 hover:border-red-400/60 hover:text-red-200')}
+        className={cn('mt-2 w-full cursor-grab rounded-lg border px-2.5 py-1.5 text-sm transition', tool === 'demolish' ? 'border-red-400 bg-red-500/15 text-red-200' : 'border-slate-700 text-slate-400 hover:border-red-400/60 hover:text-red-200')}
       >
         {t('planet.demolish')}
       </DraggableTool>

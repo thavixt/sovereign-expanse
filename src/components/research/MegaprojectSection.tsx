@@ -12,7 +12,7 @@ import Cost from '../ui/Cost'
 import { MEGAPROJECT_EFFECT_PARAMS } from './techText'
 import MegaprojectSiteDialog from './MegaprojectSiteDialog'
 import Button from '../ui/Button'
-import clsx from 'clsx'
+import { cn } from '../ui/cn'
 
 /**
  * The megaprojects: what each does, who is working on it or holds it, and starting one:
@@ -26,8 +26,6 @@ export default function MegaprojectSection({ game }: { game: GameState }) {
   const me = useMe()
   const empire = game.empires[me]
   const site = unfinishedSites(game, me)[0]
-  const button = 'rounded-lg border px-3 py-1.5 text-xs transition disabled:opacity-45'
-  const idle = 'border-amber-600/70 text-amber-200 enabled:hover:border-amber-400'
 
 
   return (
@@ -38,7 +36,7 @@ export default function MegaprojectSection({ game }: { game: GameState }) {
         </h3>
         <p className="min-w-0 flex-1 text-xs text-slate-400">{t('megaprojects.hint')}</p>
         {site && !game.outcome && (
-          <Button onClick={() => issue({ type: 'focusMegaproject', empireId: me, on: !empire.megaprojectFocus })} className={clsx(button, idle)}>
+          <Button onClick={() => issue({ type: 'focusMegaproject', empireId: me, on: !empire.megaprojectFocus })} variant="outline" tone="amber" size="sm" className="text-xs">
             {t(empire.megaprojectFocus ? 'megaprojects.workOnTechs' : 'megaprojects.workOnSite')}
           </Button>
         )}
@@ -51,7 +49,7 @@ export default function MegaprojectSection({ game }: { game: GameState }) {
           const sites = game.megaprojects.filter((m) => m.project === project)
           const blocker = projectBlocker(game, me, project)
           return (
-            <li key={project} className={clsx('rounded-lg border p-3 text-sm', machine ? 'border-amber-500/60 bg-amber-500/10' : 'border-slate-700 bg-slate-800/40')}>
+            <li key={project} className={cn('rounded-lg border p-3 text-sm', machine ? 'border-amber-500/60 bg-amber-500/10' : 'border-slate-700 bg-slate-800/40')}>
               <p className="font-semibold">{t(`megaproject.${project}`)}</p>
               <p className="mt-0.5 text-xs text-slate-300">{t(`megaprojectEffect.${project}`, MEGAPROJECT_EFFECT_PARAMS[project])}</p>
               {sites.map((m) => {
@@ -89,7 +87,7 @@ export default function MegaprojectSection({ game }: { game: GameState }) {
                           {RESEARCH_ICON} {def.cost}
                         </span>{' '}
                       </span>
-                      <Button disabled={blocker !== null} aria-haspopup="dialog" onClick={() => setPicking(project)} className={clsx(button, idle)} data-hint={`start-${project}`}>
+                      <Button disabled={blocker !== null} aria-haspopup="dialog" onClick={() => setPicking(project)} variant="outline" tone="amber" size="sm" className="text-xs" data-hint={`start-${project}`}>
                         {t('megaprojects.start')}
                       </Button>
                     </div>

@@ -1,5 +1,5 @@
 import Button from './Button'
-import clsx from 'clsx'
+import { cn } from './cn'
 interface Option<T> {
   value: T
   label: string
@@ -27,7 +27,7 @@ export default function SegmentedControl<T extends string | number>({ value, opt
           disabled={o.disabled}
           title={o.title}
           onClick={() => onChange(o.value)}
-          className={clsx('min-w-0 rounded-md px-0.5 py-1.5 text-xs break-words hyphens-auto transition sm:px-2 sm:text-sm disabled:cursor-not-allowed disabled:opacity-35', o.value === value ? 'bg-sky-500/20 text-sky-200 ring-1 ring-sky-400/60' : 'text-slate-400 enabled:hover:text-slate-200')}
+          className={cn('min-w-0 rounded-md px-0.5 py-1.5 text-xs break-words hyphens-auto transition sm:px-2 sm:text-sm disabled:cursor-not-allowed disabled:opacity-35', o.value === value ? 'bg-sky-500/20 text-sky-200 ring-1 ring-sky-400/60' : 'text-slate-400 enabled:hover:text-slate-200')}
         >
           {o.label}
           {o.hint && <span className="block text-[10px] text-slate-500">{o.hint}</span>}

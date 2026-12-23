@@ -7,8 +7,7 @@ import { formatRoomCode } from '../../multiplayer/roomCode'
 import { loadStartOptions } from '../../persistence'
 import Button from '../ui/Button'
 
-const CARD = 'flex items-center gap-3 rounded-xl border border-emerald-500/40 bg-emerald-950/30 px-4 py-3'
-const BUTTON = 'shrink-0 rounded-lg bg-emerald-500 px-4 py-2 font-semibold text-slate-950 hover:bg-emerald-400'
+const CARD = 'flex items-center gap-3 rounded-xl border border-emerald-500/40 bg-emerald-950/30 px-4 py-3 col-span-2'
 
 /**
  * The start screen's cards for online games (docs/MULTIPLAYER.md): the host's saved game (Continue reopens
@@ -33,7 +32,7 @@ export default function OnlineSaveCards({ hosted, joined }: { hosted: HostedGame
               {t('online.hostedSummary', { day: Math.floor(hosted.game.tick / TICKS_PER_DAY) + 1, size: t(`galaxySize.${hosted.game.options.galaxySize}`), code: formatRoomCode(hosted.roomCode) })}
             </p>
           </div>
-          <Button onClick={() => void useNetStore.getState().resumeHost(hosted)} className={BUTTON}>
+          <Button onClick={() => void useNetStore.getState().resumeHost(hosted)} variant="solid" tone="emerald" className="shrink-0">
             {t('online.continueHosted')}
           </Button>
         </div>
@@ -46,7 +45,7 @@ export default function OnlineSaveCards({ hosted, joined }: { hosted: HostedGame
             </p>
             <p className="truncate text-xs text-slate-400">{t('online.joinedSummary', { code: formatRoomCode(joined.roomCode) })}</p>
           </div>
-          <Button onClick={() => rejoin(joined)} className={BUTTON}>
+          <Button onClick={() => rejoin(joined)} variant="solid" tone="emerald" className="shrink-0">
             {t('online.rejoin')}
           </Button>
         </div>

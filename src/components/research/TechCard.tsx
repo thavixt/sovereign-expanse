@@ -6,7 +6,7 @@ import Cost from '../ui/Cost'
 import { TECH_ICON } from '../icons'
 import { TECH_EFFECT_PARAMS } from './techText'
 import Button from '../ui/Button'
-import clsx from 'clsx'
+import { cn } from '../ui/cn'
 
 export type TechStatus = 'researched' | 'researching' | 'available' | 'locked'
 
@@ -47,10 +47,9 @@ export default function TechCard({ tech, status, progress, onResearch, onStop, q
   const share = Math.min(1, progress / def.cost)
 
   const queued = queuePosition !== undefined
-  const queueButton = 'rounded-md border border-slate-600 px-2 py-0.5 text-slate-300 hover:border-sky-400 hover:text-white'
 
   return (
-    <div className={clsx('min-h-44 rounded-lg border p-2.5 text-sm', queued ? QUEUED_CLASS : STATUS_CLASS[status])}>
+    <div className={cn('min-h-44 rounded-lg border p-2.5 text-sm', queued ? QUEUED_CLASS : STATUS_CLASS[status])}>
       <div className="flex items-baseline justify-between gap-2">
         <span className="font-semibold text-slate-100">
           <span aria-hidden="true">{TECH_ICON[tech]}</span> {t(`tech.${tech}`)}
@@ -103,7 +102,7 @@ export default function TechCard({ tech, status, progress, onResearch, onStop, q
           <span className="flex items-center gap-1.5">
             <span className="font-semibold text-sky-300">{t('research.queued', { position: queuePosition })}</span>
             {onUnqueue && (
-              <Button onClick={onUnqueue} aria-label={t('research.unqueue', { tech: t(`tech.${tech}`) })} className={queueButton}>
+              <Button onClick={onUnqueue} aria-label={t('research.unqueue', { tech: t(`tech.${tech}`) })} variant="outline" size="xs">
                 ✕
               </Button>
             )}
@@ -112,14 +111,14 @@ export default function TechCard({ tech, status, progress, onResearch, onStop, q
         {(status === 'available' || status === 'locked') && (
           <span className="flex items-center gap-1.5">
             {!queued && onQueue && (
-              <Button onClick={onQueue} title={t('research.queueHint')} className={queueButton} data-hint="tech-queue">
+              <Button onClick={onQueue} title={t('research.queueHint')} variant="outline" size="xs" data-hint="tech-queue">
                 {t('research.queue')}
               </Button>
             )}
             {status === 'available' && onResearch && (
               <Button
                 onClick={onResearch}
-                className="rounded-md bg-sky-500 px-2.5 py-1 font-semibold text-slate-950 hover:bg-sky-400"
+                variant="solid" size="xs"
               >
                 {progress > 0 ? t('research.resume') : t('research.start')}
               </Button>
@@ -130,7 +129,7 @@ export default function TechCard({ tech, status, progress, onResearch, onStop, q
           <span className="flex items-center gap-2">
             <span className="font-semibold text-sky-300">{t('research.researching')}</span>
             {onStop && (
-              <Button onClick={onStop} className="rounded-md border border-slate-600 px-2 py-0.5 text-slate-300 hover:border-slate-400">
+              <Button onClick={onStop} variant="outline" size="xs">
                 {t('research.pause')}
               </Button>
             )}

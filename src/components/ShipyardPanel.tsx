@@ -8,7 +8,7 @@ import Cost from './ui/Cost'
 import { shipsLeft } from '../game/combat/superweapons'
 import RallyPointPicker from './RallyPointPicker'
 import Button from './ui/Button'
-import clsx from 'clsx'
+import { cn } from './ui/cn'
 
 interface Props {
   planet: Planet
@@ -74,7 +74,7 @@ export default function ShipyardPanel({ planet, empire, working, editable }: Pro
                   disabled={locked || left === 0}
                   onClick={(e) => onShipClick(ship, e)}
                   title={locked ? t('planet.locked', { tech: t(`tech.${def.requires}`) }) : t('planet.shipButtonHint')}
-                  className={clsx('relative flex min-w-0 flex-1 items-center gap-2 rounded-lg border px-2 py-1.5 text-left transition enabled:hover:border-sky-400 disabled:opacity-45', repeat === ship ? 'border-violet-400 bg-violet-500/10' : 'border-slate-700')}
+                  className={cn('relative flex min-w-0 flex-1 items-center gap-2 rounded-lg border px-2 py-1.5 text-left transition enabled:hover:border-sky-400 disabled:opacity-45', repeat === ship ? 'border-violet-400 bg-violet-500/10' : 'border-slate-700')}
                 >
                   {repeat === ship && (
                     <span className="absolute top-1 right-1.5 text-xs text-violet-300" title={t('planet.repeating', { ship: t(`ship.${ship}`) })}>
@@ -102,7 +102,7 @@ export default function ShipyardPanel({ planet, empire, working, editable }: Pro
                   onClick={() => buildBatch(ship)}
                   aria-label={t('planet.buildFive', { ship: t(`ship.${ship}`) })}
                   title={t('planet.buildFive', { ship: t(`ship.${ship}`) })}
-                  className={clsx(sideButton, 'border-slate-700 text-slate-300')}
+                  className={cn(sideButton, 'border-slate-700 text-slate-300')}
                 >
                   ×5
                 </Button>
@@ -112,7 +112,7 @@ export default function ShipyardPanel({ planet, empire, working, editable }: Pro
                   aria-pressed={repeat === ship}
                   aria-label={t('planet.buildContinuously', { ship: t(`ship.${ship}`) })}
                   title={t('planet.buildContinuously', { ship: t(`ship.${ship}`) })}
-                  className={clsx(sideButton, repeat === ship ? 'border-violet-400 bg-violet-500/20 text-violet-200' : 'border-slate-700 text-slate-300')}
+                  className={cn(sideButton, repeat === ship ? 'border-violet-400 bg-violet-500/20 text-violet-200' : 'border-slate-700 text-slate-300')}
                 >
                   ♾
                 </Button>

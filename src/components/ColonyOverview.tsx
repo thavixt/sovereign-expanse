@@ -12,7 +12,7 @@ import { useGameStore, useMe } from '../store/gameStore'
 import { ALLOYS_ICON, BUILDING_ICON, CREDITS_ICON, RESEARCH_ICON, SHIP_ICON } from './icons'
 import CloseButton from './ui/CloseButton'
 import Button from './ui/Button'
-import clsx from 'clsx'
+import { cn } from './ui/cn'
 
 /** Morale at or below this is shown in red (unrest builds up below 15), up to `OK` in amber. */
 const MORALE_LOW = 30
@@ -111,7 +111,7 @@ export default function ColonyOverview() {
   }
 
   const header = (key: SortKey, label: string, align = 'text-right') => (
-    <th scope="col" className={clsx('px-2 py-2 font-medium', align)} aria-sort={sort.key === key ? (sort.descending ? 'descending' : 'ascending') : 'none'}>
+    <th scope="col" className={cn('px-2 py-2 font-medium', align)} aria-sort={sort.key === key ? (sort.descending ? 'descending' : 'ascending') : 'none'}>
       <Button onClick={() => sortBy(key)} className="inline-flex min-h-8 items-center gap-1 hover:text-white">
         {label}
         <span aria-hidden="true" className={sort.key === key ? 'text-sky-300' : 'invisible'}>
@@ -267,7 +267,7 @@ export default function ColonyOverview() {
   ]
   // A card's line: the column's name, then its value.
   const line = (label: string, value: ReactNode, wide = false) => (
-    <div className={clsx('flex justify-between gap-2', wide && 'col-span-2')}>
+    <div className={cn('flex justify-between gap-2', wide && 'col-span-2')}>
       <dt className="text-slate-500">{label}</dt>
       <dd className="text-right tabular-nums">{value}</dd>
     </div>
@@ -402,7 +402,7 @@ export default function ColonyOverview() {
                 key={m}
                 disabled={chosen.length === 0}
                 onClick={() => setMode(chosen, m)}
-                className="min-h-9 rounded-lg border border-slate-600 px-3 text-sm text-slate-200 transition enabled:hover:border-slate-400 enabled:hover:text-white disabled:opacity-40"
+                variant="outline" size="sm" className="min-h-9 py-0"
               >
                 {t(`buildMode.${m}`)}
               </Button>

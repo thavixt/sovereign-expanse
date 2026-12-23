@@ -7,7 +7,6 @@ import { useGameStore } from '../../store/gameStore'
 import { isLetter, isTyping } from '../keys'
 import Button from '../ui/Button'
 import CloseButton from '../ui/CloseButton'
-import Kbd from '../ui/Kbd'
 import SegmentedControl from '../ui/SegmentedControl'
 import EmpireFields from './EmpireFields'
 import { FIELD_LABEL, randomSeed } from './fields'
@@ -115,11 +114,10 @@ export default function NewGameDialog({ onClose }: { onClose: () => void }) {
         <footer className="flex justify-end border-t border-slate-700/70 px-5 py-3">
           <Button
             type="submit"
-            aria-keyshortcuts="N"
-            className="flex items-center justify-center gap-2 whitespace-nowrap rounded-lg bg-sky-500 px-6 py-3 font-semibold text-slate-950 transition hover:bg-sky-400 max-sm:flex-1"
+            shortcut="N"
+            variant="solid" size="lg" className="whitespace-nowrap max-sm:flex-1"
           >
             {t('start.launch')}
-            <Kbd k="N" colors="border-slate-950/30 bg-sky-400/60 text-slate-950/80" />
           </Button>
         </footer>
       </form>

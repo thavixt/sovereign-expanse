@@ -9,7 +9,7 @@ import { SPECIES_ICON } from '../icons'
 import CloseButton from '../ui/CloseButton'
 import SegmentedControl from '../ui/SegmentedControl'
 import Button from '../ui/Button'
-import clsx from 'clsx'
+import { cn } from '../ui/cn'
 
 /**
  * The campaign, from the start screen: the five campaigns in playing order, each with its
@@ -82,18 +82,18 @@ export default function CampaignScreen() {
                   return (
                     <li
                       key={missionId}
-                      className={clsx('flex items-center gap-3 rounded-lg border px-3 py-2', missionId === next && built ? 'border-sky-500/60 bg-sky-500/10' : 'border-slate-800')}
+                      className={cn('flex items-center gap-3 rounded-lg border px-3 py-2', missionId === next && built ? 'border-sky-500/60 bg-sky-500/10' : 'border-slate-800')}
                     >
                       <span className="w-20 shrink-0 text-xs text-slate-500">{t('campaign.missionNumber', { number: index + 1 })}</span>
                       <span className="min-w-0 flex-1">
-                        <span className={clsx('block text-sm font-medium', open ? 'text-slate-100' : 'text-slate-500')}>{t(`campaign.missions.${missionId}`)}</span>
+                        <span className={cn('block text-sm font-medium', open ? 'text-slate-100' : 'text-slate-500')}>{t(`campaign.missions.${missionId}`)}</span>
                         {built && <span className="block text-xs text-slate-400">{t(`campaign.${missionId}.summary`)}</span>}
                       </span>
                       {done && <span className="text-xs text-emerald-300">✓ {t('campaign.done', { difficulty: t(`difficulty.${done}`) })}</span>}
                       {open ? (
                         <Button
                           onClick={() => play(missionId)}
-                          className={clsx('rounded-lg px-3 py-1.5 text-sm font-semibold', done ? 'border border-slate-600 text-slate-200 hover:border-slate-400' : 'bg-sky-500 text-slate-950 hover:bg-sky-400')}
+                          variant={done ? 'outline' : 'solid'} size="sm" className="font-semibold"
                         >
                           {done ? t('campaign.playAgain') : t('campaign.play')}
                         </Button>

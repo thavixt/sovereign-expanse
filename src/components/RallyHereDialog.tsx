@@ -7,7 +7,6 @@ import { planetName } from '../i18n/message'
 import { useGameStore, useMe } from '../store/gameStore'
 import CloseButton from './ui/CloseButton'
 import Button from './ui/Button'
-import clsx from 'clsx'
 
 /** Shipyards this many lanes away or nearer start ticked; farther ones likely serve another front. */
 const NEAR_LANES = 6
@@ -63,7 +62,6 @@ export default function RallyHereDialog({ planetId, onClose }: { planetId: Plane
     if (rally === planetId && ownRally) orders.push({ type: 'setRallyPoint', empireId: me, planetId, target: null })
     if (issueAll(orders)) onClose()
   }
-  const button = 'rounded-lg border px-3 py-1.5 text-sm transition disabled:opacity-40'
 
   return (
     <div className="pointer-events-auto fixed inset-x-0 bottom-0 top-(--top-bar-h) z-30 flex items-center justify-center bg-slate-950/70 pad-safe-4" onClick={onClose}>
@@ -127,10 +125,10 @@ export default function RallyHereDialog({ planetId, onClose }: { planetId: Plane
           </p>
         )}
         <footer className="flex flex-wrap justify-end gap-2 border-t border-slate-700/70 px-5 py-3">
-          <Button onClick={() => give(null)} disabled={chosen.length === 0} className={clsx(button, 'border-slate-600 text-slate-300 enabled:hover:border-slate-400')}>
+          <Button onClick={() => give(null)} disabled={chosen.length === 0} variant="outline" size="sm">
             {t('rally.clear')}
           </Button>
-          <Button onClick={() => give(planetId)} disabled={chosen.length === 0 && !ownRally} className={clsx(button, 'border-sky-500 bg-sky-500 font-semibold text-slate-950 enabled:hover:bg-sky-400')}>
+          <Button onClick={() => give(planetId)} disabled={chosen.length === 0 && !ownRally} variant="solid" size="sm">
             {t('rally.set', { count: chosen.length })}
           </Button>
         </footer>

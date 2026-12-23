@@ -8,7 +8,6 @@ import { BUILD_MODES } from '../game/types'
 import SegmentedControl from './ui/SegmentedControl'
 import Toggle from './ui/Toggle'
 import CloseButton from './ui/CloseButton'
-import Kbd from './ui/Kbd'
 import { isLetter } from './keys'
 import Button from './ui/Button'
 import OnlineMenuSection from './online/OnlineMenuSection'
@@ -85,20 +84,18 @@ export default function OptionsDialog() {
                       close()
                       setRenameOpen(true)
                     }}
-                    aria-keyshortcuts="N"
-                    className="flex shrink-0 items-center gap-2 rounded-lg border border-slate-600 px-4 py-2 text-sm text-slate-200 transition hover:border-slate-400 hover:text-white"
+                    shortcut="N"
+                    variant="outline" className="shrink-0"
                   >
                     {t('rename.menu')}
-                    <Kbd k="N" />
                   </Button>
                 )}
                 <Button
                   onClick={quitToMenu}
-                  aria-keyshortcuts="Q"
-                  className="flex shrink-0 items-center gap-2 rounded-lg border border-slate-600 px-4 py-2 text-sm text-slate-200 transition hover:border-slate-400 hover:text-white"
+                  shortcut="Q"
+                  variant="outline" className="shrink-0"
                 >
                   {t('topBar.exitToMenu')}
-                  <Kbd k="Q" />
                 </Button>
               </div>
             )}

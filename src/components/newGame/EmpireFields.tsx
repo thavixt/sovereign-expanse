@@ -8,7 +8,7 @@ import { speciesLabel } from '../speciesText'
 import Button from '../ui/Button'
 import SegmentedControl from '../ui/SegmentedControl'
 import { FIELD_LABEL, TEXT_INPUT } from './fields'
-import clsx from 'clsx'
+import { cn } from '../ui/cn'
 
 export type EmpireChoice = { empireName: string; empireColor: number; species: SpeciesId }
 
@@ -72,7 +72,7 @@ export default function EmpireFields({
                   aria-pressed={color === empireColor}
                   disabled={taken}
                   onClick={() => onChange({ empireColor: color })}
-                  className={clsx('size-6 rounded-full ring-offset-2 ring-offset-slate-900 transition disabled:cursor-not-allowed disabled:opacity-20', color === empireColor ? 'ring-2 ring-white' : 'opacity-70 hover:opacity-100')}
+                  className={cn('size-6 rounded-full ring-offset-2 ring-offset-slate-900 transition disabled:cursor-not-allowed disabled:opacity-20', color === empireColor ? 'ring-2 ring-white' : 'opacity-70 hover:opacity-100')}
                   style={{ backgroundColor: cssColor(color) }}
                 />
               )

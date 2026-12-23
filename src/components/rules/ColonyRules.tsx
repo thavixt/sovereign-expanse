@@ -9,7 +9,7 @@ import { BUILDING_TYPES, PLANET_TYPES, TERRAINS } from '../../game/types'
 import { BUILDING_ICON, TERRAIN_CLASS } from '../icons'
 import Cost from '../ui/Cost'
 import RulesSection from './RulesSection'
-import clsx from 'clsx'
+import { cn } from '../ui/cn'
 
 /** Shown with every cost, so nothing is marked as unaffordable. */
 const RICH = { credits: Infinity, alloys: Infinity }
@@ -44,7 +44,7 @@ export default function ColonyRules() {
         <p className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-slate-400">
           {TERRAINS.map((terrain) => (
             <span key={terrain} className="flex items-center gap-1.5">
-              <span className={clsx('size-3 rounded-sm border', TERRAIN_CLASS[terrain])} />
+              <span className={cn('size-3 rounded-sm border', TERRAIN_CLASS[terrain])} />
               {t(`terrain.${terrain}`)}
             </span>
           ))}

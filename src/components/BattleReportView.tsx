@@ -5,7 +5,7 @@ import { cssColor, empireName, planetName } from '../i18n/message'
 import { useGameStore } from '../store/gameStore'
 import { SHIP_ICON } from './icons'
 import CloseButton from './ui/CloseButton'
-import clsx from 'clsx'
+import { cn } from './ui/cn'
 
 const OUTCOME_CLASS: Record<BattleOutcome, string> = {
   victory: 'bg-emerald-500/15 text-emerald-300',
@@ -58,7 +58,7 @@ export default function BattleReportView({ reportId }: { reportId: number }) {
                   <div className="mb-2 flex items-center gap-2">
                     <span className="size-3 rounded-full" style={{ backgroundColor: cssColor(empire.color) }} />
                     <span className="flex-1 font-medium">{empireName(t, empire)}</span>
-                    <span className={clsx('rounded-md px-2 py-0.5 text-xs font-semibold', OUTCOME_CLASS[outcome])}>{t(`report.outcome.${outcome}`)}</span>
+                    <span className={cn('rounded-md px-2 py-0.5 text-xs font-semibold', OUTCOME_CLASS[outcome])}>{t(`report.outcome.${outcome}`)}</span>
                   </div>
                   {types.length === 0 ? (
                     <p className="text-xs text-slate-500">{t('report.noShips')}</p>

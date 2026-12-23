@@ -15,7 +15,6 @@ import { speciesLabel } from '../speciesText'
 import StarfieldBackground from '../StarfieldBackground'
 import Button from '../ui/Button'
 import SegmentedControl from '../ui/SegmentedControl'
-import clsx from 'clsx'
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
@@ -26,7 +25,6 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
   )
 }
 
-const BUTTON = 'rounded-lg border border-slate-600 px-3 py-1.5 text-sm text-slate-300 hover:border-slate-400 hover:text-white'
 
 /**
  * The online lobby (docs/MULTIPLAYER.md), for the host and the guests: the room code and invite link, the
@@ -50,11 +48,11 @@ export default function LobbyScreen() {
           <h2 className="text-xl font-semibold text-sky-300">🌐 {t('online.lobbyTitle')}</h2>
           <p className={status === 'connecting' ? 'animate-pulse text-slate-300' : 'text-slate-300'}>{message}</p>
           <div className="flex justify-center gap-2">
-            <Button onClick={() => net.leave()} className={BUTTON}>
+            <Button onClick={() => net.leave()} variant="outline" size="sm">
               {status === 'connecting' ? t('online.leave') : t('online.back')}
             </Button>
             {status === 'failed' && (
-              <Button onClick={() => void net.retry()} className="rounded-lg bg-sky-500 px-3 py-1.5 text-sm font-semibold text-slate-950 hover:bg-sky-400">
+              <Button onClick={() => void net.retry()} variant="solid" size="sm">
                 {t('online.retry')}
               </Button>
             )}
@@ -81,7 +79,7 @@ export default function LobbyScreen() {
               ))}
             </ul>
             {isHost && room > 0 && (
-              <Button onClick={() => net.addAi()} className={BUTTON}>
+              <Button onClick={() => net.addAi()} variant="outline" size="sm">
                 + {t('online.addAi')}
               </Button>
             )}
@@ -118,13 +116,13 @@ export default function LobbyScreen() {
         </Section>
 
         <footer className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-700/70 bg-slate-900/85 p-4">
-          <Button onClick={() => net.leave()} className={BUTTON}>
+          <Button onClick={() => net.leave()} variant="outline" size="sm">
             {t('online.leave')}
           </Button>
           {isHost ? (
             <div className="flex items-center gap-3">
               {!hasGuest && <span className="text-sm text-slate-400">{t('online.needGuest')}</span>}
-              <Button onClick={() => net.start()} disabled={!hasGuest} className="rounded-lg bg-sky-500 px-6 py-3 font-semibold text-slate-950 hover:bg-sky-400 disabled:opacity-40">
+              <Button onClick={() => net.start()} disabled={!hasGuest} variant="solid" size="lg">
                 {t('online.start')}
               </Button>
             </div>
@@ -181,14 +179,14 @@ function Invite({ roomCode }: { roomCode: string }) {
         <code className="rounded-lg bg-slate-950 px-4 py-2 font-mono text-2xl tracking-widest text-amber-200 select-all">{formatRoomCode(roomCode)}</code>
       </div>
       <div className="flex flex-wrap justify-center gap-2">
-        <Button onClick={() => void copy('code')} className={BUTTON}>
+        <Button onClick={() => void copy('code')} variant="outline" size="sm">
           {copied === 'code' ? t('online.copied') : t('online.copyCode')}
         </Button>
-        <Button onClick={() => void copy('link')} className={BUTTON}>
+        <Button onClick={() => void copy('link')} variant="outline" size="sm">
           {copied === 'link' ? t('online.copied') : t('online.copyLink')}
         </Button>
         {typeof navigator.share === 'function' && (
-          <Button onClick={() => void navigator.share({ title: t('app.title'), url: link }).catch(() => {})} className={BUTTON}>
+          <Button onClick={() => void navigator.share({ title: t('app.title'), url: link }).catch(() => {})} variant="outline" size="sm">
             {t('online.share')}
           </Button>
         )}
@@ -230,12 +228,12 @@ function SeatRow({ seat, index, you, isHost, computer }: { seat: Seat; index: nu
           <span className="text-sm text-slate-300">{t(`difficulty.${seat.difficulty ?? 'normal'}`)}</span>
         ))}
       {isHost && seat.kind === 'ai' && (
-        <Button onClick={() => net.removeSeat(index)} className={BUTTON} aria-label={t('online.remove')} title={t('online.remove')}>
+        <Button onClick={() => net.removeSeat(index)} variant="outline" size="sm" aria-label={t('online.remove')} title={t('online.remove')}>
           ✕
         </Button>
       )}
       {isHost && seat.kind === 'guest' && (
-        <Button onClick={() => net.kick(index)} className={clsx(BUTTON, 'border-red-600/60 text-red-200 hover:border-red-400')}>
+        <Button onClick={() => net.kick(index)} variant="outline" tone="red" size="sm">
           {t('online.kick')}
         </Button>
       )}

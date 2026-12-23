@@ -35,7 +35,7 @@ export default function DevelopmentRow({ planet, editable }: { planet: Planet; e
             disabled={problem !== null}
             onClick={() => issue(command)}
             title={problem ? formatMessage(t, problem, game) : t('planet.developHint', { morale: DEVELOPMENT.moralePerLevel, defense: DEVELOPMENT.defensePerLevel })}
-            className="flex min-h-8 items-center gap-1.5 rounded-md border border-emerald-600/70 px-2 text-xs text-emerald-200 transition enabled:hover:border-emerald-400 disabled:opacity-50"
+            variant="outline" tone="emerald" size="xs" className="min-h-8 gap-1.5 py-0"
           >
             {t('planet.develop')}
             <Cost credits={price.credits} alloys={price.alloys} have={empire} />

@@ -1468,7 +1468,7 @@ Same base as the sibling project `../birdhouse`, plus PixiJS for the map:
   battles draw on plain 2D canvases.
 - **Tailwind CSS v4** via `@tailwindcss/vite`: all HTML UI (panels, planet grid, research)
 - **zustand**: the app store (game state, UI selection, game speed, options)
-- **clsx**: joining conditional Tailwind classes
+- **clsx** and **tailwind-merge**: behind `cn` (`ui/cn.ts`), which joins conditional Tailwind classes and resolves conflicts
 - **@dnd-kit/core**: drag and drop for placing buildings
 - **i18next + react-i18next**: English (`en-us`) only for now
 - **vite-plugin-pwa**: installable, offline-capable PWA
@@ -1845,18 +1845,26 @@ on both. Phones get a compact layout (see Interface → Phones); `npm run shots`
   reference.
 - **No manual memoization** (`useMemo` / `useCallback` / `React.memo`); React Compiler
   does it.
-- **Styling:** Tailwind utility classes only. Classes that depend on something are joined with `clsx`
-  (`clsx('rounded-lg px-3', active && 'ring-2', size === 'big' ? 'text-lg' : 'text-sm', className)`), not
-  template strings. Components are function components, one per file, PascalCase filenames.
-- **Buttons:** always `ui/Button`, never a bare `<button>`: it takes every `<button>` prop, defaults
-  to `type="button"`
+- **Styling:** Tailwind utility classes only. Classes that depend on something are joined with `cn`
+  (`ui/cn.ts`: `clsx`, then `tailwind-merge`, so the later of two conflicting Tailwind classes wins), never
+  template strings and never `clsx` directly: `cn('rounded-lg px-3', active && 'ring-2', size === 'big' ?
+  'text-lg' : 'text-sm', className)`. Components are function components, one per file, PascalCase filenames.
+- **Buttons:** always `ui/Button`, never a bare `<button>`: it takes every `<button>` prop and defaults
+  to `type="button"`. Give it the game's look with props rather than classes: `variant` (`solid` for the
+  action a dialog is about, `outline` for the everyday button, `soft` for big tinted choices, `ghost` for
+  text such as ✕), `tone` (sky, amber, emerald, red, violet, orange, fuchsia, neutral), `size` (`xs` to
+  `xl`), `active` (pressed, armed, chosen), `block` (full width) and `shortcut` (the key: its
+  `aria-keyshortcuts` and keycap, in colours that suit the variant; `shortcutWideOnly` for the top bar).
+  `className` adds to or overrides that (layout, margins, a one-off). A button that is something else (a
+  surface tile, a list row, a tab, a swatch, the top bar's compact controls) has no variant and its own
+  classes.
 - **Same look on every device.** No per-device visual or quality modes; a visual trade-off
   is either applied everywhere or offered as an option with one default for all. Input
   handling (mouse vs touch) may differ.
 - **Controls are documented where players look.** Every key binding, click modifier and gesture
   is listed in How to play → Controls (`ControlsRules`, by screen) and in the README's controls
   table. Adding or changing one means updating both, and a button that a key works shows
-  it: a keycap (`ui/Kbd`: shown from `lg` with a mouse or trackpad, `any-pointer-fine`; `wideOnly` in the crowded top bar, from `xl`) plus
+  it (`Button`'s `shortcut` prop does both): a keycap (`ui/Kbd`: shown from `lg` with a mouse or trackpad, `any-pointer-fine`; `wideOnly` in the crowded top bar, from `xl`) plus
   `aria-keyshortcuts`; a ✕ that Space closes is `ui/CloseButton`.
 - **No hardcoded user-facing text.** Every string comes from `src/i18n/en-us.json`
   through `t()` (a test checks that every key used in components exists). English is the

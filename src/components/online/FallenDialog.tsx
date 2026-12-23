@@ -21,10 +21,10 @@ export default function FallenDialog() {
         </h2>
         <p className="text-slate-300">{t('online.fallenText')}</p>
         <div className="flex justify-center gap-3">
-          <Button onClick={() => useGameStore.getState().quitToMenu()} className="rounded-lg border border-slate-600 px-4 py-2 text-slate-200 hover:border-slate-400">
+          <Button onClick={() => useGameStore.getState().quitToMenu()} variant="outline" className="text-base">
             {t('online.leave')}
           </Button>
-          <Button autoFocus onClick={watch} className="rounded-lg bg-sky-500 px-4 py-2 font-semibold text-slate-950 hover:bg-sky-400">
+          <Button autoFocus onClick={watch} variant="solid">
             {t('online.keepWatching')}
           </Button>
         </div>

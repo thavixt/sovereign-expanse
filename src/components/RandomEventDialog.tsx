@@ -4,9 +4,8 @@ import type { FleetId, PlanetId, RandomEvent, SystemId } from '../game/types'
 import { formatMessage, planetName } from '../i18n/message'
 import { useGameStore } from '../store/gameStore'
 import MerchantOfferCard from './MerchantOfferCard'
-import Kbd from './ui/Kbd'
 import Button from './ui/Button'
-import clsx from 'clsx'
+import { cn } from './ui/cn'
 
 const EVENT_ICON: Record<RandomEvent, string> = {
   oreDiscovery: '⛏️',
@@ -90,16 +89,16 @@ export default function RandomEventDialog({ entryId }: { entryId: number }) {
         aria-modal="true"
         aria-labelledby="random-event-title"
         onClick={(e) => e.stopPropagation()}
-        className={clsx('w-full max-w-sm rounded-2xl border bg-slate-900 p-5 text-slate-200 shadow-2xl', bad ? 'border-red-700/70' : 'border-slate-700')}
+        className={cn('w-full max-w-sm rounded-2xl border bg-slate-900 p-5 text-slate-200 shadow-2xl', bad ? 'border-red-700/70' : 'border-slate-700')}
       >
         <header className="mb-3 flex items-center gap-3">
           <span className="text-3xl" aria-hidden="true">
             {EVENT_ICON[event]}
           </span>
-          <h2 id="random-event-title" className={clsx('flex-1 text-lg font-semibold', bad ? 'text-red-200' : 'text-slate-100')}>
+          <h2 id="random-event-title" className={cn('flex-1 text-lg font-semibold', bad ? 'text-red-200' : 'text-slate-100')}>
             {t(`randomEvent.title.${event}`)}
           </h2>
-          <Button onClick={() => closeRandomEvent(false)} aria-label={t('system.close')} className="text-slate-500 hover:text-white">
+          <Button onClick={() => closeRandomEvent(false)} aria-label={t('system.close')} variant="ghost">
             ✕
           </Button>
         </header>
@@ -116,7 +115,7 @@ export default function RandomEventDialog({ entryId }: { entryId: number }) {
                 closeRandomEvent(false)
                 show.go()
               }}
-              className="rounded-lg border border-slate-600 px-4 py-2 text-sm text-slate-200 transition hover:border-slate-400 hover:text-white"
+              variant="outline"
             >
               {show.label}
             </Button>
@@ -124,11 +123,10 @@ export default function RandomEventDialog({ entryId }: { entryId: number }) {
           <Button
             autoFocus
             onClick={() => closeRandomEvent(true)}
-            aria-keyshortcuts="Space"
-            className="flex items-center gap-2 rounded-lg bg-sky-500 px-4 py-2 text-sm font-semibold text-slate-950 transition hover:bg-sky-400"
+            shortcut="Space"
+            variant="solid"
           >
             {t(offer ? 'merchant.later' : 'randomEvent.continue')}
-            <Kbd k="Space" colors="border-slate-900/50 bg-sky-100 text-slate-950" />
           </Button>
         </div>
       </div>

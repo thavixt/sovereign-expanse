@@ -7,7 +7,7 @@ import { sortByKey } from '../utils'
 import SystemPickMap from './ui/SystemPickMap'
 import CloseButton from './ui/CloseButton'
 import Button from './ui/Button'
-import clsx from 'clsx'
+import { cn } from './ui/cn'
 
 /**
  * Picks a target for an atomic bomb: a small map of the systems the player knows, with the
@@ -87,7 +87,7 @@ export default function AtomicBombDialog() {
                   <li key={p.id}>
                     <Button
                       onClick={() => setTarget(p.id)}
-                      className={clsx('flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-sm hover:bg-slate-800', target === p.id && 'bg-slate-800 ring-1 ring-amber-400')}
+                      className={cn('flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-sm hover:bg-slate-800', target === p.id && 'bg-slate-800 ring-1 ring-amber-400')}
                     >
                       <span className="size-2.5 shrink-0 rounded-full" style={{ backgroundColor: cssColor(game.empires[p.colony!.owner].color) }} />
                       <span className="flex-1">{planetName(game, p)}</span>
@@ -101,7 +101,7 @@ export default function AtomicBombDialog() {
             <Button
               disabled={!selected || empire.atomicBombs <= 0 || Boolean(game.outcome)}
               onClick={fire}
-              className="rounded-md bg-red-700 px-3 py-2 text-sm font-semibold text-white hover:bg-red-600 disabled:opacity-40"
+              variant="solid" tone="red" className="rounded-md px-3"
             >
               {selected ? t('bomb.drop', { planet: planetName(game, selected) }) : t('bomb.pick')}
             </Button>

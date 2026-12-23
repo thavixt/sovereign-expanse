@@ -1,5 +1,5 @@
 import Button from './Button'
-import clsx from 'clsx'
+import { cn } from './cn'
 interface Props {
   checked: boolean
   onChange: (checked: boolean) => void
@@ -17,9 +17,9 @@ export default function Toggle({ checked, onChange, label, disabled }: Props) {
       aria-label={label}
       disabled={disabled}
       onClick={() => onChange(!checked)}
-      className={clsx('relative h-6 w-11 shrink-0 rounded-full transition disabled:opacity-40', checked ? 'bg-sky-500' : 'bg-slate-700')}
+      className={cn('relative h-6 w-11 shrink-0 rounded-full transition disabled:opacity-40', checked ? 'bg-sky-500' : 'bg-slate-700')}
     >
-      <span className={clsx('absolute top-0.5 left-0.5 size-5 rounded-full bg-white shadow transition-transform', checked && 'translate-x-5')} />
+      <span className={cn('absolute top-0.5 left-0.5 size-5 rounded-full bg-white shadow transition-transform', checked && 'translate-x-5')} />
     </Button>
   )
 }

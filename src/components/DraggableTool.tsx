@@ -2,7 +2,7 @@ import { useDraggable } from '@dnd-kit/core'
 import type { ReactNode } from 'react'
 import type { SurfaceTool } from './BuildPalette'
 import Button from './ui/Button'
-import clsx from 'clsx'
+import { cn } from './ui/cn'
 
 interface Props {
   tool: Exclude<SurfaceTool, null>
@@ -26,7 +26,7 @@ export default function DraggableTool({ tool, selected, onClick, className, chil
       {...listeners}
       aria-pressed={selected}
       onClick={onClick}
-      className={clsx('touch-manipulation select-none [-webkit-touch-callout:none]', className, isDragging && 'opacity-50')}
+      className={cn('touch-manipulation select-none [-webkit-touch-callout:none]', className, isDragging && 'opacity-50')}
     >
       {children}
     </Button>

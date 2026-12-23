@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next'
-import clsx from 'clsx'
+import { cn } from './cn'
 
 /** Keys with a name of their own; any other is shown as it is (a letter or digit). */
 const NAMED_KEYS = {
@@ -22,7 +22,7 @@ export default function Kbd({ k, className = '', colors = DARK, wideOnly = false
   return (
     <kbd
       aria-hidden="true"
-      className={clsx(wideOnly ? 'hidden any-pointer-fine:xl:inline-block' : 'hidden any-pointer-fine:lg:inline-block', 'min-w-4 rounded border px-1 text-center font-sans text-[10px] leading-4 font-medium', colors, className)}
+      className={cn(wideOnly ? 'hidden any-pointer-fine:xl:inline-block' : 'hidden any-pointer-fine:lg:inline-block', 'min-w-4 rounded border px-1 text-center font-sans text-[10px] leading-4 font-medium', colors, className)}
     >
       {k in NAMED_KEYS ? t(NAMED_KEYS[k as keyof typeof NAMED_KEYS]) : k}
     </kbd>

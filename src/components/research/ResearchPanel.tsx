@@ -17,7 +17,7 @@ import { TREE_ROWS } from './techTreeLayout'
 import CloseButton from '../ui/CloseButton'
 import { speciesLabel } from '../speciesText'
 import Button from '../ui/Button'
-import clsx from 'clsx'
+import { cn } from '../ui/cn'
 
 /** The tech tree: the current project, its progress and the queue, then the tree as a graph and the picked tech in full. */
 export default function ResearchPanel() {
@@ -87,7 +87,7 @@ export default function ResearchPanel() {
                 setResearchOpen(false)
                 setBombTargetingOpen(true)
               }}
-              className="rounded-md bg-red-700 px-3 py-1.5 text-sm font-semibold text-white hover:bg-red-600"
+              variant="solid" tone="red" size="sm" className="rounded-md"
             >
               ☢ {t('bomb.open', { count: empire.atomicBombs })}
             </Button>
@@ -129,7 +129,7 @@ export default function ResearchPanel() {
               </span>
             </div>
           ) : (
-            <p className={clsx('text-sm', perDay > 0 ? 'text-amber-300' : 'text-slate-400')}>
+            <p className={cn('text-sm', perDay > 0 ? 'text-amber-300' : 'text-slate-400')}>
               {t('research.none')}. {perDay > 0 ? t('research.noneWarning') : t('research.noLabs')}
             </p>
           )}
@@ -147,7 +147,7 @@ export default function ResearchPanel() {
                       <Button
                         onClick={() => unqueue(tech)}
                         aria-label={t('research.unqueue', { tech: t(`tech.${tech}`) })}
-                        className="px-1 text-slate-500 hover:text-white"
+                        variant="ghost" className="px-1"
                       >
                         ✕
                       </Button>

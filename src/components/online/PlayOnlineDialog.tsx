@@ -12,7 +12,7 @@ import GalaxyFields from '../newGame/GalaxyFields'
 import Button from '../ui/Button'
 import CloseButton from '../ui/CloseButton'
 import SegmentedControl from '../ui/SegmentedControl'
-import clsx from 'clsx'
+import { cn } from '../ui/cn'
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
@@ -95,12 +95,12 @@ export default function PlayOnlineDialog({ onClose, initialCode = '' }: { onClos
             setBadCode(false)
           }}
           placeholder={t('online.codePlaceholder')}
-          className={clsx('min-w-0 flex-1 font-mono', TEXT_INPUT)}
+          className={cn('min-w-0 flex-1 font-mono', TEXT_INPUT)}
         />
-        <Button onClick={() => void paste()} className="rounded-lg border border-slate-600 px-3 text-sm text-slate-300 hover:border-slate-400 hover:text-white">
+        <Button onClick={() => void paste()} variant="outline" size="sm" className="py-0">
           {t('online.paste')}
         </Button>
-        <Button type="submit" disabled={!code.trim()} className="rounded-lg bg-sky-500 px-4 font-semibold text-slate-950 hover:bg-sky-400 disabled:opacity-40">
+        <Button type="submit" disabled={!code.trim()} variant="solid" className="py-0">
           {t('online.join')}
         </Button>
       </form>
@@ -151,7 +151,7 @@ export default function PlayOnlineDialog({ onClose, initialCode = '' }: { onClos
         </div>
         {/* Hosting, the dialog's main action, stays in sight (joining is beside its code box). */}
         <footer className="flex justify-end border-t border-slate-700/70 px-5 py-3">
-          <Button onClick={host} className="flex items-center justify-center gap-2 whitespace-nowrap rounded-lg bg-sky-500 px-6 py-3 font-semibold text-slate-950 transition hover:bg-sky-400 max-sm:flex-1">
+          <Button onClick={host} variant="solid" size="lg" className="whitespace-nowrap max-sm:flex-1">
             🌐 {t('online.host')}
           </Button>
         </footer>

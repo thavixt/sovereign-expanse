@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import { formatAmount, formatRate } from '../../i18n/message'
-import clsx from 'clsx'
+import { cn } from './cn'
 
 interface Props {
   icon: string
@@ -20,7 +20,7 @@ export default function Resource({ icon, iconClass, name, value, rate }: Props) 
     <span title={t('topBar.perDayTitle', { name, value: formatRate(rate) })}>
       <span className={iconClass} role="img" aria-label={name}>{icon}</span> <span className={value < 0 ? 'text-red-400' : ''}>{formatAmount(value)}</span>{' '}
       {/* Below md only a shortfall shows (tap credits for the whole day). */}
-      <span className={clsx('text-xs', rateClass, rate < 0 ? '' : 'hidden md:inline')}>{t('topBar.perDay', { value: formatRate(rate) })}</span>
+      <span className={cn('text-xs', rateClass, rate < 0 ? '' : 'hidden md:inline')}>{t('topBar.perDay', { value: formatRate(rate) })}</span>
     </span>
   )
 }

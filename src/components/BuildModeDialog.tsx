@@ -29,7 +29,7 @@ export default function BuildModeDialog({ planetId }: { planetId: PlanetId }) {
             </h2>
             <p className="text-sm text-slate-400">{t('buildMode.question')}</p>
           </div>
-          <Button onClick={() => chooseBuildMode('manual', false, false)} aria-label={t('buildMode.close')} className="text-slate-500 hover:text-white">
+          <Button onClick={() => chooseBuildMode('manual', false, false)} aria-label={t('buildMode.close')} variant="ghost">
             ✕
           </Button>
         </header>

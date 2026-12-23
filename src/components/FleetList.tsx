@@ -8,7 +8,7 @@ import { selectedIds } from '../store/selection'
 import { SHIP_ICON } from './icons'
 import Kbd from './ui/Kbd'
 import Button from './ui/Button'
-import clsx from 'clsx'
+import { cn } from './ui/cn'
 
 /**
  * The player's fleets in one list: where each is and what it is doing, its ships by type
@@ -53,7 +53,7 @@ export default function FleetList() {
     >
       <header className="flex items-center justify-between border-b border-slate-700/60 py-1 pr-1 pl-3">
         <h2 className="text-xs font-semibold tracking-wider text-slate-500 uppercase">{t('fleetList.heading', { count: own.length })}</h2>
-        <Button onClick={() => setFleetListOpen(false)} aria-label={t('fleetList.close')} aria-keyshortcuts="L" className="flex items-center gap-1.5 px-2 py-1 text-slate-500 hover:text-white">
+        <Button onClick={() => setFleetListOpen(false)} aria-label={t('fleetList.close')} aria-keyshortcuts="L" variant="ghost" className="gap-1.5 px-2 py-1">
           <Kbd k="L" />
           <span aria-hidden="true">✕</span>
         </Button>
@@ -69,7 +69,7 @@ export default function FleetList() {
             const hullPercent = Math.floor((hull / fullHull) * 100)
             const patrol = fleet.patrol
             return (
-              <li key={fleet.id} className={clsx('flex items-center rounded-md hover:bg-slate-800/70', selected.has(fleet.id) && 'bg-sky-900/40 ring-1 ring-sky-500/50')}>
+              <li key={fleet.id} className={cn('flex items-center rounded-md hover:bg-slate-800/70', selected.has(fleet.id) && 'bg-sky-900/40 ring-1 ring-sky-500/50')}>
                 {/* Selects several fleets (the only way on a touch screen, which has no Shift). */}
                 <label className="flex cursor-pointer items-center self-stretch pr-1 pl-2" title={t('fleetList.select')}>
                   <input

@@ -3,9 +3,8 @@ import { attitudeOf, attitudeWord } from '../game/diplomacy/attitude'
 import type { EmpireId } from '../game/types'
 import { cssColor, empireName } from '../i18n/message'
 import { useGameStore, useMe } from '../store/gameStore'
-import Kbd from './ui/Kbd'
 import Button from './ui/Button'
-import clsx from 'clsx'
+import { cn } from './ui/cn'
 
 /**
  * A rival is considering war on the player (it paused the game; see warnings.ts): who, its
@@ -22,7 +21,6 @@ export default function WarWarningDialog({ entryId }: { entryId: number }) {
   const rival = game.empires[rivalId]
   const { attitude, factors } = attitudeOf(game, rivalId, me)
   const reasons = [...factors].sort((a, b) => a.points - b.points)
-  const button = 'rounded-lg px-4 py-2 text-sm transition'
 
   return (
     <div className="pointer-events-auto fixed inset-x-0 bottom-0 top-(--top-bar-h) z-30 flex items-center justify-center bg-slate-950/50 pad-safe-4" onClick={() => closeWarWarning(false)}>
@@ -40,7 +38,7 @@ export default function WarWarningDialog({ entryId }: { entryId: number }) {
           <h2 id="war-warning-title" className="flex-1 text-lg font-semibold text-amber-200">
             {t('warWarning.title')}
           </h2>
-          <Button onClick={() => closeWarWarning(false)} aria-label={t('warWarning.close')} className="text-slate-500 hover:text-white">
+          <Button onClick={() => closeWarWarning(false)} aria-label={t('warWarning.close')} variant="ghost">
             ✕
           </Button>
         </header>
@@ -55,15 +53,14 @@ export default function WarWarningDialog({ entryId }: { entryId: number }) {
           {reasons.map((f) => (
             <li key={f.reason} className="flex justify-between gap-3">
               <span>{t(`attitudeReason.${f.reason}`)}</span>
-              <span className={clsx('tabular-nums', f.points < 0 ? 'text-red-300' : 'text-emerald-300')}>{f.points > 0 ? `+${f.points}` : f.points}</span>
+              <span className={cn('tabular-nums', f.points < 0 ? 'text-red-300' : 'text-emerald-300')}>{f.points > 0 ? `+${f.points}` : f.points}</span>
             </li>
           ))}
         </ul>
         <p className="mt-3 text-xs text-slate-400">{t('warWarning.advice')}</p>
         <div className="mt-4 flex flex-wrap justify-end gap-2">
-          <Button onClick={() => closeWarWarning(true)} aria-keyshortcuts="Space" className={clsx(button, 'flex items-center gap-2 border border-slate-600 text-slate-200 hover:border-slate-400 hover:text-white')}>
+          <Button onClick={() => closeWarWarning(true)} shortcut="Space" variant="outline">
             {t('warWarning.continue')}
-            <Kbd k="Space" />
           </Button>
           <Button
             autoFocus
@@ -71,7 +68,7 @@ export default function WarWarningDialog({ entryId }: { entryId: number }) {
               closeWarWarning(false)
               setDiplomacyOpen(true)
             }}
-            className={clsx(button, 'bg-amber-500 font-semibold text-slate-950 hover:bg-amber-400')}
+            variant="solid" tone="amber"
           >
             {t('warWarning.diplomacy')}
           </Button>

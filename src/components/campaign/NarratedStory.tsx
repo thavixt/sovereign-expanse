@@ -3,7 +3,7 @@ import { fullRecording, marksFor, narrate } from '../../audio/narration'
 import { NARRATION_PACE, sceneCues, shotDurations, voicePause, type Scene } from '../../render/cinematics/cinematic'
 import { useGameStore } from '../../store/gameStore'
 import CinematicCanvas from './CinematicCanvas'
-import clsx from 'clsx'
+import { cn } from '../ui/cn'
 
 /**
  * A narrated beat (a prologue or epilogue) with its cinematic: the animation beside the text on wide
@@ -62,7 +62,7 @@ export default function NarratedStory({ scene, textKey, paragraphs }: { scene: S
           <p
             key={i}
             onClick={() => play(i)}
-            className={clsx('cursor-pointer transition-colors duration-700', i === shot ? 'text-slate-100' : 'text-slate-500 hover:text-slate-300')}
+            className={cn('cursor-pointer transition-colors duration-700', i === shot ? 'text-slate-100' : 'text-slate-500 hover:text-slate-300')}
           >
             {p}
           </p>

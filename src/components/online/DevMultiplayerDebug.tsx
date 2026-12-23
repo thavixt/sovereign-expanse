@@ -4,7 +4,7 @@ import { useDevOnline } from '../../multiplayer/devOnline'
 import { useNetLog, type NetLogEntry } from '../../multiplayer/netLog'
 import { formatRoomCode } from '../../multiplayer/roomCode'
 import Button from '../ui/Button'
-import clsx from 'clsx'
+import { cn } from '../ui/cn'
 
 /**
  * Development tool (VITE_MULTIPLAYER_DEBUG): the online session's message inspector
@@ -57,7 +57,7 @@ export default function DevMultiplayerDebug() {
                   {t(role === 'host' ? 'dev.net.roleHost' : 'dev.net.roleGuest')} · <code className="font-mono">{formatRoomCode(roomCode)}</code>
                 </span>
               )}
-              <Button autoFocus onClick={() => setOpen(false)} className={BUTTON}>
+              <Button autoFocus onClick={() => setOpen(false)} variant="solid" tone="neutral" size="xs" className="py-1">
                 {t('dev.net.close')}
               </Button>
             </header>
@@ -98,7 +98,7 @@ export default function DevMultiplayerDebug() {
                   placeholder={t('dev.net.filter')}
                   className="ml-auto w-40 rounded border border-slate-600 bg-slate-950 px-2 py-1 text-xs"
                 />
-                <Button onClick={clearLog} className={BUTTON}>
+                <Button onClick={clearLog} variant="solid" tone="neutral" size="xs" className="py-1">
                   {t('dev.net.clear')}
                 </Button>
               </div>
@@ -110,7 +110,7 @@ export default function DevMultiplayerDebug() {
                     <li key={entry.id}>
                       <Button
                         onClick={() => setExpanded(expanded === entry.id ? null : entry.id)}
-                        className={clsx('flex w-full gap-2 py-1 text-left hover:bg-slate-800', isDesync(entry) ? 'text-red-400' : KIND_COLOR[entry.kind])}
+                        className={cn('flex w-full gap-2 py-1 text-left hover:bg-slate-800', isDesync(entry) ? 'text-red-400' : KIND_COLOR[entry.kind])}
                       >
                         <span className="text-slate-500">{new Date(entry.time).toLocaleTimeString()}</span>
                         <span className="flex-1 truncate">{describe(entry)}</span>
@@ -134,7 +134,7 @@ function Payload({ entry }: { entry: NetLogEntry }) {
   const json = JSON.stringify(entry, null, 2)
   return (
     <div className="relative mb-2 rounded bg-slate-950 p-2 text-slate-200">
-      <Button onClick={() => void navigator.clipboard.writeText(json)} className={clsx('absolute top-1 right-1', BUTTON)}>
+      <Button onClick={() => void navigator.clipboard.writeText(json)} variant="solid" tone="neutral" size="xs" className="absolute top-1 right-1 py-1">
         {t('dev.net.copy')}
       </Button>
       <pre className="max-h-96 overflow-auto whitespace-pre">{json}</pre>
@@ -185,4 +185,3 @@ const KIND_COLOR: Record<NetLogEntry['kind'], string> = {
   error: 'text-red-400',
 }
 
-const BUTTON = 'rounded-md bg-slate-700 px-2 py-1 text-xs font-semibold hover:bg-slate-600 disabled:cursor-default disabled:opacity-50'

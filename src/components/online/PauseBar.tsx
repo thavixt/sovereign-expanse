@@ -1,4 +1,3 @@
-import clsx from 'clsx'
 import { useEffect, useState } from 'react'
 import { DIFFICULTIES, type Difficulty } from '../../game/types'
 import { useTranslation } from 'react-i18next'
@@ -28,10 +27,10 @@ function MissingSeat({ seat, name }: { seat: number; name: string }) {
           </option>
         ))}
       </select>
-      <Button onClick={() => net.handToAi(seat, difficulty)} className="rounded-lg border border-sky-500/60 px-2.5 py-1 text-xs text-sky-200 hover:border-sky-400">
+      <Button onClick={() => net.handToAi(seat, difficulty)} variant="outline" tone="sky" size="xs" className="rounded-lg px-2.5 py-1">
         {t('online.letAiPlay')}
       </Button>
-      <Button onClick={() => net.release(seat)} title={t('online.freeSeatHint')} className="rounded-lg border border-slate-600 px-2.5 py-1 text-xs text-slate-300 hover:border-slate-400">
+      <Button onClick={() => net.release(seat)} title={t('online.freeSeatHint')} variant="outline" size="xs" className="rounded-lg px-2.5 py-1">
         {t('online.freeSeat')}
       </Button>
     </span>
@@ -65,7 +64,7 @@ export default function PauseBar() {
       <div className="pointer-events-none fixed inset-x-0 top-(--top-bar-h) z-40 flex justify-center pad-safe-2">
         <div role="status" className="pointer-events-auto flex items-center gap-3 rounded-xl border border-red-500/50 bg-slate-900/95 px-4 py-2 text-sm shadow-xl">
           <span className="animate-pulse font-semibold text-red-200">{t('online.hostLostBar')}</span>
-          <Button onClick={() => useGameStore.getState().quitToMenu()} className="rounded-lg border border-slate-600 px-3 py-1 text-slate-200 hover:border-slate-400">
+          <Button onClick={() => useGameStore.getState().quitToMenu()} variant="outline" size="sm" className="py-1">
             {t('online.leave')}
           </Button>
         </div>
@@ -110,7 +109,7 @@ export default function PauseBar() {
             aria-pressed={ready}
             aria-keyshortcuts={ready ? 'Space' : undefined}
             title={ready ? t('online.unvoteHint') : undefined}
-            className={clsx('flex items-center gap-1.5 rounded-lg px-3 py-1.5 font-semibold', ready ? 'bg-emerald-500/20 text-emerald-200 ring-1 ring-emerald-400/60' : 'bg-emerald-500 text-slate-950 hover:bg-emerald-400')}
+            variant={ready ? 'soft' : 'solid'} tone="emerald" size="sm" className="gap-1.5"
           >
             {ready ? t('online.readyDone') : t('online.ready')}
             {ready && <Kbd k="Space" />}
@@ -118,7 +117,7 @@ export default function PauseBar() {
         )}
         {isHost && away.map((i) => <MissingSeat key={i} seat={i} name={seatName(game, seats[i])} />)}
         {isHost && net.canResumeWithoutThem() && (
-          <Button onClick={() => net.resumeWithoutThem()} className="rounded-lg border border-amber-400/60 px-3 py-1.5 text-amber-200 hover:border-amber-300">
+          <Button onClick={() => net.resumeWithoutThem()} variant="outline" tone="amber" size="sm">
             {t('online.resumeWithoutThem')}
           </Button>
         )}

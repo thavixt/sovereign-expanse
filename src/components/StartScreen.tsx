@@ -13,10 +13,9 @@ import NewGameDialog from './newGame/NewGameDialog'
 import PlayOnlineDialog from './online/PlayOnlineDialog'
 import { readJoinCode } from '../multiplayer/roomCode'
 import StarfieldBackground from './StarfieldBackground'
-import Kbd from './ui/Kbd'
 import { isLetter } from './keys'
 import Button from './ui/Button'
-import clsx from 'clsx'
+import { cn } from './ui/cn'
 
 /** The game's author, credited on the start screen (a handle, not translated). */
 const AUTHOR = 'thavixt@github'
@@ -101,48 +100,44 @@ export default function StartScreen() {
 
         {(saved || savedMission || hosted || joined) && (
           // Side by side from the wide layout.
-          <div className={clsx('grid gap-3', [saved, savedMission, hosted, joined].filter(Boolean).length > 1 && 'md:grid-cols-2')}>
+          <div className={cn('grid gap-3', [saved, savedMission, hosted, joined].filter(Boolean).length > 1 && 'md:grid-cols-2')}>
+            <OnlineSaveCards hosted={hosted} joined={joined} />
             {saved && <ContinueCard saved={saved} />}
             {savedMission && <ContinueCard saved={savedMission} />}
-            <OnlineSaveCards hosted={hosted} joined={joined} />
           </div>
         )}
 
         <div className="flex flex-col gap-2 sm:flex-row">
           <Button
             onClick={() => setCampaignScreenOpen(true)}
-            aria-keyshortcuts="C"
-            className="flex flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-lg border border-amber-400/60 bg-amber-400/10 p-4 font-semibold text-amber-200 transition hover:border-amber-300 hover:bg-amber-400/20"
+            shortcut="C"
+            variant="soft" tone="amber" size="xl" className="flex-1 whitespace-nowrap"
           >
             🎖️ {t('campaign.open')}
-            <Kbd k="C" colors="border-amber-300/50 bg-amber-950/40 text-amber-200/80" />
           </Button>
           <Button
             onClick={() => setNewGameOpen(true)}
-            aria-keyshortcuts="N"
-            className="flex flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-lg bg-sky-500 p-4 font-semibold text-slate-950 transition hover:bg-sky-400"
+            shortcut="N"
+            variant="solid" size="xl" className="flex-1 whitespace-nowrap"
           >
             {t('start.begin')}
-            <Kbd k="N" colors="border-slate-950/30 bg-sky-400/60 text-slate-950/80" />
           </Button>
         </div>
         <Button
           onClick={() => setOnlineOpen(true)}
-          aria-keyshortcuts="O"
-          className="flex w-full items-center justify-center gap-2 whitespace-nowrap rounded-lg border border-emerald-400/60 bg-emerald-400/10 p-4 font-semibold text-emerald-200 transition hover:border-emerald-300 hover:bg-emerald-400/20"
+          shortcut="O"
+          variant="soft" tone="emerald" size="xl" block className="whitespace-nowrap"
         >
           🌐 {t('online.open')}
-          <Kbd k="O" colors="border-emerald-300/50 bg-emerald-950/40 text-emerald-200/80" />
         </Button>
 
         <div className="flex justify-center">
           <Button
             onClick={() => setOptionsOpen(true)}
-            aria-keyshortcuts="Escape"
-            className="flex items-center gap-2 rounded-lg border border-slate-600 px-4 py-2 text-sm text-slate-300 hover:border-slate-400 hover:text-white"
+            shortcut="Escape"
+            variant="outline"
           >
             <span aria-hidden="true">⚙</span> {t('start.options')}
-            <Kbd k="Escape" />
           </Button>
         </div>
       </main>

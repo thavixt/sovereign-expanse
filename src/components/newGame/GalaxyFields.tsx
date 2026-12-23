@@ -6,7 +6,7 @@ import Button from '../ui/Button'
 import SegmentedControl from '../ui/SegmentedControl'
 import Toggle from '../ui/Toggle'
 import { FIELD_LABEL, randomSeed, TEXT_INPUT } from './fields'
-import clsx from 'clsx'
+import { cn } from '../ui/cn'
 
 export type GalaxyChoice = { galaxySize: GalaxySize; randomEvents: boolean; diplomacy: boolean; megaprojects: boolean }
 
@@ -63,8 +63,8 @@ export default function GalaxyFields({
             {t('start.seed')}
           </label>
           <div className="flex gap-2">
-            <input id="seed" value={seed} maxLength={40} onChange={(e) => onSeedChange(e.target.value)} className={clsx('min-w-0 flex-1 font-mono', TEXT_INPUT)} />
-            <Button onClick={() => onSeedChange(randomSeed())} className="rounded-lg border border-slate-600 px-3 text-sm text-slate-300 hover:border-slate-400 hover:text-white">
+            <input id="seed" value={seed} maxLength={40} onChange={(e) => onSeedChange(e.target.value)} className={cn('min-w-0 flex-1 font-mono', TEXT_INPUT)} />
+            <Button onClick={() => onSeedChange(randomSeed())} variant="outline" size="sm" className="py-0">
               {t('start.randomSeed')}
             </Button>
           </div>

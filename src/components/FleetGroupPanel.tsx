@@ -7,7 +7,6 @@ import { useGameStore, useMe } from '../store/gameStore'
 import { ownSelected } from '../store/selection'
 import { SHIP_ICON } from './icons'
 import Button from './ui/Button'
-import clsx from 'clsx'
 
 /** Several of the player's fleets selected together: what they are, and orders for all of them. */
 export default function FleetGroupPanel() {
@@ -34,7 +33,6 @@ export default function FleetGroupPanel() {
     rest.map((f): Command => ({ type: 'mergeFleets', empireId, fleetId: host.id, otherFleetId: f.id })),
   )
 
-  const action = 'rounded-md border border-slate-600 px-2.5 py-1 text-sm text-slate-200 hover:border-sky-400 hover:text-white'
 
   return (
     <aside className="pointer-events-auto w-80 max-w-[calc(100vw-2rem)] rounded-xl border border-slate-700/70 bg-slate-900/85 text-slate-200 shadow-xl">
@@ -53,7 +51,7 @@ export default function FleetGroupPanel() {
             })}
           </p>
         </div>
-        <Button onClick={() => selectFleet(null)} aria-label={t('fleet.close')} className="text-slate-500 hover:text-white">
+        <Button onClick={() => selectFleet(null)} aria-label={t('fleet.close')} variant="ghost">
           ✕
         </Button>
       </header>
@@ -73,7 +71,7 @@ export default function FleetGroupPanel() {
               <Button
                 onClick={() => toggleFleet(fleet.id)}
                 aria-label={t('fleetGroup.remove', { fleet: fleetLabel(t, fleet) })}
-                className="px-1 text-slate-500 hover:text-white"
+                variant="ghost" className="px-1"
               >
                 ✕
               </Button>
@@ -83,13 +81,13 @@ export default function FleetGroupPanel() {
         <p className="text-xs text-slate-400">{t('fleetGroup.moveHint')}</p>
         <div className="flex flex-wrap gap-2">
           {moving.length > 0 && (
-            <Button className={action} onClick={() => issueAll(moving.map((f) => ({ type: 'stopFleet', empireId, fleetId: f.id })))}>
+            <Button variant="outline" size="sm" onClick={() => issueAll(moving.map((f) => ({ type: 'stopFleet', empireId, fleetId: f.id })))}>
               {t('fleet.stop')}
             </Button>
           )}
           {armed.length > 0 && (
             <Button
-              className={clsx(action, 'border-amber-600/70 text-amber-200 hover:border-amber-400')}
+              variant="outline" tone="amber" size="sm"
               title={t('fleetGroup.guardHint', { range: GUARD_RANGE })}
               onClick={() => issueAll(armed.map((f) => ({ type: 'setGuard', empireId, fleetId: f.id, guard: { post: f.path.at(-1) ?? f.systemId, retake: true } })))}
             >
@@ -97,12 +95,12 @@ export default function FleetGroupPanel() {
             </Button>
           )}
           {guards.length > 0 && (
-            <Button className={action} onClick={() => issueAll(guards.map((f) => ({ type: 'setGuard', empireId, fleetId: f.id, guard: null })))}>
+            <Button variant="outline" size="sm" onClick={() => issueAll(guards.map((f) => ({ type: 'setGuard', empireId, fleetId: f.id, guard: null })))}>
               {t('fleet.stopGuard')}
             </Button>
           )}
           {merges.length > 0 && (
-            <Button className={action} title={t('fleetGroup.mergeHint')} onClick={() => issueAll(merges)}>
+            <Button variant="outline" size="sm" title={t('fleetGroup.mergeHint')} onClick={() => issueAll(merges)}>
               {t('fleetGroup.merge')}
             </Button>
           )}

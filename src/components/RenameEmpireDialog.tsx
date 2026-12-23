@@ -56,7 +56,7 @@ export default function RenameEmpireDialog({ onClose }: { onClose: () => void })
           <h2 id="rename-title" className="flex-1 text-lg font-semibold">
             {t('rename.title')}
           </h2>
-          <Button onClick={onClose} aria-label={t('rename.close')} className="text-slate-500 hover:text-white">
+          <Button onClick={onClose} aria-label={t('rename.close')} variant="ghost">
             ✕
           </Button>
         </header>
@@ -78,7 +78,7 @@ export default function RenameEmpireDialog({ onClose }: { onClose: () => void })
         <Button
           type="submit"
           disabled={problem !== null || unchanged}
-          className="mt-4 w-full rounded-lg bg-sky-500 py-2 font-semibold text-slate-950 hover:bg-sky-400 disabled:opacity-40"
+          variant="solid" block className="mt-4"
         >
           {t('rename.confirm')}
         </Button>

@@ -2,7 +2,7 @@ import { useSyncExternalStore } from 'react'
 import { useTranslation } from 'react-i18next'
 import { canFullscreen, isFullscreen, isInstalledApp, onFullscreenChange, toggleFullscreen } from '../fullscreen'
 import Button from './ui/Button'
-import clsx from 'clsx'
+import { cn } from './ui/cn'
 
 /** Enters or leaves fullscreen. Hidden in the installed app and where fullscreen is unavailable. */
 export default function FullscreenButton({ className = '' }: { className?: string }) {
@@ -16,7 +16,7 @@ export default function FullscreenButton({ className = '' }: { className?: strin
       onClick={() => void toggleFullscreen()}
       aria-label={label}
       title={label}
-      className={clsx('rounded-lg border border-slate-600 bg-slate-900/70 p-2 text-slate-300 hover:border-slate-400 hover:text-white', className)}
+      className={cn('rounded-lg border border-slate-600 bg-slate-900/70 p-2 text-slate-300 hover:border-slate-400 hover:text-white', className)}
     >
       <svg viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
         {fullscreen ? (

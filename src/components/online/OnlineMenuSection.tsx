@@ -1,4 +1,4 @@
-import clsx from 'clsx'
+import { cn } from '../ui/cn'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { cssColor } from '../../i18n/message'
@@ -32,7 +32,7 @@ export default function OnlineMenuSection() {
       <div className="flex flex-wrap items-center gap-2 text-sm">
         <span className="text-slate-400">{t('online.menuRoom')}</span>
         <code className="rounded bg-slate-950 px-2 py-0.5 font-mono text-amber-200">{formatRoomCode(roomCode)}</code>
-        <Button onClick={() => void copy()} className="rounded-md border border-slate-600 px-2 py-0.5 text-xs text-slate-300 hover:border-slate-400">
+        <Button onClick={() => void copy()} variant="outline" size="xs">
           {copied ? t('online.copied') : t('online.copyCode')}
         </Button>
       </div>
@@ -52,8 +52,8 @@ export default function OnlineMenuSection() {
           return (
             <li key={i} className="flex items-center gap-2">
               <span className="size-3 shrink-0 rounded-full" style={{ backgroundColor: empire ? cssColor(empire.color) : 'transparent' }} />
-              <span className={clsx('truncate', i === you ? 'font-semibold text-slate-100' : 'text-slate-300')}>{seatName(game, seat)}</span>
-              <span className={clsx('text-xs', seat.kind === 'guest' && !seat.connected && !fallen ? 'text-red-300' : 'text-slate-500')}>{state}</span>
+              <span className={cn('truncate', i === you ? 'font-semibold text-slate-100' : 'text-slate-300')}>{seatName(game, seat)}</span>
+              <span className={cn('text-xs', seat.kind === 'guest' && !seat.connected && !fallen ? 'text-red-300' : 'text-slate-500')}>{state}</span>
             </li>
           )
         })}

@@ -52,13 +52,13 @@ export default function MerchantOfferCard({ offer, onAnswered }: Props) {
         <Button
           disabled={!affordable}
           onClick={() => answer('acceptOffer')}
-          className="rounded-lg bg-amber-500 px-3 py-1.5 text-sm font-semibold text-slate-950 transition hover:bg-amber-400 disabled:opacity-45"
+          variant="solid" tone="amber" size="sm"
         >
           {t('merchant.accept')}
         </Button>
         <Button
           onClick={() => answer('declineOffer')}
-          className="rounded-lg border border-slate-600 px-3 py-1.5 text-sm text-slate-200 transition hover:border-slate-400 hover:text-white"
+          variant="outline" size="sm"
         >
           {t('merchant.decline')}
         </Button>

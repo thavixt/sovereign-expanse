@@ -22,7 +22,7 @@ import {
 import { drawGroundBattle } from '../../tactical/groundDraw'
 import Kbd from '../ui/Kbd'
 import Button from '../ui/Button'
-import clsx from 'clsx'
+import { cn } from '../ui/cn'
 
 interface Snapshot {
   sides: { side: GroundSide; units: number; troops: number }[]
@@ -218,7 +218,6 @@ export default function GroundBattleView({ invasion }: { invasion: PendingInvasi
     }
   }
   const outcomeKey = ended && `ground.outcome.${playerSide}.${ended}`
-  const button = 'rounded-md border border-slate-600 px-3 py-1.5 text-sm text-slate-200 hover:border-sky-400 hover:text-white disabled:opacity-40'
 
   return (
     <div className="pointer-events-auto fixed inset-x-0 bottom-0 top-(--top-bar-h) z-30 flex flex-col bg-slate-950 pad-safe-0 text-slate-200" role="dialog" aria-modal="true" aria-labelledby="ground-title">
@@ -238,14 +237,14 @@ export default function GroundBattleView({ invasion }: { invasion: PendingInvasi
           ))}
         </ul>
         <div className="ml-auto flex flex-wrap gap-2">
-          <Button className={button} onClick={() => setPaused((p) => !p)} aria-keyshortcuts="Space" disabled={!!ended}>
+          <Button variant="outline" size="sm" className="rounded-md" onClick={() => setPaused((p) => !p)} aria-keyshortcuts="Space" disabled={!!ended}>
             {paused ? t('tactical.resume') : t('tactical.pause')} <Kbd k="Space" className="ml-1" />
           </Button>
-          <Button className={button} onClick={() => setSpeed((s) => (s === 1 ? 2 : 1))} disabled={!!ended}>
+          <Button variant="outline" size="sm" className="rounded-md" onClick={() => setSpeed((s) => (s === 1 ? 2 : 1))} disabled={!!ended}>
             {t('tactical.speed', { speed })}
           </Button>
           <Button
-            className={button}
+            variant="outline" size="sm" className="rounded-md"
             disabled={!!ended}
             onClick={() => {
               const battle = battleRef.current
@@ -255,7 +254,7 @@ export default function GroundBattleView({ invasion }: { invasion: PendingInvasi
             {t('tactical.selectAll')}
           </Button>
           <Button
-            className={button}
+            variant="outline" size="sm" className="rounded-md"
             disabled={!!ended}
             aria-keyshortcuts="A"
             onClick={() => {
@@ -268,7 +267,7 @@ export default function GroundBattleView({ invasion }: { invasion: PendingInvasi
             {t('tactical.autoResolve')} <Kbd k="A" className="ml-1" />
           </Button>
           {playerSide === 'invaders' && (
-            <Button className={clsx(button, 'border-amber-600/70 text-amber-200')} disabled={!!ended} aria-keyshortcuts="W" onClick={finish}>
+            <Button variant="outline" tone="amber" size="sm" className="rounded-md" disabled={!!ended} aria-keyshortcuts="W" onClick={finish}>
               {t('ground.retreat')} <Kbd k="W" className="ml-1" />
             </Button>
           )}
@@ -280,7 +279,7 @@ export default function GroundBattleView({ invasion }: { invasion: PendingInvasi
         {ended && outcomeKey && (
           <div className="absolute inset-0 flex items-center justify-center bg-slate-950/60">
             <div className="w-full max-w-sm rounded-2xl border border-slate-700 bg-slate-900 p-6 text-center shadow-2xl">
-              <p className={clsx('text-2xl font-bold', ended === 'victory' ? 'text-emerald-300' : ended === 'defeat' ? 'text-red-300' : 'text-slate-200')}>
+              <p className={cn('text-2xl font-bold', ended === 'victory' ? 'text-emerald-300' : ended === 'defeat' ? 'text-red-300' : 'text-slate-200')}>
                 {t(outcomeKey, { planet: planetName(game, planet) })}
               </p>
               <ul className="mt-3 space-y-1 text-sm text-slate-300">
@@ -290,7 +289,7 @@ export default function GroundBattleView({ invasion }: { invasion: PendingInvasi
                   </li>
                 ))}
               </ul>
-              <Button className="mt-5 w-full rounded-lg bg-sky-500 py-2 font-semibold text-slate-950 hover:bg-sky-400" onClick={finish}>
+              <Button variant="solid" block className="mt-5" onClick={finish}>
                 {t('tactical.continue')}
               </Button>
             </div>

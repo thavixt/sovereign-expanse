@@ -18,7 +18,7 @@ import FundingButtons from './ui/FundingButtons'
 import CloseButton from './ui/CloseButton'
 import { speciesLabel } from './speciesText'
 import Button from './ui/Button'
-import clsx from 'clsx'
+import { cn } from './ui/cn'
 
 /**
  * Relations with every empire the player has met: war, peace or truce, since when, its
@@ -51,7 +51,6 @@ export default function DiplomacyPanel() {
   const playerId = me
   const met = metEmpires(game, playerId)
   const days = (ticks: number) => Math.max(0, Math.ceil(ticks / TICKS_PER_DAY))
-  const button = 'rounded-lg border px-3 py-1.5 text-sm transition disabled:opacity-45'
 
   return (
     <div className="pointer-events-auto fixed inset-x-0 bottom-0 top-(--top-bar-h) z-20 flex items-center justify-center bg-slate-950/70 pad-safe-0 sm:pad-safe-4" onClick={close}>
@@ -111,7 +110,7 @@ export default function DiplomacyPanel() {
                     <span className="rounded-full bg-slate-700 px-2 py-0.5 text-xs text-slate-300">{t('diplomacy.eliminated')}</span>
                   ) : (
                     <span
-                      className={clsx('rounded-full px-2 py-0.5 text-xs font-semibold', atWar ? 'bg-red-500/20 text-red-200' : ally ? 'bg-violet-500/25 text-violet-200' : truce > 0 ? 'bg-sky-500/20 text-sky-200' : 'bg-emerald-500/20 text-emerald-200')}
+                      className={cn('rounded-full px-2 py-0.5 text-xs font-semibold', atWar ? 'bg-red-500/20 text-red-200' : ally ? 'bg-violet-500/25 text-violet-200' : truce > 0 ? 'bg-sky-500/20 text-sky-200' : 'bg-emerald-500/20 text-emerald-200')}
                     >
                       {atWar ? t('diplomacy.war') : ally ? t('diplomacy.allied') : truce > 0 ? t('diplomacy.truce', { count: truce }) : t('diplomacy.peace')}
                     </span>
@@ -127,7 +126,7 @@ export default function DiplomacyPanel() {
                     <details className="mt-2 text-sm">
                       <summary className="flex cursor-pointer list-none justify-between gap-3">
                         <span className="text-slate-400">{t('diplomacy.attitude')} ▸</span>
-                        <span className={clsx('tabular-nums', attitude < -9 ? 'text-red-300' : attitude >= 10 ? 'text-emerald-300' : 'text-slate-200')}>
+                        <span className={cn('tabular-nums', attitude < -9 ? 'text-red-300' : attitude >= 10 ? 'text-emerald-300' : 'text-slate-200')}>
                           {t(`attitude.${word}`)} ({attitude > 0 ? `+${attitude}` : attitude})
                         </span>
                       </summary>
@@ -136,7 +135,7 @@ export default function DiplomacyPanel() {
                         {factors.map((f) => (
                           <li key={f.reason} className="flex justify-between gap-3">
                             <span>{t(`attitudeReason.${f.reason}`)}</span>
-                            <span className={clsx('tabular-nums', f.points < 0 ? 'text-red-300' : 'text-emerald-300')}>{f.points > 0 ? `+${f.points}` : f.points}</span>
+                            <span className={cn('tabular-nums', f.points < 0 ? 'text-red-300' : 'text-emerald-300')}>{f.points > 0 ? `+${f.points}` : f.points}</span>
                           </li>
                         ))}
                       </ul>
@@ -146,10 +145,10 @@ export default function DiplomacyPanel() {
                     {offers.map((offer) => (
                       <div key={offer.id} className="mt-3 flex flex-wrap items-center gap-2 rounded-lg border border-emerald-700/60 bg-emerald-500/10 px-3 py-2 text-sm">
                         <span className="flex-1">{offerText(offer)}</span>
-                        <Button onClick={() => issue({ type: 'answerProposal', empireId: playerId, proposalId: offer.id, accept: false })} className={clsx(button, 'border-red-600/70 text-red-200 hover:border-red-400')}>
+                        <Button onClick={() => issue({ type: 'answerProposal', empireId: playerId, proposalId: offer.id, accept: false })} variant="outline" tone="red" size="sm">
                           {t(offer.kind === 'joinWar' ? 'proposal.refuseCall' : 'proposal.decline')}
                         </Button>
-                        <Button onClick={() => issue({ type: 'answerProposal', empireId: playerId, proposalId: offer.id, accept: true })} className={clsx(button, 'border-emerald-500 bg-emerald-500 font-semibold text-slate-950 hover:bg-emerald-400')}>
+                        <Button onClick={() => issue({ type: 'answerProposal', empireId: playerId, proposalId: offer.id, accept: true })} variant="solid" tone="emerald" size="sm">
                           {t(ACCEPT[offer.kind])}
                         </Button>
                       </div>
@@ -161,7 +160,7 @@ export default function DiplomacyPanel() {
                       ) : atWar ? (
                         <Button
                           onClick={() => issue({ type: 'proposePeace', empireId: playerId, target: id })}
-                          className={clsx(button, 'border-emerald-600/70 text-emerald-200 hover:border-emerald-400')}
+                          variant="outline" tone="emerald" size="sm"
                         >
                           {t('diplomacy.proposePeace')}
                         </Button>
@@ -178,7 +177,7 @@ export default function DiplomacyPanel() {
                           }}
                           onBlur={() => setLeaving(null)}
                           title={t('diplomacy.endAllianceHint')}
-                          className={clsx(button, leaving === id ? 'border-violet-300 bg-violet-900/60 text-violet-100' : 'border-violet-500/70 text-violet-200 hover:border-violet-300')}
+                          variant="outline" tone="violet" size="sm" active={leaving === id}
                         >
                           {leaving === id ? t('diplomacy.confirmEndAlliance') : t('diplomacy.endAlliance')}
                         </Button>
@@ -194,7 +193,7 @@ export default function DiplomacyPanel() {
                             issue({ type: 'declareWar', empireId: playerId, target: id })
                           }}
                           onBlur={() => setArming(null)}
-                          className={clsx(button, arming === id ? 'border-red-400 bg-red-900/60 text-red-100' : 'border-red-600/70 text-red-200 enabled:hover:border-red-400')}
+                          variant="outline" tone="red" size="sm" active={arming === id}
                         >
                           {arming === id ? t('diplomacy.confirmWar') : t('diplomacy.declareWar')}
                         </Button>
@@ -203,14 +202,14 @@ export default function DiplomacyPanel() {
                         (relation.trade ? (
                           <Button
                             onClick={() => issue({ type: 'cancelTrade', empireId: playerId, target: id })}
-                            className={clsx(button, 'border-slate-600 text-slate-300 hover:border-slate-400')}
+                            variant="outline" size="sm"
                           >
                             {t('diplomacy.cancelTrade')}
                           </Button>
                         ) : (
                           <Button
                             onClick={() => issue({ type: 'proposeTrade', empireId: playerId, target: id })}
-                            className={clsx(button, 'border-amber-600/70 text-amber-200 hover:border-amber-400')}
+                            variant="outline" tone="amber" size="sm"
                           >
                             {t('diplomacy.proposeTrade')}
                           </Button>
@@ -220,7 +219,7 @@ export default function DiplomacyPanel() {
                           disabled={!relation.trade}
                           onClick={() => issue({ type: 'proposeAlliance', empireId: playerId, target: id })}
                           title={relation.trade ? t('diplomacy.allianceHint') : t('diplomacy.allianceNeedsTrade')}
-                          className={clsx(button, 'border-violet-500/70 text-violet-200 enabled:hover:border-violet-300')}
+                          variant="outline" tone="violet" size="sm"
                         >
                           {t('diplomacy.proposeAlliance')}
                         </Button>
@@ -230,7 +229,7 @@ export default function DiplomacyPanel() {
                           key={amount}
                           disabled={game.empires[playerId].credits < amount || paysInAlloys(game.empires[playerId])}
                           onClick={() => issue({ type: 'giveCredits', empireId: playerId, target: id, credits: amount })}
-                          className={clsx(button, 'border-slate-600 text-slate-300 enabled:hover:border-slate-400')}
+                          variant="outline" size="sm"
                         >
                           {t('diplomacy.gift', { amount })}
                         </Button>

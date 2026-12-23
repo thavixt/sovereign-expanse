@@ -8,7 +8,7 @@ import SpeciesPreview from '../SpeciesPreview'
 import { DEFAULT_EMPIRE_COLOR } from '../../game/data/empires'
 import RulesSection from './RulesSection'
 import { speciesLabel } from '../speciesText'
-import clsx from 'clsx'
+import { cn } from '../ui/cn'
 
 /** The ships are shown in the start screen's first colour. */
 const PREVIEW_COLOR = DEFAULT_EMPIRE_COLOR
@@ -68,7 +68,7 @@ export default function SpeciesRules() {
               <tr key={id} className="border-t border-slate-800">
                 <td className="py-1.5 pr-3 text-slate-200">{speciesLabel(t, id)}</td>
                 {LIVABLE.map((type) => (
-                  <td key={type} className={clsx('py-1.5 pr-3 text-right', type === SPECIES[id].homeworld ? 'font-semibold text-amber-200' : 'text-slate-400')}>
+                  <td key={type} className={cn('py-1.5 pr-3 text-right', type === SPECIES[id].homeworld ? 'font-semibold text-amber-200' : 'text-slate-400')}>
                     {Math.round(SPECIES[id].habitability[type] * 100)}%
                   </td>
                 ))}

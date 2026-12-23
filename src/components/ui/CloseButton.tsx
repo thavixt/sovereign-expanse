@@ -5,7 +5,7 @@ import Button from './Button'
  * with a negative margin) so a finger hits it as easily as a mouse, without it looking any bigger. */
 export default function CloseButton({ onClick, label, shortcut = 'Space' }: { onClick: () => void; label: string; shortcut?: string }) {
   return (
-    <Button onClick={onClick} aria-label={label} aria-keyshortcuts={shortcut} className="-m-2 flex items-center gap-1.5 p-2 text-slate-500 hover:text-white">
+    <Button onClick={onClick} aria-label={label} aria-keyshortcuts={shortcut} variant="ghost" className="-m-2 gap-1.5 p-2">
       <Kbd k={shortcut} />
       <span aria-hidden="true">✕</span>
     </Button>

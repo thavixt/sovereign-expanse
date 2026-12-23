@@ -7,10 +7,9 @@ import { formatMessage } from '../i18n/message'
 import { logAction, type LogAction } from './logActions'
 import { AGENTS_STRUCK } from '../settings'
 import { useGameStore } from '../store/gameStore'
-import Kbd from './ui/Kbd'
 import ScrollingText from './ui/ScrollingText'
 import Button from './ui/Button'
-import clsx from 'clsx'
+import { cn } from './ui/cn'
 
 /** How many of the player's latest log entries the open log shows. */
 const SHOWN = 6
@@ -97,20 +96,19 @@ export default function EventLog() {
           onClick={toggleEventLog}
           aria-expanded={false}
           title={t('log.show')}
-          aria-keyshortcuts="E"
+          shortcut="E"
           className="flex shrink-0 items-center gap-2 rounded-l-full py-1.5 pr-2.5 pl-3 last:rounded-r-full hover:text-white"
         >
           <span aria-hidden="true">📜</span>
           {t('log.title')}
           {unread.length > 0 && (
             <span
-              className={clsx('min-w-5 rounded-full px-1.5 text-center text-xs font-semibold tabular-nums', urgent ? 'bg-red-500 text-white' : 'bg-sky-500 text-slate-950')}
+              className={cn('min-w-5 rounded-full px-1.5 text-center text-xs font-semibold tabular-nums', urgent ? 'bg-red-500 text-white' : 'bg-sky-500 text-slate-950')}
               aria-label={t('log.unread', { count: unread.length })}
             >
               {unread.length}
             </span>
           )}
-          <Kbd k="E" />
         </Button>
         {latest && (
           <>
@@ -145,11 +143,10 @@ export default function EventLog() {
           onClick={toggleEventLog}
           aria-expanded={true}
           title={t('log.hideHint')}
-          aria-keyshortcuts="E"
+          shortcut="E"
           className="flex items-center gap-1.5 rounded-md px-2 py-1 text-xs text-slate-400 hover:bg-slate-800 hover:text-white"
         >
           {t('log.hide')} <span aria-hidden="true">▾</span>
-          <Kbd k="E" />
         </Button>
       </header>
       {entries.length === 0 ? (

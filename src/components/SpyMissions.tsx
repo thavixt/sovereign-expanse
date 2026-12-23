@@ -8,7 +8,6 @@ import type { EmpireId, GameState, PlanetId } from '../game/types'
 import { formatMessage, planetName } from '../i18n/message'
 import { useGameStore, useMe } from '../store/gameStore'
 import Button from './ui/Button'
-import clsx from 'clsx'
 
 interface Props {
   game: GameState
@@ -39,9 +38,6 @@ export default function SpyMissions({ game, target }: Props) {
     issue({ type: 'spyMission', empireId: me, target, mission: m, planetId })
     pick(null)
   }
-  const button = 'rounded-lg border px-3 py-1.5 text-xs transition disabled:opacity-45'
-  const armed = 'border-red-400 bg-red-900/60 text-red-100'
-  const idle = 'border-violet-600/70 text-violet-200 enabled:hover:border-violet-400'
 
   return (
     <details className="mt-2">
@@ -73,7 +69,7 @@ export default function SpyMissions({ game, target }: Props) {
                     else if (chosen) run(m)
                     else pick(m)
                   }}
-                  className={clsx(button, chosen && !onColony ? armed : idle)}
+                  variant="outline" tone={chosen && !onColony ? 'red' : 'violet'} size="sm" active={chosen && !onColony} className="text-xs"
                 >
                   {chosen && !onColony ? t('espionage.confirm') : t(`espionage.mission.${m}`)}
                 </Button>
@@ -85,7 +81,7 @@ export default function SpyMissions({ game, target }: Props) {
                     <Button
                       key={p.id}
                       onClick={() => (arming === p.id ? run(m, p.id) : setArming(p.id))}
-                      className={clsx(button, arming === p.id ? armed : idle)}
+                      variant="outline" tone={arming === p.id ? 'red' : 'violet'} size="sm" active={arming === p.id} className="text-xs"
                     >
                       {arming === p.id ? t('espionage.confirm') : planetName(game, p)}
                     </Button>

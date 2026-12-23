@@ -1,6 +1,6 @@
 import { useEffect, useRef, type ReactNode } from 'react'
 import Button from './Button'
-import clsx from 'clsx'
+import { cn } from './cn'
 
 /** Holding the button: the first repeat comes after this long (ms)… */
 const FIRST_REPEAT_MS = 400
@@ -57,7 +57,7 @@ export default function HoldButton({
       disabled={disabled}
       title={title}
       aria-label={label}
-      className={clsx('touch-none', className)}
+      className={cn('touch-none', className)}
       onPointerDown={(e) => {
         if (e.button !== 0) return
         stop()

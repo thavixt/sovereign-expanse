@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import Button from './ui/Button'
-import clsx from 'clsx'
+import { cn } from './ui/cn'
 
 interface Item {
   icon: string
@@ -45,7 +45,7 @@ export default function CompactQueue({ items, onCancel, rush }: Props) {
             onClick={() => onCancel(0)}
             title={cancelLabel(head)}
             aria-label={cancelLabel(head)}
-            className="-m-1.5 p-1.5 text-xs text-slate-500 hover:text-red-300"
+            variant="ghost" tone="red" className="-m-1.5 p-1.5 text-xs"
           >
             ✕
           </Button>
@@ -84,7 +84,7 @@ export default function CompactQueue({ items, onCancel, rush }: Props) {
             onBlur={() => setRushArmed(false)}
             title={rushLabel}
             aria-label={rushLabel}
-            className={clsx('shrink-0 rounded px-2 py-1 text-xs tabular-nums transition enabled:hover:bg-amber-400/20 disabled:opacity-40', rushArmed ? 'bg-amber-400/30 text-amber-100 ring-1 ring-amber-300' : 'text-amber-300')}
+            className={cn('shrink-0 rounded px-2 py-1 text-xs tabular-nums transition enabled:hover:bg-amber-400/20 disabled:opacity-40', rushArmed ? 'bg-amber-400/30 text-amber-100 ring-1 ring-amber-300' : 'text-amber-300')}
           >
             ⚡{rush.cost}
           </Button>
@@ -108,11 +108,11 @@ export default function CompactQueue({ items, onCancel, rush }: Props) {
             onBlur={() => setArmed((a) => (a === i ? null : a))}
             title={`${item.name}: ${cancelLabel(item)}`}
             aria-label={cancelLabel(item)}
-            className={clsx('group relative flex size-8 shrink-0 items-center justify-center rounded-md text-lg hover:bg-red-500/20 focus-visible:bg-red-500/20', armed === i ? 'bg-red-500/30 ring-1 ring-red-400' : 'bg-slate-800/50')}
+            className={cn('group relative flex size-8 shrink-0 items-center justify-center rounded-md text-lg hover:bg-red-500/20 focus-visible:bg-red-500/20', armed === i ? 'bg-red-500/30 ring-1 ring-red-400' : 'bg-slate-800/50')}
           >
-            <span className={clsx('group-hover:opacity-30 group-focus-visible:opacity-30', armed === i && 'opacity-30')}>{item.icon}</span>
+            <span className={cn('group-hover:opacity-30 group-focus-visible:opacity-30', armed === i && 'opacity-30')}>{item.icon}</span>
             <span
-              className={clsx('absolute inset-0 items-center justify-center text-xs text-red-200 group-hover:flex group-focus-visible:flex', armed === i ? 'flex' : 'hidden')}
+              className={cn('absolute inset-0 items-center justify-center text-xs text-red-200 group-hover:flex group-focus-visible:flex', armed === i ? 'flex' : 'hidden')}
             >
               ✕
             </span>

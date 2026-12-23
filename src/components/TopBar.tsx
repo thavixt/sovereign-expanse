@@ -20,7 +20,7 @@ import Kbd from './ui/Kbd'
 import { isLocked } from '../game/campaign/campaign'
 import { envFlag } from '../debug'
 import Button from './ui/Button'
-import clsx from 'clsx'
+import { cn } from './ui/cn'
 import OnlineTimeControls from './online/OnlineTimeControls'
 
 const SPEEDS: Exclude<GameSpeed, 0>[] = [1, 2, 4]
@@ -112,7 +112,7 @@ export default function TopBar() {
             onClick={() => setResearchOpen(true)}
             disabled={inBattle}
             title={t('research.open')}
-            aria-keyshortcuts="R"
+            shortcut="R" shortcutWideOnly
             data-hint="research"
             className="-my-1 hidden min-h-9 md:flex items-center gap-1.5 rounded-md px-1.5 py-1 enabled:hover:bg-slate-800 disabled:opacity-40"
           >
@@ -138,9 +138,8 @@ export default function TopBar() {
                 </span>
               </span>
             ) : (
-              <span className={clsx('text-xs', report.research > 0 ? 'font-semibold text-amber-300' : 'text-slate-500')}>· {t('research.topBarNone')}</span>
+              <span className={cn('text-xs', report.research > 0 ? 'font-semibold text-amber-300' : 'text-slate-500')}>· {t('research.topBarNone')}</span>
             )}
-            <Kbd k="R" wideOnly />
           </Button>
         )}
         {diplomacy && (
@@ -148,38 +147,35 @@ export default function TopBar() {
             onClick={() => setDiplomacyOpen(true)}
             disabled={inBattle}
             title={t('diplomacy.open')}
-            aria-keyshortcuts="T"
+            shortcut="T" shortcutWideOnly
             data-hint="diplomacy"
             className="-my-1 hidden min-h-9 md:flex items-center gap-1.5 rounded-md px-1.5 py-1 enabled:hover:bg-slate-800 disabled:opacity-40"
           >
             <span aria-hidden="true">🤝</span>
             <span className="sr-only 2xl:not-sr-only">{t('diplomacy.title')}</span>
-            <Kbd k="T" wideOnly />
           </Button>
         )}
         <Button
           onClick={() => setOverviewOpen(true)}
           disabled={inBattle}
           title={t('overview.open')}
-          aria-keyshortcuts="O"
+          shortcut="O" shortcutWideOnly
           className="-my-1 hidden min-h-9 md:flex items-center gap-1.5 rounded-md px-1.5 py-1 enabled:hover:bg-slate-800 disabled:opacity-40"
         >
           <span aria-hidden="true">🪐</span>
           <span className="sr-only 2xl:not-sr-only">{t('overview.button')}</span>
-          <Kbd k="O" wideOnly />
         </Button>
         <Button
           onClick={() => setFleetListOpen(!fleetListOpen)}
           disabled={inBattle}
           title={t('fleetList.open')}
-          aria-keyshortcuts="L"
+          shortcut="L" shortcutWideOnly
           aria-pressed={fleetListOpen}
           data-hint="fleet-list"
-          className={clsx('-my-1 hidden min-h-9 items-center gap-1.5 rounded-md px-1.5 py-1 enabled:hover:bg-slate-800 disabled:opacity-40 md:flex', fleetListOpen && 'bg-slate-800')}
+          className={cn('-my-1 hidden min-h-9 items-center gap-1.5 rounded-md px-1.5 py-1 enabled:hover:bg-slate-800 disabled:opacity-40 md:flex', fleetListOpen && 'bg-slate-800')}
         >
           <span aria-hidden="true">{SHIP_ICON.frigate}</span>
           <span className="sr-only 2xl:not-sr-only">{t('fleetList.title')}</span>
-          <Kbd k="L" wideOnly />
         </Button>
       </div>
 
@@ -193,23 +189,22 @@ export default function TopBar() {
           </label>
         )}
         {/* From lg: below it the bar has no room (Mute is in Options, and M works everywhere; phones have it in ⋯). */}
-        <MuteButton className={clsx(button, 'hidden items-center gap-1.5 text-slate-400 hover:text-white lg:flex')} shortcut="wide" />
+        <MuteButton className={cn(button, 'hidden items-center gap-1.5 text-slate-400 hover:text-white lg:flex')} shortcut="wide" />
         <Button
           onClick={() => setOptionsOpen(true)}
           title={t('topBar.options')}
           aria-label={t('topBar.options')}
-          aria-keyshortcuts="Escape"
-          className={clsx(button, 'hidden items-center gap-1.5 text-slate-400 hover:text-white md:flex')}
+          shortcut="Escape" shortcutWideOnly
+          className={cn(button, 'hidden items-center gap-1.5 text-slate-400 hover:text-white md:flex')}
         >
           <span aria-hidden="true">⚙</span>
-          <Kbd k="Escape" wideOnly />
         </Button>
         {outcome ? (
           <>
             <span className="hidden text-sm font-semibold text-amber-300 lg:inline">{t('topBar.gameOver')}</span>
             <Button
               onClick={() => setEndScreenOpen(true)}
-              className={clsx(button, 'bg-amber-400/20 text-amber-200 hover:bg-amber-400/30')}
+              className={cn(button, 'bg-amber-400/20 text-amber-200 hover:bg-amber-400/30')}
             >
               {t('topBar.results')}
             </Button>
@@ -224,21 +219,20 @@ export default function TopBar() {
               aria-pressed={speed === 0}
               title={speed === 0 ? t('topBar.pausedHint') : t('topBar.pause')}
               aria-label={speed === 0 ? t('topBar.pausedHint') : t('topBar.pause')}
-              aria-keyshortcuts="0"
-              className={clsx(button, 'flex items-center gap-1.5', speed === 0 ? 'bg-amber-400/20 text-amber-200' : 'text-slate-400 hover:text-white')}
+              shortcut="0" shortcutWideOnly
+              className={cn(button, 'flex items-center gap-1.5', speed === 0 ? 'bg-amber-400/20 text-amber-200' : 'text-slate-400 hover:text-white')}
             >
               <svg viewBox="0 0 24 24" className="size-4" fill="currentColor" aria-hidden="true">
                 <rect x="6" y="5" width="4" height="14" rx="1" />
                 <rect x="14" y="5" width="4" height="14" rx="1" />
               </svg>
-              <Kbd k="0" wideOnly />
             </Button>
             {/* Below lg: one button for the speed, stepping 1× → 2× → 4× (and resuming when paused). */}
             <Button
               onClick={() => setSpeed(speed === 0 ? resumeSpeed : SPEEDS[(SPEEDS.indexOf(speed) + 1) % SPEEDS.length])}
               aria-label={t('topBar.speedStep', { speed: speed === 0 ? resumeSpeed : speed })}
               title={t('topBar.speedStep', { speed: speed === 0 ? resumeSpeed : speed })}
-              className={clsx(button, 'min-w-11 tabular-nums lg:hidden', speed === 0 ? 'text-slate-400' : 'bg-sky-500/25 text-sky-200')}
+              className={cn(button, 'min-w-11 tabular-nums lg:hidden', speed === 0 ? 'text-slate-400' : 'bg-sky-500/25 text-sky-200')}
             >
               {t('topBar.speed', { speed: speed === 0 ? resumeSpeed : speed })}
             </Button>
@@ -249,7 +243,7 @@ export default function TopBar() {
                 aria-pressed={speed === s}
                 title={t('topBar.speedLabel', { speed: s, key: SPEED_KEY[s] })}
                 aria-keyshortcuts={SPEED_KEY[s]}
-                className={clsx(button, 'hidden items-center gap-1.5 tabular-nums lg:flex', speed === s ? 'bg-sky-500/25 text-sky-200' : 'text-slate-400 hover:text-white')}
+                className={cn(button, 'hidden items-center gap-1.5 tabular-nums lg:flex', speed === s ? 'bg-sky-500/25 text-sky-200' : 'text-slate-400 hover:text-white')}
               >
                 {t('topBar.speed', { speed: s })}
                 <Kbd k={SPEED_KEY[s]} wideOnly />
