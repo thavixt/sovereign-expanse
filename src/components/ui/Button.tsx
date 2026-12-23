@@ -10,7 +10,7 @@ export default function Button({ className, type = 'button', ...props }: Compone
     // oxlint-disable-next-line react/button-has-type -- the type is the caller's, "button" by default
     <button
       type={type}
-      className={`transition motion-safe:enabled:hover:scale-105 ${className ?? ''}`}
+      className={className}
       {...props}
     />
   )
