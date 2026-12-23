@@ -19,10 +19,13 @@ export default function EmpireFields({
   value,
   onChange,
   takenColors = [],
+  namePlaceholder,
 }: {
   value: EmpireChoice
   onChange: (change: Partial<EmpireChoice>) => void
   takenColors?: readonly number[]
+  /** The name field's hint, where an empty name means something else than a random one. */
+  namePlaceholder?: string
 }) {
   const { t } = useTranslation()
   const { empireName, empireColor, species } = value
@@ -51,7 +54,7 @@ export default function EmpireFields({
             value={empireName}
             maxLength={EMPIRE_NAME_MAX}
             onChange={(e) => onChange({ empireName: e.target.value })}
-            placeholder={t('start.empireNamePlaceholder')}
+            placeholder={namePlaceholder ?? t('start.empireNamePlaceholder')}
             className={TEXT_INPUT}
           />
         </div>

@@ -2,11 +2,28 @@
 // applies every order (its own and guests') at the tick it was stamped for, and sends a frame each
 // tick. It also runs the pause and its ready vote, compares guests' daily hashes and sends snapshots.
 // No React, no storage: the game lives wherever `getGame` / `setGame` point, so tests can drive this
-// with a plain variable, and `now` is injectable for the countdowns.
+// with a plain variable, and `now` is injectable for the countdowns. Before the game it runs the lobby:
+// the seats (guests as they arrive, AI seats by hand), each human's colour and species, each AI's
+// difficulty, and the galaxy and speed; `launch` then creates the game and starts it.
 import { applyCommand, validateCommand } from '../game/commands'
-import type { Command, Difficulty, GameMessage, GameState } from '../game/types'
+import { EMPIRE_COLORS, MAX_RIVALS_BY_SIZE } from '../game/data/empires'
+import { SPECIES_IDS, type SpeciesId } from '../game/data/species'
+import { createGame } from '../game/galaxy/setup'
+import type { Command, Difficulty, GameMessage, GameOptions, GameState } from '../game/types'
 import { HASH_DAYS_KEPT, isHashTick, maxOrderAhead, orderDelay, stateHash, stepOnline } from './lockstep'
-import { cleanName, HELLO, HOST_ONLY_COMMANDS, parseGuestMessage, type FrameCommand, type HostMessage, type OnlineSpeed, type PauseReason, type Seat } from './protocol'
+import {
+  cleanName,
+  HELLO,
+  HOST_ONLY_COMMANDS,
+  parseGuestMessage,
+  type FrameCommand,
+  type HostMessage,
+  type LobbyChoice,
+  type LobbyOptions,
+  type OnlineSpeed,
+  type PauseReason,
+  type Seat,
+} from './protocol'
 import type { PeerRef, Transport } from './transport'
 import { TICKS_PER_DAY } from '../game/data/time'
 
@@ -15,10 +32,20 @@ export const RESUME_COUNTDOWN_MS = 3000
 /** Paused this long (ms), the host may resume without the votes still missing. */
 export const RESUME_WITHOUT_THEM_MS = 120_000
 
-/** A seat on the host, one per empire in `empireOrder`. Guest seats remember the device (`userId`) so it can come back. */
-export type HostSeat =
-  | { kind: 'host' | 'ai' | 'open'; name: string }
-  | { kind: 'guest'; name: string; userId: string; peerId: string | null }
+/** What a seat's empire looks like: a human's colour and species, an AI's difficulty (set in the lobby). */
+export type SeatLook = { color?: number; species?: SpeciesId; difficulty?: Difficulty }
+
+/**
+ * A seat on the host, one per empire in `empireOrder` once the game starts. Guest seats remember the
+ * device (`userId`) so it can come back.
+ */
+export type HostSeat = ({ kind: 'host' | 'ai' | 'open'; name: string } | { kind: 'guest'; name: string; userId: string; peerId: string | null }) & SeatLook
+
+/** A new lobby's galaxy and speed, until the host changes them. */
+export const DEFAULT_LOBBY: LobbyOptions = { galaxySize: 'small', seed: '', randomEvents: true, diplomacy: true, megaprojects: true, speed: 1 }
+
+/** Empires (seats) a galaxy of this size holds. */
+export const maxSeats = (galaxySize: LobbyOptions['galaxySize']): number => MAX_RIVALS_BY_SIZE[galaxySize] + 1
 
 export type PauseState = {
   paused: boolean
@@ -42,7 +69,10 @@ export type HostSessionOptions = {
   transport: Transport
   /** The line-up, seat 0 the host's. Once the game starts, seat i commands `empireOrder[i]`. */
   seats: HostSeat[]
-  speed: OnlineSpeed
+  /** The galaxy and speed to begin with (the lobby can change them until the game starts). */
+  lobby?: Partial<LobbyOptions>
+  /** The speed, when there is no lobby (tests start a game they made). */
+  speed?: OnlineSpeed
   /** The game on the host (null before it starts). */
   getGame: () => GameState | null
   setGame: (game: GameState) => void
@@ -63,7 +93,24 @@ export type HostSession = {
   seatInfo: () => Seat[]
   pauseState: () => PauseState
   stats: () => HostStats
-  /** Starts the game (its humans must be the host and guest seats, in order) and sends it to every guest. */
+  /** The lobby's galaxy and speed. */
+  lobbyOptions: () => LobbyOptions
+  /** Lobby only. A smaller galaxy drops AI seats that no longer fit; false if its humans wouldn't fit. */
+  setLobbyOptions: (change: Partial<LobbyOptions>) => boolean
+  /** Lobby only: the host's own name, colour (none another seat has) and species. */
+  choose: (choice: LobbyChoice) => boolean
+  /** Lobby only: an AI seat, while the galaxy has room. */
+  addAi: (difficulty?: Difficulty) => boolean
+  /** Lobby only: an AI or open seat. */
+  removeSeat: (seat: number) => boolean
+  setAiDifficulty: (seat: number, difficulty: Difficulty) => boolean
+  /**
+   * Lobby only: with at least one guest and no open seat, puts the humans first (the host, then the guests
+   * in the order they came) and the AI after, creates the game from the lobby and starts it. `seed` is used
+   * when the lobby's is empty.
+   */
+  launch: (seed: string) => boolean
+  /** Starts a game made elsewhere (its humans must be the host and guest seats, in order) and sends it to every guest. */
   start: (game: GameState) => void
   /** One of the host's own orders, for its own empire: it takes effect after the same delay as a guest's. */
   order: (command: Command) => void
@@ -77,7 +124,7 @@ export type HostSession = {
   resumeWithoutThem: () => boolean
   /** A human seat's empire becomes the AI's for good (its player left); the seat stops counting for the vote at once. */
   handToAi: (seat: number, difficulty: Difficulty) => boolean
-  /** Removes a guest for good: their device is refused from now on, and the seat opens. */
+  /** Removes a guest for good: their device is refused from now on; in the lobby the seat goes, in a game it opens. */
   kick: (seat: number) => boolean
   /** Ends the session: tells the guests and leaves the room. */
   close: () => void
@@ -90,7 +137,9 @@ const err = (key: string): GameMessage => ({ key: `error.${key}` })
 const NOT_PAUSED: PauseState = { paused: false, tick: 0, by: null, reason: null, ready: [], since: null, resumeAt: null }
 
 export function createHostSession(options: HostSessionOptions): HostSession {
-  const { transport, getGame, setGame, speed } = options
+  const { transport, getGame, setGame } = options
+  let lobby: LobbyOptions = { ...DEFAULT_LOBBY, ...(options.speed ? { speed: options.speed } : {}), ...options.lobby }
+  let speed = lobby.speed
   const now = options.now ?? (() => Date.now())
   const fallbackName = options.fallbackName ?? ((i: number) => `Player ${i + 1}`)
   let seats: HostSeat[] = options.seats.map((s) => ({ ...s }))
@@ -115,6 +164,9 @@ export function createHostSession(options: HostSessionOptions): HostSession {
       name: s.name,
       connected: s.kind === 'guest' ? s.peerId !== null : s.kind !== 'open',
       empire: game?.empireOrder[i] ?? null,
+      ...(s.color !== undefined ? { color: s.color } : {}),
+      ...(s.species ? { species: s.species } : {}),
+      ...(s.difficulty ? { difficulty: s.difficulty } : {}),
     }))
   }
 
@@ -136,7 +188,7 @@ export function createHostSession(options: HostSessionOptions): HostSession {
     const info = seatInfo()
     seats.forEach((seat, idx) => {
       if (seat.kind !== 'guest' || !seat.peerId) return
-      send(started ? { t: 'seats', seats: info } : { t: 'lobby', seats: info, you: idx }, seat.peerId)
+      send(started ? { t: 'seats', seats: info } : { t: 'lobby', seats: info, you: idx, options: lobby }, seat.peerId)
     })
     changed()
   }
@@ -195,6 +247,17 @@ export function createHostSession(options: HostSessionOptions): HostSession {
     if (pause.paused) send(pausedMessage(), seat.peerId)
   }
 
+  /** A colour no seat but `except` has. */
+  const colorFree = (color: number, except: number) => !seats.some((s, i) => i !== except && (s.kind === 'host' || s.kind === 'guest') && s.color === color)
+  /** A newcomer's look: the first colour nobody has, and a species no human has yet (while one is left). */
+  const newcomerLook = (): SeatLook => {
+    const humans = seats.filter((s) => s.kind === 'host' || s.kind === 'guest')
+    return {
+      color: EMPIRE_COLORS.find((c) => !humans.some((s) => s.color === c)) ?? EMPIRE_COLORS[0],
+      species: SPECIES_IDS.find((id) => !humans.some((s) => s.species === id)) ?? SPECIES_IDS[0],
+    }
+  }
+
   const onHello = (from: PeerRef, name: string, protocol: number, saveVersion: number) => {
     if (protocol !== HELLO.protocol || saveVersion !== HELLO.saveVersion) return send({ t: 'refused', reason: 'version' }, from.peerId)
     if (banned.has(from.userId)) return send({ t: 'refused', reason: 'kicked' }, from.peerId)
@@ -205,9 +268,21 @@ export function createHostSession(options: HostSessionOptions): HostSession {
       replace(idx, { ...seat, peerId: from.peerId, name: started ? seat.name : cleanName(name, seat.name) })
     } else {
       idx = seats.findIndex((s) => s.kind === 'open')
+      // In the lobby the line-up grows as friends arrive, while the galaxy has room.
+      if (idx < 0 && !started && seats.length < maxSeats(lobby.galaxySize)) {
+        seats = [...seats, { kind: 'open', name: '' }]
+        idx = seats.length - 1
+      }
       if (idx < 0) return send({ t: 'refused', reason: started ? 'started' : 'full' }, from.peerId)
       // Once the game is under way the seat's name is its empire's player's; a newcomer takes it over.
-      replace(idx, { kind: 'guest', name: started ? seats[idx].name || cleanName(name, fallbackName(idx)) : cleanName(name, fallbackName(idx)), userId: from.userId, peerId: from.peerId })
+      const look = started ? { color: seats[idx].color, species: seats[idx].species } : newcomerLook()
+      replace(idx, {
+        kind: 'guest',
+        name: started ? seats[idx].name || cleanName(name, fallbackName(idx)) : cleanName(name, fallbackName(idx)),
+        userId: from.userId,
+        peerId: from.peerId,
+        ...look,
+      })
     }
     announce()
     if (started) {
@@ -247,12 +322,13 @@ export function createHostSession(options: HostSessionOptions): HostSession {
   }
 
   /** A guest's device left (a goodbye or a dropped connection). */
-  const onGone = (peerId: string, goodbye: boolean) => {
+  const onGone = (peerId: string) => {
     const idx = guestAt(peerId)
     if (idx < 0) return
     const seat = seats[idx] as Extract<HostSeat, { kind: 'guest' }>
-    // Leaving the lobby frees the seat; leaving a game keeps it, so they can come back.
-    replace(idx, started || !goodbye ? { ...seat, peerId: null } : { kind: 'open', name: '' })
+    // Leaving the lobby (or dropping out of it) gives the seat up; leaving a game keeps it, so they can come back.
+    if (started) replace(idx, { ...seat, peerId: null })
+    else seats = seats.filter((_, i) => i !== idx)
     announce()
     if (!started || !inPlay(idx) || getGame()?.outcome) return
     if (!pause.paused) startPause(null, 'disconnected')
@@ -263,6 +339,16 @@ export function createHostSession(options: HostSessionOptions): HostSession {
     }
   }
 
+  /** A human's choices in the lobby: the name cleaned, a colour another seat has refused (the old one stays). */
+  const applyChoice = (idx: number, choice: LobbyChoice): boolean => {
+    const seat = seats[idx]
+    if (started || !seat || (seat.kind !== 'host' && seat.kind !== 'guest')) return false
+    const color = colorFree(choice.color, idx) ? choice.color : seat.color
+    replace(idx, { ...seat, name: cleanName(choice.name, seat.name || fallbackName(idx)), color, species: choice.species })
+    announce()
+    return color === choice.color
+  }
+
   transport.onMessage((data, from) => {
     const msg = parseGuestMessage(data)
     if (!msg) return
@@ -270,6 +356,8 @@ export function createHostSession(options: HostSessionOptions): HostSession {
     const idx = guestAt(from.peerId)
     if (idx < 0) return
     switch (msg.t) {
+      case 'lobbyChoice':
+        return void applyChoice(idx, msg)
       case 'order':
         return onOrder(from, msg.command, msg.at, msg.id)
       case 'pause':
@@ -284,17 +372,84 @@ export function createHostSession(options: HostSessionOptions): HostSession {
         return
       }
       case 'bye':
-        return onGone(from.peerId, true)
+        return onGone(from.peerId)
     }
   })
 
-  transport.onPeerLeave((peer) => onGone(peer.peerId, false))
+  transport.onPeerLeave((peer) => onGone(peer.peerId))
 
   const session: HostSession = {
     seats: () => seats,
     seatInfo,
     pauseState: () => pause,
     stats: () => ({ ...stats }),
+    lobbyOptions: () => lobby,
+
+    setLobbyOptions: (change) => {
+      if (started) return false
+      const next = { ...lobby, ...change }
+      const room = maxSeats(next.galaxySize)
+      const humans = seats.filter((s) => s.kind !== 'ai').length
+      if (humans > room) return false
+      // AI seats past the galaxy's room go, the last added first.
+      while (seats.length > room) {
+        const last = seats.map((x) => x.kind).lastIndexOf('ai')
+        seats = seats.filter((_, i) => i !== last)
+      }
+      lobby = next
+      speed = next.speed
+      announce()
+      return true
+    },
+
+    choose: (choice) => applyChoice(0, choice),
+
+    addAi: (difficulty = 'normal') => {
+      if (started || seats.length >= maxSeats(lobby.galaxySize)) return false
+      seats = [...seats, { kind: 'ai', name: '', difficulty }]
+      announce()
+      return true
+    },
+
+    removeSeat: (idx) => {
+      if (started || (seats[idx]?.kind !== 'ai' && seats[idx]?.kind !== 'open')) return false
+      seats = seats.filter((_, i) => i !== idx)
+      announce()
+      return true
+    },
+
+    setAiDifficulty: (idx, difficulty) => {
+      const seat = seats[idx]
+      if (started || seat?.kind !== 'ai') return false
+      replace(idx, { ...seat, difficulty })
+      announce()
+      return true
+    },
+
+    launch: (seed) => {
+      const humans = seats.filter((x) => x.kind === 'host' || x.kind === 'guest')
+      const ais = seats.filter((x) => x.kind === 'ai')
+      if (started || seats.some((x) => x.kind === 'open') || !humans.some((x) => x.kind === 'guest')) return false
+      // The humans first, then the AI: seat i commands empireOrder[i].
+      seats = [...humans, ...ais]
+      const players = humans.map((x, i) => ({ name: x.name, color: x.color ?? EMPIRE_COLORS[i], ...(x.species ? { species: x.species } : {}) }))
+      const gameOptions: GameOptions = {
+        seed: lobby.seed.trim() || seed,
+        galaxySize: lobby.galaxySize,
+        rivals: ais.length,
+        difficulty: 'normal',
+        empireName: players[0].name,
+        empireColor: players[0].color,
+        randomEvents: lobby.randomEvents,
+        diplomacy: lobby.diplomacy,
+        megaprojects: lobby.megaprojects,
+        ...(players[0].species ? { species: players[0].species } : {}),
+        players,
+        aiDifficulties: ais.map((x) => x.difficulty ?? 'normal'),
+      }
+      session.start(createGame(gameOptions))
+      return true
+    },
 
     start: (game) => {
       if (started) return
@@ -386,7 +541,9 @@ export function createHostSession(options: HostSessionOptions): HostSession {
       if (seat?.kind !== 'guest') return false
       banned.add(seat.userId)
       if (seat.peerId) send({ t: 'refused', reason: 'kicked' }, seat.peerId)
-      replace(idx, { kind: 'open', name: started ? seat.name : '' })
+      // In the lobby the seat goes; during the game it opens for someone else (the empire stays).
+      if (started) replace(idx, { kind: 'open', name: seat.name, color: seat.color, species: seat.species })
+      else seats = seats.filter((_, i) => i !== idx)
       announce()
       checkVotes()
       return true

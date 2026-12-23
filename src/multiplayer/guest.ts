@@ -4,7 +4,7 @@
 // No React, no storage: the game lives wherever `getGame` / `setGame` point.
 import type { Command, GameMessage, GameState } from '../game/types'
 import { applyFrame, isHashTick, orderDelay, stateHash } from './lockstep'
-import { HELLO, parseHostMessage, type Frame, type GuestMessage, type OnlineSpeed, type PauseReason, type RefuseReason, type Seat } from './protocol'
+import { HELLO, parseHostMessage, type Frame, type GuestMessage, type LobbyChoice, type LobbyOptions, type OnlineSpeed, type PauseReason, type RefuseReason, type Seat } from './protocol'
 import type { Transport } from './transport'
 
 export type GuestStatus =
@@ -33,6 +33,8 @@ export type GuestState = {
   /** Our seat (its empire is `seats[you].empire`), once the host has told us. */
   you: number | null
   seats: Seat[]
+  /** The lobby's galaxy and speed, as the host set them. */
+  lobby: LobbyOptions | null
   speed: OnlineSpeed | null
   pause: GuestPause
   refused: RefuseReason | null
@@ -57,6 +59,8 @@ export type GuestSession = {
   state: () => GuestState
   /** Sends an order for our empire, stamped for our tick + ORDER_DELAY. False (nothing sent) outside a game. */
   order: (command: Command) => boolean
+  /** In the lobby: our empire's name, colour and species (the host refuses a colour another seat has). */
+  choose: (choice: LobbyChoice) => void
   /** The pause button: pauses, or while paused takes back our ready vote. */
   pause: () => void
   ready: (ready: boolean) => void
@@ -73,6 +77,7 @@ export const INITIAL_GUEST_STATE: GuestState = {
   status: 'connecting',
   you: null,
   seats: [],
+  lobby: null,
   speed: null,
   pause: NOT_PAUSED,
   refused: null,
@@ -132,7 +137,7 @@ export function createGuestSession(options: GuestSessionOptions): GuestSession {
     hostPeerId = from.peerId
     switch (msg.t) {
       case 'lobby':
-        return update({ status: 'lobby', seats: msg.seats, you: msg.you })
+        return update({ status: 'lobby', seats: msg.seats, you: msg.you, lobby: msg.options })
       case 'start':
         frames = []
         replaceGame(msg.state)
@@ -174,6 +179,10 @@ export function createGuestSession(options: GuestSessionOptions): GuestSession {
       orders.delete(id - ORDERS_KEPT)
       send({ t: 'order', command, at: lastTick + orderDelay(state.speed), id })
       return true
+    },
+
+    choose: (choice) => {
+      if (state.status === 'lobby') send({ t: 'lobbyChoice', ...choice })
     },
 
     pause: () => send({ t: 'pause' }),

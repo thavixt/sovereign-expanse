@@ -72,7 +72,8 @@ export default function GameScreen() {
   useEffect(
     () =>
       saveWhenLeaving(
-        () => useGameStore.getState().game,
+        // An online game is never in the solo slots (the host's own save comes later: docs/MULTIPLAYER.md).
+        () => (useGameStore.getState().online ? null : useGameStore.getState().game),
         () => useGameStore.getState().settings.saveOnFocusLoss,
       ),
     [],

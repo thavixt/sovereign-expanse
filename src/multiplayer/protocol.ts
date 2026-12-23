@@ -1,7 +1,9 @@
 // Messages between host and guests (docs/MULTIPLAYER.md, "Protocol"). Pure. Everything that arrives
 // over the network is untrusted: parse it here before use.
 import { isGameState, SAVE_VERSION } from '../game/save'
-import type { Command, EmpireId, GameMessage, GameSpeed, GameState } from '../game/types'
+import { EMPIRE_COLORS } from '../game/data/empires'
+import { SPECIES_IDS, type SpeciesId } from '../game/data/species'
+import { DIFFICULTIES, GALAXY_SIZES, type Command, type Difficulty, type EmpireId, type GalaxySize, type GameMessage, type GameSpeed, type GameState } from '../game/types'
 
 /** Bump whenever a message's shape changes, like SAVE_VERSION for saves. */
 export const PROTOCOL_VERSION = 1
@@ -16,8 +18,32 @@ export const ONLINE_SPEEDS: readonly OnlineSpeed[] = [1, 2, 4]
 /** Who plays a seat (one per empire, in `empireOrder`). */
 export type SeatKind = 'host' | 'guest' | 'ai' | 'open'
 
-/** A seat as everyone sees it. `empire`: null before the game starts. */
-export type Seat = { kind: SeatKind; name: string; connected: boolean; empire: EmpireId | null }
+/**
+ * A seat as everyone sees it. `empire`: null before the game starts. In the lobby a human's seat has
+ * its `color` and `species`, an AI's its `difficulty`.
+ */
+export type Seat = {
+  kind: SeatKind
+  name: string
+  connected: boolean
+  empire: EmpireId | null
+  color?: number
+  species?: SpeciesId
+  difficulty?: Difficulty
+}
+
+/** The galaxy and speed of the game being set up, as the host chose them in the lobby. */
+export type LobbyOptions = {
+  galaxySize: GalaxySize
+  seed: string
+  randomEvents: boolean
+  diplomacy: boolean
+  megaprojects: boolean
+  speed: OnlineSpeed
+}
+
+/** What a human picks for their own empire in the lobby. */
+export type LobbyChoice = { name: string; color: number; species: SpeciesId }
 
 export type RefuseReason = 'full' | 'started' | 'version' | 'kicked'
 export type PauseReason = 'player' | 'disconnected' | 'battle'
@@ -30,6 +56,8 @@ export type Frame = { t: 'frame'; tick: number; commands: FrameCommand[] }
 
 export type GuestMessage =
   | { t: 'hello'; protocol: number; saveVersion: number; name: string }
+  /** In the lobby: our empire's name, colour (one no other seat has) and species. */
+  | ({ t: 'lobbyChoice' } & LobbyChoice)
   /** For tick `at` (the sender's tick + ORDER_DELAY); `id` counts this device's orders, for `rejected`. */
   | { t: 'order'; command: Command; at: number; id: number }
   /** Pause; while paused, takes back a ready vote. */
@@ -42,8 +70,8 @@ export type GuestMessage =
   | { t: 'bye' }
 
 export type HostMessage =
-  /** Before the game: the line-up, and which seat is yours. */
-  | { t: 'lobby'; seats: Seat[]; you: number }
+  /** Before the game: the line-up, which seat is yours, and the galaxy and speed chosen. */
+  | { t: 'lobby'; seats: Seat[]; you: number; options: LobbyOptions }
   /** The game starts, or you join it under way: the state, the speed and your seat. */
   | { t: 'start'; state: GameState; speed: OnlineSpeed; seats: Seat[]; you: number }
   | Frame
@@ -109,11 +137,31 @@ const SEAT_KINDS: readonly unknown[] = ['host', 'guest', 'ai', 'open'] satisfies
 const REFUSE_REASONS: readonly unknown[] = ['full', 'started', 'version', 'kicked'] satisfies RefuseReason[]
 const PAUSE_REASONS: readonly unknown[] = ['player', 'disconnected', 'battle'] satisfies PauseReason[]
 
+const isColor = (v: unknown): v is number => (EMPIRE_COLORS as readonly unknown[]).includes(v)
+const isSpecies = (v: unknown): v is SpeciesId => (SPECIES_IDS as readonly unknown[]).includes(v)
 const isSeat = (v: unknown) =>
-  isObject(v) && SEAT_KINDS.includes(v.kind) && isString(v.name) && typeof v.connected === 'boolean' && (v.empire === null || isString(v.empire))
+  isObject(v) &&
+  SEAT_KINDS.includes(v.kind) &&
+  isString(v.name) &&
+  typeof v.connected === 'boolean' &&
+  (v.empire === null || isString(v.empire)) &&
+  (v.color === undefined || isColor(v.color)) &&
+  (v.species === undefined || isSpecies(v.species)) &&
+  (v.difficulty === undefined || (DIFFICULTIES as readonly unknown[]).includes(v.difficulty))
+const isLobbyOptions = (v: unknown): v is LobbyOptions =>
+  isObject(v) &&
+  (GALAXY_SIZES as readonly unknown[]).includes(v.galaxySize) &&
+  isString(v.seed) &&
+  v.seed.length <= 40 &&
+  typeof v.randomEvents === 'boolean' &&
+  typeof v.diplomacy === 'boolean' &&
+  typeof v.megaprojects === 'boolean' &&
+  isSpeed(v.speed)
+function isSpeed(v: unknown): v is OnlineSpeed {
+  return (ONLINE_SPEEDS as readonly unknown[]).includes(v)
+}
 const isSeats = (v: unknown): v is Seat[] => Array.isArray(v) && v.length >= 1 && v.length <= 16 && v.every(isSeat)
 const isGameMessage = (v: unknown): v is GameMessage => isObject(v) && isString(v.key) && (v.params === undefined || isObject(v.params))
-const isSpeed = (v: unknown): v is OnlineSpeed => (ONLINE_SPEEDS as readonly unknown[]).includes(v)
 const isFrameCommand = (v: unknown) => isObject(v) && isCommand(v.command) && isCount(v.from)
 
 /** A guest's message, or null if it is malformed. */
@@ -122,6 +170,8 @@ export function parseGuestMessage(data: unknown): GuestMessage | null {
   switch (data.t) {
     case 'hello':
       return isCount(data.protocol) && isCount(data.saveVersion) && isString(data.name) ? (data as GuestMessage) : null
+    case 'lobbyChoice':
+      return isString(data.name) && isColor(data.color) && isSpecies(data.species) ? { t: 'lobbyChoice', name: data.name, color: data.color, species: data.species } : null
     case 'order':
       return isCommand(data.command) && isCount(data.at) && isCount(data.id) ? (data as GuestMessage) : null
     case 'pause':
@@ -142,7 +192,7 @@ export function parseHostMessage(data: unknown): HostMessage | null {
   if (!isObject(data)) return null
   switch (data.t) {
     case 'lobby':
-      return isSeats(data.seats) && isCount(data.you) ? (data as HostMessage) : null
+      return isSeats(data.seats) && isCount(data.you) && isLobbyOptions(data.options) ? (data as HostMessage) : null
     case 'start':
       return isGameState(data.state) && isSpeed(data.speed) && isSeats(data.seats) && isCount(data.you) ? (data as HostMessage) : null
     case 'frame':

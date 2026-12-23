@@ -1055,9 +1055,10 @@ Step 1 of `docs/MULTIPLAYER.md`: one game, several human empires, no network yet
 
 ### Online play
 
-Steps 2 and 3 of `docs/MULTIPLAYER.md`: the lockstep core in `src/multiplayer/`, plain TypeScript, tested
-over an in-memory network (`memoryTransport.ts`), and played over the real network (Trystero) through a dev
-console harness; no lobby or interface yet.
+Steps 2 to 4 of `docs/MULTIPLAYER.md`: the lockstep core in `src/multiplayer/`, plain TypeScript, tested
+over an in-memory network (`memoryTransport.ts`), played over the real network (Trystero), and the lobby
+and joining. Still to come: the in-game parts (the speed shown, the pause bar and vote, the store's own
+orders, events that don't pause), resilience (saves, rejoin, disconnects) and polish.
 
 - **Lockstep** (`lockstep.ts`): every device runs the same simulation and only commands travel. The host
   steps the game and sends a `frame` each tick ("these commands, then step to tick N"); guests apply
@@ -1099,6 +1100,30 @@ console harness; no lobby or interface yet.
   server with it and reports connecting time, lag at the chosen speed, message sizes and whether both ended
   on the same game (`--seconds`, `--speed`, `--galaxy`, `--url`). Measurements: `docs/MULTIPLAYER.md`, plan
   step 3.
+- **The lobby** (host session): seats grow as guests arrive (up to `maxSeats`: the galaxy's empires), each
+  given a colour and species nobody has; a guest's `lobbyChoice` (name, colour, species) is taken unless
+  another seat has the colour. The host sets the galaxy and speed (`setLobbyOptions`: a smaller galaxy drops
+  the last AI seats, and is refused if the humans wouldn't fit), adds AI seats (`addAi`, each with its own
+  difficulty), removes them and kicks guests (in the lobby a guest leaving or kicked gives the seat up).
+  `launch(seed)` needs a guest and no open seat: humans first (host, then guests in arrival order), then the
+  AI, and creates the game from the lobby (`players`, `aiDifficulties`; the lobby's seed, or `seed`).
+- **Net store** (`netStore.ts`): the session for the interface: `host(choice, lobby)`, `join(code, choice)`
+  (the dialog's choices become the seat's once seated; no host within `CONNECT_TIMEOUT_MS` (20 s): `failed`),
+  the lobby controls, `start`, `leave`. It owns the session's clock (the host's ticks at the lobby's speed, a
+  guest's capped `pump`) and enters the game screen with the game store's `enterOnline(game, me, online)`.
+  `setConnector` swaps in the memory network for tests.
+- **The game store online** (`GameStore.online`): `issue` checks each order locally (the device's own
+  empire only, for the notice and the sound) and sends it to the session, which applies it after the order
+  delay (`showNotice` shows the host's refusals too); `advance`, `setSpeed` and `togglePause` do nothing;
+  nothing is saved to the solo slots (autosave, leaving the page, the end); Exit to menu leaves the session.
+- **Screens** (`components/online/`): **Play online** (`PlayOnlineDialog`, O on the start screen): the
+  player's empire (`EmpireFields`, remembered with the start options), joining by code or link
+  (`parseRoomCode`, Paste), and hosting with the galaxy (`GalaxyFields`) and speed. An invite link
+  (`#join=<code>`) opens it with the code filled in, and the hash is dropped. The **lobby**
+  (`LobbyScreen`, shown by `App` while a session has no game): the code large with Copy code, Copy link and
+  Share; the seats (the host's difficulty buttons, ✕ and Kick); our own empire (colour and species are the
+  seat's, so the host's word shows); the galaxy and speed (the host edits, guests read); Leave and Start
+  (with a guest). It also shows connecting, a refusal, a failed connection and a closed room, with Back.
 - **Message inspector** (`components/online/DevMultiplayerDebug`, with `VITE_MULTIPLAYER_DEBUG` only): a
   📡 button over the game opens every message, newest first, with its payload; counts and bytes by tag;
   frames without commands are only counted; a desync's snapshot shows in red.
@@ -1687,7 +1712,7 @@ inline in logic.
 - **Start screen** (over a slowly drifting starfield, `StarfieldBackground`: three
   parallax layers whose drift direction wanders, still with reduced motion): the version
   at the top, a fullscreen button top right (browser tabs only: hidden in the installed app,
-  which opens full screen anyway; `fullscreen.ts`, `FullscreenButton`), continue the saved custom game or campaign mission (a card each, side by side from `md` when there are both), Start new game (N) and Campaign (C) (keys from `components/keys.ts`, not while typing or under a dialog), Options, and "How to play". Each of them opens its own dialog, so the screen itself stays light.
+  which opens full screen anyway; `fullscreen.ts`, `FullscreenButton`), continue the saved custom game or campaign mission (a card each, side by side from `md` when there are both), Start new game (N), Campaign (C) and Play online (O; see Online play) (keys from `components/keys.ts`, not while typing or under a dialog), Options, and "How to play". Each of them opens its own dialog, so the screen itself stays light.
   **Start new game** opens `NewGameDialog` (`components/newGame/`; full screen on phones, two columns from `md`): "Your empire" (`EmpireFields`: species with its card and ships, name, colour) and "Galaxy" (`GalaxyFields`: size, seed, random or typed, random events, diplomacy and megaprojects), plus a solo game's rivals and difficulty (`GalaxyFields`' `extra`). `EmpireFields` and `GalaxyFields` are shared with the online game's dialog to come (`EmpireFields` takes the colours other seats hold). All of it but the seed is remembered in localStorage as it was last left (`sovereign-expanse.startOptions`, via `loadStartOptions` / `saveStartOptions`). N again (or Enter in a field) starts the game, Space (not while typing) or ✕ closes it. "How to play" is a tabbed
   rules dialog (`components/rules/`) covering the goal and flow of a game, resources and
   research, colonies, fleets, combat and controls. Its numbers and the building and ship
@@ -1923,7 +1948,7 @@ src/
                            // ShipQueue, RallyPointPicker; CompactQueue for both queues, under the grid;
                            // rush.ts: rush buttons), CreditsBreakdown (top bar), EventLog, BattleReportView, EndScreen,
                            // FleetList, ColonyOverview, Notice, OptionsDialog, AtomicBombDialog, RandomEventDialog, FpsCounter, StartScreen,
-                           // ContinueCard, StarfieldBackground, newGame/ (NewGameDialog, EmpireFields, GalaxyFields), PatrolPickBanner, MerchantOfferCard, icons.ts, ui/, rules/ (How to play),
+                           // ContinueCard, StarfieldBackground, newGame/ (NewGameDialog, EmpireFields, GalaxyFields), online/ (PlayOnlineDialog, LobbyScreen, DevMultiplayerDebug), PatrolPickBanner, MerchantOfferCard, icons.ts, ui/, rules/ (How to play),
                            // MegaprojectList, MegaprojectLabel, DiplomacyPanel (IntelSection, SpyMissions: spies), ProposalDialog, RelationBadge, research/ (ResearchPanel, TechTree + techTreeLayout.ts, TechCard, MegaprojectSection), battle/ (TacticalBattleView,
                            // GroundBattleView)
   i18n/                    // index.ts, message.ts, en-us.json, __tests__/
@@ -1932,7 +1957,7 @@ src/
   wakeLock.ts              // keepScreenOn: Screen Wake Lock on touch devices
   fullscreen.ts            // Fullscreen API for the start screen's button; isInstalledApp (PWA display modes)
   debug.ts                 // debug mode (console logging), env switches (FPS counter)
-  multiplayer/             // online play (see Online play): protocol.ts (messages, parsing), lockstep.ts (frames,
+  multiplayer/             // online play (see Online play): netStore.ts (the session for the interface), protocol.ts (messages, parsing), lockstep.ts (frames,
                            // order delay, hashes), host.ts + guest.ts (sessions), transport.ts (the Transport
                            // interface and the Trystero adapter), memoryTransport.ts (an in-memory room for
                            // tests), roomCode.ts, netLog.ts, devOnline.ts (window.__online, a dev harness)
@@ -1972,7 +1997,7 @@ later ideas there). Espionage (`docs/ESPIONAGE.md`) is built.
    **Megaprojects** (`docs/MEGAPROJECTS.md`): all three stages are built.
 <!-- 5. **Ship designer:** hulls with weapon / shield / engine slots, unlocked by research. -->
 3. **Ground combat with unit types** instead of one tank per transport.
-4. **Online multiplayer** (`docs/MULTIPLAYER.md`, in progress: steps 1 to 3, several humans in one game, the lockstep core and a proof over the network, are built): friends join a hosted game by
+4. **Online multiplayer** (`docs/MULTIPLAYER.md`, in progress: steps 1 to 4, several humans in one game, the lockstep core, a proof over the network and the lobby, are built): friends join a hosted game by
    link or code, peer to peer over Trystero as in Birdhouse; every device runs the same deterministic
    simulation in lockstep on the host's clock, at a speed fixed in the lobby, pausing with a ready vote.
    <!-- 6. **Heroes/officers** who lead fleets and govern colonies. -->

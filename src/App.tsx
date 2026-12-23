@@ -1,6 +1,8 @@
 import { useEffect } from 'react'
 import GameScreen from './components/GameScreen'
 import StartScreen from './components/StartScreen'
+import LobbyScreen from './components/online/LobbyScreen'
+import { useNetStore } from './multiplayer/netStore'
 import TouchTooltip from './components/TouchTooltip'
 import { useGameStore } from './store/gameStore'
 import { useAudio } from './audio/useAudio'
@@ -19,9 +21,11 @@ export default function App() {
     return () => window.removeEventListener('keydown', onKeyDown)
   }, [])
   const inGame = useGameStore((s) => s.game !== null)
+  // An online session before its game (the lobby, connecting, or its end) has a screen of its own.
+  const inSession = useNetStore((s) => s.role !== null || s.status !== 'idle')
   return (
     <>
-      {inGame ? <GameScreen /> : <StartScreen />}
+      {inGame ? <GameScreen /> : inSession ? <LobbyScreen /> : <StartScreen />}
       <TouchTooltip />
     </>
   )

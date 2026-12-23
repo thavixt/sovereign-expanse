@@ -21,8 +21,22 @@ import type { BuildMode, CampaignSignal, Command, Difficulty, EmpireId, FleetId,
 import { FX_DURATION, FX_OF_LOG } from '../render/superweaponFx'
 import { resultFor } from '../game/players'
 
+/**
+ * An online game in progress, set by the net store (src/multiplayer/netStore.ts). Online, nothing is saved
+ * to the solo slots, the game loop never steps the game (the session does), and orders go to the session.
+ */
+export type OnlineGame = {
+  role: 'host' | 'guest'
+  /** Sends an order for our empire (validated here first, for the notice). */
+  order: (command: Command) => void
+  /** Leaves the session (Exit to menu). */
+  leave: () => void
+}
+
 export interface GameStore extends FleetSelection {
   game: GameState | null
+  /** The online game this is (null: a solo game or mission). */
+  online: OnlineGame | null
   /**
    * The empire this device commands: `game.playerId` offline, the device's seat online (docs/MULTIPLAYER.md).
    * Set with `game`; the interface reads it, never `game.playerId`. Never part of `GameState`, which must be
@@ -165,10 +179,38 @@ export interface GameStore extends FleetSelection {
   updateSettings: (change: Partial<Settings>) => void
   /** Commands another human empire of the game from this device (tests and dev tools; online, the seat decides). */
   setMe: (id: EmpireId) => void
+  /** Shows an online game (the net store, when it starts or is joined), commanding `me`. */
+  enterOnline: (game: GameState, me: EmpireId, online: OnlineGame) => void
 }
 
 /** The empire this device commands, in components shown only during a game. */
 export const useMe = (): EmpireId => useGameStore((s) => s.me!)
+
+/**
+ * Online: each order is checked against the game as it is now (for the refusal notice and the order's
+ * sound, at once) and sent to the session, which applies it after the order delay; nothing changes here.
+ */
+function sendOnline(game: GameState, me: EmpireId, commands: readonly Command[], online: OnlineGame): boolean {
+  let refused: GameMessage | null = null
+  const sent: Command[] = []
+  for (const command of commands) {
+    // (The rules trust a command's empire; the host refuses another's, so it isn't even sent.)
+    const error = command.empireId === me ? validateCommand(game, command) : { key: 'error.notYourEmpire' }
+    if (error) refused ??= error
+    else {
+      online.order(command)
+      sent.push(command)
+    }
+  }
+  if (sent.length > 0) playOrderSounds(sent)
+  else if (refused) showNotice(refused)
+  return sent.length > 0 || refused === null
+}
+
+/** A refused order's reason, shown briefly (online, also one the host refused at its tick). */
+export function showNotice(message: GameMessage): void {
+  useGameStore.setState({ notice: { message, nonce: (useGameStore.getState().notice?.nonce ?? 0) + 1 } })
+}
 
 /** The player's nearest colony system other than `from`, by lanes (where withdrawing ships go). */
 function retreatTarget(game: GameState, me: EmpireId, from: SystemId): SystemId | null {
@@ -194,8 +236,8 @@ function scheduleAutosave(): void {
   autosavePending = true
   const run = () => {
     autosavePending = false
-    const { game } = useGameStore.getState()
-    if (game) saveGame(game, 'autosave')
+    const { game, online } = useGameStore.getState()
+    if (game && !online) saveGame(game, 'autosave')
   }
   if (typeof requestIdleCallback === 'function') requestIdleCallback(run, { timeout: AUTOSAVE_IDLE_TIMEOUT })
   else setTimeout(run, 0)
@@ -299,7 +341,8 @@ function signal(name: CampaignSignal): void {
  */
 function endGame(game: GameState, before: GameState, me: EmpireId): Partial<GameStore> {
   gameLog('info', `Game over: ${resultFor(game, me)} on tick ${game.outcome!.tick}`)
-  saveGame(game, 'game over')
+  // (An online game is never in the solo slots: clearing one would drop someone's solo game.)
+  if (!useGameStore.getState().online) saveGame(game, 'game over')
   // A campaign mission won opens the next one.
   if (game.campaign && resultFor(game, me) === 'victory') markMissionDone(game.campaign.mission, game.options.difficulty)
   const blasts = game.log.filter((e) => e.id >= before.nextId && e.empireId === me && FX_OF_LOG[e.message.key])
@@ -341,6 +384,7 @@ function openGame(game: GameState, me: EmpireId = game.playerId): Partial<GameSt
 export const useGameStore = create<GameStore>()((set, get) => ({
   game: null,
   me: null,
+  online: null,
   speed: 0,
   resumeSpeed: 1,
   selectedSystemId: null,
@@ -362,7 +406,7 @@ export const useGameStore = create<GameStore>()((set, get) => ({
     const game = createMission(missionId, difficulty, names)
     gameLog('info', `Campaign mission "${missionId}" (${difficulty})`)
     saveGame(game, 'new mission')
-    set({ ...openGame(game), campaignScreenOpen: false })
+    set({ ...openGame(game), online: null, campaignScreenOpen: false })
   },
   researchOpen: false,
   diplomacyOpen: false,
@@ -384,20 +428,22 @@ export const useGameStore = create<GameStore>()((set, get) => ({
     gameLog('info', `New game, seed "${game.options.seed}"`, game.options)
     // Replaces any earlier saved game right away, so "Continue" always means this one.
     saveGame(game, 'new game')
-    set(openGame(game))
+    set({ ...openGame(game), online: null })
   },
 
   continueGame: (game) => {
     gameLog('info', `Continuing saved game, seed "${game.options.seed}"`)
-    set(openGame(game))
+    set({ ...openGame(game), online: null })
   },
 
   quitToMenu: () => {
-    const { game } = get()
-    if (game) saveGame(game, 'quit to menu')
+    const { game, online } = get()
+    if (online) online.leave()
+    else if (game) saveGame(game, 'quit to menu')
     set({
       game: null,
       me: null,
+      online: null,
       speed: 0,
       selectedSystemId: null,
       selectedFleetId: null,
@@ -420,20 +466,23 @@ export const useGameStore = create<GameStore>()((set, get) => ({
   },
 
   setSpeed: (speed) => {
+    // Online the speed is the lobby's, and time is the session's (pausing comes with the vote).
+    if (get().online) return
     set(speed === 0 ? { speed } : { speed, resumeSpeed: speed })
     if (speed > 0) signal('timeRunning')
   },
 
   togglePause: () => {
+    if (get().online) return
     const { speed, resumeSpeed } = get()
     set({ speed: speed === 0 ? resumeSpeed : 0 })
     if (speed === 0) signal('timeRunning')
   },
 
   advance: (ticks) => {
-    const { game, me, settings, patrolPick } = get()
-    // Time stands still while a 2D battle waits for the player.
-    if (!game || !me || ticks <= 0 || isWaiting(game)) return
+    const { game, me, settings, patrolPick, online } = get()
+    // Time stands still while a 2D battle waits for the player; online, the session steps the game.
+    if (!game || !me || online || ticks <= 0 || isWaiting(game)) return
     const stepped = stepMany(game, ticks, undefined, settings.simulatedFleetBattles ? null : me, settings.simulatedGroundBattles ? null : me)
     const { state: next, merged, ask } = ownOrders(game, stepped, me, settings)
     if (isAutosaveDue(game, next, settings.autosaveDays)) scheduleAutosave()
@@ -465,8 +514,9 @@ export const useGameStore = create<GameStore>()((set, get) => ({
   issue: (command) => get().issueAll([command]),
 
   issueAll: (commands) => {
-    const { game, me } = get()
+    const { game, me, online } = get()
     if (!game || !me) return false
+    if (online) return sendOnline(game, me, commands, online)
     let next = game
     let refused: GameMessage | null = null
     const merged = new Map<FleetId, FleetId>()
@@ -690,5 +740,10 @@ export const useGameStore = create<GameStore>()((set, get) => ({
     const { game } = get()
     if (!game?.empires[id]?.isPlayer) return
     set({ ...openGame(game, id), speed: get().speed })
+  },
+
+  enterOnline: (game, me, online) => {
+    gameLog('info', `Online game (${online.role}), seed "${game.options.seed}"`)
+    set({ ...openGame(game, me), online })
   },
 }))

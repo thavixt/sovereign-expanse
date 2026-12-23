@@ -1,7 +1,7 @@
 # Multiplayer — online play by link
 
-> Status: **steps 1 to 3 of the [Plan](#plan) are built** (several humans in one game; the lockstep
-> core; a proof over the real network, played through a dev console harness); the rest is design. When a step is built, mark it in the Plan and move what it settled into `AGENTS.md`.
+> Status: **steps 1 to 4 of the [Plan](#plan) are built** (several humans in one game; the lockstep
+> core; a proof over the real network; the lobby and joining); the rest is design. When a step is built, mark it in the Plan and move what it settled into `AGENTS.md`.
 
 ## Goal
 
@@ -377,7 +377,14 @@ type HostMessage =
    - Both devices ended on the same game every run, with no desync. A few of Trystero's public relays
      refuse connections; the others carry the handshake.
    - Still to measure: two devices on different networks (and mobile data), in step 6.
-4. **Lobby and joining:** Play online, the lobby (seats, options, speed, colours), the join screen.
+4. ✅ **Lobby and joining:** Play online, the lobby (seats, options, speed, colours), the join screen.
+   Built: see `AGENTS.md` → Online play. Settled on the way: Play online is a dialog like Start new game
+   (the player's empire, a code box, and hosting with the galaxy and speed, which the lobby can still
+   change); the lobby is a screen of its own, also for connecting, refusals and the end of a session; AI
+   seats take no colour or species (the game draws them); a human's colour and species are the host's
+   word (a taken colour is refused). Ahead of step 5, the interface's orders already go through the session
+   (checked locally for the notice, the empire's own only), the game loop and speed buttons do nothing
+   online, and an online game is never written to the solo save slots.
 5. **In game:** guests' orders, the speed text, the pause bar and ready vote, events that don't
    pause, the Online section of the menu.
 6. **Resilience:** host save and Continue, guest Rejoin, a disconnect pausing, Let the AI play and

@@ -76,7 +76,7 @@ describe('host session: seats', () => {
       expect(d.session.state()).toMatchObject({ status: 'playing', you: i + 1, speed: 1 })
       same(d.game(), hostState())
     })
-    expect(host.seatInfo()[1]).toEqual({ kind: 'guest', name: 'Ann', connected: true, empire: hostState().empireOrder[1] })
+    expect(host.seatInfo()[1]).toMatchObject({ kind: 'guest', name: 'Ann', connected: true, empire: hostState().empireOrder[1] })
   })
 
   it('refuses a full room, an old version and a kicked device', () => {

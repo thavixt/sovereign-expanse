@@ -9,6 +9,8 @@ import OptionsDialog from './OptionsDialog'
 import RulesModal from './rules/RulesModal'
 import CampaignScreen from './campaign/CampaignScreen'
 import NewGameDialog from './newGame/NewGameDialog'
+import PlayOnlineDialog from './online/PlayOnlineDialog'
+import { readJoinCode } from '../multiplayer/roomCode'
 import StarfieldBackground from './StarfieldBackground'
 import Kbd from './ui/Kbd'
 import { isLetter } from './keys'
@@ -30,15 +32,24 @@ export default function StartScreen() {
   const [savedMission] = useState(() => loadSavedGame('mission'))
   const [rulesOpen, setRulesOpen] = useState(false)
   const [newGameOpen, setNewGameOpen] = useState(false)
+  // An invite link (#join=<code>) opens Play online with its code, ready to join; the hash is then dropped,
+  // so leaving the game later doesn't open it again.
+  const [joinCode] = useState(() => readJoinCode(window.location.hash))
+  const [onlineOpen, setOnlineOpen] = useState(joinCode !== null)
+  useEffect(() => {
+    if (joinCode) history.replaceState(null, '', window.location.pathname + window.location.search)
+  }, [joinCode])
   const closeRules = () => setRulesOpen(false)
+  const closeOnline = () => setOnlineOpen(false)
 
-  // C opens the campaign, N the new game's options: not while typing, nor under a dialog.
-  const dialogOpen = rulesOpen || campaignOpen || optionsOpen || newGameOpen
+  // C opens the campaign, N the new game's options, O Play online: not while typing, nor under a dialog.
+  const dialogOpen = rulesOpen || campaignOpen || optionsOpen || newGameOpen || onlineOpen
   useEffect(() => {
     if (dialogOpen) return
     const onKeyDown = (e: KeyboardEvent) => {
       if (isLetter(e, 'c')) setCampaignScreenOpen(true)
       else if (isLetter(e, 'n')) setNewGameOpen(true)
+      else if (isLetter(e, 'o')) setOnlineOpen(true)
     }
     window.addEventListener('keydown', onKeyDown)
     return () => window.removeEventListener('keydown', onKeyDown)
@@ -110,6 +121,14 @@ export default function StartScreen() {
             <Kbd k="C" colors="border-amber-300/50 bg-amber-950/40 text-amber-200/80" />
           </Button>
         </div>
+        <Button
+          onClick={() => setOnlineOpen(true)}
+          aria-keyshortcuts="O"
+          className="flex w-full items-center justify-center gap-2 whitespace-nowrap rounded-lg border border-emerald-400/60 bg-emerald-400/10 p-4 font-semibold text-emerald-200 transition hover:border-emerald-300 hover:bg-emerald-400/20"
+        >
+          🌐 {t('online.open')}
+          <Kbd k="O" colors="border-emerald-300/50 bg-emerald-950/40 text-emerald-200/80" />
+        </Button>
 
         <div className="flex justify-center">
           <Button
@@ -123,6 +142,7 @@ export default function StartScreen() {
         </div>
       </main>
       {newGameOpen && <NewGameDialog onClose={() => setNewGameOpen(false)} />}
+      {onlineOpen && <PlayOnlineDialog onClose={closeOnline} initialCode={joinCode ?? ''} />}
       {rulesOpen && <RulesModal onClose={closeRules} />}
       {campaignOpen && <CampaignScreen />}
       {optionsOpen && <OptionsDialog />}
