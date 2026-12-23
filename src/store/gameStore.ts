@@ -17,11 +17,18 @@ import { cycleTarget } from './cycle'
 import { knowledgeOf } from '../game/galaxy/visibility'
 import { AUTO_PAUSE_EVENTS, AUTO_PAUSE_OPTIONS, type Settings } from '../settings'
 import { playOrderSounds } from '../audio/orders'
-import type { BuildMode, CampaignSignal, Command, Difficulty, FleetId, GameMessage, GameOptions, GameSpeed, GameState, PlanetId, ShipId, SystemId } from '../game/types'
+import type { BuildMode, CampaignSignal, Command, Difficulty, EmpireId, FleetId, GameMessage, GameOptions, GameSpeed, GameState, PlanetId, ShipId, SystemId } from '../game/types'
 import { FX_DURATION, FX_OF_LOG } from '../render/superweaponFx'
+import { resultFor } from '../game/players'
 
 export interface GameStore extends FleetSelection {
   game: GameState | null
+  /**
+   * The empire this device commands: `game.playerId` offline, the device's seat online (docs/MULTIPLAYER.md).
+   * Set with `game`; the interface reads it, never `game.playerId`. Never part of `GameState`, which must be
+   * the same on every device.
+   */
+  me: EmpireId | null
   speed: GameSpeed
   /** The speed Space resumes to. */
   resumeSpeed: Exclude<GameSpeed, 0>
@@ -156,12 +163,17 @@ export interface GameStore extends FleetSelection {
   chooseBuildMode: (mode: BuildMode, remember: boolean, resume: boolean) => void
   /** Changes some options and keeps them (in the browser, not in the game). */
   updateSettings: (change: Partial<Settings>) => void
+  /** Commands another human empire of the game from this device (tests and dev tools; online, the seat decides). */
+  setMe: (id: EmpireId) => void
 }
 
+/** The empire this device commands, in components shown only during a game. */
+export const useMe = (): EmpireId => useGameStore((s) => s.me!)
+
 /** The player's nearest colony system other than `from`, by lanes (where withdrawing ships go). */
-function retreatTarget(game: GameState, from: SystemId): SystemId | null {
+function retreatTarget(game: GameState, me: EmpireId, from: SystemId): SystemId | null {
   const hops = hopDistances(game.systems, from)
-  const options = coloniesOf(game, game.playerId)
+  const options = coloniesOf(game, me)
     .map((p) => p.systemId)
     .filter((id) => id !== from && hops.has(id))
     .sort((a, b) => hops.get(a)! - hops.get(b)! || a.localeCompare(b))
@@ -190,10 +202,10 @@ function scheduleAutosave(): void {
 }
 
 /** True if the player got a log entry between `before` and `after` that pauses the game (see the options). */
-export function shouldAutoPause(before: GameState, after: GameState, autoPause: Settings['autoPause']): boolean {
+export function shouldAutoPause(before: GameState, after: GameState, autoPause: Settings['autoPause'], me: EmpireId): boolean {
   const keys = new Set(AUTO_PAUSE_OPTIONS.filter((option) => autoPause[option]).flatMap((option) => AUTO_PAUSE_EVENTS[option]))
   const lastSeen = before.log.at(-1)?.id ?? -1
-  return after.log.some((e) => e.id > lastSeen && e.empireId === after.playerId && keys.has(e.message.key))
+  return after.log.some((e) => e.id > lastSeen && e.empireId === me && keys.has(e.message.key))
 }
 
 /**
@@ -201,46 +213,73 @@ export function shouldAutoPause(before: GameState, after: GameState, autoPause: 
  * (the default from the options, for founded and captured colonies alike), or, with the option
  * on "ask", the colonies they founded, to ask about (captured ones stay manual).
  */
-export function newColonyModes(before: GameState, after: GameState, setting: Settings['newColonyBuildMode']): { orders: Command[]; ask: PlanetId[] } {
+export function newColonyModes(before: GameState, after: GameState, setting: Settings['newColonyBuildMode'], me: EmpireId): { orders: Command[]; ask: PlanetId[] } {
   const orders: Command[] = []
   const ask: PlanetId[] = []
   if (before.planets === after.planets) return { orders, ask }
   for (const planet of Object.values(after.planets)) {
-    if (planet.colony?.owner !== after.playerId) continue
+    if (planet.colony?.owner !== me) continue
     const was = before.planets[planet.id].colony
-    if (was?.owner === after.playerId) continue
+    if (was?.owner === me) continue
     if (setting === 'ask') {
       if (!was) ask.push(planet.id)
-    } else if (setting !== 'manual') orders.push({ type: 'setBuildMode', empireId: after.playerId, planetId: planet.id, mode: setting })
+    } else if (setting !== 'manual') orders.push({ type: 'setBuildMode', empireId: me, planetId: planet.id, mode: setting })
   }
   return { orders, ask }
 }
 
 /** Id of the player's newest log entry (-1 if none). */
-function latestPlayerLogId(game: GameState | null): number {
+function latestPlayerLogId(game: GameState | null, me: EmpireId | null): number {
   if (!game) return -1
-  for (let i = game.log.length - 1; i >= 0; i--) if (game.log[i].empireId === game.playerId) return game.log[i].id
+  for (let i = game.log.length - 1; i >= 0; i--) if (game.log[i].empireId === me) return game.log[i].id
   return -1
 }
 
 /** Id of the player's newest log entry with this key added between `before` and `after` (null if none). */
-export function newPlayerEntry(before: GameState, after: GameState, key: string): number | null {
+export function newPlayerEntry(before: GameState, after: GameState, key: string, me: EmpireId): number | null {
   const lastSeen = before.log.at(-1)?.id ?? -1
   for (let i = after.log.length - 1; i >= 0 && after.log[i].id > lastSeen; i--) {
     const entry = after.log[i]
-    if (entry.empireId === after.playerId && entry.message.key === key) return entry.id
+    if (entry.empireId === me && entry.message.key === key) return entry.id
   }
   return null
 }
 
 /** Id of the player's newest random event logged between `before` and `after` (null if none). */
-export function newRandomEvent(before: GameState, after: GameState): number | null {
+export function newRandomEvent(before: GameState, after: GameState, me: EmpireId): number | null {
   const lastSeen = before.log.at(-1)?.id ?? -1
   for (let i = after.log.length - 1; i >= 0 && after.log[i].id > lastSeen; i--) {
     const entry = after.log[i]
-    if (entry.empireId === after.playerId && entry.message.key.startsWith('log.event.')) return entry.id
+    if (entry.empireId === me && entry.message.key.startsWith('log.event.')) return entry.id
   }
   return null
+}
+
+/**
+ * The orders the store gives by itself for the device's empire after time ran from `before` to `after`:
+ * new ships join the last fleet above their planet, fleets that meet merge and fleets with troops enough
+ * invade (options), and new colonies get their build mode (or are asked about). Ordinary commands, as if
+ * clicked, each worked out from the state the ones before it left and applied through `give`, the one
+ * place they take effect: online (docs/MULTIPLAYER.md) they are to be sent like any order instead, never
+ * applied on the spot.
+ */
+export function ownOrders(
+  before: GameState,
+  after: GameState,
+  me: EmpireId,
+  settings: Settings,
+  give: (state: GameState, command: Command) => GameState = applyCommand,
+): { state: GameState; merged: Map<FleetId, FleetId>; ask: PlanetId[] } {
+  let next = after
+  const merged = new Map<FleetId, FleetId>()
+  for (const merge of [...newShipMerges(before, after, me), ...(settings.autoMergeFleets ? arrivalMerges(before, after, me) : [])]) {
+    next = give(next, merge)
+    if (merge.type === 'mergeFleets') merged.set(merge.otherFleetId, merge.fleetId)
+  }
+  if (settings.autoInvade) for (const invasion of autoInvasions(next, me, !settings.simulatedGroundBattles)) next = give(next, invasion)
+  const modes = newColonyModes(before, next, before.campaign ? 'manual' : settings.newColonyBuildMode, me)
+  for (const order of modes.orders) next = give(next, order)
+  return { state: next, merged, ask: modes.ask }
 }
 
 const gameJustEnded = (before: GameState, after: GameState) => before.outcome === null && after.outcome !== null
@@ -250,30 +289,31 @@ const storyArrived = (before: GameState, after: GameState) => !before.campaign?.
 
 /** Something the player did in the interface that a campaign goal may be waiting for (nothing outside a mission). */
 function signal(name: CampaignSignal): void {
-  const { game, issue } = useGameStore.getState()
-  if (game?.campaign && !game.outcome) issue({ type: 'campaignSignal', empireId: game.playerId, signal: name })
+  const { game, me, issue } = useGameStore.getState()
+  if (game?.campaign && !game.outcome && me) issue({ type: 'campaignSignal', empireId: me, signal: name })
 }
 
 /**
  * When the game ends: stop, drop the save (a finished game isn't kept), show the end screen. If a
  * superweapon ended it, the end screen waits until its blast has played on the map.
  */
-function endGame(game: GameState, before: GameState): Partial<GameStore> {
-  gameLog('info', `Game over: ${game.outcome!.result} on tick ${game.outcome!.tick}`)
+function endGame(game: GameState, before: GameState, me: EmpireId): Partial<GameStore> {
+  gameLog('info', `Game over: ${resultFor(game, me)} on tick ${game.outcome!.tick}`)
   saveGame(game, 'game over')
   // A campaign mission won opens the next one.
-  if (game.campaign && game.outcome!.result === 'victory') markMissionDone(game.campaign.mission, game.options.difficulty)
-  const blasts = game.log.filter((e) => e.id >= before.nextId && e.empireId === game.playerId && FX_OF_LOG[e.message.key])
+  if (game.campaign && resultFor(game, me) === 'victory') markMissionDone(game.campaign.mission, game.options.difficulty)
+  const blasts = game.log.filter((e) => e.id >= before.nextId && e.empireId === me && FX_OF_LOG[e.message.key])
   const wait = Math.max(0, ...blasts.map((e) => FX_DURATION[FX_OF_LOG[e.message.key]] * 1000))
   if (wait > 0) setTimeout(() => useGameStore.getState().game === game && useGameStore.setState({ endScreenOpen: true }), wait)
   return { speed: 0, endScreenOpen: wait === 0, selectedPlanetId: null, openReportId: null, researchOpen: false, diplomacyOpen: false, overviewOpen: false, bombTargetingOpen: false, randomEventId: null, proposalId: null, warWarningId: null }
 }
 
-/** Store state for showing `game` from the start: paused, home system selected and centred. */
-function openGame(game: GameState): Partial<GameStore> {
-  const home = game.empires[game.playerId].homeSystemId
+/** Store state for showing `game` from the start (commanding `me`, the player's empire offline): paused, home system selected and centred. */
+function openGame(game: GameState, me: EmpireId = game.playerId): Partial<GameStore> {
+  const home = game.empires[me].homeSystemId
   return {
     game,
+    me,
     speed: 0,
     selectedSystemId: home,
     selectedFleetId: null,
@@ -282,7 +322,7 @@ function openGame(game: GameState): Partial<GameStore> {
     focusRequest: { systemId: home, nonce: Date.now() },
     notice: null,
     openReportId: null,
-    logSeenId: latestPlayerLogId(game),
+    logSeenId: latestPlayerLogId(game, me),
     endScreenOpen: game.outcome !== null,
     researchOpen: false,
     diplomacyOpen: false,
@@ -300,6 +340,7 @@ function openGame(game: GameState): Partial<GameStore> {
 
 export const useGameStore = create<GameStore>()((set, get) => ({
   game: null,
+  me: null,
   speed: 0,
   resumeSpeed: 1,
   selectedSystemId: null,
@@ -356,6 +397,7 @@ export const useGameStore = create<GameStore>()((set, get) => ({
     if (game) saveGame(game, 'quit to menu')
     set({
       game: null,
+      me: null,
       speed: 0,
       selectedSystemId: null,
       selectedFleetId: null,
@@ -389,54 +431,31 @@ export const useGameStore = create<GameStore>()((set, get) => ({
   },
 
   advance: (ticks) => {
-    const { game, settings, patrolPick } = get()
+    const { game, me, settings, patrolPick } = get()
     // Time stands still while a 2D battle waits for the player.
-    if (!game || ticks <= 0 || isWaiting(game)) return
-    let next = stepMany(
-      game,
-      ticks,
-      undefined,
-      settings.simulatedFleetBattles ? null : game.playerId,
-      settings.simulatedGroundBattles ? null : game.playerId,
-    )
-    // The player's new ships join the last fleet of theirs above the planet, and (an option)
-    // fleets that meet merge. Ordinary merge orders, as if clicked.
-    const merges = [
-      ...newShipMerges(game, next, next.playerId),
-      ...(settings.autoMergeFleets ? arrivalMerges(game, next, next.playerId) : []),
-    ]
-    const merged = new Map<FleetId, FleetId>()
-    for (const merge of merges) {
-      next = applyCommand(next, merge)
-      if (merge.type === 'mergeFleets') merged.set(merge.otherFleetId, merge.fleetId)
-    }
-    // (An option) fleets at a besieged enemy colony with troops enough land them, as if clicked.
-    if (settings.autoInvade) {
-      for (const invasion of autoInvasions(next, next.playerId, !settings.simulatedGroundBattles)) next = applyCommand(next, invasion)
-    }
-    // New colonies (founded or taken) get the build mode from the options, or are asked about.
-    const modes = newColonyModes(game, next, game.campaign ? 'manual' : settings.newColonyBuildMode)
-    for (const order of modes.orders) next = applyCommand(next, order)
+    if (!game || !me || ticks <= 0 || isWaiting(game)) return
+    const stepped = stepMany(game, ticks, undefined, settings.simulatedFleetBattles ? null : me, settings.simulatedGroundBattles ? null : me)
+    const { state: next, merged, ask } = ownOrders(game, stepped, me, settings)
     if (isAutosaveDue(game, next, settings.autosaveDays)) scheduleAutosave()
-    const pause = shouldAutoPause(game, next, settings.autoPause)
+    const pause = shouldAutoPause(game, next, settings.autoPause, me)
     // Atomic Bomb research done: pick a target right away.
-    const bombsArrived = next.empires[next.playerId].atomicBombs > game.empires[game.playerId].atomicBombs
+    const bombsArrived = next.empires[me].atomicBombs > game.empires[me].atomicBombs
     // (An option) a random event pauses the game and opens its dialog.
-    const randomEvent = settings.autoPause.randomEvent ? newRandomEvent(game, next) : null
+    const randomEvent = settings.autoPause.randomEvent ? newRandomEvent(game, next, me) : null
     // (An option) a rival's warning of war pauses the game and opens its dialog.
-    const warWarning = settings.autoPause.consideringWar ? newPlayerEntry(game, next, 'log.consideringWar') : null
+    const warWarning = settings.autoPause.consideringWar ? newPlayerEntry(game, next, 'log.consideringWar', me) : null
     // (An option) a rival's offer pauses the game and opens its dialog.
-    const proposal = settings.autoPause.proposal ? next.proposals.find((p) => p.to === next.playerId && !game.proposals.some((q) => q.id === p.id)) : undefined
+    const proposal = settings.autoPause.proposal ? next.proposals.find((p) => p.to === me && !game.proposals.some((q) => q.id === p.id)) : undefined
     // Selected fleets can disappear (colony ship used up, destroyed in battle).
     set({
       game: next,
-      ...(pause || isWaiting(next) || modes.ask.length > 0 || storyArrived(game, next) ? { speed: 0 } : {}),
-      ...(modes.ask.length > 0 ? { buildModeQueue: [...get().buildModeQueue, ...modes.ask] } : {}),
+      ...(pause || isWaiting(next) || ask.length > 0 || storyArrived(game, next) ? { speed: 0 } : {}),
+      ...(ask.length > 0 ? { buildModeQueue: [...get().buildModeQueue, ...ask] } : {}),
       ...(bombsArrived ? { bombTargetingOpen: true, researchOpen: false } : {}),
       ...(randomEvent !== null ? { randomEventId: randomEvent } : {}),
       ...(warWarning !== null ? { warWarningId: warWarning } : {}),
       ...(proposal ? { proposalId: proposal.id } : {}),
-      ...(gameJustEnded(game, next) ? endGame(next, game) : {}),
+      ...(gameJustEnded(game, next) ? endGame(next, game, me) : {}),
       ...refreshSelection(get(), next, merged),
       // So can the fleet a patrol is being picked for (or it is merged away).
       ...(patrolPick && !next.fleets[patrolPick.fleetId] ? { patrolPick: null } : {}),
@@ -446,8 +465,8 @@ export const useGameStore = create<GameStore>()((set, get) => ({
   issue: (command) => get().issueAll([command]),
 
   issueAll: (commands) => {
-    const { game } = get()
-    if (!game) return false
+    const { game, me } = get()
+    if (!game || !me) return false
     let next = game
     let refused: GameMessage | null = null
     const merged = new Map<FleetId, FleetId>()
@@ -469,13 +488,13 @@ export const useGameStore = create<GameStore>()((set, get) => ({
     }
     playOrderSounds(applied)
     // A colony just founded (or taken) gets its build mode, or is asked about.
-    const modes = newColonyModes(game, next, game.campaign ? 'manual' : get().settings.newColonyBuildMode)
+    const modes = newColonyModes(game, next, game.campaign ? 'manual' : get().settings.newColonyBuildMode, me)
     for (const order of modes.orders) next = applyCommand(next, order)
     set({
       game: next,
       ...(modes.ask.length > 0 ? { speed: 0, buildModeQueue: [...get().buildModeQueue, ...modes.ask] } : {}),
       ...(storyArrived(game, next) ? { speed: 0 } : {}),
-      ...(gameJustEnded(game, next) ? endGame(next, game) : {}),
+      ...(gameJustEnded(game, next) ? endGame(next, game, me) : {}),
       ...refreshSelection(get(), next, merged),
     })
     return true
@@ -483,30 +502,30 @@ export const useGameStore = create<GameStore>()((set, get) => ({
 
   selectSystem: (id, keepFleet = false) => {
     const { game } = get()
-    const keep = keepFleet && game && ownSelected(game, get()).length > 0
+    const keep = keepFleet && game && ownSelected(game, get(), get().me).length > 0
     set({ selectedSystemId: id, selectedPlanetId: null, ...(keep ? {} : selectionOf([])) })
   },
 
   selectFleet: (id) => set(selectionOf(id ? [id] : [])),
 
   toggleFleet: (id) => {
-    const { game } = get()
-    if (game?.fleets[id]?.owner !== game?.playerId || !game) return
-    const ids = ownSelected(game, get()).map((f) => f.id)
+    const { game, me } = get()
+    if (!game || !me || game.fleets[id]?.owner !== me) return
+    const ids = ownSelected(game, get(), get().me).map((f) => f.id)
     set(selectionOf(ids.includes(id) ? ids.filter((other) => other !== id) : [...ids, id]))
   },
 
   addFleets: (ids) => {
-    const { game } = get()
+    const { game, me } = get()
     if (!game) return
-    const own = ids.filter((id) => game.fleets[id]?.owner === game.playerId)
-    if (own.length > 0) set(selectionOf([...ownSelected(game, get()).map((f) => f.id), ...own]))
+    const own = ids.filter((id) => game.fleets[id]?.owner === me)
+    if (own.length > 0) set(selectionOf([...ownSelected(game, get(), get().me).map((f) => f.id), ...own]))
   },
 
   sendFleets: (to) => {
-    const { game, issueAll } = get()
-    if (!game) return
-    issueAll(ownSelected(game, get()).map((f) => ({ type: 'moveFleet', empireId: game.playerId, fleetId: f.id, to })))
+    const { game, me, issueAll } = get()
+    if (!game || !me) return
+    issueAll(ownSelected(game, get(), get().me).map((f) => ({ type: 'moveFleet', empireId: me, fleetId: f.id, to })))
   },
 
   openPlanet: (id) => {
@@ -519,29 +538,29 @@ export const useGameStore = create<GameStore>()((set, get) => ({
   },
 
   sendSelectedFleet: () => {
-    const { game, hoveredSystemId, selectedSystemId, issueAll } = get()
+    const { game, me, hoveredSystemId, selectedSystemId, issueAll } = get()
     const to = hoveredSystemId ?? selectedSystemId
-    if (!game || !to) return
+    if (!game || !me || !to) return
     // Those already there or on their way have nothing to do.
-    const fleets = ownSelected(game, get()).filter((f) => (f.path.at(-1) ?? f.systemId) !== to)
-    issueAll(fleets.map((f) => ({ type: 'moveFleet', empireId: game.playerId, fleetId: f.id, to })))
+    const fleets = ownSelected(game, get(), get().me).filter((f) => (f.path.at(-1) ?? f.systemId) !== to)
+    issueAll(fleets.map((f) => ({ type: 'moveFleet', empireId: me, fleetId: f.id, to })))
   },
 
   togglePlanet: () => {
-    const { game, selectedPlanetId, selectedSystemId, selectedFleetId, revealMap } = get()
+    const { game, me, selectedPlanetId, selectedSystemId, selectedFleetId, revealMap } = get()
     if (selectedPlanetId) return set({ selectedPlanetId: null })
     const fleet = game && selectedFleetId ? game.fleets[selectedFleetId] : undefined
     const systemId = selectedSystemId ?? fleet?.systemId
-    if (!game || !systemId) return
+    if (!game || !me || !systemId) return
     // As in the system panel: an uncharted system's planet isn't known yet.
-    if (!revealMap && knowledgeOf(game.empires[game.playerId], systemId) === 'unknown') return
+    if (!revealMap && knowledgeOf(game.empires[me], systemId) === 'unknown') return
     const planetId = game.systems[systemId].planetIds[0]
     if (planetId) set({ selectedPlanetId: planetId })
   },
 
   cycleSelection: (step) => {
     const { game, focusSystem } = get()
-    const target = game && cycleTarget(game, get(), step)
+    const target = game && get().me && cycleTarget(game, get().me!, get(), step)
     if (!target) return
     if (target.kind === 'fleet') {
       const { fleet } = target
@@ -564,7 +583,7 @@ export const useGameStore = create<GameStore>()((set, get) => ({
   openReport: (id) => set({ openReportId: id }),
 
   // Opening or closing the log marks everything in it as seen.
-  toggleEventLog: () => set({ eventLogOpen: !get().eventLogOpen, logSeenId: latestPlayerLogId(get().game) }),
+  toggleEventLog: () => set({ eventLogOpen: !get().eventLogOpen, logSeenId: latestPlayerLogId(get().game, get().me) }),
 
   setEndScreenOpen: (open) => set({ endScreenOpen: open }),
 
@@ -597,45 +616,45 @@ export const useGameStore = create<GameStore>()((set, get) => ({
   },
 
   resolveBattle: (hulls, withdraw) => {
-    const { game, issue } = get()
+    const { game, me, issue } = get()
     const systemId = game?.pendingBattles[0]
-    if (!game || !systemId) return
-    if (!issue({ type: 'resolveBattle', empireId: game.playerId, systemId, hulls })) return
+    if (!game || !me || !systemId) return
+    if (!issue({ type: 'resolveBattle', empireId: me, systemId, hulls })) return
     if (!withdraw) return
     // Withdrawing: the surviving ships fall back to the nearest other colony of the player's.
     const after = get().game!
-    const retreat = retreatTarget(after, systemId)
+    const retreat = retreatTarget(after, me, systemId)
     if (!retreat) return
-    for (const fleet of fleetsAt(after, systemId).filter((f) => f.owner === after.playerId)) {
-      issue({ type: 'moveFleet', empireId: after.playerId, fleetId: fleet.id, to: retreat })
+    for (const fleet of fleetsAt(after, systemId).filter((f) => f.owner === me)) {
+      issue({ type: 'moveFleet', empireId: me, fleetId: fleet.id, to: retreat })
     }
   },
 
   resolveInvasion: (troopsLeft, defendersLeft) => {
-    const { game, issue } = get()
+    const { game, me, issue } = get()
     const pending = game?.pendingInvasions[0]
-    if (!game || !pending) return
-    issue({ type: 'resolveInvasion', empireId: game.playerId, planetId: pending.planetId, troopsLeft, defendersLeft })
+    if (!game || !me || !pending) return
+    issue({ type: 'resolveInvasion', empireId: me, planetId: pending.planetId, troopsLeft, defendersLeft })
   },
 
   startPatrolPick: (fleetId) =>
     set({ patrolPick: { fleetId, first: null }, ...selectionOf([fleetId]), selectedPlanetId: null, openReportId: null, researchOpen: false, diplomacyOpen: false }),
 
   pickPatrolSystem: (systemId) => {
-    const { game, patrolPick, issue } = get()
-    if (!game || !patrolPick) return
+    const { game, me, patrolPick, issue } = get()
+    if (!game || !me || !patrolPick) return
     if (patrolPick.first === null || patrolPick.first === systemId) return set({ patrolPick: { ...patrolPick, first: systemId } })
-    if (issue({ type: 'setPatrol', empireId: game.playerId, fleetId: patrolPick.fleetId, systems: [patrolPick.first, systemId] })) set({ patrolPick: null })
+    if (issue({ type: 'setPatrol', empireId: me, fleetId: patrolPick.fleetId, systems: [patrolPick.first, systemId] })) set({ patrolPick: null })
   },
 
   cancelPatrolPick: () => set({ patrolPick: null }),
 
   chooseBuildMode: (mode, remember, resume) => {
-    const { game, buildModeQueue, resumeSpeed, issue, updateSettings } = get()
+    const { game, me, buildModeQueue, resumeSpeed, issue, updateSettings } = get()
     const [planetId, ...rest] = buildModeQueue
-    if (!game || !planetId) return
+    if (!game || !me || !planetId) return
     // Manual is what a colony starts with; a colony lost meanwhile can't be given orders.
-    if (mode !== 'manual' && game.planets[planetId].colony?.owner === game.playerId) issue({ type: 'setBuildMode', empireId: game.playerId, planetId, mode })
+    if (mode !== 'manual' && game.planets[planetId].colony?.owner === me) issue({ type: 'setBuildMode', empireId: me, planetId, mode })
     if (remember) updateSettings({ newColonyBuildMode: mode })
     const after = get().game!
     const canRun = resume && rest.length === 0 && !after.outcome && !isWaiting(after)
@@ -645,7 +664,7 @@ export const useGameStore = create<GameStore>()((set, get) => ({
   closeTopPanel: () => {
     const s = get()
     if (s.optionsOpen) s.setOptionsOpen(false)
-    else if (s.game?.campaign?.story) s.issue({ type: 'campaignContinue', empireId: s.game.playerId })
+    else if (s.game?.campaign?.story && s.me) s.issue({ type: 'campaignContinue', empireId: s.me })
     else if (s.buildModeQueue.length > 0) s.chooseBuildMode('manual', false, true)
     else if (s.randomEventId !== null) s.closeRandomEvent(true)
     else if (s.proposalId !== null) s.closeProposal(true)
@@ -665,5 +684,11 @@ export const useGameStore = create<GameStore>()((set, get) => ({
     const settings = { ...get().settings, ...change }
     saveSettings(settings)
     set({ settings })
+  },
+
+  setMe: (id) => {
+    const { game } = get()
+    if (!game?.empires[id]?.isPlayer) return
+    set({ ...openGame(game, id), speed: get().speed })
   },
 }))

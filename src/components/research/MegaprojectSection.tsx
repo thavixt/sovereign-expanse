@@ -6,7 +6,7 @@ import { projectBlocker } from '../../game/megaprojects/megaprojects'
 import { isPaused, machineOf, siteOwner, siteShare, unfinishedSites } from '../../game/megaprojects/sites'
 import type { GameState } from '../../game/types'
 import { cssColor, empireName, formatMessage, planetName } from '../../i18n/message'
-import { useGameStore } from '../../store/gameStore'
+import { useGameStore, useMe } from '../../store/gameStore'
 import { MEGAPROJECT_ICON, RESEARCH_ICON } from '../icons'
 import Cost from '../ui/Cost'
 import { MEGAPROJECT_EFFECT_PARAMS } from './techText'
@@ -22,7 +22,7 @@ export default function MegaprojectSection({ game }: { game: GameState }) {
   const { issue } = useGameStore.getState()
   // The project whose site is being chosen (in MegaprojectSiteDialog).
   const [picking, setPicking] = useState<MegaprojectId | null>(null)
-  const me = game.playerId
+  const me = useMe()
   const empire = game.empires[me]
   const site = unfinishedSites(game, me)[0]
   const button = 'rounded-lg border px-3 py-1.5 text-xs transition disabled:opacity-45'

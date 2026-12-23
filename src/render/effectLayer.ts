@@ -7,7 +7,7 @@
 // Effects run in real time, paused or not, and the layer draws nothing (and costs nothing) while none plays.
 import { SHIPS } from '../game/data/ships'
 import { atWar } from '../game/diplomacy/relations'
-import type { Fleet, FleetId, GameState, SystemId } from '../game/types'
+import type { EmpireId, Fleet, FleetId, GameState, SystemId } from '../game/types'
 import type { Camera } from './camera'
 import { drawBattleBeams, drawLanceBombardment, type Point } from './combatFx'
 import { drawFx, FX_DURATION, FX_OF_LOG, type FxKind } from './superweaponFx'
@@ -50,9 +50,9 @@ export class EffectLayer {
   }
 
   /** Called every frame: picks up new blasts, and draws them and the fights going on. */
-  update(game: GameState | null, camera: Camera, markers: FleetMarkers, now: number, resolution: number): void {
-    if (!game) return
-    this.collect(game, now)
+  update(game: GameState | null, me: EmpireId | null, camera: Camera, markers: FleetMarkers, now: number, resolution: number): void {
+    if (!game || !me) return
+    this.collect(game, me, now)
     const fights = this.fights(game, markers)
     const { width, height } = camera
     if (this.effects.length === 0 && fights.length === 0) {
@@ -114,7 +114,7 @@ export class EffectLayer {
     return out
   }
 
-  private collect(game: GameState, now: number): void {
+  private collect(game: GameState, me: EmpireId, now: number): void {
     const newest = game.log.at(-1)?.id ?? -1
     if (this.seenLogId === Number.POSITIVE_INFINITY || newest < this.seenLogId) {
       // A new or continued game: start from its present.
@@ -126,7 +126,7 @@ export class EffectLayer {
       const entry = game.log[i]
       const kind = FX_OF_LOG[entry.message.key]
       // An attacker's and a victim's entry for the same blast start it only once.
-      if (!kind || entry.empireId !== game.playerId || !entry.systemId) continue
+      if (!kind || entry.empireId !== me || !entry.systemId) continue
       if (this.effects.some((fx) => fx.kind === kind && fx.systemId === entry.systemId && now - fx.start < 500)) continue
       this.effects.push({ kind, systemId: entry.systemId, start: now, seed: entry.id * 7919 + entry.tick })
     }

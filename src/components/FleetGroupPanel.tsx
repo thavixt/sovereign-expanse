@@ -3,7 +3,7 @@ import { SHIP_TYPES, type Command, type SystemId } from '../game/types'
 import { GUARD_RANGE } from '../game/data/guard'
 import { fleetAttack, isDocked } from '../game/state'
 import { fleetLabel } from '../i18n/message'
-import { useGameStore } from '../store/gameStore'
+import { useGameStore, useMe } from '../store/gameStore'
 import { ownSelected } from '../store/selection'
 import { SHIP_ICON } from './icons'
 import Button from './ui/Button'
@@ -12,13 +12,14 @@ import Button from './ui/Button'
 export default function FleetGroupPanel() {
   const { t } = useTranslation()
   const game = useGameStore((s) => s.game)
+  const me = useMe()
   const selectedFleetId = useGameStore((s) => s.selectedFleetId)
   const fleetGroup = useGameStore((s) => s.fleetGroup)
   const { issueAll, toggleFleet, selectFleet } = useGameStore.getState()
   if (!game) return null
 
-  const empireId = game.playerId
-  const fleets = ownSelected(game, { selectedFleetId, fleetGroup })
+  const empireId = me
+  const fleets = ownSelected(game, { selectedFleetId, fleetGroup }, me)
   const ships = fleets.flatMap((f) => f.ships)
   const counts = SHIP_TYPES.map((type) => ({ type, count: ships.filter((s) => s.type === type).length })).filter((c) => c.count > 0)
   const moving = fleets.filter((f) => !isDocked(f))

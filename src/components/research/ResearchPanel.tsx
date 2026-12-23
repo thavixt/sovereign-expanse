@@ -8,7 +8,7 @@ import { researchBlocker, researchDaysLeft, researchPaid, researchPrice, researc
 import Cost from '../ui/Cost'
 import { activeSite, siteShare } from '../../game/megaprojects/sites'
 import type { TechId } from '../../game/types'
-import { useGameStore } from '../../store/gameStore'
+import { useGameStore, useMe } from '../../store/gameStore'
 import { RESEARCH_ICON } from '../icons'
 import MegaprojectSection from './MegaprojectSection'
 import TechCard, { type TechStatus } from './TechCard'
@@ -22,11 +22,12 @@ import Button from '../ui/Button'
 export default function ResearchPanel() {
   const { t } = useTranslation()
   const game = useGameStore((s) => s.game)
+  const me = useMe()
   const [picked, setPicked] = useState<TechId | null>(null)
   const { setResearchOpen, setBombTargetingOpen, issue } = useGameStore.getState()
   if (!game) return null
 
-  const empire = game.empires[game.playerId]
+  const empire = game.empires[me]
   const perDay = empireReport(game, empire.id).research
   const current = empire.researching
   const site = activeSite(game, empire.id)

@@ -7,9 +7,9 @@ import { useGameStore } from '../store/gameStore'
 export default function RelationBadge({ empireId }: { empireId: EmpireId }) {
   const { t } = useTranslation()
   const status = useGameStore((s) => {
-    const game = s.game
-    if (!game?.options.diplomacy || empireId === game.playerId) return null
-    const relation = relationOf(game, game.playerId, empireId)
+    const { game, me } = s
+    if (!game?.options.diplomacy || !me || empireId === me) return null
+    const relation = relationOf(game, me, empireId)
     return relation?.alliance ? 'ally' : (relation?.status ?? null)
   })
   if (!status) return null

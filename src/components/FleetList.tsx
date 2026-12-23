@@ -19,7 +19,7 @@ export default function FleetList() {
   const fleets = useGameStore((s) => s.game?.fleets)
   const systems = useGameStore((s) => s.game?.systems)
   const battles = useGameStore((s) => s.game?.battles)
-  const player = useGameStore((s) => (s.game ? s.game.empires[s.game.playerId] : undefined))
+  const player = useGameStore((s) => (s.game ? s.game.empires[s.me!] : undefined))
   const selectedFleetId = useGameStore((s) => s.selectedFleetId)
   const fleetGroup = useGameStore((s) => s.fleetGroup)
   const { selectFleet, toggleFleet, focusSystem, setFleetListOpen } = useGameStore.getState()

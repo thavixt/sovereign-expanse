@@ -1,6 +1,7 @@
 // Connects the audio to the app (used once, in App): starts it on the first click or key
 // press, follows the volume settings and the page's visibility, plays interface sounds
 // (buttons, panels, refused orders) and the player's game events, and picks the music.
+import { resultFor } from '../game/players'
 import { useEffect } from 'react'
 import type { PieceId } from './compose'
 import { playSound, setPageVisible, setVolumes, soundJustPlayed, unlockAudio } from './engine'
@@ -29,10 +30,10 @@ const PANELS = (s: GameStore): boolean[] => [
 ]
 
 /** The music for what is on screen. */
-export function pieceFor(s: Pick<GameStore, 'game' | 'endScreenOpen'>): PieceId {
+export function pieceFor(s: Pick<GameStore, 'game' | 'me' | 'endScreenOpen'>): PieceId {
   const game = s.game
   if (!game) return 'title'
-  if (game.outcome && s.endScreenOpen) return game.outcome.result === 'victory' ? 'victory' : 'defeat'
+  if (game.outcome && s.endScreenOpen) return s.me && resultFor(game, s.me) === 'victory' ? 'victory' : 'defeat'
   // A 2D battle waits for the player only when it is fought in 2D.
   if (isWaiting(game)) return 'battle'
   // A campaign's prologue or epilogue playing its cinematic, read aloud.
@@ -82,10 +83,10 @@ export function useAudio(): void {
       playMusic(pieceFor(s))
       if (s.notice && s.notice.nonce !== before.notice?.nonce) playSound('refused')
       // Game events: only while the same game goes on.
-      if (s.game && before.game && s.game !== before.game && s.game.log !== before.game.log && s.game.options.seed === before.game.options.seed) {
-        for (const sound of eventSounds(before.game, s.game)) playSound(sound)
+      if (s.game && s.me && before.game && s.game !== before.game && s.game.log !== before.game.log && s.game.options.seed === before.game.options.seed) {
+        for (const sound of eventSounds(before.game, s.game, s.me)) playSound(sound)
       }
-      if (s.game && before.game && s.game.fleets !== before.game.fleets && fleetArrived(before.game, s.game)) playSound('arrive')
+      if (s.game && s.me && before.game && s.game.fleets !== before.game.fleets && fleetArrived(before.game, s.game, s.me)) playSound('arrive')
       const now = PANELS(s)
       const was = PANELS(before)
       if (now.some((open, i) => open && !was[i])) playSound('open')

@@ -10,7 +10,7 @@ import { cssColor, empireName, fleetLabel, planetName } from '../i18n/message'
 import MegaprojectLabel from './MegaprojectLabel'
 import RallyHereDialog from './RallyHereDialog'
 import RelationBadge from './RelationBadge'
-import { useGameStore } from '../store/gameStore'
+import { useGameStore, useMe } from '../store/gameStore'
 import { ownSelected, selectedIds } from '../store/selection'
 import Kbd from './ui/Kbd'
 import Button from './ui/Button'
@@ -20,6 +20,7 @@ const PLANET_DOT_SIZE = { small: 'size-3', medium: 'size-4', large: 'size-5' } a
 export default function SystemPanel({ systemId }: { systemId: SystemId }) {
   const { t } = useTranslation()
   const game = useGameStore((s) => s.game)
+  const me = useMe()
   const revealMap = useGameStore((s) => s.revealMap)
   const selectedFleetId = useGameStore((s) => s.selectedFleetId)
   const fleetGroup = useGameStore((s) => s.fleetGroup)
@@ -29,16 +30,16 @@ export default function SystemPanel({ systemId }: { systemId: SystemId }) {
   if (!game) return null
 
   const system = game.systems[systemId]
-  const player = game.empires[game.playerId]
+  const player = game.empires[me]
   const knowledge = revealMap ? 'visible' : knowledgeOf(player, systemId)
   const known = knowledge !== 'unknown'
   // Other empires' fleets only while the system is in sensor range.
-  const fleets = fleetsAt(game, systemId).filter((f) => f.owner === game.playerId || knowledge === 'visible')
+  const fleets = fleetsAt(game, systemId).filter((f) => f.owner === me || knowledge === 'visible')
   const selected = new Set(selectedIds({ selectedFleetId, fleetGroup }))
   // The player's selected fleets that aren't already here or on their way.
   // The player's colony here (where "Rally ships here" sends new ships).
-  const ownColony = system.planetIds.map((pid) => game.planets[pid]).find((p) => p.colony?.owner === game.playerId)
-  const sendable = ownSelected(game, { selectedFleetId, fleetGroup }).filter((f) => (f.path.at(-1) ?? f.systemId) !== systemId)
+  const ownColony = system.planetIds.map((pid) => game.planets[pid]).find((p) => p.colony?.owner === me)
+  const sendable = ownSelected(game, { selectedFleetId, fleetGroup }, me).filter((f) => (f.path.at(-1) ?? f.systemId) !== systemId)
 
   return (
     <aside className="pointer-events-auto w-80 max-w-[calc(100vw-2rem)] rounded-xl border border-slate-700/70 bg-slate-900/85 text-slate-200 shadow-xl">
@@ -60,7 +61,7 @@ export default function SystemPanel({ systemId }: { systemId: SystemId }) {
         </Button>
       </header>
 
-      {game.battles[systemId] && (knowledge === 'visible' || game.battles[systemId].sides.some((s) => s.empireId === game.playerId)) && (
+      {game.battles[systemId] && (knowledge === 'visible' || game.battles[systemId].sides.some((s) => s.empireId === me)) && (
         <p className="border-b border-red-500/30 bg-red-500/10 px-4 py-1.5 text-sm font-semibold text-red-300">⚔ {t('system.battle')}</p>
       )}
 
@@ -112,7 +113,7 @@ export default function SystemPanel({ systemId }: { systemId: SystemId }) {
                           <RelationBadge empireId={owner.id} />
                         </span>
                         <span className="block text-slate-400">{t('system.population', { value: colony.population.toFixed(1) })}</span>
-                        {colony.owner === game.playerId && colony.buildMode && colony.buildMode !== 'manual' && (
+                        {colony.owner === me && colony.buildMode && colony.buildMode !== 'manual' && (
                           <span className="block text-sky-300">{t('buildMode.tag', { mode: t(`buildMode.${colony.buildMode}`) })}</span>
                         )}
                         {isBesieged(game, planet) ? (
@@ -158,7 +159,7 @@ export default function SystemPanel({ systemId }: { systemId: SystemId }) {
                     >
                       <span className="ml-1.5 size-2.5 rotate-45 rounded-sm" style={{ backgroundColor: cssColor(game.empires[fleet.owner].color) }} />
                       <span className="flex-1">{fleetLabel(t, fleet)}</span>
-                      {fleet.owner !== game.playerId && (
+                      {fleet.owner !== me && (
                         <span className="text-xs" style={{ color: cssColor(game.empires[fleet.owner].color) }}>
                           {t('system.fleetOf', { empire: empireName(t, game.empires[fleet.owner]) })}
                           <RelationBadge empireId={fleet.owner} />

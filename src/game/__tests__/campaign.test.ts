@@ -754,7 +754,7 @@ describe('The Long Siege', () => {
     s = run(s, { type: 'moveFleet', empireId: s.playerId, fleetId: fleet.id, to: world(s).systemId })
     for (let i = 0; i < 60 * TICKS_PER_DAY && !s.outcome && s.campaign!.story !== 'debriefing'; i++) {
       if (s.pendingBattles.length) {
-        const battle = createBattle(s, s.pendingBattles[0])
+        const battle = createBattle(s, s.pendingBattles[0], s.playerId)
         autoResolve(battle)
         s = run(s, { type: 'resolveBattle', empireId: s.playerId, systemId: s.pendingBattles[0], hulls: battleResult(battle) })
         continue

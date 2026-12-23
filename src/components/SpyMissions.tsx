@@ -6,7 +6,7 @@ import { missionBlocker, missionCost, missionOdds } from '../game/espionage/miss
 import { coloniesOf } from '../game/state'
 import type { EmpireId, GameState, PlanetId } from '../game/types'
 import { formatMessage, planetName } from '../i18n/message'
-import { useGameStore } from '../store/gameStore'
+import { useGameStore, useMe } from '../store/gameStore'
 import Button from './ui/Button'
 
 interface Props {
@@ -27,7 +27,7 @@ export default function SpyMissions({ game, target }: Props) {
   const [mission, setMission] = useState<SpyMission | null>(null)
   // The colony clicked once (a second click confirms).
   const [arming, setArming] = useState<PlanetId | null>(null)
-  const me = game.playerId
+  const me = useMe()
   const colonies = coloniesOf(game, target).filter((p) => game.empires[me].knowledge[p.systemId] === 'visible')
 
   const pick = (m: SpyMission | null) => {

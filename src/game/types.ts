@@ -256,6 +256,9 @@ export interface Empire {
   dormant?: boolean
   /** Its species (data/species.ts); absent: the default species, as in older saves. */
   species?: SpeciesId
+  /** A computer rival's own difficulty (an AI seat of a game with several humans, or a human's empire handed to
+   *  the AI); absent: `options.difficulty`. Read it through `difficultyOf` (players.ts). */
+  difficulty?: Difficulty
   homeSystemId: SystemId
   credits: number
   alloys: number
@@ -318,6 +321,21 @@ export interface GameOptions {
   /** Megaprojects (megaprojects/); off unless switched on. */
   megaprojects?: boolean
   /** The player's species (data/species.ts). Absent: every empire is of the default species, as before species. */
+  species?: SpeciesId
+  /**
+   * The humans of a game with several (online play), in seat order: the first is `playerId` and gives
+   * `empireName`, `empireColor` and `species`. Absent: one human, as before. `rivals` counts the AI empires.
+   */
+  players?: HumanSeat[]
+  /** Each AI empire's difficulty, in order (`Empire.difficulty`); absent, or for any AI past its end: `difficulty`. */
+  aiDifficulties?: Difficulty[]
+}
+
+/** A human's empire in a game with several humans, as chosen in the lobby. */
+export interface HumanSeat {
+  name: string
+  /** 0xRRGGBB, one of EMPIRE_COLORS, no other seat's. */
+  color: number
   species?: SpeciesId
 }
 
@@ -433,7 +451,10 @@ export interface GameState {
   battleReports: BattleReport[]
   /** Set when the game ends; from then on the state no longer changes. */
   /** `allied`: won with every rival left an ally (see alliances.ts). */
-  outcome: { result: GameResult; tick: number; allied?: true } | null
+  /** `winner`: in a game with several humans (victory.ts), the last empire standing, or null when the last humans
+   *  fell with AI empires left (a defeat for every human). `result` is then the host's (`playerId`'s); each device
+   *  reads its own from `winner` (`resultFor`). */
+  outcome: { result: GameResult; tick: number; allied?: true; winner?: EmpireId | null } | null
   /** A campaign mission being played (campaign/); absent in a skirmish game. */
   campaign?: CampaignState
   /** Memory of each computer-controlled empire. */
@@ -654,6 +675,9 @@ export type Command =
   | { type: 'develop'; empireId: EmpireId; planetId: PlanetId }
   /** A new name for the empire, for credits (see rename.ts). */
   | { type: 'renameEmpire'; empireId: EmpireId; name: string }
+  /** A human's empire becomes the AI's for good, at a difficulty (several humans: one who left; see players.ts).
+   *  `empireId` is the empire handed over; online, only the host gives it. */
+  | { type: 'handToAi'; empireId: EmpireId; difficulty: Difficulty }
   /** Campaign: something the player did in the interface that a goal waits for (opening a planet, starting time). */
   | { type: 'campaignSignal'; empireId: EmpireId; signal: CampaignSignal }
   /** Campaign: the story beat shown was read (the debriefing ends the mission). */

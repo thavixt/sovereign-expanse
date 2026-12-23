@@ -21,13 +21,13 @@ export default function CreditsBreakdown() {
   const [open, setOpen] = useState(false)
   const ref = useRef<HTMLSpanElement>(null)
   useClickOutside(ref, open, () => setOpen(false))
-  const credits = useGameStore((s) => (s.game ? s.game.empires[s.game.playerId].credits : 0))
+  const credits = useGameStore((s) => (s.game ? s.game.empires[s.me!].credits : 0))
   // Numbers only, so the bar re-renders when they change, not on every tick.
   const r = useGameStore(
     useShallow((s) => {
       if (!s.game) return { net: 0, tax: 0, buildings: 0, trade: 0, buildingUpkeep: 0, shipUpkeep: 0, administration: 0, espionage: 0, inAlloys: false, mined: 0 }
-      const report = empireReport(s.game, s.game.playerId)
-      const inAlloys = paysInAlloys(s.game.empires[s.game.playerId])
+      const report = empireReport(s.game, s.me!)
+      const inAlloys = paysInAlloys(s.game.empires[s.me!])
       return {
         inAlloys,
         mined: report.production.alloys,

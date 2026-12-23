@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { PlanetId, SystemId } from '../game/types'
 import { cssColor, empireName, planetName } from '../i18n/message'
-import { useGameStore } from '../store/gameStore'
+import { useGameStore, useMe } from '../store/gameStore'
 import { sortByKey } from '../utils'
 import SystemPickMap from './ui/SystemPickMap'
 import CloseButton from './ui/CloseButton'
@@ -15,15 +15,16 @@ import Button from './ui/Button'
 export default function AtomicBombDialog() {
   const { t } = useTranslation()
   const game = useGameStore((s) => s.game)
+  const me = useMe()
   const revealMap = useGameStore((s) => s.revealMap)
   const { setBombTargetingOpen, issue } = useGameStore.getState()
   const [target, setTarget] = useState<PlanetId | null>(null)
   if (!game) return null
 
-  const empire = game.empires[game.playerId]
+  const empire = game.empires[me]
   const close = () => setBombTargetingOpen(false)
   const known = (id: SystemId) => revealMap || Boolean(empire.knowledge[id])
-  const enemyColonies = Object.values(game.planets).filter((p) => p.colony && p.colony.owner !== game.playerId && known(p.systemId))
+  const enemyColonies = Object.values(game.planets).filter((p) => p.colony && p.colony.owner !== me && known(p.systemId))
   const targets = sortByKey(
     enemyColonies.map((planet) => ({ planet, name: planetName(game, planet) })),
     'name',
@@ -35,7 +36,7 @@ export default function AtomicBombDialog() {
     if (first) setTarget(first.id)
   }
   const fire = () => {
-    if (target && issue({ type: 'dropAtomicBomb', empireId: game.playerId, planetId: target })) {
+    if (target && issue({ type: 'dropAtomicBomb', empireId: me, planetId: target })) {
       // Close, and show the blast on the map (render/effectLayer.ts).
       const systemId = game.planets[target].systemId
       setTarget(null)

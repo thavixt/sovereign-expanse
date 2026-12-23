@@ -1,4 +1,5 @@
 // AI decisions about research, buildings and ships.
+import { difficultyOf } from '../players'
 import {
   AI_AGGRESSION,
   AI_CREDITS_PER_EXTRA_WARSHIP,
@@ -78,7 +79,7 @@ export function transportsNeeded(ctx: AiContext): number {
 
 /** Warships it may have at most, for its difficulty and size. */
 export const warshipCap = (ctx: AiContext): number => {
-  const a = AI_AGGRESSION[ctx.state.options.difficulty]
+  const a = AI_AGGRESSION[difficultyOf(ctx.state, ctx.empire.id)]
   // Money in hand buys more: a war chest is no use unspent (upkeep is the only limit).
   const extra = Math.floor(Math.max(0, funds(ctx.empire)) / AI_CREDITS_PER_EXTRA_WARSHIP)
   return a.warships + a.warshipsPerColony * ctx.colonies.length + extra
@@ -116,7 +117,7 @@ function chooseShip(ctx: AiContext): ShipType | null {
   if (ctx.threatened.size > 0 && warships < warshipCap(ctx) && canPayUpkeep) return warship
   if ((counts.scout ?? 0) < AI_SCOUTS && frontier(ctx).length > 0) return 'scout'
   // Troops for the attack come before more colonies, once there are warships to escort them.
-  const escorted = warships >= AI_AGGRESSION[state.options.difficulty].minAttackShips
+  const escorted = warships >= AI_AGGRESSION[difficultyOf(state, empire.id)].minAttackShips
   if (escorted && (counts.troopTransport ?? 0) < transportsNeeded(ctx)) return 'troopTransport'
   const colonyShips = counts.colonyShip ?? 0
   if (colonyShips === 0 && ctx.colonies.length < AI_MAX_COLONIES && colonyTargets(ctx).length > 0) return 'colonyShip'

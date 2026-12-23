@@ -1,7 +1,7 @@
 # Multiplayer — online play by link
 
-> Status: **design only**, nothing built yet. Written to be reviewed before any code. When a step
-> is built, mark it in the [Plan](#plan) and move what it settled into `AGENTS.md`.
+> Status: **step 1 of the [Plan](#plan) is built** (several humans in one game, without the network);
+> the rest is design. When a step is built, mark it in the Plan and move what it settled into `AGENTS.md`.
 
 ## Goal
 
@@ -343,10 +343,12 @@ type HostMessage =
 
 ## Plan
 
-1. **Several humans in one game, without the network:** `GameOptions.players`, `isPlayer` for each,
+1. ✅ **Several humans in one game, without the network:** `GameOptions.players`, `isPlayer` for each,
    `me` in the store, victory and warnings for several humans, `handToAi`, the AI's difficulty per
    empire (`Empire.difficulty`, `difficultyOf`), the store's own orders given as commands,
-   `SAVE_VERSION` bump. Testable in the store by switching `me`.
+   `SAVE_VERSION` bump. Testable in the store by switching `me`. Built: see `AGENTS.md` → Several humans.
+   AI seats' difficulties are `GameOptions.aiDifficulties` (by AI, in order); no allied victory with
+   several humans yet.
 2. **Lockstep core:** `protocol.ts`, `lockstep.ts`, the host and guest sessions with the memory
    transport (from Birdhouse), the order delay and schedule, pause and votes, hashes and snapshots, and
    their tests, the full online game test included.

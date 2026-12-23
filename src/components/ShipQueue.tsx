@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import { SHIPS } from '../game/data/ships'
 import type { Planet } from '../game/types'
-import { useGameStore } from '../store/gameStore'
+import { useGameStore, useMe } from '../store/gameStore'
 import CompactQueue from './CompactQueue'
 import { SHIP_ICON } from './icons'
 import { rushControl } from './rush'
@@ -17,6 +17,7 @@ interface Props {
 export default function ShipQueue({ planet, editable }: Props) {
   const { t } = useTranslation()
   const game = useGameStore((s) => s.game)
+  const me = useMe()
   const { issue } = useGameStore.getState()
   const colony = planet.colony!
   const owner = colony.owner
@@ -46,7 +47,7 @@ export default function ShipQueue({ planet, editable }: Props) {
           progress: 1 - o.daysLeft / SHIPS[o.ship].days,
         }))}
         onCancel={editable ? (index) => issue({ type: 'cancelShip', empireId: owner, planetId: planet.id, index }) : undefined}
-        rush={editable && game ? rushControl(game, planet, 'ships') : undefined}
+        rush={editable && game ? rushControl(game, me, planet, 'ships') : undefined}
       />
     </section>
   )

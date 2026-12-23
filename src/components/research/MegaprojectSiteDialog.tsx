@@ -6,7 +6,7 @@ import { priceFor } from '../../game/economy/money'
 import { coloniesOf } from '../../game/state'
 import type { GameState, PlanetId, SystemId } from '../../game/types'
 import { planetName } from '../../i18n/message'
-import { useGameStore } from '../../store/gameStore'
+import { useGameStore, useMe } from '../../store/gameStore'
 import { sortByKey } from '../../utils'
 import { MEGAPROJECT_ICON } from '../icons'
 import Cost from '../ui/Cost'
@@ -23,7 +23,7 @@ export default function MegaprojectSiteDialog({ game, project, onClose }: { game
   const { t } = useTranslation()
   const revealMap = useGameStore((s) => s.revealMap)
   const { issue } = useGameStore.getState()
-  const me = game.playerId
+  const me = useMe()
   const empire = game.empires[me]
   const start = (planetId: PlanetId) => ({ type: 'startMegaproject', empireId: me, project, planetId }) as const
   const home = empire.homeSystemId

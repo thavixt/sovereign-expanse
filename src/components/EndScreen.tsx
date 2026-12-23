@@ -1,9 +1,10 @@
 import { useTranslation } from 'react-i18next'
+import { resultFor } from '../game/players'
 import { missionNames } from './campaign/missionNames'
 import { dayOf } from '../game/step'
 import { empireSummary } from '../game/victory'
 import { cssColor, empireName } from '../i18n/message'
-import { useGameStore } from '../store/gameStore'
+import { useGameStore, useMe } from '../store/gameStore'
 import { speciesLabel } from './speciesText'
 import { MISSION_ORDER, MISSIONS } from '../game/campaign/missions'
 import Button from './ui/Button'
@@ -12,6 +13,7 @@ import Button from './ui/Button'
 export default function EndScreen() {
   const { t } = useTranslation()
   const game = useGameStore((s) => s.game)
+  const me = useMe()
   const { setEndScreenOpen, quitToMenu, startMission, setCampaignScreenOpen } = useGameStore.getState()
   if (!game?.outcome) return null
   const mission = game.campaign?.mission
@@ -20,15 +22,15 @@ export default function EndScreen() {
   const retry = () => mission && play(mission)
   // After a win, the next mission (if it is built) is a click away.
   const nextIndex = MISSION_ORDER.findIndex((m) => m.id === mission) + 1
-  const nextMission = mission && game.outcome.result === 'victory' && nextIndex > 0 && MISSION_ORDER[nextIndex]?.id in MISSIONS ? MISSION_ORDER[nextIndex].id : null
+  const won = resultFor(game, me) === 'victory'
+  const nextMission = mission && won && nextIndex > 0 && MISSION_ORDER[nextIndex]?.id in MISSIONS ? MISSION_ORDER[nextIndex].id : null
   const toCampaign = () => {
     quitToMenu()
     setCampaignScreenOpen(true)
   }
 
-  const won = game.outcome.result === 'victory'
-  const player = game.empires[game.playerId]
-  const mine = empireSummary(game, game.playerId)
+  const player = game.empires[me]
+  const mine = empireSummary(game, me)
   const stats: [string, string | number][] = [
     [t('end.stats.days'), dayOf(game.outcome.tick)],
     [t('end.stats.systems'), mine.systems],
@@ -87,7 +89,7 @@ export default function EndScreen() {
               const status =
                 empire.eliminatedAt !== null
                   ? t('end.eliminated', { day: dayOf(empire.eliminatedAt) })
-                  : won && id === game.playerId
+                  : won && id === me
                     ? t('end.victor')
                     : t('end.standing')
               return (

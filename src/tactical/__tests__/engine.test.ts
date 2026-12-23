@@ -92,7 +92,7 @@ describe('2D battles in the simulation', () => {
 describe('the 2D battle engine', () => {
   it('sets up both sides facing each other, with the ships’ real hull', () => {
     const { s, at } = clash(['frigate', 'scout'], ['cruiser'])
-    const battle = createBattle(s, at)
+    const battle = createBattle(s, at, s.playerId)
     const mine = battle.units.filter((u) => u.owner === s.playerId)
     const theirs = battle.units.filter((u) => u.owner !== s.playerId)
     expect(mine).toHaveLength(2)
@@ -104,7 +104,7 @@ describe('the 2D battle engine', () => {
 
   it('fights to a finish, and the stronger side wins', () => {
     const { s, at } = clash(['frigate', 'frigate', 'frigate'], ['frigate'])
-    const battle = createBattle(s, at)
+    const battle = createBattle(s, at, s.playerId)
     autoResolve(battle)
     expect(battle.ended).toBe('victory')
     const result = battleResult(battle)
@@ -114,14 +114,14 @@ describe('the 2D battle engine', () => {
 
   it('is a draw when nobody can shoot', () => {
     const { s, at } = clash(['scout'], ['colonyShip'])
-    const battle = createBattle(s, at)
+    const battle = createBattle(s, at, s.playerId)
     updateBattle(battle, 0.1)
     expect(battle.ended).toBe('draw')
   })
 
   it('follows the player’s orders: move, then hold; focus fire on a target', () => {
     const { s, at } = clash(['frigate', 'frigate'], ['frigate', 'frigate'])
-    const battle = createBattle(s, at)
+    const battle = createBattle(s, at, s.playerId)
     const [a, b] = battle.units.filter((u) => u.owner === s.playerId)
     orderMove(battle, [a.id], a.x, a.y - 50)
     for (let i = 0; i < 20; i++) updateBattle(battle, 0.1)

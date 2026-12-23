@@ -14,7 +14,7 @@ import { colonyReport, habitabilityFor, moraleOutput } from '../game/economy/eco
 import { isBesieged } from '../game/state'
 import type { Command, PlanetId } from '../game/types'
 import { cssColor, empireName, formatRate, planetName } from '../i18n/message'
-import { useGameStore } from '../store/gameStore'
+import { useGameStore, useMe } from '../store/gameStore'
 import BuildModeControl from './BuildModeControl'
 import BuildPalette, { type SurfaceTool } from './BuildPalette'
 import CompactQueue from './CompactQueue'
@@ -33,6 +33,7 @@ import Button from './ui/Button'
 export default function PlanetView({ planetId }: { planetId: PlanetId }) {
   const { t } = useTranslation()
   const game = useGameStore((s) => s.game)
+  const me = useMe()
   const { openPlanet, issue } = useGameStore.getState()
   const [tool, setTool] = useState<SurfaceTool>(null)
   // The tool being dragged from the palette (shown under the pointer), if any.
@@ -53,16 +54,16 @@ export default function PlanetView({ planetId }: { planetId: PlanetId }) {
   const planet = game.planets[planetId]
   const colony = planet.colony
   const owner = colony ? game.empires[colony.owner] : null
-  const mine = colony?.owner === game.playerId
-  const offer = mine ? game.offers.find((o) => o.planetId === planetId && o.empireId === game.playerId) : undefined
+  const mine = colony?.owner === me
+  const offer = mine ? game.offers.find((o) => o.planetId === planetId && o.empireId === me) : undefined
   const report = colony ? colonyReport(game, planet) : null
   const buildable = planet.surface.filter((tile) => tile.terrain !== 'rough').length
   const shipyardTile = planet.surface.findIndex((tile) => tile.building === 'shipyard')
 
   /** The order a tool gives on a tile (null: nothing to do, e.g. demolishing an empty tile). */
   const commandFor = (use: Exclude<SurfaceTool, null>, tile: number): Command | null => {
-    if (use !== 'demolish') return { type: 'build', empireId: game.playerId, planetId, tile, building: use }
-    return planet.surface[tile].building ? { type: 'demolish', empireId: game.playerId, planetId, tile } : null
+    if (use !== 'demolish') return { type: 'build', empireId: me, planetId, tile, building: use }
+    return planet.surface[tile].building ? { type: 'demolish', empireId: me, planetId, tile } : null
   }
   const applyTool = (use: SurfaceTool, tile: number) => {
     const command = use && commandFor(use, tile)
@@ -104,7 +105,7 @@ export default function PlanetView({ planetId }: { planetId: PlanetId }) {
             </h2>
             <p className="text-sm text-slate-400">
               {t(`planetSize.${planet.size}`)} · {t(`planetType.${planet.type}`)}
-              {planet.type !== 'gas' && !planet.ruin && ` · ${t('planet.habitability', { value: Math.round(habitabilityFor(planet.type, owner ?? game.empires[game.playerId]) * 100) })}`}
+              {planet.type !== 'gas' && !planet.ruin && ` · ${t('planet.habitability', { value: Math.round(habitabilityFor(planet.type, owner ?? game.empires[me]) * 100) })}`}
               {planet.type !== 'gas' && ` · ${t('planet.buildableTiles', { count: buildable })}`}
             </p>
             <MegaprojectLabel game={game} planetId={planetId} />
@@ -159,8 +160,8 @@ export default function PlanetView({ planetId }: { planetId: PlanetId }) {
                           daysLeft: o.daysLeft,
                           progress: 1 - o.daysLeft / BUILDINGS[o.building].days,
                         }))}
-                        onCancel={mine ? (index) => issue({ type: 'cancelConstruction', empireId: game.playerId, planetId, index }) : undefined}
-                        rush={mine ? rushControl(game, planet, 'construction') : undefined}
+                        onCancel={mine ? (index) => issue({ type: 'cancelConstruction', empireId: me, planetId, index }) : undefined}
+                        rush={mine ? rushControl(game, me, planet, 'construction') : undefined}
                       />
                     </section>
                     {shipyardTile >= 0 && <ShipQueue planet={planet} editable={mine} />}

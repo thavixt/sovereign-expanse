@@ -1027,6 +1027,32 @@ No Shots Fired, The Envoys, The Gathering Storm and the finale, The Quieting). R
   (the Concord Lance), take the Choirhall; then the choice, silence or wake (`choice`), and its
   debriefing. A colony besieged for 10 days loses it.
 
+### Several humans
+
+Step 1 of `docs/MULTIPLAYER.md`: one game, several human empires, no network yet. Rules in `players.ts`.
+
+- **Setup:** `GameOptions.players` (optional; absent means one human, as before) lists each human's
+  name, colour and species in seat order; `createGame` gives the first that many empires `isPlayer`,
+  then `rivals` AI empires. The first seat is `playerId` and gives `empireName`, `empireColor` and
+  `species` (`normalizeOptions`). Seats are cut to the galaxy's empires (`MAX_RIVALS_BY_SIZE` + 1),
+  a taken colour gives way to the first free one, and with two or more humans `rivals` may be 0. AI
+  empires draw species nobody chose first. A one-seat `players` makes exactly the game it would without.
+- **Difficulty per AI:** `Empire.difficulty` (optional), from `GameOptions.aiDifficulties` (by AI, in
+  order) or `handToAi`. Every rule that reads the AI's difficulty goes through `difficultyOf(state,
+  empire)` (its own, else `options.difficulty`): production (`AI_PRODUCTION`), the AI's planning
+  (`AI_AGGRESSION`) and the war warnings. Humans produce ×1 whatever it says.
+- **`playerId` is only the host's.** Rules read `isPlayer` (`humansOf`, `severalHumans`); the interface
+  reads the store's `me` (see State store), never `game.playerId`.
+- **The end:** with several humans (`severalHumans`: `players` has two or more, even after one was
+  handed to the AI), a human who falls is out and the game goes on. It ends when one empire is left
+  (`outcome.winner`), or when no human is (`winner: null`, a defeat for all). `outcome.result` is
+  the host's; each device's comes from `resultFor(state, me)` (the end screen, its music, a mission's
+  progress). No allied victory with several humans yet.
+- **War warnings** go to every human, about AI rivals only (another human just declares war).
+- **`handToAi`** (`empireId`: the empire handed over, `difficulty`): a human's empire other than the
+  host's becomes the AI's for good, with a fresh AI memory; `log.handedToAi` to everyone. Only with
+  several humans, not in missions (`error.alreadyAi` for an AI empire). Online, only the host gives it.
+
 ### Victory and defeat
 
 `victory.ts`, checked after every tick and every command.
@@ -1422,6 +1448,14 @@ CI (`.github/workflows/test.yml`) runs `npm test` on every push to any branch.
 - `src/store/gameStore.ts` (zustand) holds `game`, the speed, the options and UI-only
   state: the selected system / planet / fleet and open panels. UI-only state is never
   saved.
+- **`me`:** the empire this device commands, set with `game` (`game.playerId` offline; `setMe`
+  switches to another human empire, for tests and dev tools; online, the seat). Components read it
+  with `useMe()` (or `s.me` in a selector), and helpers outside React take it as a parameter (the
+  renderer, sounds, 2D battles, `ownSelected`, `cycleTarget`). Never `game.playerId` in the interface:
+  the shared `GameState` must be the same on every device, so `me` can never live in it.
+- **The store's own orders** (new ships joining a fleet, merging fleets that meet, invading when troops
+  suffice, new colonies' build modes) are worked out by `ownOrders` for `me` after time runs, and
+  applied through its one `give` function, so online play can send them instead.
 - HTML panels read the store with selectors. **Selectors return existing values only**;
   derive new objects in components, or zustand re-renders forever (for a derived object,
   `useShallow`, as the top bar does for its daily rates).
@@ -1769,6 +1803,7 @@ src/
     commands.ts            // validateCommand, applyCommand
     step.ts                // step(state): movement; daily combat, economy, random events, unrest, AI (runAi)
     victory.ts             // checkVictory (elimination, outcome), empireSummary for the end screen
+    players.ts             // several humans: humansOf, difficultyOf, resultFor, handToAi
     save.ts                // versioned save format + validation
     rng.ts                 // seeded PRNG (mulberry32)
     logger.ts
@@ -1879,7 +1914,7 @@ later ideas there). Espionage (`docs/ESPIONAGE.md`) is built.
    **Megaprojects** (`docs/MEGAPROJECTS.md`): all three stages are built.
 <!-- 5. **Ship designer:** hulls with weapon / shield / engine slots, unlocked by research. -->
 3. **Ground combat with unit types** instead of one tank per transport.
-4. **Online multiplayer** (`docs/MULTIPLAYER.md`, designed, not built): friends join a hosted game by
+4. **Online multiplayer** (`docs/MULTIPLAYER.md`, in progress: step 1, several humans in one game, is built): friends join a hosted game by
    link or code, peer to peer over Trystero as in Birdhouse; every device runs the same deterministic
    simulation in lockstep on the host's clock, at a speed fixed in the lobby, pausing with a ready vote.
    <!-- 6. **Heroes/officers** who lead fleets and govern colonies. -->

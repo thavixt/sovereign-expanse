@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { PendingInvasion } from '../../game/types'
 import { cssColor, empireName, planetName } from '../../i18n/message'
-import { useGameStore } from '../../store/gameStore'
+import { useGameStore, useMe } from '../../store/gameStore'
 import { renderResolution } from '../../render/resolution'
 import { battleSounds } from '../../audio/battleSounds'
 import { fitView, toArena, type View } from '../../tactical/draw'
@@ -52,6 +52,7 @@ const PANEL_REFRESH = 200
 export default function GroundBattleView({ invasion }: { invasion: PendingInvasion }) {
   const { t } = useTranslation()
   const game = useGameStore((s) => s.game)
+  const me = useMe()
   const { resolveInvasion } = useGameStore.getState()
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const battleRef = useRef<GroundBattle | null>(null)
@@ -69,8 +70,9 @@ export default function GroundBattleView({ invasion }: { invasion: PendingInvasi
   }, [paused, speed])
 
   useEffect(() => {
+    const { me } = useGameStore.getState()
     const state = useGameStore.getState().game!
-    const battle = createGroundBattle(state, fleetId, planetId)
+    const battle = createGroundBattle(state, fleetId, planetId, me!)
     battleRef.current = battle
     selectedRef.current = new Set(battle.units.filter((u) => u.side === battle.playerSide).map((u) => u.id))
     const colors = new Map(Object.values(state.empires).map((e) => [e.id, e.color]))
@@ -205,7 +207,7 @@ export default function GroundBattleView({ invasion }: { invasion: PendingInvasi
   const planet = game.planets[planetId]
   const fleet = game.fleets[fleetId]
   if (!planet?.colony || !fleet) return null
-  const playerSide: GroundSide = fleet.owner === game.playerId ? 'invaders' : 'defenders'
+  const playerSide: GroundSide = fleet.owner === me ? 'invaders' : 'defenders'
   const ownerOf = (side: GroundSide) => game.empires[side === 'invaders' ? fleet.owner : planet.colony!.owner]
   const ended = snapshot.ended
   const finish = () => {

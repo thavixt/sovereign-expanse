@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { newColonyModes, newPlayerEntry, newRandomEvent, shouldAutoPause, useGameStore } from '../store/gameStore'
+import { newColonyModes, newPlayerEntry, newRandomEvent, ownOrders, shouldAutoPause, useGameStore } from '../store/gameStore'
 import { logEvent } from '../game/state'
 import type { EmpireId, GameState, PlanetId } from '../game/types'
 import { DEFAULT_SETTINGS } from '../settings'
@@ -58,12 +58,12 @@ describe('auto-pause', () => {
     useGameStore.getState().newGame(options)
     const before = useGameStore.getState().game!
     const after = logEvent(before, before.playerId, { key: 'log.techResearched', params: { tech: 'efficientMining' } })
-    expect(shouldAutoPause(before, after, DEFAULT_SETTINGS.autoPause)).toBe(true)
-    expect(shouldAutoPause(before, after, { ...DEFAULT_SETTINGS.autoPause, techResearched: false })).toBe(false)
+    expect(shouldAutoPause(before, after, DEFAULT_SETTINGS.autoPause, before.playerId)).toBe(true)
+    expect(shouldAutoPause(before, after, { ...DEFAULT_SETTINGS.autoPause, techResearched: false }, before.playerId)).toBe(false)
     // Rivals' events never pause the game.
     const rival = Object.keys(before.empires).find((id) => id !== before.playerId) as EmpireId
     const theirs = logEvent(before, rival, { key: 'log.techResearched', params: { tech: 'efficientMining' } })
-    expect(shouldAutoPause(before, theirs, DEFAULT_SETTINGS.autoPause)).toBe(false)
+    expect(shouldAutoPause(before, theirs, DEFAULT_SETTINGS.autoPause, before.playerId)).toBe(false)
   })
 })
 
@@ -72,13 +72,13 @@ describe('random events', () => {
     useGameStore.getState().newGame(options)
     const before = useGameStore.getState().game!
     const after = logEvent(before, before.playerId, { key: 'log.event.tradeWindfall', params: { amount: 50 } })
-    expect(shouldAutoPause(before, after, DEFAULT_SETTINGS.autoPause)).toBe(true)
-    expect(shouldAutoPause(before, after, { ...DEFAULT_SETTINGS.autoPause, randomEvent: false })).toBe(false)
-    expect(newRandomEvent(before, after)).toBe(after.log.at(-1)!.id)
+    expect(shouldAutoPause(before, after, DEFAULT_SETTINGS.autoPause, before.playerId)).toBe(true)
+    expect(shouldAutoPause(before, after, { ...DEFAULT_SETTINGS.autoPause, randomEvent: false }, before.playerId)).toBe(false)
+    expect(newRandomEvent(before, after, before.playerId)).toBe(after.log.at(-1)!.id)
     // Not other entries, nor rivals' events.
-    expect(newRandomEvent(before, logEvent(before, before.playerId, { key: 'log.techResearched', params: { tech: 'efficientMining' } }))).toBeNull()
+    expect(newRandomEvent(before, logEvent(before, before.playerId, { key: 'log.techResearched', params: { tech: 'efficientMining' } }), before.playerId)).toBeNull()
     const rival = Object.keys(before.empires).find((id) => id !== before.playerId) as EmpireId
-    expect(newRandomEvent(before, logEvent(before, rival, { key: 'log.event.tradeWindfall', params: { amount: 50 } }))).toBeNull()
+    expect(newRandomEvent(before, logEvent(before, rival, { key: 'log.event.tradeWindfall', params: { amount: 50 } }), before.playerId)).toBeNull()
   })
 
   it('close their dialog, resuming time only when asked', () => {
@@ -195,9 +195,9 @@ describe('build modes of new colonies', () => {
     const before = useGameStore.getState().game!
     const after = found(before)
     const planetId = Object.keys(after.planets).find((id) => after.planets[id as PlanetId].colony && !before.planets[id as PlanetId].colony) as PlanetId
-    expect(newColonyModes(before, after, 'ask')).toEqual({ orders: [], ask: [planetId] })
-    expect(newColonyModes(before, after, 'manual')).toEqual({ orders: [], ask: [] })
-    expect(newColonyModes(before, after, 'defense').orders).toEqual([{ type: 'setBuildMode', empireId: before.playerId, planetId, mode: 'defense' }])
+    expect(newColonyModes(before, after, 'ask', before.playerId)).toEqual({ orders: [], ask: [planetId] })
+    expect(newColonyModes(before, after, 'manual', before.playerId)).toEqual({ orders: [], ask: [] })
+    expect(newColonyModes(before, after, 'defense', before.playerId).orders).toEqual([{ type: 'setBuildMode', empireId: before.playerId, planetId, mode: 'defense' }])
   })
 
   it('apply the choice, remember it if asked, and let time run again', () => {
@@ -219,9 +219,9 @@ describe('war warnings', () => {
     const before = useGameStore.getState().game!
     const rival = before.empireOrder.find((id) => id !== before.playerId)!
     const after = logEvent(before, before.playerId, { key: 'log.consideringWar', params: { empire: rival } })
-    expect(newPlayerEntry(before, after, 'log.consideringWar')).toBe(after.log.at(-1)!.id)
-    expect(shouldAutoPause(before, after, DEFAULT_SETTINGS.autoPause)).toBe(true)
-    expect(shouldAutoPause(before, after, { ...DEFAULT_SETTINGS.autoPause, consideringWar: false })).toBe(false)
+    expect(newPlayerEntry(before, after, 'log.consideringWar', before.playerId)).toBe(after.log.at(-1)!.id)
+    expect(shouldAutoPause(before, after, DEFAULT_SETTINGS.autoPause, before.playerId)).toBe(true)
+    expect(shouldAutoPause(before, after, { ...DEFAULT_SETTINGS.autoPause, consideringWar: false }, before.playerId)).toBe(false)
     useGameStore.setState({ game: after, warWarningId: after.log.at(-1)!.id, speed: 0, resumeSpeed: 2 })
     expect(useGameStore.getState().closeTopPanel()).toBe(true)
     expect(useGameStore.getState()).toMatchObject({ warWarningId: null, speed: 2 })
@@ -247,5 +247,62 @@ describe('the end of the game', () => {
     } finally {
       vi.useRealTimers()
     }
+  })
+})
+
+describe('several humans: the empire this device commands', () => {
+  const duo = { ...options, rivals: 1, players: [{ name: 'Readers', color: 0x38bdf8 }, { name: 'Writers', color: 0xf87171 }] }
+
+  it('starts as the player, and switches to another human empire', () => {
+    useGameStore.getState().newGame(duo)
+    const game = useGameStore.getState().game!
+    const [host, guest, ai] = game.empireOrder
+    expect(useGameStore.getState().me).toBe(host)
+    useGameStore.getState().setMe(guest)
+    const s = useGameStore.getState()
+    expect(s.me).toBe(guest)
+    expect(s.selectedSystemId).toBe(game.empires[guest].homeSystemId)
+    // An AI empire is no device's.
+    useGameStore.getState().setMe(ai)
+    expect(useGameStore.getState().me).toBe(guest)
+  })
+
+  it('gives orders for, and hears of, its own empire only', () => {
+    useGameStore.getState().newGame(duo)
+    const game = useGameStore.getState().game!
+    const [host, guest] = game.empireOrder
+    useGameStore.getState().setMe(guest)
+    const scout = Object.values(game.fleets).find((f) => f.owner === guest)!
+    useGameStore.getState().sendFleets(game.systems[scout.systemId].neighbours[0])
+    expect(useGameStore.getState().game!.fleets[scout.id].path).toEqual([]) // nothing selected yet
+    useGameStore.getState().selectFleet(scout.id)
+    useGameStore.getState().sendFleets(game.systems[scout.systemId].neighbours[0])
+    expect(useGameStore.getState().game!.fleets[scout.id].path).toHaveLength(1)
+    // The host's scout can't be selected into an order from here.
+    const theirs = Object.values(game.fleets).find((f) => f.owner === host)!
+    useGameStore.getState().toggleFleet(theirs.id)
+    expect(useGameStore.getState().fleetGroup).toEqual([])
+    // Log entries pause the game for the device whose empire they are about.
+    const after = logEvent(game, guest, { key: 'log.techResearched', params: { tech: 'efficientMining' } })
+    expect(shouldAutoPause(game, after, DEFAULT_SETTINGS.autoPause, guest)).toBe(true)
+    expect(shouldAutoPause(game, after, DEFAULT_SETTINGS.autoPause, host)).toBe(false)
+  })
+
+  it('works out its own orders (new colonies) for its empire, through one function', () => {
+    useGameStore.getState().newGame(duo)
+    const before = useGameStore.getState().game!
+    const [host, guest] = before.empireOrder
+    const free = Object.values(before.planets).find((p) => !p.colony && p.type !== 'gas' && !p.ruin)!
+    const home = Object.values(before.planets).find((p) => p.colony?.owner === guest)!
+    const after = { ...before, planets: { ...before.planets, [free.id]: { ...free, colony: { ...home.colony!, population: 1 } } } }
+    const given: string[] = []
+    const settings = { ...DEFAULT_SETTINGS, newColonyBuildMode: 'economy' as const }
+    const { state } = ownOrders(before, after, guest, settings, (s, command) => {
+      given.push(`${command.type}:${command.empireId}`)
+      return s
+    })
+    expect(given).toEqual([`setBuildMode:${guest}`])
+    expect(state).toBe(after)
+    expect(ownOrders(before, after, host, settings).state).toBe(after)
   })
 })

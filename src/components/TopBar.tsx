@@ -29,18 +29,18 @@ const SPEED_KEY: Record<Exclude<GameSpeed, 0>, string> = { 1: '1', 2: '2', 4: '3
 
 export default function TopBar() {
   const { t } = useTranslation()
-  const player = useGameStore((s) => (s.game ? s.game.empires[s.game.playerId] : null))
+  const player = useGameStore((s) => (s.game ? s.game.empires[s.me!] : null))
   // Narrow selections, so the bar re-renders when its numbers change, not on every tick.
   const daysPassed = useGameStore((s) => dayOf(s.game?.tick ?? 0))
   const outcome = useGameStore((s) => s.game?.outcome ?? null)
   const report = useGameStore(
     useShallow((s) => {
       if (!s.game) return { credits: 0, alloys: 0, research: 0 }
-      const { credits, alloys, research } = empireReport(s.game, s.game.playerId)
+      const { credits, alloys, research } = empireReport(s.game, s.me!)
       return { credits, alloys, research }
     }),
   )
-  const site = useGameStore((s) => (s.game ? activeSite(s.game, s.game.playerId) : null))
+  const site = useGameStore((s) => (s.game ? activeSite(s.game, s.me!) : null))
   const speed = useGameStore((s) => s.speed)
   const resumeSpeed = useGameStore((s) => s.resumeSpeed)
   const revealMap = useGameStore((s) => s.revealMap)

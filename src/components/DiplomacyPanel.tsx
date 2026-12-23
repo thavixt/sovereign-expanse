@@ -10,7 +10,7 @@ import { coloniesOf } from '../game/state'
 import { relationOf } from '../game/diplomacy/relations'
 import type { EmpireId, GameState } from '../game/types'
 import { cssColor, empireName, formatRate } from '../i18n/message'
-import { useGameStore } from '../store/gameStore'
+import { useGameStore, useMe } from '../store/gameStore'
 import { SPY_FUNDINGS } from '../game/data/espionage'
 import { counterIntelCost } from '../game/espionage/networks'
 import IntelSection from './IntelSection'
@@ -30,6 +30,7 @@ const ACCEPT = { peace: 'proposal.accept', trade: 'proposal.acceptTrade', allian
 export default function DiplomacyPanel() {
   const { t } = useTranslation()
   const game = useGameStore((s) => s.game)
+  const me = useMe()
   const { setDiplomacyOpen, issue } = useGameStore.getState()
   // The empire whose Declare war button was clicked once (a second click confirms).
   const [arming, setArming] = useState<EmpireId | null>(null)
@@ -46,7 +47,7 @@ export default function DiplomacyPanel() {
   }
 
   const close = () => setDiplomacyOpen(false)
-  const playerId = game.playerId
+  const playerId = me
   const met = metEmpires(game, playerId)
   const days = (ticks: number) => Math.max(0, Math.ceil(ticks / TICKS_PER_DAY))
   const button = 'rounded-lg border px-3 py-1.5 text-sm transition disabled:opacity-45'

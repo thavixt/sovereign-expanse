@@ -2,12 +2,12 @@
 import { validateCommand } from '../game/commands'
 import { rushCost } from '../game/economy/economy'
 import { creditPrice, paysInAlloys } from '../game/economy/money'
-import type { GameState, Planet, RushQueue } from '../game/types'
+import type { EmpireId, GameState, Planet, RushQueue } from '../game/types'
 import { useGameStore } from '../store/gameStore'
 
-export function rushControl(game: GameState, planet: Planet, queue: RushQueue) {
-  const command = { type: 'rush', empireId: game.playerId, planetId: planet.id, queue } as const
-  const empire = game.empires[game.playerId]
+export function rushControl(game: GameState, me: EmpireId, planet: Planet, queue: RushQueue) {
+  const command = { type: 'rush', empireId: me, planetId: planet.id, queue } as const
+  const empire = game.empires[me]
   const credits = rushCost(planet.colony!, queue)
   const inAlloys = paysInAlloys(empire)
   return {

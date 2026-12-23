@@ -1,4 +1,4 @@
-// createGame(options): a new galaxy with the player and rival empires on their homeworlds.
+// createGame(options): a new galaxy with the player (or several humans: options.players) and rival empires on their homeworlds.
 import {
   DEFAULT_EMPIRE_COLOR,
   EMPIRE_COLORS,
@@ -20,7 +20,7 @@ import { TEMPERAMENTS } from '../data/diplomacy'
 import { SPECIES, SPECIES_IDS, type SpeciesId } from '../data/species'
 import { emptyMemory } from '../ai/memory'
 import { addFleet, newShips } from '../state'
-import { EMPIRE_TITLES, type Empire, type EmpireId, type GameOptions, type GameState, type Planet, type PlanetType, type SystemId, type Tile } from '../types'
+import { EMPIRE_TITLES, type Empire, type EmpireId, type GameOptions, type GameState, type HumanSeat, type Planet, type PlanetType, type SystemId, type Tile } from '../types'
 import { updateVisibility } from './visibility'
 
 export const empireId = (index: number) => `e${index}` as EmpireId
@@ -89,40 +89,70 @@ export function homeworldSurface(rng: Rng, type: Exclude<PlanetType, 'gas'> = 't
   return tiles
 }
 
+const isColor = (color: number) => (EMPIRE_COLORS as readonly number[]).includes(color)
+const isSpecies = (species: SpeciesId | undefined): species is SpeciesId => !!species && (SPECIES_IDS as readonly string[]).includes(species)
+
+/**
+ * Several humans (`players`): at most the galaxy's empires, each with a colour of its own (a taken or
+ * unknown one gives way to the first free one). The first seat gives the player's name, colour and species.
+ */
+function normalizePlayers(options: GameOptions): HumanSeat[] | undefined {
+  if (!options.players) return undefined
+  const taken = new Set<number>()
+  return options.players.slice(0, MAX_RIVALS_BY_SIZE[options.galaxySize] + 1).map((seat) => {
+    const color = isColor(seat.color) && !taken.has(seat.color) ? seat.color : EMPIRE_COLORS.find((c) => !taken.has(c))!
+    taken.add(color)
+    return { name: seat.name.trim(), color, ...(isSpecies(seat.species) ? { species: seat.species } : {}) }
+  })
+}
+
 export function normalizeOptions(options: GameOptions): GameOptions {
+  const players = normalizePlayers(options)
+  const first = players?.[0]
+  const base = first ? { ...options, empireName: first.name, empireColor: first.color, species: first.species } : options
+  const humans = players?.length ?? 1
+  // With several humans the galaxy may hold no AI at all.
+  const minRivals = humans > 1 ? 0 : MIN_RIVALS
   return {
-    ...options,
-    rivals: Math.max(MIN_RIVALS, Math.min(MAX_RIVALS_BY_SIZE[options.galaxySize], Math.round(options.rivals))),
-    empireName: options.empireName.trim(),
+    ...base,
+    rivals: Math.max(minRivals, Math.min(MAX_RIVALS_BY_SIZE[options.galaxySize] + 1 - humans, Math.round(options.rivals))),
+    empireName: base.empireName.trim(),
     randomEvents: options.randomEvents !== false,
-    empireColor: (EMPIRE_COLORS as readonly number[]).includes(options.empireColor) ? options.empireColor : DEFAULT_EMPIRE_COLOR,
-    species: options.species && (SPECIES_IDS as readonly string[]).includes(options.species) ? options.species : undefined,
+    empireColor: isColor(base.empireColor) ? base.empireColor : DEFAULT_EMPIRE_COLOR,
+    species: isSpecies(base.species) ? base.species : undefined,
+    ...(players ? { players } : {}),
   }
 }
 
 /**
- * Every empire's species, the player's first: none without the option. Rivals draw from a stream of
- * their own (so the galaxy is the same either way), each a species not taken yet while any is left.
+ * Every empire's species, the humans' first (as they chose): none without the option. Rivals (and a human
+ * who chose none) draw from a stream of their own (so the galaxy is the same either way), each a species not
+ * taken yet while any is left.
  */
 function speciesFor(options: GameOptions, count: number): (SpeciesId | undefined)[] {
   if (!options.species) return Array.from({ length: count }, () => undefined)
+  const humans = options.players?.map((p) => p.species) ?? [options.species]
   const rng = new Rng(seedFromString(`${options.seed}:species`))
-  const others = rng.shuffle(SPECIES_IDS.filter((id) => id !== options.species))
+  const others = rng.shuffle(SPECIES_IDS.filter((id) => !humans.includes(id)))
   const pool = [...others, ...rng.shuffle(SPECIES_IDS)]
-  return [options.species, ...Array.from({ length: count - 1 }, (_, i) => pool[i % pool.length])]
+  let next = 0
+  return Array.from({ length: count }, (_, i) => (i < humans.length ? humans[i] : undefined) ?? pool[next++ % pool.length])
 }
 
 export function createGame(rawOptions: GameOptions): GameState {
   const options = normalizeOptions(rawOptions)
   const rng = new Rng(seedFromString(options.seed))
   const galaxy = generateGalaxy(rng, options.galaxySize)
-  const empireCount = options.rivals + 1
+  // The humans' seats (one, the player, unless `players` lists several), then the AI empires.
+  const seats: HumanSeat[] = options.players ?? [{ name: options.empireName, color: options.empireColor }]
+  const humans = seats.length
+  const empireCount = options.rivals + humans
   const homes = pickHomeSystems(rng, galaxy, empireCount)
 
   const planets = { ...galaxy.planets }
   const usedNames = new Set(Object.values(galaxy.systems).map((s) => s.name))
   const titles = rng.shuffle(EMPIRE_TITLES)
-  const rivalColors = rng.shuffle(EMPIRE_COLORS.filter((c) => c !== options.empireColor))
+  const rivalColors = rng.shuffle(EMPIRE_COLORS.filter((c) => !seats.some((seat) => seat.color === c)))
   // Rivals' temperaments from a stream of their own, so the rest of the galaxy is as before.
   const temperaments = new Rng(seedFromString(`${options.seed}:temperament`))
   const empires: Record<EmpireId, Empire> = {}
@@ -131,20 +161,22 @@ export function createGame(rawOptions: GameOptions): GameState {
 
   homes.forEach((homeSystemId, i) => {
     const id = empireId(i)
-    const isPlayer = i === 0
+    const isPlayer = i < humans
     const own = species[i]
-    let name = isPlayer ? options.empireName : ''
+    let name = isPlayer ? seats[i].name : ''
     while (!name || (!isPlayer && usedNames.has(name))) name = generateName(rng, own)
     usedNames.add(name)
+    const difficulty = isPlayer ? undefined : options.aiDifficulties?.[i - humans]
     empires[id] = {
       id,
       name,
-      title: isPlayer && options.empireName ? null : titles[i % titles.length],
-      color: isPlayer ? options.empireColor : rivalColors[i - 1],
+      title: isPlayer && seats[i].name ? null : titles[i % titles.length],
+      color: isPlayer ? seats[i].color : rivalColors[i - humans],
       isPlayer,
       pirate: false,
       temperament: isPlayer ? 'balanced' : own ? temperaments.weighted(SPECIES[own].temperaments) : temperaments.pick(TEMPERAMENTS),
       ...(own ? { species: own } : {}),
+      ...(difficulty ? { difficulty } : {}),
       homeSystemId,
       credits: START_CREDITS,
       alloys: START_ALLOYS,

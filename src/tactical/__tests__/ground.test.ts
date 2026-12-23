@@ -103,7 +103,7 @@ describe('pending ground battles', () => {
 describe('the ground battle engine', () => {
   it('lands one tank per transport and raises militia from the population', () => {
     const { s, planetId, fleetId } = landing(3, 6.5)
-    const battle = createGroundBattle(invadeIn2D(s, fleetId, planetId), fleetId, planetId)
+    const battle = createGroundBattle(invadeIn2D(s, fleetId, planetId), fleetId, planetId, s.playerId)
     expect(battle.playerSide).toBe('invaders')
     expect(battle.units.filter((u) => u.kind === 'tank')).toHaveLength(3)
     expect(battle.units.filter((u) => u.kind === 'militia')).toHaveLength(7)
@@ -113,7 +113,7 @@ describe('the ground battle engine', () => {
   it('lets the bigger force win, with losses', () => {
     // 20 troops against 10 defenders.
     const { s, planetId, fleetId } = landing(4, 10)
-    const battle = createGroundBattle(invadeIn2D(s, fleetId, planetId), fleetId, planetId)
+    const battle = createGroundBattle(invadeIn2D(s, fleetId, planetId), fleetId, planetId, s.playerId)
     autoResolveGround(battle)
     expect(battle.ended).toBe('victory')
     const { troopsLeft, defendersLeft } = groundResult(battle)
@@ -124,7 +124,7 @@ describe('the ground battle engine', () => {
 
   it('lets a strong garrison hold', () => {
     const { s, planetId, fleetId } = landing(1, 20)
-    const battle = createGroundBattle(invadeIn2D(s, fleetId, planetId), fleetId, planetId)
+    const battle = createGroundBattle(invadeIn2D(s, fleetId, planetId), fleetId, planetId, s.playerId)
     autoResolveGround(battle)
     expect(battle.ended).toBe('defeat')
     expect(groundResult(battle).troopsLeft).toBe(0)
@@ -133,7 +133,7 @@ describe('the ground battle engine', () => {
   it('moves units on orders, and its result is accepted by the game', () => {
     const { s, planetId, fleetId } = landing(4, 6)
     const state = invadeIn2D(s, fleetId, planetId)
-    const battle = createGroundBattle(state, fleetId, planetId)
+    const battle = createGroundBattle(state, fleetId, planetId, state.playerId)
     const tank = battle.units.find((u) => u.kind === 'tank')!
     const start = { x: tank.x, y: tank.y }
     orderGroundMove(battle, [tank.id], 600, 360)

@@ -73,8 +73,9 @@ export default function TacticalBattleView({ systemId }: { systemId: SystemId })
 
   // The battle and its render loop.
   useEffect(() => {
+    const { me } = useGameStore.getState()
     const state = useGameStore.getState().game!
-    const battle = createBattle(state, systemId)
+    const battle = createBattle(state, systemId, me!)
     battleRef.current = battle
     selectedRef.current = new Set(battle.units.filter((u) => u.owner === battle.playerId).map((u) => u.id))
     const colors = new Map(Object.values(state.empires).map((e) => [e.id, e.color]))

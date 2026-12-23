@@ -86,7 +86,7 @@ export default function GalaxyCanvas() {
           }
           const store = useGameStore.getState()
           if (renderer.update(store, app.ticker.deltaMS)) app.render()
-          effects.update(store.game, renderer.camera, renderer, performance.now(), resolution)
+          effects.update(store.game, store.me, renderer.camera, renderer, performance.now(), resolution)
         }
         app.ticker.add(onTick)
         cleanup = () => {

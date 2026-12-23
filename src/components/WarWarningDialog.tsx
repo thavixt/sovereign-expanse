@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next'
 import { attitudeOf, attitudeWord } from '../game/diplomacy/attitude'
 import type { EmpireId } from '../game/types'
 import { cssColor, empireName } from '../i18n/message'
-import { useGameStore } from '../store/gameStore'
+import { useGameStore, useMe } from '../store/gameStore'
 import Kbd from './ui/Kbd'
 import Button from './ui/Button'
 
@@ -13,12 +13,13 @@ import Button from './ui/Button'
 export default function WarWarningDialog({ entryId }: { entryId: number }) {
   const { t } = useTranslation()
   const game = useGameStore((s) => s.game)
+  const me = useMe()
   const { closeWarWarning, setDiplomacyOpen } = useGameStore.getState()
   const entry = game?.log.find((e) => e.id === entryId)
   const rivalId = entry?.message.params?.empire as EmpireId | undefined
   if (!game || !rivalId || !game.empires[rivalId]) return null
   const rival = game.empires[rivalId]
-  const { attitude, factors } = attitudeOf(game, rivalId, game.playerId)
+  const { attitude, factors } = attitudeOf(game, rivalId, me)
   const reasons = [...factors].sort((a, b) => a.points - b.points)
   const button = 'rounded-lg px-4 py-2 text-sm transition'
 

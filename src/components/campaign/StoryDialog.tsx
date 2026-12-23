@@ -23,12 +23,12 @@ export default function StoryDialog() {
   if (!mission || !story) return null
   const { issue } = useGameStore.getState()
   const read = () => {
-    const game = useGameStore.getState().game
-    if (game) issue({ type: 'campaignContinue', empireId: game.playerId })
+    const { me } = useGameStore.getState()
+    if (me) issue({ type: 'campaignContinue', empireId: me })
   }
   const choose = (choice: string) => {
-    const game = useGameStore.getState().game
-    if (game) issue({ type: 'campaignChoose', empireId: game.playerId, choice })
+    const { me } = useGameStore.getState()
+    if (me) issue({ type: 'campaignChoose', empireId: me, choice })
   }
   const choosing = story === 'choice' && mission.choice
   // The prologue and the epilogue are the narrator's, under the campaign's name.

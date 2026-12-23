@@ -52,18 +52,18 @@ describe('event sounds', () => {
     after = log(after, s.playerId, 'log.colonyLost')
     after = log(after, rival, 'log.warDeclared')
     after = log(after, s.playerId, 'log.event.alloyCache')
-    expect(eventSounds(s, after)).toEqual(['loss', 'research'])
-    expect(eventSounds(after, after)).toEqual([])
+    expect(eventSounds(s, after, s.playerId)).toEqual(['loss', 'research'])
+    expect(eventSounds(after, after, s.playerId)).toEqual([])
   })
 
   it('hear the player’s fleets arrive', () => {
     const s = newGame()
     const fleet = playerFleets(s)[0]
     const moving = edit(s, (d) => void (d.fleets[fleet.id].path = [fleet.systemId]))
-    expect(fleetArrived(moving, s)).toBe(true)
-    expect(fleetArrived(s, moving)).toBe(false)
+    expect(fleetArrived(moving, s, s.playerId)).toBe(true)
+    expect(fleetArrived(s, moving, s.playerId)).toBe(false)
     const patrolling = edit(s, (d) => void (d.fleets[fleet.id].patrol = { systems: [fleet.systemId, fleet.systemId], heading: 0 }))
-    expect(fleetArrived(moving, patrolling)).toBe(false)
+    expect(fleetArrived(moving, patrolling, s.playerId)).toBe(false)
   })
 
   it('give orders their sounds', () => {
@@ -95,22 +95,22 @@ describe('music', () => {
 
   it('follows the screen', () => {
     const s = newGame()
-    expect(pieceFor({ game: null, endScreenOpen: false })).toBe('title')
-    expect(pieceFor({ game: s, endScreenOpen: false })).toBe('expanse')
+    expect(pieceFor({ game: null, me: null, endScreenOpen: false })).toBe('title')
+    expect(pieceFor({ game: s, me: s.playerId, endScreenOpen: false })).toBe('expanse')
     const battle = { ...s, pendingBattles: [s.empires[s.playerId].homeSystemId] }
-    expect(pieceFor({ game: battle, endScreenOpen: false })).toBe('battle')
+    expect(pieceFor({ game: battle, me: battle.playerId, endScreenOpen: false })).toBe('battle')
     const won: GameState = { ...s, outcome: { result: 'victory', tick: s.tick } }
-    expect(pieceFor({ game: won, endScreenOpen: true })).toBe('victory')
-    expect(pieceFor({ game: { ...won, outcome: { result: 'defeat', tick: 0 } }, endScreenOpen: true })).toBe('defeat')
-    expect(pieceFor({ game: won, endScreenOpen: false })).toBe('expanse')
+    expect(pieceFor({ game: won, me: won.playerId, endScreenOpen: true })).toBe('victory')
+    expect(pieceFor({ game: { ...won, outcome: { result: 'defeat', tick: 0 } }, me: s.playerId, endScreenOpen: true })).toBe('defeat')
+    expect(pieceFor({ game: won, me: won.playerId, endScreenOpen: false })).toBe('expanse')
   })
 
   it('plays the story piece under a narrated cinematic, and only there', () => {
     const hatching = createMission('hatching', 'normal', NAMES)
     expect(hatching.campaign?.story).toBe('intro')
-    expect(pieceFor({ game: hatching, endScreenOpen: false })).toBe('story')
+    expect(pieceFor({ game: hatching, me: hatching.playerId, endScreenOpen: false })).toBe('story')
     // The briefing has no cinematic.
-    expect(pieceFor({ game: { ...hatching, campaign: { ...hatching.campaign!, story: 'briefing' } }, endScreenOpen: false })).toBe('expanse')
+    expect(pieceFor({ game: { ...hatching, campaign: { ...hatching.campaign!, story: 'briefing' } }, me: hatching.playerId, endScreenOpen: false })).toBe('expanse')
     expect(compose('story', 1, 256).flat().some((n) => n.instrument === 'pad')).toBe(true)
   })
 })

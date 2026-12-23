@@ -5,7 +5,7 @@ import { dailyCost } from '../game/economy/money'
 import { intelLevel, networkCost } from '../game/espionage/networks'
 import type { EmpireId, GameState } from '../game/types'
 import { formatRate } from '../i18n/message'
-import { useGameStore } from '../store/gameStore'
+import { useGameStore, useMe } from '../store/gameStore'
 import SpyMissions from './SpyMissions'
 import FundingButtons from './ui/FundingButtons'
 
@@ -19,7 +19,7 @@ interface Props {
 export default function IntelSection({ game, target }: Props) {
   const { t } = useTranslation()
   const { issue } = useGameStore.getState()
-  const me = game.playerId
+  const me = useMe()
   const network = game.empires[me].networks[target]
   const strength = network?.strength ?? 0
   const level = intelLevel(network)

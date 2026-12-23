@@ -1,5 +1,6 @@
 // The daily economy: staffing, production, tax and upkeep, bankruptcy, population growth,
 // and the construction and shipyard queues. Runs once per game day (see step.ts).
+import { difficultyOf } from '../players'
 import { TRADE_CREDITS, TRADE_PER_COLONY } from '../data/diplomacy'
 import { ADJACENCY, BUILDING_OUTPUT, BUILDING_UPKEEP, BUILDINGS } from '../data/buildings'
 import { ADMINISTRATION, AI_PRODUCTION, ALLOYS_PER_CREDIT, RUSH_COST_FACTOR, TAX_PER_POP } from '../data/economy'
@@ -160,7 +161,7 @@ export function colonyReport(state: GameState, planet: Planet, idled: ReadonlySe
   const { morale, factors } = moraleOf(state, planet, { population: colony.population, housing, workers, jobs: needWorkers.length, defended })
 
   // A besieged colony's buildings produce nothing (its Defense Batteries still count).
-  const difficulty = empire.isPlayer ? 1 : AI_PRODUCTION[state.options.difficulty]
+  const difficulty = empire.isPlayer ? 1 : AI_PRODUCTION[difficultyOf(state, empire.id)]
   const multiplier = isBesieged(state, planet) ? 0 : difficulty * moraleOutput(morale)
 
   const report: ColonyReport = {

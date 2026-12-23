@@ -2,6 +2,7 @@
 // wars it is weary of, trade to empires it likes, an alliance to trade partners it likes warmly (and
 // leaves one it no longer likes), and declares war on an empire it dislikes enough once its fleets are
 // ready to attack one of its colonies. Through commands only, like everything the AI does.
+import { difficultyOf } from '../players'
 import { AI_AGGRESSION } from '../data/ai'
 import { ALLIANCE, PROPOSAL_COOLDOWN_DAYS, SECOND_WAR_STRENGTH, TRADE_ATTITUDE } from '../data/diplomacy'
 import { acceptsAlliance, validateProposeAlliance } from '../diplomacy/alliances'
@@ -80,7 +81,7 @@ export function planDiplomacy(ctx: AiContext): GameState {
   }
 
   // War: on the empire it dislikes most among those it would dare attack (never an ally).
-  const aggression = AI_AGGRESSION[s.options.difficulty]
+  const aggression = AI_AGGRESSION[difficultyOf(s, me)]
   if (s.tick / TICKS_PER_DAY < aggression.firstAttackDay) return s
   const military = ctx.fleets.military.filter((f) => s.fleets[f.id]).map((f) => s.fleets[f.id])
   const warships = military.reduce((n, f) => n + f.ships.filter((sh) => isWarship(sh.type)).length, 0)

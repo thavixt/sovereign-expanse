@@ -30,7 +30,7 @@ import {
 const OUTCOMES = ['victory', 'defeat', 'draw'] as const
 
 /** Bump whenever GameState's shape changes; saves with another version are ignored. */
-export const SAVE_VERSION = 22 // 22: megaprojects (GameState.megaprojects / lostMegaprojects, Empire.machines / megaprojectFocus); 21: espionage stage 2 (Empire.counterIntel / alertUntil, SpyNetwork.warnedAt, Colony.agitatedUntil, Relation.incidents); 20: espionage (Empire.networks); 19: trade agreements and gifts (Relation.trade, tradeCancelled, gifts; trade proposals); 18: 18: diplomacy stage 2 (Relation history, Empire.temperament, GameState.proposals); 17: 17: GameState.relations, GameOptions.diplomacy; 16: GameState.rememberedOrders; 15: pirates (Empire.pirate, GameState.pirates); 14: GameState.offers; 13: Colony.unrest; 12: Colony.rallyPoint; 11: Empire.researchQueue; 10: pendingInvasions; 9: superweapons (Planet.ruin, Empire.superweaponsBuilt / atomicBombs); 8: laneBattles; 7: Colony.repeatShip; 2: combat; 3: Empire.eliminatedAt, GameState.outcome; 4: research; 5: AI memory; 6: pendingBattles
+export const SAVE_VERSION = 23 // 23: several humans (GameOptions.players / aiDifficulties, Empire.difficulty, outcome.winner); 22: megaprojects (GameState.megaprojects / lostMegaprojects, Empire.machines / megaprojectFocus); 21: espionage stage 2 (Empire.counterIntel / alertUntil, SpyNetwork.warnedAt, Colony.agitatedUntil, Relation.incidents); 20: espionage (Empire.networks); 19: trade agreements and gifts (Relation.trade, tradeCancelled, gifts; trade proposals); 18: 18: diplomacy stage 2 (Relation history, Empire.temperament, GameState.proposals); 17: 17: GameState.relations, GameOptions.diplomacy; 16: GameState.rememberedOrders; 15: pirates (Empire.pirate, GameState.pirates); 14: GameState.offers; 13: Colony.unrest; 12: Colony.rallyPoint; 11: Empire.researchQueue; 10: pendingInvasions; 9: superweapons (Planet.ruin, Empire.superweaponsBuilt / atomicBombs); 8: laneBattles; 7: Colony.repeatShip; 2: combat; 3: Empire.eliminatedAt, GameState.outcome; 4: research; 5: AI memory; 6: pendingBattles
 
 export function serializeGame(state: GameState): string {
   return JSON.stringify({ version: SAVE_VERSION, state })
@@ -69,13 +69,19 @@ function isGameState(s: unknown): s is GameState {
   const isPlanetId = (v: unknown) => isString(v) && v in planets
   const isEmpireId = (v: unknown) => isString(v) && v in empires
 
+  const validSeat = (seat: unknown) =>
+    isObject(seat) && isString(seat.name) && isCount(seat.color) && (seat.species === undefined || isOneOf(SPECIES_IDS)(seat.species))
+  const humans = isObject(options) && Array.isArray(options.players) ? options.players.length : 1
   const validOptions =
     isObject(options) &&
     isString(options.seed) &&
     isOneOf(GALAXY_SIZES)(options.galaxySize) &&
     Number.isInteger(options.rivals) &&
-    (options.rivals as number) >= MIN_RIVALS &&
-    (options.rivals as number) <= MAX_RIVALS_BY_SIZE[options.galaxySize as keyof typeof MAX_RIVALS_BY_SIZE] &&
+    (options.players === undefined || (isArrayOf(options.players, validSeat) && (options.players as unknown[]).length > 0)) &&
+    (options.aiDifficulties === undefined || isArrayOf(options.aiDifficulties, isOneOf(DIFFICULTIES))) &&
+    // With several humans the galaxy may hold no AI; humans and AI together fit the galaxy as rivals alone do.
+    (options.rivals as number) >= (humans > 1 ? 0 : MIN_RIVALS) &&
+    (options.rivals as number) + humans - 1 <= MAX_RIVALS_BY_SIZE[options.galaxySize as keyof typeof MAX_RIVALS_BY_SIZE] &&
     isOneOf(DIFFICULTIES)(options.difficulty) &&
     isString(options.empireName) &&
     isCount(options.empireColor) &&
@@ -140,6 +146,7 @@ function isGameState(s: unknown): s is GameState {
     (e.dormant === undefined || typeof e.dormant === 'boolean') &&
     (e.sentinel === undefined || e.sentinel === true) &&
     (e.species === undefined || isOneOf(SPECIES_IDS)(e.species)) &&
+    (e.difficulty === undefined || isOneOf(DIFFICULTIES)(e.difficulty)) &&
     isSystemId(e.homeSystemId) &&
     isNumber(e.credits) &&
     isNumber(e.alloys) &&
@@ -252,7 +259,7 @@ function isGameState(s: unknown): s is GameState {
     Object.values(empires).every((e) => (s.empireOrder as unknown[]).includes(e.id) !== (e.pirate === true || e.sentinel === true)) &&
     isEmpireId(s.playerId) &&
     isArrayOf(s.log, validLogEntry) &&
-    (s.outcome === null || (isObject(s.outcome) && (s.outcome.result === 'victory' || s.outcome.result === 'defeat') && isCount(s.outcome.tick) && (s.outcome.allied === undefined || s.outcome.allied === true))) &&
+    (s.outcome === null || (isObject(s.outcome) && (s.outcome.result === 'victory' || s.outcome.result === 'defeat') && isCount(s.outcome.tick) && (s.outcome.allied === undefined || s.outcome.allied === true) && (s.outcome.winner === undefined || s.outcome.winner === null || isEmpireId(s.outcome.winner)))) &&
     isArrayOf(s.pendingBattles, isSystemId) &&
     isArrayOf(
       s.pendingInvasions,

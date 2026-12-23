@@ -1,4 +1,5 @@
 // AI decisions about fleets: exploring, colonising, defending, attacking and invading.
+import { difficultyOf } from '../players'
 import { AI_AGGRESSION, AI_BOLD_CREDITS, AI_MIN_ATTACK_RATIO, AI_RETREAT_RATIO, AI_SIEGE_BREAK_RATIO } from '../data/ai'
 import { AI_PRIZE_COST } from '../data/megaprojects'
 import { TICKS_PER_DAY } from '../data/time'
@@ -83,7 +84,7 @@ function targetStrength(ctx: AiContext, planetId: PlanetId): number {
 
 /** The strength it needs over a target's: its difficulty's ratio, falling as its credits pile up. */
 export function attackRatio(ctx: AiContext): number {
-  const base = AI_AGGRESSION[ctx.state.options.difficulty].attackRatio
+  const base = AI_AGGRESSION[difficultyOf(ctx.state, ctx.empire.id)].attackRatio
   const wealth = Math.min(1, Math.max(0, funds(ctx.empire)) / AI_BOLD_CREDITS)
   return Math.min(base, base - (base - AI_MIN_ATTACK_RATIO) * wealth)
 }
@@ -97,7 +98,7 @@ function chooseTarget(ctx: AiContext): PlanetId | null {
   const { memory } = ctx
   const committed = (id: PlanetId) => ctx.fleets.military.some((f) => destinationOf(f) === memory.colonies[id].systemId)
   if (memory.target && memory.colonies[memory.target] && committed(memory.target)) return memory.target
-  if (ctx.state.tick / TICKS_PER_DAY < AI_AGGRESSION[ctx.state.options.difficulty].firstAttackDay) return null
+  if (ctx.state.tick / TICKS_PER_DAY < AI_AGGRESSION[difficultyOf(ctx.state, ctx.empire.id)].firstAttackDay) return null
   // Cheapest first: little defense, few defenders to outnumber (each needs a share of a transport), close by.
   // A megaproject there makes it well worth the trouble.
   const cost = (id: PlanetId) =>
@@ -138,7 +139,7 @@ function mergeMilitary(state: GameState, ctx: AiContext): GameState {
 export function planMilitary(ctxIn: AiContext): GameState {
   let s = mergeMilitary(ctxIn.state, ctxIn)
   let ctx = contextFor(s, ctxIn.empire.id, ctxIn.groundEmpire)
-  const aggression = AI_AGGRESSION[s.options.difficulty]
+  const aggression = AI_AGGRESSION[difficultyOf(s, ctx.empire.id)]
   const ownSystems = new Set(ctx.colonies.map((p) => p.systemId))
 
   const target = chooseTarget(ctx)

@@ -2,6 +2,7 @@
 // network, on an empire it is at war with, or else the one it likes least, and runs missions
 // against enemies and empires it dislikes as much. What the network shows reaches it like anything
 // else it sees (memory.ts).
+import { difficultyOf } from '../players'
 import { AI_AGGRESSION, AI_MIN_INCOME, AI_RUSH_RESERVE } from '../data/ai'
 import { WAR_ATTITUDE } from '../data/diplomacy'
 import { AI_ALARM_DAYS, AI_SPY_CREDITS, ALERT_DAYS, type SpyFunding, type SpyMission } from '../data/espionage'
@@ -46,7 +47,7 @@ function planCounterIntel(s: GameState, me: EmpireId): GameState {
 /** One mission, against an enemy or an empire it dislikes enough for war: inciting unrest (in war), stealing research or sabotage, whichever it can. */
 function planMission(ctx: AiContext, state: GameState): GameState {
   const me = ctx.empire.id
-  if (state.tick / TICKS_PER_DAY < AI_AGGRESSION[state.options.difficulty].firstAttackDay) return state
+  if (state.tick / TICKS_PER_DAY < AI_AGGRESSION[difficultyOf(state, me)].firstAttackDay) return state
   for (const [target, { funding }] of networksOf(state.empires[me])) {
     const enemy = atWar(state, me, target)
     if (relationOf(state, me, target)?.trade) continue

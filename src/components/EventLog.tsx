@@ -47,7 +47,7 @@ export default function EventLog() {
   const { t } = useTranslation()
   // Only what the log shows (and the names in it), so it doesn't re-render on every tick.
   const log = useGameStore((s) => s.game?.log)
-  const playerId = useGameStore((s) => s.game?.playerId)
+  const playerId = useGameStore((s) => s.me)
   const planets = useGameStore((s) => s.game?.planets)
   const systems = useGameStore((s) => s.game?.systems)
   const empires = useGameStore((s) => s.game?.empires)
@@ -70,9 +70,9 @@ export default function EventLog() {
     else if (action === 'diplomacy') setDiplomacyOpen(true)
     else {
       // The capital: the homeworld while it is still ours, else any colony.
-      const game = useGameStore.getState().game!
-      const home = game.empires[game.playerId].homeSystemId
-      const colonies = coloniesOf(game, game.playerId)
+      const { game, me } = useGameStore.getState()
+      const home = game!.empires[me!].homeSystemId
+      const colonies = coloniesOf(game!, me!)
       const at = colonies.some((p) => p.systemId === home) ? home : colonies[0]?.systemId
       if (at) show(at)
     }

@@ -8,7 +8,7 @@ import { DEVELOPMENT } from '../game/data/economy'
 import { coloniesOf, isBesieged } from '../game/state'
 import { BUILD_MODES, type BuildMode, type Command, type Planet, type PlanetId } from '../game/types'
 import { planetName } from '../i18n/message'
-import { useGameStore } from '../store/gameStore'
+import { useGameStore, useMe } from '../store/gameStore'
 import { ALLOYS_ICON, BUILDING_ICON, CREDITS_ICON, RESEARCH_ICON, SHIP_ICON } from './icons'
 import CloseButton from './ui/CloseButton'
 import Button from './ui/Button'
@@ -49,15 +49,16 @@ interface Row {
 export default function ColonyOverview() {
   const { t } = useTranslation()
   const game = useGameStore((s) => s.game)
+  const me = useMe()
   const { setOverviewOpen, openPlanet, focusSystem, selectSystem, issueAll } = useGameStore.getState()
   const [sort, setSort] = useState<{ key: SortKey; descending: boolean }>({ key: 'name', descending: false })
   const [ticked, setTicked] = useState<ReadonlySet<PlanetId>>(new Set())
   if (!game) return null
 
-  const empire = game.empires[game.playerId]
+  const empire = game.empires[me]
   const modesLocked = isLocked(game, 'buildModes')
   const editable = !game.outcome
-  const rows: Row[] = coloniesOf(game, game.playerId).map((planet) => {
+  const rows: Row[] = coloniesOf(game, me).map((planet) => {
     const report = colonyReport(game, planet)
     const colony = planet.colony!
     return {
@@ -99,7 +100,7 @@ export default function ColonyOverview() {
     setTicked(next)
   }
   const setMode = (planets: readonly Row[], mode: BuildMode) => {
-    const orders: Command[] = planets.map((r) => ({ type: 'setBuildMode', empireId: game.playerId, planetId: r.planet.id, mode }))
+    const orders: Command[] = planets.map((r) => ({ type: 'setBuildMode', empireId: me, planetId: r.planet.id, mode }))
     issueAll(orders)
   }
   const showOnMap = (row: Row) => {

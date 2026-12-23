@@ -1,7 +1,7 @@
 // Which game happenings make which sound: the player's new log entries, their orders, and
 // their fleets arriving. Pure functions of the game state, so they can be tested; the store
 // plays what they return (see useAudio.ts).
-import type { Command, GameState } from '../game/types'
+import type { Command, EmpireId, GameState } from '../game/types'
 import type { SoundId } from './sounds'
 
 /**
@@ -81,13 +81,13 @@ export function soundOfEntry(key: string): SoundId | null {
   return null
 }
 
-/** The sounds of the player's log entries added between `before` and `after`: one per kind, most important first. */
-export function eventSounds(before: GameState, after: GameState): SoundId[] {
+/** The sounds of the log entries of `me` (the device's empire) added between `before` and `after`: one per kind, most important first. */
+export function eventSounds(before: GameState, after: GameState, me: EmpireId): SoundId[] {
   const lastSeen = before.log.at(-1)?.id ?? -1
   const found = new Set<SoundId>()
   for (let i = after.log.length - 1; i >= 0 && after.log[i].id > lastSeen; i--) {
     const entry = after.log[i]
-    if (entry.empireId !== after.playerId) continue
+    if (entry.empireId !== me) continue
     const sound = soundOfEntry(entry.message.key)
     if (sound) found.add(sound)
   }
@@ -96,9 +96,9 @@ export function eventSounds(before: GameState, after: GameState): SoundId[] {
 }
 
 /** True if one of the player's fleets reached the end of its route (patrolling and defending fleets don't count: they come and go all the time). */
-export function fleetArrived(before: GameState, after: GameState): boolean {
+export function fleetArrived(before: GameState, after: GameState, me: EmpireId): boolean {
   return Object.values(after.fleets).some((fleet) => {
-    if (fleet.owner !== after.playerId || fleet.path.length > 0 || fleet.patrol || fleet.guard) return false
+    if (fleet.owner !== me || fleet.path.length > 0 || fleet.patrol || fleet.guard) return false
     return (before.fleets[fleet.id]?.path.length ?? 0) > 0
   })
 }

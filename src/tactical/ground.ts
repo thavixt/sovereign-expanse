@@ -110,7 +110,7 @@ export function tileCentre(battle: Pick<GroundBattle, 'side'>, index: number): {
  * (or spread over open ground if it has none), and the tanks land on the edge farthest
  * from the buildings.
  */
-export function createGroundBattle(state: GameState, fleetId: string, planetId: PlanetId): GroundBattle {
+export function createGroundBattle(state: GameState, fleetId: string, planetId: PlanetId, me: EmpireId): GroundBattle {
   const fleet = state.fleets[fleetId as keyof GameState['fleets']]
   const planet = state.planets[planetId]
   const defender = planet.colony!.owner
@@ -161,8 +161,8 @@ export function createGroundBattle(state: GameState, fleetId: string, planetId: 
     units.push(tank)
   }
 
-  const playerSide: GroundSide = fleet.owner === state.playerId ? 'invaders' : 'defenders'
-  return { planetId, playerSide, playerId: state.playerId, tiles, side, units, destroyed: [], shots: [], blasts: [], time: 0, allOut: false, ended: null }
+  const playerSide: GroundSide = fleet.owner === me ? 'invaders' : 'defenders'
+  return { planetId, playerSide, playerId: me, tiles, side, units, destroyed: [], shots: [], blasts: [], time: 0, allOut: false, ended: null }
 }
 
 function nearestEnemy(battle: GroundBattle, unit: GroundUnit): GroundUnit | null {

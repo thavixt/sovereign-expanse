@@ -101,6 +101,8 @@ export class GalaxyRenderer {
   // Inputs of the last redraw, compared by reference.
   private systems: Record<SystemId, StarSystem> | null = null
   private planets: Record<PlanetId, Planet> | null = null
+  /** The empire this device commands (the store's `me`), set each frame: what the map is drawn for. */
+  private me = '' as EmpireId
   private player: Empire | null = null
   private knowledgeRef: Empire['knowledge'] | null = null
   private reveal = false
@@ -143,7 +145,8 @@ export class GalaxyRenderer {
     cam.width = this.app.screen.width
     cam.height = this.app.screen.height
     const game = store.game
-    if (!game) return false
+    if (!game || !store.me) return false
+    this.me = store.me
 
     if (game.systems !== this.systems) this.rebuild(game)
     if (store.focusRequest && store.focusRequest.nonce !== this.focusNonce) {
@@ -160,7 +163,7 @@ export class GalaxyRenderer {
     this.starfield.height = cam.height
     this.starfield.tilePosition.set(-cam.x * cam.zoom * 0.15, -cam.y * cam.zoom * 0.15)
 
-    const player = game.empires[game.playerId]
+    const player = game.empires[this.me]
     const zoomChanged = cam.zoom !== this.zoom
     this.zoomStill = zoomChanged ? 0 : this.zoomStill + deltaMs
     const knowledgeChanged = player.knowledge !== this.knowledgeRef || store.revealMap !== this.reveal || game.planets !== this.planets
@@ -272,8 +275,8 @@ export class GalaxyRenderer {
   }
 
   /** Fleets the player can see: their own, and others in or next to a visible system. */
-  private fleetVisible(game: GameState, fleet: Fleet): boolean {
-    if (fleet.owner === game.playerId) return true
+  private fleetVisible(fleet: Fleet): boolean {
+    if (fleet.owner === this.me) return true
     if (this.knowledge(fleet.systemId) === 'visible') return true
     return fleet.path.length > 0 && this.knowledge(fleet.path[0]) === 'visible'
   }
@@ -291,7 +294,7 @@ export class GalaxyRenderer {
     const points = new Map<FleetId, { x: number; y: number }>()
     const dockedCount = new Map<SystemId, number>()
     const dockedIndex = new Map<SystemId, number>()
-    const fleets = Object.values(game.fleets).filter((f) => this.fleetVisible(game, f))
+    const fleets = Object.values(game.fleets).filter((f) => this.fleetVisible(f))
     // Fleets fighting on a lane stand still (no interpolation).
     const engaged = new Set(game.laneBattles.flatMap((b) => b.lane.fleetIds))
     for (const f of fleets) if (f.path.length === 0) dockedCount.set(f.systemId, (dockedCount.get(f.systemId) ?? 0) + 1)
@@ -355,7 +358,7 @@ export class GalaxyRenderer {
           y = spot.y
           angle = spot.angle
         }
-        if (fleet.owner === game.playerId) {
+        if (fleet.owner === this.me) {
           // The route ahead: dashes along each remaining lane.
           let [px, py] = [x, y]
           for (const id of fleet.path) {
@@ -368,7 +371,7 @@ export class GalaxyRenderer {
       const color = game.empires[fleet.owner].color
       const size = FLEET_SIZE * scale
       // Fleets of empires the player is not at war with are no threat: drawn faded.
-      const neutral = fleet.owner !== game.playerId && !atWar(game, fleet.owner, game.playerId)
+      const neutral = fleet.owner !== this.me && !atWar(game, fleet.owner, this.me)
       const alpha = neutral ? NEUTRAL_FLEET_ALPHA : 1
       const point = (a: number, r: number) => [x + Math.cos(angle + a) * r, y + Math.sin(angle + a) * r]
       g.poly([...point(0, size), ...point(2.5, size * 0.85), ...point(Math.PI, size * 0.25), ...point(-2.5, size * 0.85)])
@@ -440,7 +443,7 @@ export class GalaxyRenderer {
     const xs = Object.values(game.systems).map((s) => s.x)
     const ys = Object.values(game.systems).map((s) => s.y)
     this.camera.bounds = { minX: Math.min(...xs), maxX: Math.max(...xs), minY: Math.min(...ys), maxY: Math.max(...ys) }
-    const home = game.systems[game.empires[game.playerId].homeSystemId]
+    const home = game.systems[game.empires[this.me].homeSystemId]
     this.camera.x = home.x
     this.camera.y = home.y
     this.camera.zoom = START_ZOOM
@@ -552,7 +555,7 @@ export class GalaxyRenderer {
     const width = 1.5 / this.camera.zoom
     // Battles the player can see (in sensor range) or is part of: a pulsing red ring with crossed blades.
     for (const battle of Object.values(game.battles)) {
-      const involved = battle.sides.some((side) => side.empireId === game.playerId)
+      const involved = battle.sides.some((side) => side.empireId === this.me)
       if (!involved && this.knowledge(battle.systemId) !== 'visible') continue
       const b = game.systems[battle.systemId]
       const pulse = 0.55 + 0.45 * Math.sin(this.time / 180)
@@ -586,7 +589,7 @@ export class GalaxyRenderer {
     // Battles on hyperlanes: a smaller pulsing ring where the fleets met.
     for (const battle of game.laneBattles) {
       const [lo, hi] = battle.lane.systems
-      const involved = battle.sides.some((side) => side.empireId === game.playerId) || battle.lane.fleetIds.some((id) => game.fleets[id]?.owner === game.playerId)
+      const involved = battle.sides.some((side) => side.empireId === this.me) || battle.lane.fleetIds.some((id) => game.fleets[id]?.owner === this.me)
       if (!involved && this.knowledge(lo) !== 'visible' && this.knowledge(hi) !== 'visible') continue
       const [a, b] = [game.systems[lo], game.systems[hi]]
       const x = a.x + (b.x - a.x) * battle.lane.at
@@ -612,7 +615,7 @@ export class GalaxyRenderer {
    */
   private drawPatrol(game: GameState, selectedFleetId: FleetId | null, pick: GameStore['patrolPick']): void {
     const fleet = selectedFleetId ? game.fleets[selectedFleetId] : undefined
-    const ends = pick ? (pick.first ? [pick.first] : []) : fleet?.owner !== game.playerId ? [] : fleet.patrol ? fleet.patrol.systems : fleet.guard ? [fleet.guard.post] : []
+    const ends = pick ? (pick.first ? [pick.first] : []) : fleet?.owner !== this.me ? [] : fleet.patrol ? fleet.patrol.systems : fleet.guard ? [fleet.guard.post] : []
     if (ends.length === 0) return
     const g = this.selection
     const scale = this.bodyScale

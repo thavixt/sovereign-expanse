@@ -83,10 +83,10 @@ export interface TacticalBattle {
 const dist = (a: { x: number; y: number }, b: { x: number; y: number }) => Math.hypot(a.x - b.x, a.y - b.y)
 
 /**
- * Sets up the battle from the ships stopped in the system: the player's on the left, each
+ * Sets up the battle from the ships stopped in the system: the player's (`me`, the device's empire) on the left, each
  * other empire's in its own group on the right, armed ships in front.
  */
-export function createBattle(state: GameState, systemId: SystemId): TacticalBattle {
+export function createBattle(state: GameState, systemId: SystemId, me: EmpireId): TacticalBattle {
   const present = new Map<EmpireId, { id: ShipId; type: ShipType; hull: number }[]>()
   for (const fleet of fleetsAt(state, systemId)) {
     const list = present.get(fleet.owner) ?? []
@@ -97,7 +97,7 @@ export function createBattle(state: GameState, systemId: SystemId): TacticalBatt
   const owners = [...present.keys()]
   const wars = owners.flatMap((a) => owners.filter((b) => a < b && atWar(state, a, b)).map((b) => pairKey(a, b)))
   const byOwner = new Map([...present].filter(([id]) => owners.some((other) => atWar(state, id, other))))
-  const playerId = state.playerId
+  const playerId = me
   const others = [...byOwner.keys()].filter((id) => id !== playerId)
   const units: Unit[] = []
   const place = (owner: EmpireId, ships: { id: ShipId; type: ShipType; hull: number }[], x0: number, y0: number, y1: number, facing: number) => {

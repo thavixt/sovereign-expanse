@@ -123,7 +123,7 @@ describe('at peace', () => {
     expect(after.fleets['a' as FleetId].ships[0].hull).toBe(SHIPS.frigate.hull)
     expect(after.fleets['b' as FleetId].ships[0].hull).toBe(SHIPS.frigate.hull)
     // The 2D engine leaves them alone too.
-    const battle = createBattle(meet(s, player, b, 'peace'), at)
+    const battle = createBattle(meet(s, player, b, 'peace'), at, player)
     expect(battle.units.map((u) => u.owner).sort()).toEqual([player, a].sort())
     autoResolve(battle)
     expect(battle.ended).toBe('defeat')

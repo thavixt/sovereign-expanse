@@ -12,7 +12,7 @@ import { cssColor, empireName, fleetLabel, planetName } from '../i18n/message'
 import Toggle from './ui/Toggle'
 import { GUARD_RANGE } from '../game/data/guard'
 import RelationBadge from './RelationBadge'
-import { useGameStore } from '../store/gameStore'
+import { useGameStore, useMe } from '../store/gameStore'
 import { SHIP_ICON } from './icons'
 import HoldButton from './ui/HoldButton'
 import Button from './ui/Button'
@@ -20,6 +20,7 @@ import Button from './ui/Button'
 export default function FleetPanel({ fleetId }: { fleetId: FleetId }) {
   const { t } = useTranslation()
   const game = useGameStore((s) => s.game)
+  const me = useMe()
   const revealMap = useGameStore((s) => s.revealMap)
   const settings = useGameStore((s) => s.settings)
   const { selectFleet, issue, startPatrolPick } = useGameStore.getState()
@@ -33,11 +34,11 @@ export default function FleetPanel({ fleetId }: { fleetId: FleetId }) {
   if (!game || !fleet) return null
 
   const owner = game.empires[fleet.owner]
-  const mine = fleet.owner === game.playerId
-  const empireId = game.playerId
+  const mine = fleet.owner === me
+  const empireId = me
   const docked = isDocked(fleet)
   const systemName = (id: (typeof fleet)['systemId']) =>
-    revealMap || knowledgeOf(game.empires[game.playerId], id) !== 'unknown' ? game.systems[id].name : t('fleet.uncharted')
+    revealMap || knowledgeOf(game.empires[me], id) !== 'unknown' ? game.systems[id].name : t('fleet.uncharted')
   const destination = fleet.path[fleet.path.length - 1]
   const speed = fleetSpeed(fleet, owner)
   const { guard } = fleet

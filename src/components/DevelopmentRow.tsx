@@ -5,7 +5,7 @@ import { developmentCost, developmentOf } from '../game/economy/development'
 import { creditPrice } from '../game/economy/money'
 import type { Command, Planet } from '../game/types'
 import { formatMessage } from '../i18n/message'
-import { useGameStore } from '../store/gameStore'
+import { useGameStore, useMe } from '../store/gameStore'
 import Cost from './ui/Cost'
 import Button from './ui/Button'
 
@@ -16,12 +16,13 @@ import Button from './ui/Button'
 export default function DevelopmentRow({ planet, editable }: { planet: Planet; editable: boolean }) {
   const { t } = useTranslation()
   const game = useGameStore((s) => s.game)
+  const me = useMe()
   const { issue } = useGameStore.getState()
   if (!game) return null
   const level = developmentOf(planet)
   const top = level >= DEVELOPMENT.maxLevel
-  const empire = game.empires[game.playerId]
-  const command: Command = { type: 'develop', empireId: game.playerId, planetId: planet.id }
+  const empire = game.empires[me]
+  const command: Command = { type: 'develop', empireId: me, planetId: planet.id }
   const problem = validateCommand(game, command)
   const price = creditPrice(empire, developmentCost(level))
   return (

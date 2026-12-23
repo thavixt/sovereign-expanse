@@ -1,6 +1,6 @@
 // Which fleets are selected: one (any empire's), or a group of two or more of the player's.
 // `selectedFleetId` is always set with either; `fleetGroup` is empty for a single fleet.
-import type { Fleet, FleetId, GameState } from '../game/types'
+import type { EmpireId, Fleet, FleetId, GameState } from '../game/types'
 
 export interface FleetSelection {
   selectedFleetId: FleetId | null
@@ -21,8 +21,8 @@ export function selectionOf(ids: readonly FleetId[]): FleetSelection {
 }
 
 /** The player's fleets that are selected: those an order is for. */
-export const ownSelected = (game: GameState, selection: FleetSelection): Fleet[] =>
-  selectedIds(selection).flatMap((id) => (game.fleets[id]?.owner === game.playerId ? [game.fleets[id]] : []))
+export const ownSelected = (game: GameState, selection: FleetSelection, me: EmpireId | null): Fleet[] =>
+  selectedIds(selection).flatMap((id) => (me && game.fleets[id]?.owner === me ? [game.fleets[id]] : []))
 
 /**
  * The selection once fleets are gone, or merged into others (`merged`: from, into). The same

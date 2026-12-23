@@ -4,7 +4,7 @@ import { hopDistances } from '../game/galaxy/graph'
 import { coloniesOf } from '../game/state'
 import type { Command, PlanetId, SystemId } from '../game/types'
 import { planetName } from '../i18n/message'
-import { useGameStore } from '../store/gameStore'
+import { useGameStore, useMe } from '../store/gameStore'
 import CloseButton from './ui/CloseButton'
 import Button from './ui/Button'
 
@@ -21,11 +21,12 @@ const NEAR_LANES = 6
 export default function RallyHereDialog({ planetId, onClose }: { planetId: PlanetId; onClose: () => void }) {
   const { t } = useTranslation()
   const game = useGameStore((s) => s.game)
+  const me = useMe()
   const { issueAll } = useGameStore.getState()
   const target = game?.planets[planetId]
   const hops = game && target ? hopDistances(game.systems, target.systemId) : new Map<SystemId, number>()
   const shipyards = game && target
-    ? coloniesOf(game, game.playerId)
+    ? coloniesOf(game, me)
         .filter((p) => p.systemId !== target.systemId && p.surface.some((tile) => tile.building === 'shipyard'))
         .sort((a, b) => (hops.get(a.systemId) ?? Infinity) - (hops.get(b.systemId) ?? Infinity) || a.id.localeCompare(b.id))
     : []
@@ -57,8 +58,8 @@ export default function RallyHereDialog({ planetId, onClose }: { planetId: Plane
     setTicked(next)
   }
   const give = (rally: PlanetId | null) => {
-    const orders: Command[] = chosen.map((p) => ({ type: 'setRallyPoint', empireId: game.playerId, planetId: p.id, target: rally }))
-    if (rally === planetId && ownRally) orders.push({ type: 'setRallyPoint', empireId: game.playerId, planetId, target: null })
+    const orders: Command[] = chosen.map((p) => ({ type: 'setRallyPoint', empireId: me, planetId: p.id, target: rally }))
+    if (rally === planetId && ownRally) orders.push({ type: 'setRallyPoint', empireId: me, planetId, target: null })
     if (issueAll(orders)) onClose()
   }
   const button = 'rounded-lg border px-3 py-1.5 text-sm transition disabled:opacity-40'
