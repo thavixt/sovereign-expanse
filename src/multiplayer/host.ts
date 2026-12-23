@@ -1,0 +1,401 @@
+// The host's side of an online game (docs/MULTIPLAYER.md). The host owns the clock: it steps the game,
+// applies every order (its own and guests') at the tick it was stamped for, and sends a frame each
+// tick. It also runs the pause and its ready vote, compares guests' daily hashes and sends snapshots.
+// No React, no storage: the game lives wherever `getGame` / `setGame` point, so tests can drive this
+// with a plain variable, and `now` is injectable for the countdowns.
+import { applyCommand, validateCommand } from '../game/commands'
+import type { Command, Difficulty, GameMessage, GameState } from '../game/types'
+import { HASH_DAYS_KEPT, isHashTick, maxOrderAhead, orderDelay, stateHash, stepOnline } from './lockstep'
+import { cleanName, HELLO, HOST_ONLY_COMMANDS, parseGuestMessage, type FrameCommand, type HostMessage, type OnlineSpeed, type PauseReason, type Seat } from './protocol'
+import type { PeerRef, Transport } from './transport'
+import { TICKS_PER_DAY } from '../game/data/time'
+
+/** After everyone is ready, frames start again this long after (ms): a countdown on every device. */
+export const RESUME_COUNTDOWN_MS = 3000
+/** Paused this long (ms), the host may resume without the votes still missing. */
+export const RESUME_WITHOUT_THEM_MS = 120_000
+
+/** A seat on the host, one per empire in `empireOrder`. Guest seats remember the device (`userId`) so it can come back. */
+export type HostSeat =
+  | { kind: 'host' | 'ai' | 'open'; name: string }
+  | { kind: 'guest'; name: string; userId: string; peerId: string | null }
+
+export type PauseState = {
+  paused: boolean
+  /** The tick time stands still at. */
+  tick: number
+  /** The seat that paused; null for a pause of the host's own making (a disconnect). */
+  by: number | null
+  reason: PauseReason | null
+  /** Seats ready to go on. */
+  ready: number[]
+  /** When it paused (`now()`), for Resume without them. */
+  since: number | null
+  /** When the countdown ends (`now()`), once everyone is ready. */
+  resumeAt: number | null
+}
+
+/** Counts for the dev inspector. */
+export type HostStats = { frames: number; late: number; rejected: number; desyncs: number }
+
+export type HostSessionOptions = {
+  transport: Transport
+  /** The line-up, seat 0 the host's. Once the game starts, seat i commands `empireOrder[i]`. */
+  seats: HostSeat[]
+  speed: OnlineSpeed
+  /** The game on the host (null before it starts). */
+  getGame: () => GameState | null
+  setGame: (game: GameState) => void
+  now?: () => number
+  /** Seats or the pause changed. */
+  onChange?: () => void
+  /** One of the host's own orders was refused at its tick. */
+  onRejected?: (error: GameMessage, command: Command) => void
+  /** A guest's hash didn't match (it gets a snapshot): a bug to find. */
+  onDesync?: (seat: number, tick: number) => void
+  /** Name for a guest who didn't give one (the interface passes a translated "Player N"). */
+  fallbackName?: (seat: number) => string
+}
+
+export type HostSession = {
+  seats: () => readonly HostSeat[]
+  /** The seats as everyone sees them. */
+  seatInfo: () => Seat[]
+  pauseState: () => PauseState
+  stats: () => HostStats
+  /** Starts the game (its humans must be the host and guest seats, in order) and sends it to every guest. */
+  start: (game: GameState) => void
+  /** One of the host's own orders, for its own empire: it takes effect after the same delay as a guest's. */
+  order: (command: Command) => void
+  /** Runs up to `ticks` ticks (from the game loop), unless paused; ends a finished countdown first. Returns the ticks run. */
+  advance: (ticks: number) => number
+  /** The host's pause button: pauses, or while paused takes back the host's ready vote. */
+  pause: () => void
+  ready: (ready: boolean) => void
+  canResumeWithoutThem: () => boolean
+  /** Starts the countdown without the votes still missing (after RESUME_WITHOUT_THEM_MS paused). */
+  resumeWithoutThem: () => boolean
+  /** A human seat's empire becomes the AI's for good (its player left); the seat stops counting for the vote at once. */
+  handToAi: (seat: number, difficulty: Difficulty) => boolean
+  /** Removes a guest for good: their device is refused from now on, and the seat opens. */
+  kick: (seat: number) => boolean
+  /** Ends the session: tells the guests and leaves the room. */
+  close: () => void
+}
+
+type Scheduled = { at: number; command: Command; from: number; id: number | null }
+
+const err = (key: string): GameMessage => ({ key: `error.${key}` })
+
+const NOT_PAUSED: PauseState = { paused: false, tick: 0, by: null, reason: null, ready: [], since: null, resumeAt: null }
+
+export function createHostSession(options: HostSessionOptions): HostSession {
+  const { transport, getGame, setGame, speed } = options
+  const now = options.now ?? (() => Date.now())
+  const fallbackName = options.fallbackName ?? ((i: number) => `Player ${i + 1}`)
+  let seats: HostSeat[] = options.seats.map((s) => ({ ...s }))
+  const banned = new Set<string>()
+  let started = false
+  let schedule: Scheduled[] = []
+  let pause: PauseState = NOT_PAUSED
+  const hashes = new Map<number, string>()
+  const stats: HostStats = { frames: 0, late: 0, rejected: 0, desyncs: 0 }
+
+  const changed = () => options.onChange?.()
+  const send = (msg: HostMessage, to?: string) => transport.send(msg, to)
+  const guestAt = (peerId: string) => seats.findIndex((s) => s.kind === 'guest' && s.peerId === peerId)
+  const replace = (idx: number, seat: HostSeat) => {
+    seats = seats.map((s, i) => (i === idx ? seat : s))
+  }
+
+  const seatInfo = (): Seat[] => {
+    const game = started ? getGame() : null
+    return seats.map((s, i) => ({
+      kind: s.kind,
+      name: s.name,
+      connected: s.kind === 'guest' ? s.peerId !== null : s.kind !== 'open',
+      empire: game?.empireOrder[i] ?? null,
+    }))
+  }
+
+  /** The seat's empire is a human's still in the game (watchers, the AI's and the fallen don't vote or pause). */
+  const inPlay = (idx: number): boolean => {
+    const game = getGame()
+    const seat = seats[idx]
+    if (!game || !started || !seat || (seat.kind !== 'host' && seat.kind !== 'guest')) return false
+    const empire = game.empires[game.empireOrder[idx]]
+    return !!empire && empire.isPlayer && empire.eliminatedAt === null
+  }
+  const connected = (idx: number) => seats[idx].kind === 'host' || (seats[idx].kind === 'guest' && (seats[idx] as { peerId: string | null }).peerId !== null)
+  const voters = () => seats.map((_, i) => i).filter((i) => inPlay(i) && connected(i))
+  /** A human still in the game whose device is gone: the vote waits for them (or the host decides). */
+  const missing = () => seats.map((_, i) => i).filter((i) => inPlay(i) && !connected(i))
+
+  /** Tells every connected guest about the seats (the lobby before the game, `seats` during it). */
+  const announce = () => {
+    const info = seatInfo()
+    seats.forEach((seat, idx) => {
+      if (seat.kind !== 'guest' || !seat.peerId) return
+      send(started ? { t: 'seats', seats: info } : { t: 'lobby', seats: info, you: idx }, seat.peerId)
+    })
+    changed()
+  }
+
+  const pausedMessage = (): HostMessage => ({ t: 'paused', tick: pause.tick, by: pause.by, reason: pause.reason ?? 'player', ready: pause.ready })
+
+  const startPause = (by: number | null, reason: PauseReason) => {
+    const game = getGame()!
+    pause = { paused: true, tick: game.tick, by, reason, ready: [], since: now(), resumeAt: null }
+    send(pausedMessage())
+    changed()
+  }
+
+  const startCountdown = () => {
+    pause = { ...pause, resumeAt: now() + RESUME_COUNTDOWN_MS }
+    send({ t: 'resuming', inMs: RESUME_COUNTDOWN_MS })
+    changed()
+  }
+
+  /** Every connected human in play is ready, and none is missing: the countdown starts. */
+  const checkVotes = () => {
+    if (!pause.paused || pause.resumeAt !== null) return
+    const all = voters()
+    if (all.length > 0 && missing().length === 0 && all.every((i) => pause.ready.includes(i))) startCountdown()
+  }
+
+  const setReady = (idx: number, ready: boolean) => {
+    if (!pause.paused || !inPlay(idx)) return
+    const has = pause.ready.includes(idx)
+    if (has === ready && (ready || pause.resumeAt === null)) return
+    pause = { ...pause, ready: ready ? [...pause.ready, idx] : pause.ready.filter((i) => i !== idx), ...(ready ? {} : { resumeAt: null }) }
+    send(pausedMessage())
+    changed()
+    checkVotes()
+  }
+
+  const requestPause = (idx: number) => {
+    const game = getGame()
+    if (!started || !game || game.outcome || !inPlay(idx)) return
+    if (pause.paused) setReady(idx, false)
+    else startPause(idx, 'player')
+  }
+
+  const rejectOrder = (o: Scheduled, error: GameMessage) => {
+    stats.rejected++
+    if (o.id === null) return options.onRejected?.(error, o.command)
+    const seat = seats[o.from]
+    if (seat?.kind === 'guest' && seat.peerId) send({ t: 'rejected', id: o.id, error }, seat.peerId)
+  }
+
+  const sendStart = (idx: number) => {
+    const seat = seats[idx]
+    const game = getGame()
+    if (seat.kind !== 'guest' || !seat.peerId || !game) return
+    send({ t: 'start', state: game, speed, seats: seatInfo(), you: idx }, seat.peerId)
+    if (pause.paused) send(pausedMessage(), seat.peerId)
+  }
+
+  const onHello = (from: PeerRef, name: string, protocol: number, saveVersion: number) => {
+    if (protocol !== HELLO.protocol || saveVersion !== HELLO.saveVersion) return send({ t: 'refused', reason: 'version' }, from.peerId)
+    if (banned.has(from.userId)) return send({ t: 'refused', reason: 'kicked' }, from.peerId)
+    // A device we know gets its seat back (reload, new connection).
+    let idx = seats.findIndex((s) => s.kind === 'guest' && s.userId === from.userId)
+    if (idx >= 0) {
+      const seat = seats[idx] as Extract<HostSeat, { kind: 'guest' }>
+      replace(idx, { ...seat, peerId: from.peerId, name: started ? seat.name : cleanName(name, seat.name) })
+    } else {
+      idx = seats.findIndex((s) => s.kind === 'open')
+      if (idx < 0) return send({ t: 'refused', reason: started ? 'started' : 'full' }, from.peerId)
+      // Once the game is under way the seat's name is its empire's player's; a newcomer takes it over.
+      replace(idx, { kind: 'guest', name: started ? seats[idx].name || cleanName(name, fallbackName(idx)) : cleanName(name, fallbackName(idx)), userId: from.userId, peerId: from.peerId })
+    }
+    announce()
+    if (started) {
+      sendStart(idx)
+      checkVotes()
+    }
+  }
+
+  const onOrder = (from: PeerRef, command: Command, at: number, id: number) => {
+    const idx = guestAt(from.peerId)
+    const game = getGame()
+    if (idx < 0 || !started || !game) return
+    const reject = (error: GameMessage) => {
+      stats.rejected++
+      send({ t: 'rejected', id, error }, from.peerId)
+    }
+    if (game.outcome) return reject(err('gameOver'))
+    if (HOST_ONLY_COMMANDS.includes(command.type)) return reject(err('notOnline'))
+    // A guest commands its own empire only.
+    if (command.empireId !== game.empireOrder[idx]) return reject(err('notYourEmpire'))
+    if (!inPlay(idx)) return reject(err('eliminated'))
+    if (at > game.tick + maxOrderAhead(speed)) return reject(err('badOrder'))
+    if (at < game.tick) stats.late++
+    // Battles are simulated online: no invasion waits for a 2D fight.
+    const order = command.type === 'invade' ? { ...command, tactical: false } : command
+    schedule.push({ at: Math.max(at, game.tick), command: order, from: idx, id })
+  }
+
+  const onHash = (from: PeerRef, tick: number, hash: string) => {
+    const idx = guestAt(from.peerId)
+    const ours = hashes.get(tick)
+    const game = getGame()
+    if (idx < 0 || ours === undefined || ours === hash || !game) return
+    stats.desyncs++
+    options.onDesync?.(idx, tick)
+    send({ t: 'snapshot', state: game, reason: 'desync' }, from.peerId)
+  }
+
+  /** A guest's device left (a goodbye or a dropped connection). */
+  const onGone = (peerId: string, goodbye: boolean) => {
+    const idx = guestAt(peerId)
+    if (idx < 0) return
+    const seat = seats[idx] as Extract<HostSeat, { kind: 'guest' }>
+    // Leaving the lobby frees the seat; leaving a game keeps it, so they can come back.
+    replace(idx, started || !goodbye ? { ...seat, peerId: null } : { kind: 'open', name: '' })
+    announce()
+    if (!started || !inPlay(idx) || getGame()?.outcome) return
+    if (!pause.paused) startPause(null, 'disconnected')
+    else if (pause.ready.includes(idx) || pause.resumeAt !== null) {
+      pause = { ...pause, ready: pause.ready.filter((i) => i !== idx), resumeAt: null }
+      send(pausedMessage())
+      changed()
+    }
+  }
+
+  transport.onMessage((data, from) => {
+    const msg = parseGuestMessage(data)
+    if (!msg) return
+    if (msg.t === 'hello') return onHello(from, msg.name, msg.protocol, msg.saveVersion)
+    const idx = guestAt(from.peerId)
+    if (idx < 0) return
+    switch (msg.t) {
+      case 'order':
+        return onOrder(from, msg.command, msg.at, msg.id)
+      case 'pause':
+        return requestPause(idx)
+      case 'ready':
+        return setReady(idx, msg.ready)
+      case 'hash':
+        return onHash(from, msg.tick, msg.hash)
+      case 'resync': {
+        const game = getGame()
+        if (started && game) send({ t: 'snapshot', state: game, reason: 'resync' }, from.peerId)
+        return
+      }
+      case 'bye':
+        return onGone(from.peerId, true)
+    }
+  })
+
+  transport.onPeerLeave((peer) => onGone(peer.peerId, false))
+
+  const session: HostSession = {
+    seats: () => seats,
+    seatInfo,
+    pauseState: () => pause,
+    stats: () => ({ ...stats }),
+
+    start: (game) => {
+      if (started) return
+      const humans = seats.map((s) => s.kind === 'host' || s.kind === 'guest')
+      if (seats.length !== game.empireOrder.length || game.empireOrder.some((id, i) => game.empires[id].isPlayer !== humans[i])) {
+        throw new Error('host session: the seats must match the game\'s empires (humans first, then the AI)')
+      }
+      started = true
+      setGame(game)
+      seats.forEach((_, idx) => sendStart(idx))
+      changed()
+    },
+
+    order: (command) => {
+      const game = getGame()
+      if (!started || !game) return
+      // The host too commands its own empire only (handing one to the AI is handToAi's).
+      if (command.empireId !== game.empireOrder[0] || HOST_ONLY_COMMANDS.includes(command.type)) {
+        stats.rejected++
+        return options.onRejected?.(err(command.empireId !== game.empireOrder[0] ? 'notYourEmpire' : 'notOnline'), command)
+      }
+      schedule.push({ at: game.tick + orderDelay(speed), command, from: 0, id: null })
+    },
+
+    advance: (ticks) => {
+      const game = getGame()
+      if (!started || !game) return 0
+      if (pause.paused && pause.resumeAt !== null && now() >= pause.resumeAt) {
+        pause = NOT_PAUSED
+        changed()
+      }
+      if (pause.paused) return 0
+      let s = game
+      let ran = 0
+      for (; ran < ticks && !s.outcome; ran++) {
+        const tick = s.tick
+        const due = schedule.filter((o) => o.at <= tick)
+        schedule = schedule.filter((o) => o.at > tick)
+        const applied: FrameCommand[] = []
+        for (const o of due) {
+          let error: GameMessage | null
+          try {
+            error = validateCommand(s, o.command)
+            if (!error) s = applyCommand(s, o.command)
+          } catch {
+            // Odd field values from the network can trip the rules: such an order is refused, never sent on.
+            error = err('badOrder')
+          }
+          if (error) rejectOrder(o, error)
+          else applied.push({ command: o.command, from: o.from })
+        }
+        s = stepOnline(s)
+        send({ t: 'frame', tick: tick + 1, commands: applied })
+        stats.frames++
+        if (s.tick === tick + 1 && isHashTick(s.tick)) {
+          hashes.set(s.tick, stateHash(s))
+          hashes.delete(s.tick - HASH_DAYS_KEPT * TICKS_PER_DAY)
+        }
+      }
+      setGame(s)
+      return ran
+    },
+
+    pause: () => requestPause(0),
+    ready: (ready) => setReady(0, ready),
+
+    canResumeWithoutThem: () => pause.paused && pause.resumeAt === null && pause.since !== null && now() - pause.since >= RESUME_WITHOUT_THEM_MS,
+
+    resumeWithoutThem: () => {
+      if (!session.canResumeWithoutThem()) return false
+      startCountdown()
+      return true
+    },
+
+    handToAi: (idx, difficulty) => {
+      const game = getGame()
+      const seat = seats[idx]
+      if (!started || !game || idx === 0 || (seat?.kind !== 'guest' && seat?.kind !== 'open') || !game.empires[game.empireOrder[idx]].isPlayer) return false
+      replace(idx, { kind: 'ai', name: seat.name })
+      // At the very next tick (no delay: it is the host's decision, and it may be made while paused).
+      schedule.push({ at: game.tick, command: { type: 'handToAi', empireId: game.empireOrder[idx], difficulty }, from: 0, id: null })
+      announce()
+      checkVotes()
+      return true
+    },
+
+    kick: (idx) => {
+      const seat = seats[idx]
+      if (seat?.kind !== 'guest') return false
+      banned.add(seat.userId)
+      if (seat.peerId) send({ t: 'refused', reason: 'kicked' }, seat.peerId)
+      replace(idx, { kind: 'open', name: started ? seat.name : '' })
+      announce()
+      checkVotes()
+      return true
+    },
+
+    close: () => {
+      for (const seat of seats) if (seat.kind === 'guest' && seat.peerId) send({ t: 'closed' }, seat.peerId)
+      void transport.leave()
+    },
+  }
+  return session
+}

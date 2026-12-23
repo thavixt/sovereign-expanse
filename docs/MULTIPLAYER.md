@@ -1,7 +1,7 @@
 # Multiplayer — online play by link
 
-> Status: **step 1 of the [Plan](#plan) is built** (several humans in one game, without the network);
-> the rest is design. When a step is built, mark it in the Plan and move what it settled into `AGENTS.md`.
+> Status: **steps 1 and 2 of the [Plan](#plan) are built** (several humans in one game; the lockstep
+> core, tested over an in-memory network); the rest is design. When a step is built, mark it in the Plan and move what it settled into `AGENTS.md`.
 
 ## Goal
 
@@ -230,15 +230,16 @@ type GuestMessage =
   | { t: 'pause' }
   | { t: 'ready'; ready: boolean }
   | { t: 'hash'; tick: number; hash: string }      // once a game day
+  | { t: 'resync' }                               // a frame went missing: send a snapshot
   | { t: 'bye' }
 
 type HostMessage =
   | { t: 'lobby'; seats: Seat[]; you: number; options: LobbyOptions }
-  | { t: 'start'; state: GameState; speed: GameSpeed; seats: Seat[]; you: number }
+  | { t: 'start'; state: GameState; speed: GameSpeed; seats: Seat[]; you: number } // also to a device joining mid-game
   | { t: 'frame'; tick: number; commands: { command: Command; from: number }[] } // apply, then step to `tick`
-  | { t: 'snapshot'; state: GameState; reason: 'join' | 'desync' }
+  | { t: 'snapshot'; state: GameState; reason: 'desync' | 'resync' }
   | { t: 'paused'; tick: number; by: number | null; reason: 'player' | 'disconnected' | 'battle'; ready: number[] }
-  | { t: 'resuming'; at: number }                  // the countdown ends at the host's clock + 3 s
+  | { t: 'resuming'; inMs: number }                // the countdown: frames again in 3 s (devices' clocks differ)
   | { t: 'seats'; seats: Seat[] }
   | { t: 'rejected'; id: number; error: GameMessage }
   | { t: 'refused'; reason: 'full' | 'started' | 'version' | 'kicked' }
@@ -253,9 +254,12 @@ type HostMessage =
   the same). The host keeps a schedule by tick and applies each order at its `at` (in arrival order
   among orders for the same tick), or at the next tick if `at` has passed. An `at` more than a
   second or two ahead of the host's tick is refused as malformed.
-- **Host checks for every `order`:** well-formed (`parseGuestMessage`), sent by the device of the
-  empire the command names (`command.empireId` is that seat's empire; a guest can never order another
-  empire), then, at its tick, `apply` (the engine validates the rules against the state then, which may
+- **Host checks for every `order`:** well-formed (`parseGuestMessage`: a known command type, an empire,
+  plain JSON; odd field values are caught at its tick, where an order that trips the rules is refused
+  and never sent on), not one of the host's own commands (`HOST_ONLY_COMMANDS`: `handToAi`, 2D battles'
+  results, the campaign's), sent by the device of the empire the command names (`command.empireId` is
+  that seat's empire; a guest can never order another empire, nor the host: the rules trust
+  `empireId`), an invasion always simulated (`tactical: false`), then, at its tick, `apply` (the engine validates the rules against the state then, which may
   differ from when it was given: an order refused only then gets `rejected` too). A refused order gets `rejected` with its
   `id`, and the guest's notice shows the reason as for a local refusal.
 - **Hashes:** a fast hash (FNV-1a) of `serializeGame(state)` at the start of each game day. The host
@@ -349,9 +353,14 @@ type HostMessage =
    `SAVE_VERSION` bump. Testable in the store by switching `me`. Built: see `AGENTS.md` → Several humans.
    AI seats' difficulties are `GameOptions.aiDifficulties` (by AI, in order); no allied victory with
    several humans yet.
-2. **Lockstep core:** `protocol.ts`, `lockstep.ts`, the host and guest sessions with the memory
+2. ✅ **Lockstep core:** `protocol.ts`, `lockstep.ts`, the host and guest sessions with the memory
    transport (from Birdhouse), the order delay and schedule, pause and votes, hashes and snapshots, and
-   their tests, the full online game test included.
+   their tests, the full online game test included. Built: see `AGENTS.md` → Online play. Settled on the
+   way: a device joining mid-game gets `start` (it needs the speed and its seat too), a guest that misses
+   a frame asks with `resync`, `resuming` carries a countdown rather than a time, and `handToAi` from
+   the host takes effect at the next tick without the delay (it may come while paused). In the full
+   game test (500 days at 2×, AI planning for the humans on their own devices): ~2,000 orders, about
+   half refused at their tick (plans whose later orders lean on earlier ones), no desync, ~1.2 MB sent.
 3. **Proof over the network:** Birdhouse's `transport.ts`, `roomCode.ts`, `netLog.ts` and the
    message inspector; two browser contexts play a few days of the same game over real Trystero. Check
    how frames hold up at 4× and how big snapshots are.

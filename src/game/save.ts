@@ -59,7 +59,8 @@ const isArrayOf = (v: unknown, check: (x: unknown) => boolean): v is unknown[] =
 const isRecordOf = (v: unknown, check: (x: Obj) => boolean): v is Record<string, Obj> =>
   isObject(v) && Object.entries(v).every(([key, value]) => isObject(value) && value.id === key && check(value))
 
-function isGameState(s: unknown): s is GameState {
+/** Full structural check of a GameState and every id reference in it (saves, and snapshots from the network). */
+export function isGameState(s: unknown): s is GameState {
   if (!isObject(s)) return false
   const { options, systems, planets, empires, fleets } = s
   if (!isRecordOf(systems, () => true) || !isRecordOf(planets, () => true) || !isRecordOf(empires, () => true)) return false

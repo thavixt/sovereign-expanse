@@ -1053,6 +1053,38 @@ Step 1 of `docs/MULTIPLAYER.md`: one game, several human empires, no network yet
   host's becomes the AI's for good, with a fresh AI memory; `log.handedToAi` to everyone. Only with
   several humans, not in missions (`error.alreadyAi` for an AI empire). Online, only the host gives it.
 
+### Online play
+
+Step 2 of `docs/MULTIPLAYER.md`: the lockstep core in `src/multiplayer/`, plain TypeScript, tested over
+an in-memory network (`memoryTransport.ts`); no real network, lobby or interface yet.
+
+- **Lockstep** (`lockstep.ts`): every device runs the same simulation and only commands travel. The host
+  steps the game and sends a `frame` each tick ("these commands, then step to tick N"); guests apply
+  frames in order (`applyFrame`) and never step on their own. Online ticks are `stepOnline`: the AI
+  plays the empires no human commands, battles are always simulated.
+- **Order delay:** every order, the host's too, is stamped for its device's tick + `orderDelay` (0.3 s:
+  3 / 6 / 12 ticks at 1× / 2× / 4×) and applied by the host at that tick (a late one at the next; one
+  stamped more than 2 s ahead is refused). At its tick it is validated against the state then; a
+  refused one gets `rejected` with its `id` (the host's own: `onRejected`) and is left out of the frame.
+- **Host session** (`host.ts`): seats by empire (`host`, `guest` with its device's `userId`, `ai`,
+  `open`), hello and rejoin by `userId` (a device joining under way gets `start`), kicking, and checks on
+  every order (`HOST_ONLY_COMMANDS`, the seat's own empire only, the host's own orders too, since the
+  rules trust `empireId`; invasions always simulated). It keeps its daily hashes (`stateHash`, FNV-1a of
+  `serializeGame`) for `HASH_DAYS_KEPT` days and answers a guest's different hash with a `snapshot`.
+- **Pausing:** a human in play pauses (`pause`); a dropped guest in play pauses the game too
+  (`disconnected`). Resuming is a vote of every connected human in play (watchers, the AI's and the fallen
+  don't vote or pause): all `ready`, with nobody in play missing, starts a `RESUME_COUNTDOWN_MS` (3 s)
+  countdown (`resuming`), then frames flow again. Pausing again takes a vote back. After
+  `RESUME_WITHOUT_THEM_MS` (2 minutes) the host may resume without them. `handToAi` turns a seat to the AI
+  at once (the command at the next tick), so the vote goes on without it.
+- **Guest session** (`guest.ts`): queues frames and applies them with `pump(max)` (capped per animation
+  frame later), sends orders instead of applying them, sends its hash at the start of every game day,
+  and asks for a snapshot (`resync`) when a frame is missing.
+- **Tests:** `__tests__/` (protocol, lockstep, sessions) and `fullGame.test.ts`: a host and two guests
+  play 500 days at 2×, each human empire driven by the AI's own planning on its own device (its commands
+  recorded by wrapping `act` and sent as orders), and every device, plus an observer replaying the
+  frames, ends with the same game.
+
 ### Victory and defeat
 
 `victory.ts`, checked after every tick and every command.
@@ -1879,6 +1911,9 @@ src/
   wakeLock.ts              // keepScreenOn: Screen Wake Lock on touch devices
   fullscreen.ts            // Fullscreen API for the start screen's button; isInstalledApp (PWA display modes)
   debug.ts                 // debug mode (console logging), env switches (FPS counter)
+  multiplayer/             // online play (see Online play): protocol.ts (messages, parsing), lockstep.ts (frames,
+                           // order delay, hashes), host.ts + guest.ts (sessions), transport.ts (the Transport
+                           // interface), memoryTransport.ts (an in-memory room for tests)
   audio/                   // sound (see Sound): engine.ts, sounds.ts (effects), gameSounds.ts + orders.ts
                            // (what makes which sound), battleSounds.ts, compose.ts + music.ts (music),
                            // useAudio.ts (hooks it all up)
@@ -1914,7 +1949,7 @@ later ideas there). Espionage (`docs/ESPIONAGE.md`) is built.
    **Megaprojects** (`docs/MEGAPROJECTS.md`): all three stages are built.
 <!-- 5. **Ship designer:** hulls with weapon / shield / engine slots, unlocked by research. -->
 3. **Ground combat with unit types** instead of one tank per transport.
-4. **Online multiplayer** (`docs/MULTIPLAYER.md`, in progress: step 1, several humans in one game, is built): friends join a hosted game by
+4. **Online multiplayer** (`docs/MULTIPLAYER.md`, in progress: steps 1 and 2, several humans in one game and the lockstep core, are built): friends join a hosted game by
    link or code, peer to peer over Trystero as in Birdhouse; every device runs the same deterministic
    simulation in lockstep on the host's clock, at a speed fixed in the lobby, pausing with a ready vote.
    <!-- 6. **Heroes/officers** who lead fleets and govern colonies. -->
