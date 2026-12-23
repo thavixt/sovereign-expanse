@@ -1,6 +1,6 @@
 # Species: plan
 
-Every empire belongs to a species, chosen on the start screen. A species changes how an empire
+Every empire belongs to a species, chosen in the new game dialog (Start new game) or, online, in Play online and the lobby. A species changes how an empire
 plays and looks, without becoming a different game:
 - **A trait:** one bonus and one drawback, read through `modifiersOf` like a tech.
 - **Home worlds:** the planet types it thrives on (its own habitability table), and a homeworld of
@@ -118,7 +118,7 @@ Spying with Steal research never takes another species' special techs.
 - `Empire.species?: SpeciesId` (absent: the Aurel Concord), so `SAVE_VERSION` stays and older saves
   load. Rivals' species come from an RNG stream of their own (`${seed}:species`), like temperaments,
   so the galaxy doesn't change.
-- `GameOptions.species?: SpeciesId`: the player's choice; the start screen remembers it with the
+- `GameOptions.species?: SpeciesId`: the player's choice; the new game dialog remembers it with the
   other start options.
 - `SPECIES` in `data/species.ts`: each species' habitability table, trait numbers, special techs,
   favourite planet type and name syllables. Traits go into `modifiersOf(empire)` (it already takes
@@ -180,7 +180,7 @@ As built:
   planned.
 - **Names:** `SPECIES_NAMES` in `data/names.ts`; a rival's generated empire name (and the
   player's, when left empty) uses its species' syllables, the Aurel Concord the old ones.
-- **Also:** the start screen's species card and How to play → Species show four of the species'
+- **Also:** the new game dialog's species card and How to play → Species show four of the species'
   warships (`SpeciesPreview`).
 - **The dev gallery's Ships tab** has a species picker, fights its skirmish against the next
   species, and shows every species' ground units.

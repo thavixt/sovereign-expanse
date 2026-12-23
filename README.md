@@ -14,7 +14,7 @@ The game is playable from start to finish, and still under active development.
 | --- | --- |
 | ![A fleet battle in 2D, with battleships trading fire](screenshots/fleet-battle.png) | ![An invasion fought on a planet's surface, tanks against militia](screenshots/ground-battle.png) |
 | *Command your fleets in battle* | *Invade planets with ground forces* |
-| ![The diplomacy screen: a rival's attitude, and a spy network with its missions](screenshots/diplomacy-and-spies.png) | ![The start screen, with the options for a new game](screenshots/start-screen.png) |
+| ![The diplomacy screen: a rival's attitude, and a spy network with its missions](screenshots/diplomacy-and-spies.png) | ![Starting a new game: your species, name and colour, and the galaxy](screenshots/start-screen.png) |
 | *Deal with, and spy on rivals* | *Set up a new galaxy every time* |
 
 ## Features

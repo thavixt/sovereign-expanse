@@ -11,8 +11,8 @@ They should fix three things about long games:
 It's built in three stages, one commit each. All numbers are starting points for balancing and
 go in `src/game/data/megaprojects.ts`.
 
-**Switch:** a new-game option, **Megaprojects** (`GameOptions.megaprojects`, on by default on
-the start screen; absent means off). Rule tests run without it.
+**Switch:** a new-game option, **Megaprojects** (`GameOptions.megaprojects`, on by default in the
+new game dialog and Play online; absent means off). Rule tests run without it.
 
 **Words used here:**
 - **Project:** one of the five below.

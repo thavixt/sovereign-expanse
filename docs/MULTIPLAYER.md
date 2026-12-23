@@ -124,7 +124,7 @@ this game runs in real time.
 | Pause, Space, speed keys | Pause as above; no speed changes |
 | Auto-pause on events (`settings.autoPause`) | Off: the notification and its sound still come, and anyone can pause |
 | Random event, war warning, peace or trade offer, build mode dialogs | Open without pausing (offers already wait `PROPOSAL_DAYS`) |
-| 2D battles (`isWaiting`) | Simulated, unless the lobby's **2D battles against the AI** option is on (off by default): then only fights between one human and the AI are 2D, and everyone waits for them as for a pause |
+| 2D battles (`isWaiting`) | Simulated, unless the lobby's **2D battles against the AI** option is on (off by default): then only fights between one human and the AI are 2D, and everyone waits for them as for a pause. (Not built yet: every online battle is simulated.) |
 | Campaign story beats | No campaign online |
 
 ## Several humans in one game
@@ -164,8 +164,8 @@ human empires mostly work. What singles out one player today:
 
 Everything specific to online play lives under **`src/multiplayer/`**: the core (protocol, lockstep,
 sessions, transport), its session store and its tests. The rest of the code only reaches it through a
-few seams (the store's `online` field and `issue`, the game loop, the start screen's Play online
-section). Like `src/game/`, the core is plain TypeScript with no React; unlike it, it may use the
+few seams (the store's `online` field, `issue` and `onlineFrame`, the start screen's Play online button and
+its dialog, `App` showing the lobby). Like `src/game/`, the core is plain TypeScript with no React; unlike it, it may use the
 network and storage (through `persistence.ts`).
 
 ```
@@ -179,28 +179,27 @@ src/multiplayer/
   roomCode.ts        // room codes and #join= links (from Birdhouse)
   netLog.ts          // record of every message, for the dev inspector (from Birdhouse)
   onlineSave.ts      // the host's running game and a guest's room, for resuming (from Birdhouse)
-  netStore.ts        // zustand store for the session: role, status, seats, lobby, pause and votes
+  netStore.ts        // zustand store for the session: role, status, seats, lobby, pause and votes, the clock
+  devOnline.ts       // window.__online, a dev console harness (npm run online:proof drives it)
   __tests__/         // the core's tests, with the memory transport
-src/components/online/  // the interface: Play online, lobby, join screen, pause and vote bar, status
+src/components/online/  // the interface: Play online, lobby, time controls, pause bar, fallen player, menu, save cards, inspector
 ```
 
 - **Host and guest sessions know nothing about React or storage,** as in Birdhouse. The host session
-  gets `getGame()`, `apply(command) → error | null` and a `step(ticks)` it calls from the game loop;
-  the guest session hands every frame to the store and gets orders to send.
-- **The game store stays the source of truth for the game on screen.**
-  - **Host:** the loop steps as today, at the lobby's speed, through the host session, which records
-    the commands applied since the last frame and sends a frame every tick (10 a second at 1×; each
-    a few dozen bytes).
-  - **Guest:** the loop doesn't step. Frames from the host are applied as they arrive (commands, then
-    `step` to their tick); a guest more than a few frames behind catches up, capped per animation
-    frame like today's `MAX_TICKS_PER_FRAME`, so a slow device never freezes. `issue(command)`
-    validates locally (for the notice) and sends it to the host instead of applying it.
+  gets `getGame()` / `setGame()` and runs `advance(ticks)`, applying the orders due and sending a frame each
+  tick; the guest session applies the frames it receives with `pump(maxTicks)` and sends orders.
+- **The game store stays the source of truth for the game on screen,** fed by the net store.
+  - **Host:** the net store's clock (an interval) asks for as many ticks as real time needs at the lobby's
+    speed, capped like `MAX_TICKS_PER_FRAME`, and the host session runs them (10 frames a second at 1×; each
+    a few dozen bytes). The game loop never steps an online game.
+  - **Guest:** the net store pumps the frames that came in, capped the same way, so a slow device never
+    freezes; one more than `CATCH_UP_SECONDS` (10 s) behind asks for a snapshot instead. `issue(command)`
+    checks it locally (for the notice) and sends it to the host instead of applying it.
   - **Orders the store gives by itself** (merging fleets that meet or new ships, invading when troops
-    suffice, new colonies' build modes) are computed on each device for its own empire after a frame
-    and sent like any order. Today `advance` applies them on the spot; online it must never apply
-    anything locally.
-  - `step` runs with `tacticalEmpire` / `groundEmpire` null (battles simulated), except for the 2D
-    option above.
+    suffice, new colonies' build modes) are worked out on each device for its own empire after every frame
+    (`onlineFrame` → `ownOrders`) and sent like any order, once (`AUTO_RESEND_TICKS`); never applied locally.
+  - `step` runs with `tacticalEmpire` / `groundEmpire` null (battles simulated). The 2D option against the
+    AI (see Time) isn't built.
 - **Session data lives outside `GameState`:** seats, the speed, who is connected and the pause votes
   are in `netStore` (`src/multiplayer/netStore.ts`). `GameState` only gains what the rules need (`GameOptions.players`,
   `outcome.winner`), so `SAVE_VERSION` is bumped once, with the save validator extended.
@@ -223,11 +222,16 @@ All messages go through one Trystero action (`'msg'`) with a `t` tag.
 ```ts
 const PROTOCOL_VERSION = 1
 
-type Seat = { kind: 'host' | 'guest' | 'ai' | 'open'; name: string; connected: boolean; empire: EmpireId | null }
+type Seat = {
+  kind: 'host' | 'guest' | 'ai' | 'open'; name: string; connected: boolean; empire: EmpireId | null
+  color?: number; species?: SpeciesId; difficulty?: Difficulty // a human's look, an AI's difficulty (the lobby)
+}
+type LobbyOptions = { galaxySize: GalaxySize; seed: string; randomEvents: boolean; diplomacy: boolean; megaprojects: boolean; speed: 1 | 2 | 4 }
+type PausedInfo = { tick: number; by: number | null; reason: 'player' | 'disconnected' | 'battle'; ready: number[] }
 
 type GuestMessage =
   | { t: 'hello'; protocol: number; saveVersion: number; name: string }
-  | { t: 'lobbyChoice'; color: number; species: SpeciesId } // in the lobby
+  | { t: 'lobbyChoice'; name: string; color: number; species: SpeciesId } // in the lobby
   | { t: 'order'; command: Command; at: number; id: number } // for tick `at`; `id` counts this device's orders
   | { t: 'pause' }
   | { t: 'ready'; ready: boolean }
@@ -237,7 +241,7 @@ type GuestMessage =
 
 type HostMessage =
   | { t: 'lobby'; seats: Seat[]; you: number; options: LobbyOptions }
-  | { t: 'start'; state: GameState; speed: GameSpeed; seats: Seat[]; you: number } // also to a device joining mid-game
+  | { t: 'start'; state: GameState; speed: GameSpeed; seats: Seat[]; you: number; paused?: PausedInfo } // also to a device joining mid-game; the pause in it (a message after a big one can overtake it)
   | { t: 'frame'; tick: number; commands: { command: Command; from: number }[] } // apply, then step to `tick`
   | { t: 'snapshot'; state: GameState; reason: 'desync' | 'resync' }
   | { t: 'paused'; tick: number; by: number | null; reason: 'player' | 'disconnected' | 'battle'; ready: number[] }
@@ -274,22 +278,28 @@ type HostMessage =
 
 ## Store changes
 
-- **`me`** (see above), used by the interface everywhere it reads `game.playerId` today.
-- **`gameStore.online: OnlineGame | null`**: `{ role, me, speed, send, leave }`, set by the net store.
-  - Offline: `issue` applies as today. Online, on any device, the host included: `issue` validates
-    the command against the current state (for the refusal notice and the order's sound, at once) and
-    schedules it for `tick + ORDER_DELAY` (host: into its own schedule; guest: as an `order`).
-  - The loop (`loop.ts`) steps only offline or on the host; on the host at the lobby's speed.
-  - `setSpeed`, `togglePause` and the speed keys: online, pause sends `pause` (or takes back a ready
-    vote); speeds do nothing.
-  - `shouldAutoPause` returns false online; dialogs that pause today don't.
+As built (the code is the reference; `AGENTS.md` → Online play has the details):
+
+- **`me`** (see above), used by the interface everywhere it read `game.playerId`.
+- **`gameStore.online: OnlineGame | null`**: `{ role, order, pause, leave }`, set by the net store with
+  `enterOnline`.
+  - Offline: `issue` applies as before. Online, on any device, the host included: `issue` checks the
+    command against the current state (its own empire only; for the refusal notice and the order's sound,
+    at once) and hands it to the session, which stamps it for `tick + ORDER_DELAY`.
+  - The loop (`loop.ts`) never steps an online game (`advance` returns early): the session does, on the
+    host's clock at the lobby's speed, and every frame reaches the store through `onlineFrame`.
+  - `togglePause` and `setSpeed(0)` (Space, 0): online, `online.pause()` (pause, or take back a ready
+    vote); other speeds do nothing.
+  - Nothing auto-pauses online; dialogs open, and closing them runs nothing.
 - **Saving:** an online game is never written to the custom-game or mission slot. The host saves it in
-  `sovereign-expanse.hostedGame` (room, seats, speed, full game) on its usual autosave days and when
-  leaving; a guest saves only the room and its name (`sovereign-expanse.joinedGame`) to rejoin. The
-  start screen offers **Continue** for the first and **Rejoin** for the second.
-- **`netStore` (`src/multiplayer/netStore.ts`)**: `role`, `roomCode`, `pendingJoin`, `connecting` / `failed`, seats, lobby options,
-  pause state and votes; actions `host`, `join`, lobby edits, `start`, `pause`, `ready`, `handToAi`,
-  `freeSeat`, `leave`. `setConnector` lets tests use the memory network.
+  `sovereign-expanse.hostedGame` (room, seats, lobby, full game) once a game day, when the page is hidden
+  or closed, and on Exit to menu; a guest saves only the room and its name (`sovereign-expanse.joinedGame`)
+  to rejoin. The start screen offers **Continue** for the first and **Rejoin** for the second.
+- **`netStore` (`src/multiplayer/netStore.ts`)**: `role`, `roomCode`, `status` (connecting, lobby, playing,
+  hostLost, refused, closed, failed), seats, `you`, lobby options, speed, `pauseState`, `watching`; actions
+  `host`, `join`, `retry`, the lobby edits, `start`, `pause`, `ready`, `resumeWithoutThem`, `handToAi`,
+  `release` (Free the seat), `resumeHost` (Continue), `reconnect`, `leave`. `setConnector` lets tests use
+  the memory network.
 
 ## Disconnects and resuming
 

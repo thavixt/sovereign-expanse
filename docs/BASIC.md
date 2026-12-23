@@ -39,7 +39,7 @@ rules as they are now, which have moved on in places (noted below).
   cache, research breakthrough, settlers, ore discovery, derelict Frigate, epidemic, meteor
   strike, embezzlement (*since then:* more events, merchants, pirates and unrest: see EVENTS.md;
   the derelict is the best warship the empire can build). Rivals get them too. Bad ones show as warnings in the event log. A
-  toggle on the start screen switches them off for a new game.
+  toggle in the new game dialog switches them off for a new game.
 
 ## Other
 

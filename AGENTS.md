@@ -14,7 +14,7 @@ text from any published game.
 
 > **Status:** the first version (v1) is complete and playable from start to finish, and
 > some roadmap items are built too (2D fleet and ground battles, superweapons, touch
-> controls). [Game design](#game-design) describes the game as it is;
+> controls, the campaign, online play). [Game design](#game-design) describes the game as it is;
 > [Rules and decisions in detail](#rules-and-decisions-in-detail) has the exact rules and
 > where they live in the code. Keep this file in step with the code.
 
@@ -47,7 +47,7 @@ text from any published game.
 - **Campaign** (`docs/CAMPAIGN.md`): the campaign screen, the engine (missions, goals, story beats,
   hints, locks, the sentinels, scripted doings, a story choice) and all five species' campaigns, the
   finale last (25 missions, the tutorial first).
-- **Screens:** start screen (with Continue, Campaign, How to play, version), galaxy map, top bar,
+- **Screens:** start screen (with Continue, Start new game and its dialog, Campaign, Play online and the lobby, How to play, version), galaxy map, top bar,
   system panel, fleet panel, fleet list, planet view, research panel, diplomacy panel, event log, battle report, atomic
   bomb targeting, random event dialog, notices for rejected orders, options and the end
   screen.
@@ -186,7 +186,7 @@ still end a long game with tens of thousands in hand.
   it counts as lost), pirate raid (see below). Each logs `log.event.<name>` (the derelict ship's
   entry also names its new `fleet`). Every effect is
   immediate, so events keep no state (except the merchant's offer and pirate orders). The AI gets them too. They can be switched off for a
-  new game (`GameOptions.randomEvents`, a toggle on the start screen; absent means on).
+  new game (`GameOptions.randomEvents`, a toggle in the new game dialog; absent means on).
   Rule tests run without them (`OPTIONS` in `__tests__/helpers.ts`).
 - **Event dialog** (`RandomEventDialog`): with the auto-pause option for random events on
   (default), one that strikes the player pauses the game and opens a small dialog
@@ -605,7 +605,7 @@ Both stages of `docs/ESPIONAGE.md`. Part of diplomacy: none with it off. Rules i
 
 Stages 1–3 of `docs/SPECIES.md`. Numbers in `data/species.ts` (`SPECIES`).
 
-- **Who:** `Empire.species` (optional). A new game with `GameOptions.species` (the start screen
+- **Who:** `Empire.species` (optional). A new game with `GameOptions.species` (the new game dialog
   always sets it) gives the player that one and each rival another, drawn from a stream of its
   own (`${seed}:species`, `speciesFor` in `setup.ts`) so the map is the same: species not taken
   yet first, then repeats. Without the option (older saves, rule tests) nobody has one.
@@ -627,8 +627,8 @@ Stages 1–3 of `docs/SPECIES.md`. Numbers in `data/species.ts` (`SPECIES`).
   through `invasionTroops(fleet, empire)` and `Modifiers.troopsPerTransport`.
 - **AI:** colonises by its own habitability (`context.ts`), never offers trade it can't sign; its
   building choices don't lean on the trait yet.
-- **UI:** a species picker with a card (`SpeciesCard`, words in `speciesText.ts`) on the start
-  screen, remembered with the start options; the species in the Diplomacy panel's cards and on
+- **UI:** a species picker with a card (`SpeciesCard`, words in `speciesText.ts`) in the new game
+  dialog and Play online (`EmpireFields`), remembered with the start options; the species in the Diplomacy panel's cards and on
   the end screen; How to play → Species (`SpeciesRules`: each card and the habitability table).
   Wherever a species' name is shown, its symbol comes first (`SPECIES_ICON` in `icons.ts`, through
   `speciesLabel` in `speciesText.ts`): ⚖️ 🪲 💎 🌊 📡. The dev gallery has a Species tab (every
@@ -637,7 +637,7 @@ Stages 1–3 of `docs/SPECIES.md`. Numbers in `data/species.ts` (`SPECIES`).
 - **Looks** (stage 2): ship silhouettes per species in `tactical/shapes/` (`drawShip(…, species)`,
   with a glow colour each), ground units per species in `tactical/groundUnits.ts`, empire names
   from `SPECIES_NAMES` (`generateName(rng, species)`), and `SpeciesPreview` (four warships) on
-  the start screen's card and in How to play. The battle views pass each empire's species to
+  the new game dialog's species card and in How to play. The battle views pass each empire's species to
   `drawBattle` / `drawGroundBattle`.
 - **Special research** (stage 3; `SPECIES_TECHS`, `SPECIES_TECH_COSTS` 300 / 1,600 in `data/techs.ts`):
   two techs per species, the late one needing the early one (`TechDef.species`; `researchBlocker`
@@ -703,8 +703,8 @@ Stages 1–3 of `docs/SPECIES.md`. Numbers in `data/species.ts` (`SPECIES`).
 
 ### Megaprojects
 
-All of `docs/MEGAPROJECTS.md`. A new-game option, `GameOptions.megaprojects` (on by default on
-the start screen; absent means off, as in rule tests). Rules in `megaprojects/`, numbers in
+All of `docs/MEGAPROJECTS.md`. A new-game option, `GameOptions.megaprojects` (on by default in
+the new game dialog; absent means off, as in rule tests). Rules in `megaprojects/`, numbers in
 `data/megaprojects.ts`.
 
 - **Projects** (`MEGAPROJECTS`: tech needed, research, credits / alloys): Aegis (Planetary Shields;
@@ -1412,7 +1412,7 @@ audio files). The one exception is the story's narration, recorded ahead of time
   Diplomacy, Centre on homeworld, sound and Menu. While a hint points at research, the fleet list or
   diplomacy, ⋯ is ringed too (`hint-more` in `index.css`). The
   colonies table becomes cards below `lg`. Segmented controls share their width equally, wrapping
-  labels (smaller below `sm`), and the start screen has less padding, so five options fit at 390 px.
+  labels (smaller below `sm`), and the new game dialog fills the screen, so five options fit at 390 px.
   Panels have solid, semi-transparent backgrounds (no `backdrop-blur`: re-blurring the map
   every frame is too costly on tablets). Screens keep clear of camera cutouts and rounded
   corners with the `pad-safe-*` utility (`index.css`; `viewport-fit=cover` in
@@ -1602,7 +1602,7 @@ inline in logic.
 - Sizes: tiny (6 systems), small (24), medium (40), large (60), galactic (100)
   (`SYSTEM_COUNT`). Rivals allowed per size (`MAX_RIVALS_BY_SIZE`): tiny 1, small 3, medium
   4, large 7, galactic 10; with more, homeworlds would start next door to each other.
-  Choosing a size on the start screen sets the rival count to its preset
+  Choosing a size in the new game dialog sets the rival count to its preset
   (`DEFAULT_RIVALS_BY_SIZE`: 1 / 1 / 2 / 4 / 7, about 12–14 systems per empire), which the
   player can still change.
 - Generated from a seed: Poisson-disc star placement, then hyperlanes from a minimum
@@ -1769,7 +1769,7 @@ inline in logic.
   day's credits come from and go: `CreditsBreakdown`; the top bar's popovers close with a click outside them, `useClickOutside`), alloys (stockpiles with thousands as "k" and
   millions as "M", `formatAmount`), research
   per day and the current project, speed controls (pause, 1×, 2×, 4×: keys 0 to 3, which their keycaps show;
-  the pause button, an icon, only pauses, Space toggles), the menu (⚙: Options, Rename empire… (N), Exit to menu (Q, while the menu is open; `OptionsDialog`))
+  the pause button, an icon, only pauses, Space toggles), the menu (⚙: Options, Rename empire… (N; not in campaign missions), Exit to menu (Q, while the menu is open; `OptionsDialog`))
   (and Results after the game ends), and a mute button. Keys (in `GameScreen`): Space closes the topmost panel
   (`closeTopPanel`: the menu, the event and offer dialogs, which then let time run, patrol
   picking, the atomic bomb dialog, research, diplomacy, a battle report, the planet view; a
@@ -1872,7 +1872,9 @@ on both. Phones get a compact layout (see Interface → Phones); `npm run shots`
   one of two slots by its kind (`slotOf`): custom games in `sovereign-expanse.savedGame`, campaign
   missions in `sovereign-expanse.missionSave` (a mission found in the first, saved before missions had
   a slot, is moved over when saves are read). If saves outgrow localStorage, move to IndexedDB (a
-  medium galaxy is about 115 KB; a test keeps a large one under 1 MB).
+  medium galaxy is about 115 KB; a test keeps a large one under 1 MB). Online games never go in those
+  slots: the host keeps its session in `sovereign-expanse.hostedGame` and a guest its room in
+  `sovereign-expanse.joinedGame` (`onlineSave.ts`; see Online play → Resilience).
   - `src/game/save.ts` owns the format `{ version: SAVE_VERSION, state }`;
     **bump `SAVE_VERSION` whenever `GameState`'s shape changes**. Older saves are then
     ignored (no migrations yet). Loading validates the structure and every id reference
@@ -1902,7 +1904,8 @@ on both. Phones get a compact layout (see Interface → Phones); `npm run shots`
 
 ```
 src/
-  main.tsx                 // entry: loads i18n, starts debug logging, mounts <App/>
+  main.tsx                 // entry: loads i18n, starts debug logging and the online wake reconnect, mounts <App/>
+                           // (and, in dev builds, puts the stores on window and loads the online harness)
   index.css                // Tailwind, scrollbars (accent thumb, no track), and the pad-safe-* utility (safe areas)
   vite-env.d.ts            // __APP_VERSION__, __BUILD_TIME__ (set in vite.config.ts)
   App.tsx                  // picks the screen from the store
