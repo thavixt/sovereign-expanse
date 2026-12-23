@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import Button from './ui/Button'
+import clsx from 'clsx'
 
 interface Item {
   icon: string
@@ -83,7 +84,7 @@ export default function CompactQueue({ items, onCancel, rush }: Props) {
             onBlur={() => setRushArmed(false)}
             title={rushLabel}
             aria-label={rushLabel}
-            className={`shrink-0 rounded px-2 py-1 text-xs tabular-nums transition enabled:hover:bg-amber-400/20 disabled:opacity-40 ${rushArmed ? 'bg-amber-400/30 text-amber-100 ring-1 ring-amber-300' : 'text-amber-300'}`}
+            className={clsx('shrink-0 rounded px-2 py-1 text-xs tabular-nums transition enabled:hover:bg-amber-400/20 disabled:opacity-40', rushArmed ? 'bg-amber-400/30 text-amber-100 ring-1 ring-amber-300' : 'text-amber-300')}
           >
             ⚡{rush.cost}
           </Button>
@@ -107,11 +108,11 @@ export default function CompactQueue({ items, onCancel, rush }: Props) {
             onBlur={() => setArmed((a) => (a === i ? null : a))}
             title={`${item.name}: ${cancelLabel(item)}`}
             aria-label={cancelLabel(item)}
-            className={`group relative flex size-8 shrink-0 items-center justify-center rounded-md text-lg hover:bg-red-500/20 focus-visible:bg-red-500/20 ${armed === i ? 'bg-red-500/30 ring-1 ring-red-400' : 'bg-slate-800/50'}`}
+            className={clsx('group relative flex size-8 shrink-0 items-center justify-center rounded-md text-lg hover:bg-red-500/20 focus-visible:bg-red-500/20', armed === i ? 'bg-red-500/30 ring-1 ring-red-400' : 'bg-slate-800/50')}
           >
-            <span className={`group-hover:opacity-30 group-focus-visible:opacity-30 ${armed === i ? 'opacity-30' : ''}`}>{item.icon}</span>
+            <span className={clsx('group-hover:opacity-30 group-focus-visible:opacity-30', armed === i && 'opacity-30')}>{item.icon}</span>
             <span
-              className={`absolute inset-0 items-center justify-center text-xs text-red-200 group-hover:flex group-focus-visible:flex ${armed === i ? 'flex' : 'hidden'}`}
+              className={clsx('absolute inset-0 items-center justify-center text-xs text-red-200 group-hover:flex group-focus-visible:flex', armed === i ? 'flex' : 'hidden')}
             >
               ✕
             </span>

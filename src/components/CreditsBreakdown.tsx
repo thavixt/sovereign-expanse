@@ -10,6 +10,7 @@ import { CREDITS_ICON } from './icons'
 import Resource from './ui/Resource'
 import { useClickOutside } from './ui/useClickOutside'
 import Button from './ui/Button'
+import clsx from 'clsx'
 
 /**
  * The credits in the top bar. A click or tap opens where the day's credits come from and go
@@ -83,12 +84,12 @@ export default function CreditsBreakdown() {
             {rows.map(([name, value]) => (
               <div key={name} className="flex justify-between gap-3">
                 <dt className="text-slate-300">{name}</dt>
-                <dd className={`tabular-nums ${value < 0 ? 'text-red-300' : value > 0 ? 'text-emerald-300' : 'text-slate-500'}`}>{formatRate(value)}</dd>
+                <dd className={clsx('tabular-nums', value < 0 ? 'text-red-300' : value > 0 ? 'text-emerald-300' : 'text-slate-500')}>{formatRate(value)}</dd>
               </div>
             ))}
             <div className="flex justify-between gap-3 border-t border-slate-700/70 pt-1 font-semibold">
               <dt>{t('credits.net')}</dt>
-              <dd className={`tabular-nums ${r.net < 0 ? 'text-red-300' : 'text-emerald-300'}`}>{formatRate(r.net)}</dd>
+              <dd className={clsx('tabular-nums', r.net < 0 ? 'text-red-300' : 'text-emerald-300')}>{formatRate(r.net)}</dd>
             </div>
           </dl>
           {r.administration > 0 && <p className="mt-2 text-slate-400">{t('credits.administrationHint', { free: ADMINISTRATION.freeColonies })}</p>}

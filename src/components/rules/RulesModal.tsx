@@ -12,6 +12,7 @@ import ResearchRules from './ResearchRules'
 import SpeciesRules from './SpeciesRules'
 import CloseButton from '../ui/CloseButton'
 import Button from '../ui/Button'
+import clsx from 'clsx'
 
 const TABS = {
   overview: OverviewRules,
@@ -70,7 +71,7 @@ export default function RulesModal({ onClose }: { onClose: () => void }) {
                 e.currentTarget.scrollIntoView({ block: 'nearest', inline: 'nearest' })
               }}
               aria-current={tab === id ? 'page' : undefined}
-              className={`shrink-0 rounded-md px-3 py-1.5 text-sm transition ${tab === id ? 'bg-sky-500/20 text-sky-200' : 'text-slate-400 hover:text-white'}`}
+              className={clsx('shrink-0 rounded-md px-3 py-1.5 text-sm transition', tab === id ? 'bg-sky-500/20 text-sky-200' : 'text-slate-400 hover:text-white')}
             >
               {t(`rules.tabs.${id}`)}
             </Button>

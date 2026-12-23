@@ -1039,7 +1039,7 @@ Step 1 of `docs/MULTIPLAYER.md`: one game, several human empires, no network yet
   empires draw species nobody chose first. A one-seat `players` makes exactly the game it would without.
 - **Difficulty per AI:** `Empire.difficulty` (optional), from `GameOptions.aiDifficulties` (by AI, in
   order) or `handToAi`. Every rule that reads the AI's difficulty goes through `difficultyOf(state,
-  empire)` (its own, else `options.difficulty`): production (`AI_PRODUCTION`), the AI's planning
+empire)` (its own, else `options.difficulty`): production (`AI_PRODUCTION`), the AI's planning
   (`AI_AGGRESSION`) and the war warnings. Humans produce ×1 whatever it says.
 - **`playerId` is only the host's.** Rules read `isPlayer` (`humansOf`, `severalHumans`); the interface
   reads the store's `me` (see State store), never `game.playerId`.
@@ -1434,6 +1434,7 @@ Same base as the sibling project `../birdhouse`, plus PixiJS for the map:
   battles draw on plain 2D canvases.
 - **Tailwind CSS v4** via `@tailwindcss/vite`: all HTML UI (panels, planet grid, research)
 - **zustand**: the app store (game state, UI selection, game speed, options)
+- **clsx**: joining conditional Tailwind classes
 - **@dnd-kit/core**: drag and drop for placing buildings
 - **i18next + react-i18next**: English (`en-us`) only for now
 - **vite-plugin-pwa**: installable, offline-capable PWA
@@ -1447,18 +1448,18 @@ Same base as the sibling project `../birdhouse`, plus PixiJS for the map:
 
 ### Commands
 
-| Command              | Purpose                                                           |
-| -------------------- | ----------------------------------------------------------------- |
-| `npm run dev`        | Dev server (HTTPS, `https://localhost:8345`) and the dev gallery    |
-| `npm run build`      | Type-check (`tsc -b`) + build                                     |
-| `npm run lint`       | oxlint                                                            |
-| `npm run preview`    | Serve the production build (HTTPS)                                |
-| `npm run test`       | vitest: every `__tests__/*.test.ts` under `src/`                  |
-| `npm run dev:pages`  | Only the dev gallery: docs, campaign, cinematics, effects, ships, species, research, sounds |
-| `npm run simulate`   | Plays AI-vs-AI games and prints balance statistics                |
-| `npm run narration`  | Records the story's narration with Kokoro (changed paragraphs)    |
-| `npm run online:proof` | Two headless browsers play online over the real network (dev server) |
-| `npm run shots`      | Screenshots of the screens at desktop, tablet and phone sizes     |
+| Command                | Purpose                                                                                     |
+| ---------------------- | ------------------------------------------------------------------------------------------- |
+| `npm run dev`          | Dev server (HTTPS, `https://localhost:8345`) and the dev gallery                            |
+| `npm run build`        | Type-check (`tsc -b`) + build                                                               |
+| `npm run lint`         | oxlint                                                                                      |
+| `npm run preview`      | Serve the production build (HTTPS)                                                          |
+| `npm run test`         | vitest: every `__tests__/*.test.ts` under `src/`                                            |
+| `npm run dev:pages`    | Only the dev gallery: docs, campaign, cinematics, effects, ships, species, research, sounds |
+| `npm run simulate`     | Plays AI-vs-AI games and prints balance statistics                                          |
+| `npm run narration`    | Records the story's narration with Kokoro (changed paragraphs)                              |
+| `npm run online:proof` | Two headless browsers play online over the real network (dev server)                        |
+| `npm run shots`        | Screenshots of the screens at desktop, tablet and phone sizes                               |
 
 Requires Node.js v26.
 
@@ -1810,10 +1811,11 @@ on both. Phones get a compact layout (see Interface → Phones); `npm run shots`
   reference.
 - **No manual memoization** (`useMemo` / `useCallback` / `React.memo`); React Compiler
   does it.
-- **Styling:** Tailwind utility classes only. Components are function components, one
-  per file, PascalCase filenames.
+- **Styling:** Tailwind utility classes only. Classes that depend on something are joined with `clsx`
+  (`clsx('rounded-lg px-3', active && 'ring-2', size === 'big' ? 'text-lg' : 'text-sm', className)`), not
+  template strings. Components are function components, one per file, PascalCase filenames.
 - **Buttons:** always `ui/Button`, never a bare `<button>`: it takes every `<button>` prop, defaults
-  to `type="button"` and grows ×1.15 under a mouse pointer (not when disabled or with reduced motion).
+  to `type="button"`
 - **Same look on every device.** No per-device visual or quality modes; a visual trade-off
   is either applied everywhere or offered as an option with one default for all. Input
   handling (mouse vs touch) may differ.
@@ -1994,7 +1996,7 @@ Commented out lines are reserved for later consideration, skip for now.
 2. **Diplomacy:** peace, war, trade agreements, alliances with AI empires (in progress:
 `docs/DIPLOMACY.md`; all three stages are built; alliances and more are
 later ideas there). Espionage (`docs/ESPIONAGE.md`) is built.
-   **Megaprojects** (`docs/MEGAPROJECTS.md`): all three stages are built.
+**Megaprojects** (`docs/MEGAPROJECTS.md`): all three stages are built.
 <!-- 5. **Ship designer:** hulls with weapon / shield / engine slots, unlocked by research. -->
 3. **Ground combat with unit types** instead of one tank per transport.
 4. **Online multiplayer** (`docs/MULTIPLAYER.md`, in progress: steps 1 to 4, several humans in one game, the lockstep core, a proof over the network and the lobby, are built): friends join a hosted game by

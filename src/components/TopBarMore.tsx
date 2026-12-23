@@ -11,6 +11,7 @@ import { useGameStore } from '../store/gameStore'
 import { useClickOutside } from './ui/useClickOutside'
 import { RESEARCH_ICON, SHIP_ICON } from './icons'
 import Button from './ui/Button'
+import clsx from 'clsx'
 
 /**
  * The top bar's ⋯ on phones and small tablets (below `md`), where the bar has room only for money and time: the day,
@@ -51,7 +52,7 @@ export default function TopBarMore() {
         aria-expanded={open}
         aria-label={t('topBar.more')}
         title={t('topBar.more')}
-        className={`hint-more flex min-h-9 min-w-9 items-center justify-center rounded-md text-lg leading-none ${open ? 'bg-slate-800 text-white' : 'text-slate-300 hover:text-white'}`}
+        className={clsx('hint-more flex min-h-9 min-w-9 items-center justify-center rounded-md text-lg leading-none', open ? 'bg-slate-800 text-white' : 'text-slate-300 hover:text-white')}
       >
         ⋯
       </Button>
@@ -70,7 +71,7 @@ export default function TopBarMore() {
                 <span className="block truncate text-xs text-slate-400">{project}</span>
               </span>
               <span className="h-1.5 w-12 rounded-full bg-slate-950">
-                <span className={`block h-full rounded-full ${site ? 'bg-amber-400' : 'bg-violet-400'}`} style={{ width: `${progress * 100}%` }} />
+                <span className={clsx('block h-full rounded-full', site ? 'bg-amber-400' : 'bg-violet-400')} style={{ width: `${progress * 100}%` }} />
               </span>
             </Button>
           )}

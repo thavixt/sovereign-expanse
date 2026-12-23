@@ -28,6 +28,7 @@ import ShipyardPanel from './ShipyardPanel'
 import SurfaceGrid from './SurfaceGrid'
 import CloseButton from './ui/CloseButton'
 import Button from './ui/Button'
+import clsx from 'clsx'
 
 /** A planet's surface and, for the player's colonies, building and shipbuilding. */
 export default function PlanetView({ planetId }: { planetId: PlanetId }) {
@@ -177,13 +178,13 @@ export default function PlanetView({ planetId }: { planetId: PlanetId }) {
                     </div>
                     <div className={stat}>
                       <span className="text-slate-400">{t('planet.workers')}</span>
-                      <span className={`tabular-nums ${report.workers < report.jobs ? 'text-amber-300' : ''}`}>
+                      <span className={clsx('tabular-nums', report.workers < report.jobs && 'text-amber-300')}>
                         {t('planet.workersValue', { workers: report.workers, jobs: report.jobs })}
                       </span>
                     </div>
                     <div className={stat}>
                       <span className="text-slate-400">{t('planet.defense')}</span>
-                      <span className={`tabular-nums ${colony.defense <= 0 ? 'text-red-300' : ''}`}>
+                      <span className={clsx('tabular-nums', colony.defense <= 0 && 'text-red-300')}>
                         {t('planet.defenseValue', { value: Math.ceil(colony.defense), max: maxDefense(game, planet) })}
                       </span>
                     </div>
@@ -191,7 +192,7 @@ export default function PlanetView({ planetId }: { planetId: PlanetId }) {
                     <details className="text-sm sm:col-span-2">
                       <summary className="flex cursor-pointer list-none justify-between gap-3">
                         <span className="text-slate-400">{t('planet.morale')} ▸</span>
-                        <span className={`tabular-nums ${report.morale < BASE_MORALE ? 'text-amber-300' : report.morale > BASE_MORALE ? 'text-emerald-300' : ''}`}>
+                        <span className={clsx('tabular-nums', report.morale < BASE_MORALE ? 'text-amber-300' : report.morale > BASE_MORALE ? 'text-emerald-300' : '')}>
                           {t('planet.moraleValue', { value: report.morale, output: Math.round((moraleOutput(report.morale) - 1) * 100) })}
                         </span>
                       </summary>
@@ -203,19 +204,19 @@ export default function PlanetView({ planetId }: { planetId: PlanetId }) {
                         {report.moraleFactors.map((f) => (
                           <li key={f.reason} className="flex justify-between">
                             <span>{t(`morale.${f.reason}`)}</span>
-                            <span className={`tabular-nums ${f.points < 0 ? 'text-red-300' : 'text-emerald-300'}`}>{f.points > 0 ? `+${f.points}` : f.points}</span>
+                            <span className={clsx('tabular-nums', f.points < 0 ? 'text-red-300' : 'text-emerald-300')}>{f.points > 0 ? `+${f.points}` : f.points}</span>
                           </li>
                         ))}
                       </ul>
                     </details>
                     {mine && colony.unrest > 0 && (
-                      <p className={`text-sm sm:col-span-2 ${colony.unrest >= SECESSION_DAYS ? 'text-red-300' : 'text-amber-300'}`}>
+                      <p className={clsx('text-sm sm:col-span-2', colony.unrest >= SECESSION_DAYS ? 'text-red-300' : 'text-amber-300')}>
                         {t(colony.unrest >= SECESSION_DAYS ? 'planet.unrestSecession' : 'planet.unrest', { count: colony.unrest, days: SECESSION_DAYS })}
                         <span className="block text-xs text-slate-400">{t('planet.unrestHint', { morale: UNREST_MORALE })}</span>
                       </p>
                     )}
                     {isBesieged(game, planet) && <p className="text-sm text-red-300 sm:col-span-2">{t('planet.besieged')}</p>}
-                    <div className={`${stat} sm:col-span-2`}>
+                    <div className={clsx(stat, 'sm:col-span-2')}>
                       <span className="text-slate-400">{t('planet.output')}</span>
                       <span className="flex gap-3 tabular-nums">
                         <span title={t('topBar.credits')}>
@@ -261,7 +262,7 @@ export default function PlanetView({ planetId }: { planetId: PlanetId }) {
           <DragOverlay dropAnimation={null} modifiers={[followPointer]}>
             {dragging && (
               <span
-                className={`flex items-center gap-1.5 rounded-lg border px-2 py-1 text-sm shadow-xl ${dragging === 'demolish' ? 'border-red-400 bg-red-950/90 text-red-200' : 'border-sky-400 bg-slate-900/95'}`}
+                className={clsx('flex items-center gap-1.5 rounded-lg border px-2 py-1 text-sm shadow-xl', dragging === 'demolish' ? 'border-red-400 bg-red-950/90 text-red-200' : 'border-sky-400 bg-slate-900/95')}
               >
                 {dragging === 'demolish' ? t('planet.demolish') : <><span className="text-2xl">{BUILDING_ICON[dragging]}</span>{t(`building.${dragging}`)}</>}
               </span>

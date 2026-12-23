@@ -8,6 +8,7 @@ import type { EmpireId, GameState, PlanetId } from '../game/types'
 import { formatMessage, planetName } from '../i18n/message'
 import { useGameStore, useMe } from '../store/gameStore'
 import Button from './ui/Button'
+import clsx from 'clsx'
 
 interface Props {
   game: GameState
@@ -72,7 +73,7 @@ export default function SpyMissions({ game, target }: Props) {
                     else if (chosen) run(m)
                     else pick(m)
                   }}
-                  className={`${button} ${chosen && !onColony ? armed : idle}`}
+                  className={clsx(button, chosen && !onColony ? armed : idle)}
                 >
                   {chosen && !onColony ? t('espionage.confirm') : t(`espionage.mission.${m}`)}
                 </Button>
@@ -84,7 +85,7 @@ export default function SpyMissions({ game, target }: Props) {
                     <Button
                       key={p.id}
                       onClick={() => (arming === p.id ? run(m, p.id) : setArming(p.id))}
-                      className={`${button} ${arming === p.id ? armed : idle}`}
+                      className={clsx(button, arming === p.id ? armed : idle)}
                     >
                       {arming === p.id ? t('espionage.confirm') : planetName(game, p)}
                     </Button>

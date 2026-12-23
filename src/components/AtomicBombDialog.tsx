@@ -7,6 +7,7 @@ import { sortByKey } from '../utils'
 import SystemPickMap from './ui/SystemPickMap'
 import CloseButton from './ui/CloseButton'
 import Button from './ui/Button'
+import clsx from 'clsx'
 
 /**
  * Picks a target for an atomic bomb: a small map of the systems the player knows, with the
@@ -86,7 +87,7 @@ export default function AtomicBombDialog() {
                   <li key={p.id}>
                     <Button
                       onClick={() => setTarget(p.id)}
-                      className={`flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-sm hover:bg-slate-800 ${target === p.id ? 'bg-slate-800 ring-1 ring-amber-400' : ''}`}
+                      className={clsx('flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-sm hover:bg-slate-800', target === p.id && 'bg-slate-800 ring-1 ring-amber-400')}
                     >
                       <span className="size-2.5 shrink-0 rounded-full" style={{ backgroundColor: cssColor(game.empires[p.colony!.owner].color) }} />
                       <span className="flex-1">{planetName(game, p)}</span>

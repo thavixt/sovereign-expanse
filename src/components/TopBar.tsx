@@ -20,6 +20,7 @@ import Kbd from './ui/Kbd'
 import { isLocked } from '../game/campaign/campaign'
 import { envFlag } from '../debug'
 import Button from './ui/Button'
+import clsx from 'clsx'
 
 const SPEEDS: Exclude<GameSpeed, 0>[] = [1, 2, 4]
 /** The dev tool "Reveal map" (ignores fog of war) shows only with VITE_REVEAL_MAP set, to anything but "0" or "false". */
@@ -133,7 +134,7 @@ export default function TopBar() {
                 </span>
               </span>
             ) : (
-              <span className={`text-xs ${report.research > 0 ? 'font-semibold text-amber-300' : 'text-slate-500'}`}>· {t('research.topBarNone')}</span>
+              <span className={clsx('text-xs', report.research > 0 ? 'font-semibold text-amber-300' : 'text-slate-500')}>· {t('research.topBarNone')}</span>
             )}
             <Kbd k="R" wideOnly />
           </Button>
@@ -170,7 +171,7 @@ export default function TopBar() {
           aria-keyshortcuts="L"
           aria-pressed={fleetListOpen}
           data-hint="fleet-list"
-          className={`-my-1 hidden min-h-9 items-center gap-1.5 rounded-md px-1.5 py-1 enabled:hover:bg-slate-800 disabled:opacity-40 md:flex ${fleetListOpen ? 'bg-slate-800' : ''}`}
+          className={clsx('-my-1 hidden min-h-9 items-center gap-1.5 rounded-md px-1.5 py-1 enabled:hover:bg-slate-800 disabled:opacity-40 md:flex', fleetListOpen && 'bg-slate-800')}
         >
           <span aria-hidden="true">{SHIP_ICON.frigate}</span>
           <span className="sr-only 2xl:not-sr-only">{t('fleetList.title')}</span>
@@ -188,13 +189,13 @@ export default function TopBar() {
           </label>
         )}
         {/* From lg: below it the bar has no room (Mute is in Options, and M works everywhere; phones have it in ⋯). */}
-        <MuteButton className={`${button} hidden items-center gap-1.5 text-slate-400 hover:text-white lg:flex`} shortcut="wide" />
+        <MuteButton className={clsx(button, 'hidden items-center gap-1.5 text-slate-400 hover:text-white lg:flex')} shortcut="wide" />
         <Button
           onClick={() => setOptionsOpen(true)}
           title={t('topBar.options')}
           aria-label={t('topBar.options')}
           aria-keyshortcuts="Escape"
-          className={`${button} hidden items-center gap-1.5 text-slate-400 hover:text-white md:flex`}
+          className={clsx(button, 'hidden items-center gap-1.5 text-slate-400 hover:text-white md:flex')}
         >
           <span aria-hidden="true">⚙</span>
           <Kbd k="Escape" wideOnly />
@@ -204,7 +205,7 @@ export default function TopBar() {
             <span className="hidden text-sm font-semibold text-amber-300 lg:inline">{t('topBar.gameOver')}</span>
             <Button
               onClick={() => setEndScreenOpen(true)}
-              className={`${button} bg-amber-400/20 text-amber-200 hover:bg-amber-400/30`}
+              className={clsx(button, 'bg-amber-400/20 text-amber-200 hover:bg-amber-400/30')}
             >
               {t('topBar.results')}
             </Button>
@@ -217,7 +218,7 @@ export default function TopBar() {
               title={speed === 0 ? t('topBar.pausedHint') : t('topBar.pause')}
               aria-label={speed === 0 ? t('topBar.pausedHint') : t('topBar.pause')}
               aria-keyshortcuts="0"
-              className={`${button} flex items-center gap-1.5 ${speed === 0 ? 'bg-amber-400/20 text-amber-200' : 'text-slate-400 hover:text-white'}`}
+              className={clsx(button, 'flex items-center gap-1.5', speed === 0 ? 'bg-amber-400/20 text-amber-200' : 'text-slate-400 hover:text-white')}
             >
               <svg viewBox="0 0 24 24" className="size-4" fill="currentColor" aria-hidden="true">
                 <rect x="6" y="5" width="4" height="14" rx="1" />
@@ -230,7 +231,7 @@ export default function TopBar() {
               onClick={() => setSpeed(speed === 0 ? resumeSpeed : SPEEDS[(SPEEDS.indexOf(speed) + 1) % SPEEDS.length])}
               aria-label={t('topBar.speedStep', { speed: speed === 0 ? resumeSpeed : speed })}
               title={t('topBar.speedStep', { speed: speed === 0 ? resumeSpeed : speed })}
-              className={`${button} min-w-11 tabular-nums lg:hidden ${speed === 0 ? 'text-slate-400' : 'bg-sky-500/25 text-sky-200'}`}
+              className={clsx(button, 'min-w-11 tabular-nums lg:hidden', speed === 0 ? 'text-slate-400' : 'bg-sky-500/25 text-sky-200')}
             >
               {t('topBar.speed', { speed: speed === 0 ? resumeSpeed : speed })}
             </Button>
@@ -241,7 +242,7 @@ export default function TopBar() {
                 aria-pressed={speed === s}
                 title={t('topBar.speedLabel', { speed: s, key: SPEED_KEY[s] })}
                 aria-keyshortcuts={SPEED_KEY[s]}
-                className={`${button} hidden items-center gap-1.5 tabular-nums lg:flex ${speed === s ? 'bg-sky-500/25 text-sky-200' : 'text-slate-400 hover:text-white'}`}
+                className={clsx(button, 'hidden items-center gap-1.5 tabular-nums lg:flex', speed === s ? 'bg-sky-500/25 text-sky-200' : 'text-slate-400 hover:text-white')}
               >
                 {t('topBar.speed', { speed: s })}
                 <Kbd k={SPEED_KEY[s]} wideOnly />

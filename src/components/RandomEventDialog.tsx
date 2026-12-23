@@ -6,6 +6,7 @@ import { useGameStore } from '../store/gameStore'
 import MerchantOfferCard from './MerchantOfferCard'
 import Kbd from './ui/Kbd'
 import Button from './ui/Button'
+import clsx from 'clsx'
 
 const EVENT_ICON: Record<RandomEvent, string> = {
   oreDiscovery: '⛏️',
@@ -89,13 +90,13 @@ export default function RandomEventDialog({ entryId }: { entryId: number }) {
         aria-modal="true"
         aria-labelledby="random-event-title"
         onClick={(e) => e.stopPropagation()}
-        className={`w-full max-w-sm rounded-2xl border bg-slate-900 p-5 text-slate-200 shadow-2xl ${bad ? 'border-red-700/70' : 'border-slate-700'}`}
+        className={clsx('w-full max-w-sm rounded-2xl border bg-slate-900 p-5 text-slate-200 shadow-2xl', bad ? 'border-red-700/70' : 'border-slate-700')}
       >
         <header className="mb-3 flex items-center gap-3">
           <span className="text-3xl" aria-hidden="true">
             {EVENT_ICON[event]}
           </span>
-          <h2 id="random-event-title" className={`flex-1 text-lg font-semibold ${bad ? 'text-red-200' : 'text-slate-100'}`}>
+          <h2 id="random-event-title" className={clsx('flex-1 text-lg font-semibold', bad ? 'text-red-200' : 'text-slate-100')}>
             {t(`randomEvent.title.${event}`)}
           </h2>
           <Button onClick={() => closeRandomEvent(false)} aria-label={t('system.close')} className="text-slate-500 hover:text-white">

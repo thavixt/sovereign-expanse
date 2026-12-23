@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import clsx from 'clsx'
 
 /** Seconds the start of the text holds before it scrolls, and the end before it fades back. */
 const HOLD_START = 2
@@ -73,9 +74,9 @@ export default function ScrollingText({ text, className = '' }: Props) {
       ref={box}
       onPointerEnter={() => animation.current?.pause()}
       onPointerLeave={() => animation.current?.play()}
-      className={`block min-w-0 flex-1 overflow-hidden ${overflow > 0 ? '[mask-image:linear-gradient(to_right,transparent,black_8px,black_calc(100%-8px),transparent)]' : ''}`}
+      className={clsx('block min-w-0 flex-1 overflow-hidden', overflow > 0 && '[mask-image:linear-gradient(to_right,transparent,black_8px,black_calc(100%-8px),transparent)]')}
     >
-      <span ref={line} className={`${still ? 'line-clamp-2' : 'inline-block px-2 whitespace-nowrap will-change-transform'} ${className}`}>
+      <span ref={line} className={clsx(still ? 'line-clamp-2' : 'inline-block px-2 whitespace-nowrap will-change-transform', className)}>
         {text}
       </span>
     </span>

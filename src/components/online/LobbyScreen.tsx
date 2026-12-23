@@ -15,6 +15,7 @@ import { speciesLabel } from '../speciesText'
 import StarfieldBackground from '../StarfieldBackground'
 import Button from '../ui/Button'
 import SegmentedControl from '../ui/SegmentedControl'
+import clsx from 'clsx'
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
@@ -227,7 +228,7 @@ function SeatRow({ seat, index, you, isHost, computer }: { seat: Seat; index: nu
         </Button>
       )}
       {isHost && seat.kind === 'guest' && (
-        <Button onClick={() => net.kick(index)} className={`${BUTTON} border-red-600/60 text-red-200 hover:border-red-400`}>
+        <Button onClick={() => net.kick(index)} className={clsx(BUTTON, 'border-red-600/60 text-red-200 hover:border-red-400')}>
           {t('online.kick')}
         </Button>
       )}

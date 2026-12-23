@@ -6,6 +6,7 @@ import Cost from '../ui/Cost'
 import { TECH_ICON } from '../icons'
 import { TECH_EFFECT_PARAMS } from './techText'
 import Button from '../ui/Button'
+import clsx from 'clsx'
 
 export type TechStatus = 'researched' | 'researching' | 'available' | 'locked'
 
@@ -49,7 +50,7 @@ export default function TechCard({ tech, status, progress, onResearch, onStop, q
   const queueButton = 'rounded-md border border-slate-600 px-2 py-0.5 text-slate-300 hover:border-sky-400 hover:text-white'
 
   return (
-    <div className={`min-h-44 rounded-lg border p-2.5 text-sm ${queued ? QUEUED_CLASS : STATUS_CLASS[status]}`}>
+    <div className={clsx('min-h-44 rounded-lg border p-2.5 text-sm', queued ? QUEUED_CLASS : STATUS_CLASS[status])}>
       <div className="flex items-baseline justify-between gap-2">
         <span className="font-semibold text-slate-100">
           <span aria-hidden="true">{TECH_ICON[tech]}</span> {t(`tech.${tech}`)}

@@ -10,6 +10,7 @@ import { useGameStore } from '../store/gameStore'
 import Kbd from './ui/Kbd'
 import ScrollingText from './ui/ScrollingText'
 import Button from './ui/Button'
+import clsx from 'clsx'
 
 /** How many of the player's latest log entries the open log shows. */
 const SHOWN = 6
@@ -103,7 +104,7 @@ export default function EventLog() {
           {t('log.title')}
           {unread.length > 0 && (
             <span
-              className={`min-w-5 rounded-full px-1.5 text-center text-xs font-semibold tabular-nums ${urgent ? 'bg-red-500 text-white' : 'bg-sky-500 text-slate-950'}`}
+              className={clsx('min-w-5 rounded-full px-1.5 text-center text-xs font-semibold tabular-nums', urgent ? 'bg-red-500 text-white' : 'bg-sky-500 text-slate-950')}
               aria-label={t('log.unread', { count: unread.length })}
             >
               {unread.length}

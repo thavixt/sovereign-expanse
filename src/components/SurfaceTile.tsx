@@ -4,6 +4,7 @@ import type { BuildingType, Tile } from '../game/types'
 import type { SurfaceTool } from './BuildPalette'
 import { BUILDING_ICON, TERRAIN_CLASS } from './icons'
 import Button from './ui/Button'
+import clsx from 'clsx'
 
 interface Props {
   tile: Tile
@@ -41,7 +42,7 @@ export default function SurfaceTile({ tile, index, description, idle, bonus, que
       disabled={!onClick}
       onClick={onClick}
       onPointerEnter={(e) => e.pointerType === 'mouse' && onHover()}
-      className={`relative flex aspect-square items-center justify-center overflow-hidden rounded-md border text-2xl transition enabled:hover:brightness-125 disabled:cursor-default ${TERRAIN_CLASS[tile.terrain]} ${queued ? 'border-dashed border-sky-400/70' : ''} ${dropClass}`}
+      className={clsx('relative flex aspect-square items-center justify-center overflow-hidden rounded-md border text-2xl transition enabled:hover:brightness-125 disabled:cursor-default', TERRAIN_CLASS[tile.terrain], queued && 'border-dashed border-sky-400/70', dropClass)}
     >
       {tile.building && <span className={idle ? 'opacity-35 grayscale' : ''}>{BUILDING_ICON[tile.building]}</span>}
       {idle && <span className="absolute top-1 right-1 size-2 rounded-full bg-red-500" />}

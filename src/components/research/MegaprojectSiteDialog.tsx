@@ -13,6 +13,7 @@ import Cost from '../ui/Cost'
 import SystemPickMap from '../ui/SystemPickMap'
 import CloseButton from '../ui/CloseButton'
 import Button from '../ui/Button'
+import clsx from 'clsx'
 
 /**
  * Where to build a megaproject: a small map of the known galaxy with the colonies that can host
@@ -102,7 +103,7 @@ export default function MegaprojectSiteDialog({ game, project, onClose }: { game
                     <Button
                       onClick={() => setChosen(p.id)}
                       aria-pressed={chosen === p.id}
-                      className={`flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-sm hover:bg-slate-800 ${chosen === p.id ? 'bg-slate-800 ring-1 ring-amber-400' : ''}`}
+                      className={clsx('flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-sm hover:bg-slate-800', chosen === p.id && 'bg-slate-800 ring-1 ring-amber-400')}
                     >
                       <span className="flex-1">{planetName(game, p)}</span>
                       {p.systemId === home && <span className="text-xs text-slate-400">{t('megaprojects.capital')}</span>}

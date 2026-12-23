@@ -7,6 +7,7 @@ import { useGameStore, useMe } from '../store/gameStore'
 import { ownSelected } from '../store/selection'
 import { SHIP_ICON } from './icons'
 import Button from './ui/Button'
+import clsx from 'clsx'
 
 /** Several of the player's fleets selected together: what they are, and orders for all of them. */
 export default function FleetGroupPanel() {
@@ -88,7 +89,7 @@ export default function FleetGroupPanel() {
           )}
           {armed.length > 0 && (
             <Button
-              className={`${action} border-amber-600/70 text-amber-200 hover:border-amber-400`}
+              className={clsx(action, 'border-amber-600/70 text-amber-200 hover:border-amber-400')}
               title={t('fleetGroup.guardHint', { range: GUARD_RANGE })}
               onClick={() => issueAll(armed.map((f) => ({ type: 'setGuard', empireId, fleetId: f.id, guard: { post: f.path.at(-1) ?? f.systemId, retake: true } })))}
             >

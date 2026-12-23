@@ -4,6 +4,7 @@ import { cssColor, empireName } from '../i18n/message'
 import { useGameStore } from '../store/gameStore'
 import Kbd from './ui/Kbd'
 import Button from './ui/Button'
+import clsx from 'clsx'
 
 /** Each kind of offer's icon and texts (`proposal.*` keys). */
 const KIND = {
@@ -63,14 +64,14 @@ export default function ProposalDialog({ proposalId }: { proposalId: number }) {
         </p>
         <p className="mb-5 text-xs text-slate-400">{t('proposal.lapses', { count: Math.max(1, Math.ceil((proposal.expiresAt - tick) / TICKS_PER_DAY)) })}</p>
         <div className="flex flex-wrap justify-end gap-2">
-          <Button onClick={() => closeProposal(true)} aria-keyshortcuts="Space" className={`${button} flex items-center gap-2 border border-slate-600 text-slate-200 hover:border-slate-400 hover:text-white`}>
+          <Button onClick={() => closeProposal(true)} aria-keyshortcuts="Space" className={clsx(button, 'flex items-center gap-2 border border-slate-600 text-slate-200 hover:border-slate-400 hover:text-white')}>
             {t('proposal.later')}
             <Kbd k="Space" />
           </Button>
-          <Button onClick={() => answer(false)} className={`${button} border border-red-600/70 text-red-200 hover:border-red-400`}>
+          <Button onClick={() => answer(false)} className={clsx(button, 'border border-red-600/70 text-red-200 hover:border-red-400')}>
             {t(KIND[proposal.kind].decline)}
           </Button>
-          <Button autoFocus onClick={() => answer(true)} className={`${button} bg-emerald-500 font-semibold text-slate-950 hover:bg-emerald-400`}>
+          <Button autoFocus onClick={() => answer(true)} className={clsx(button, 'bg-emerald-500 font-semibold text-slate-950 hover:bg-emerald-400')}>
             {t(KIND[proposal.kind].accept)}
           </Button>
         </div>

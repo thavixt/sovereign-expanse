@@ -8,6 +8,7 @@ import { selectedIds } from '../store/selection'
 import { SHIP_ICON } from './icons'
 import Kbd from './ui/Kbd'
 import Button from './ui/Button'
+import clsx from 'clsx'
 
 /**
  * The player's fleets in one list: where each is and what it is doing, its ships by type
@@ -68,7 +69,7 @@ export default function FleetList() {
             const hullPercent = Math.floor((hull / fullHull) * 100)
             const patrol = fleet.patrol
             return (
-              <li key={fleet.id} className={`flex items-center rounded-md hover:bg-slate-800/70 ${selected.has(fleet.id) ? 'bg-sky-900/40 ring-1 ring-sky-500/50' : ''}`}>
+              <li key={fleet.id} className={clsx('flex items-center rounded-md hover:bg-slate-800/70', selected.has(fleet.id) && 'bg-sky-900/40 ring-1 ring-sky-500/50')}>
                 {/* Selects several fleets (the only way on a touch screen, which has no Shift). */}
                 <label className="flex cursor-pointer items-center self-stretch pr-1 pl-2" title={t('fleetList.select')}>
                   <input

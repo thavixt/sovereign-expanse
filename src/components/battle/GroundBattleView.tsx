@@ -22,6 +22,7 @@ import {
 import { drawGroundBattle } from '../../tactical/groundDraw'
 import Kbd from '../ui/Kbd'
 import Button from '../ui/Button'
+import clsx from 'clsx'
 
 interface Snapshot {
   sides: { side: GroundSide; units: number; troops: number }[]
@@ -267,7 +268,7 @@ export default function GroundBattleView({ invasion }: { invasion: PendingInvasi
             {t('tactical.autoResolve')} <Kbd k="A" className="ml-1" />
           </Button>
           {playerSide === 'invaders' && (
-            <Button className={`${button} border-amber-600/70 text-amber-200`} disabled={!!ended} aria-keyshortcuts="W" onClick={finish}>
+            <Button className={clsx(button, 'border-amber-600/70 text-amber-200')} disabled={!!ended} aria-keyshortcuts="W" onClick={finish}>
               {t('ground.retreat')} <Kbd k="W" className="ml-1" />
             </Button>
           )}
@@ -279,7 +280,7 @@ export default function GroundBattleView({ invasion }: { invasion: PendingInvasi
         {ended && outcomeKey && (
           <div className="absolute inset-0 flex items-center justify-center bg-slate-950/60">
             <div className="w-full max-w-sm rounded-2xl border border-slate-700 bg-slate-900 p-6 text-center shadow-2xl">
-              <p className={`text-2xl font-bold ${ended === 'victory' ? 'text-emerald-300' : ended === 'defeat' ? 'text-red-300' : 'text-slate-200'}`}>
+              <p className={clsx('text-2xl font-bold', ended === 'victory' ? 'text-emerald-300' : ended === 'defeat' ? 'text-red-300' : 'text-slate-200')}>
                 {t(outcomeKey, { planet: planetName(game, planet) })}
               </p>
               <ul className="mt-3 space-y-1 text-sm text-slate-300">

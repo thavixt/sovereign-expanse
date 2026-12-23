@@ -17,6 +17,7 @@ import { TREE_ROWS } from './techTreeLayout'
 import CloseButton from '../ui/CloseButton'
 import { speciesLabel } from '../speciesText'
 import Button from '../ui/Button'
+import clsx from 'clsx'
 
 /** The tech tree: the current project, its progress and the queue, then the tree as a graph and the picked tech in full. */
 export default function ResearchPanel() {
@@ -128,7 +129,7 @@ export default function ResearchPanel() {
               </span>
             </div>
           ) : (
-            <p className={`text-sm ${perDay > 0 ? 'text-amber-300' : 'text-slate-400'}`}>
+            <p className={clsx('text-sm', perDay > 0 ? 'text-amber-300' : 'text-slate-400')}>
               {t('research.none')}. {perDay > 0 ? t('research.noneWarning') : t('research.noLabs')}
             </p>
           )}

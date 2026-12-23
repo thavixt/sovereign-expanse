@@ -14,6 +14,7 @@ import { useGameStore, useMe } from '../store/gameStore'
 import { ownSelected, selectedIds } from '../store/selection'
 import Kbd from './ui/Kbd'
 import Button from './ui/Button'
+import clsx from 'clsx'
 
 const PLANET_DOT_SIZE = { small: 'size-3', medium: 'size-4', large: 'size-5' } as const
 
@@ -97,7 +98,7 @@ export default function SystemPanel({ systemId }: { systemId: SystemId }) {
                     className="flex w-full items-center gap-3 rounded-lg px-2 py-2 text-left hover:bg-slate-800"
                   >
                     <span className="flex w-5 justify-center">
-                      <span className={`${PLANET_DOT_SIZE[planet.size]} rounded-full`} style={{ backgroundColor: cssColor(PLANET_COLORS[planet.type]) }} />
+                      <span className={clsx(PLANET_DOT_SIZE[planet.size], 'rounded-full')} style={{ backgroundColor: cssColor(PLANET_COLORS[planet.type]) }} />
                     </span>
                     <span className="min-w-0 flex-1">
                       <span className="block truncate text-sm font-medium">{planetName(game, planet)}</span>
@@ -125,7 +126,7 @@ export default function SystemPanel({ systemId }: { systemId: SystemId }) {
                         )}
                       </span>
                     ) : (
-                      <span className={`text-xs ${planet.ruin ? 'text-fuchsia-300' : 'text-slate-500'}`}>
+                      <span className={clsx('text-xs', planet.ruin ? 'text-fuchsia-300' : 'text-slate-500')}>
                         {planet.ruin ? t(`ruin.${planet.ruin}`) : planet.type === 'gas' ? t('system.uninhabitable') : t('system.uncolonised')}
                       </span>
                     )}
@@ -155,7 +156,7 @@ export default function SystemPanel({ systemId }: { systemId: SystemId }) {
                     <Button
                       onClick={(e) => (e.shiftKey ? toggleFleet(fleet.id) : selectFleet(fleet.id))}
                       aria-pressed={selected.has(fleet.id)}
-                      className={`flex w-full items-center gap-3 rounded-lg px-2 py-1.5 text-left text-sm hover:bg-slate-800 ${selected.has(fleet.id) ? 'bg-slate-800' : ''}`}
+                      className={clsx('flex w-full items-center gap-3 rounded-lg px-2 py-1.5 text-left text-sm hover:bg-slate-800', selected.has(fleet.id) && 'bg-slate-800')}
                     >
                       <span className="ml-1.5 size-2.5 rotate-45 rounded-sm" style={{ backgroundColor: cssColor(game.empires[fleet.owner].color) }} />
                       <span className="flex-1">{fleetLabel(t, fleet)}</span>

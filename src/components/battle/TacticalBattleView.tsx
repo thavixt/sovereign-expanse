@@ -21,6 +21,7 @@ import {
 } from '../../tactical/engine'
 import Kbd from '../ui/Kbd'
 import Button from '../ui/Button'
+import clsx from 'clsx'
 
 interface Snapshot {
   owners: { id: EmpireId; alive: number; lost: number }[]
@@ -260,7 +261,7 @@ export default function TacticalBattleView({ systemId }: { systemId: SystemId })
             {t('tactical.autoResolve')} <Kbd k="A" className="ml-1" />
           </Button>
           <Button
-            className={`${button} border-amber-600/70 text-amber-200`}
+            className={clsx(button, 'border-amber-600/70 text-amber-200')}
             disabled={!!ended}
             aria-keyshortcuts="W"
             onClick={withBattle((battle) => resolveBattle(battleResult(battle), true))}
@@ -275,7 +276,7 @@ export default function TacticalBattleView({ systemId }: { systemId: SystemId })
         {ended && (
           <div className="absolute inset-0 flex items-center justify-center bg-slate-950/60">
             <div className="w-full max-w-sm rounded-2xl border border-slate-700 bg-slate-900 p-6 text-center shadow-2xl">
-              <p className={`text-2xl font-bold ${ended === 'victory' ? 'text-emerald-300' : ended === 'defeat' ? 'text-red-300' : 'text-slate-200'}`}>
+              <p className={clsx('text-2xl font-bold', ended === 'victory' ? 'text-emerald-300' : ended === 'defeat' ? 'text-red-300' : 'text-slate-200')}>
                 {t(`report.outcome.${ended}`)}
               </p>
               <ul className="mt-3 space-y-1 text-sm text-slate-300">

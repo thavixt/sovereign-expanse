@@ -8,6 +8,7 @@ import { useGameStore, useMe } from '../store/gameStore'
 import { speciesLabel } from './speciesText'
 import { MISSION_ORDER, MISSIONS } from '../game/campaign/missions'
 import Button from './ui/Button'
+import clsx from 'clsx'
 
 /** Victory or defeat (or a campaign mission won or lost): the player's summary and how every empire ended up. */
 export default function EndScreen() {
@@ -46,13 +47,13 @@ export default function EndScreen() {
         role="dialog"
         aria-modal="true"
         aria-labelledby="end-title"
-        className={`max-h-full w-full max-w-xl overflow-y-auto rounded-2xl border bg-slate-900 p-6 text-slate-200 shadow-2xl ${won ? 'border-amber-400/50' : 'border-red-500/40'}`}
+        className={clsx('max-h-full w-full max-w-xl overflow-y-auto rounded-2xl border bg-slate-900 p-6 text-slate-200 shadow-2xl', won ? 'border-amber-400/50' : 'border-red-500/40')}
       >
         <header className="mb-5 text-center">
           <p className="text-4xl" aria-hidden="true">
             {won ? '👑' : '🕯️'}
           </p>
-          <h2 id="end-title" className={`mt-2 text-3xl font-bold tracking-wide ${won ? 'text-amber-300' : 'text-red-300'}`}>
+          <h2 id="end-title" className={clsx('mt-2 text-3xl font-bold tracking-wide', won ? 'text-amber-300' : 'text-red-300')}>
             {mission ? t(won ? 'campaign.end.won' : 'campaign.end.lost') : won ? t(game.outcome.allied ? 'end.alliedVictoryTitle' : 'end.victoryTitle') : t('end.defeatTitle')}
           </h2>
           <p className="mt-1 text-slate-300">
@@ -102,7 +103,7 @@ export default function EndScreen() {
                     </span>
                   </td>
                   <td className="py-1.5 text-right text-slate-400 tabular-nums">{t('galaxySize.systems', { count: summary.systems })}</td>
-                  <td className={`py-1.5 pl-4 text-right ${empire.eliminatedAt !== null ? 'text-slate-500' : 'text-slate-200'}`}>{status}</td>
+                  <td className={clsx('py-1.5 pl-4 text-right', empire.eliminatedAt !== null ? 'text-slate-500' : 'text-slate-200')}>{status}</td>
                 </tr>
               )
             })}
@@ -120,13 +121,13 @@ export default function EndScreen() {
             <>
               <Button
                 onClick={retry}
-                className={`rounded-lg px-4 py-2 ${won ? 'border border-slate-600 text-slate-200 hover:border-slate-400 hover:text-white' : 'bg-sky-500 font-semibold text-slate-950 hover:bg-sky-400'}`}
+                className={clsx('rounded-lg px-4 py-2', won ? 'border border-slate-600 text-slate-200 hover:border-slate-400 hover:text-white' : 'bg-sky-500 font-semibold text-slate-950 hover:bg-sky-400')}
               >
                 {t('campaign.end.retry')}
               </Button>
               <Button
                 onClick={toCampaign}
-                className={`rounded-lg px-4 py-2 ${won ? 'bg-amber-400 font-semibold text-slate-950 hover:bg-amber-300' : 'border border-slate-600 text-slate-200 hover:border-slate-400 hover:text-white'}`}
+                className={clsx('rounded-lg px-4 py-2', won ? 'bg-amber-400 font-semibold text-slate-950 hover:bg-amber-300' : 'border border-slate-600 text-slate-200 hover:border-slate-400 hover:text-white')}
               >
                 🎖️ {t('campaign.end.toCampaign')}
               </Button>
@@ -139,7 +140,7 @@ export default function EndScreen() {
           ) : (
             <Button
               onClick={quitToMenu}
-              className={`rounded-lg px-4 py-2 font-semibold text-slate-950 ${won ? 'bg-amber-400 hover:bg-amber-300' : 'bg-sky-500 hover:bg-sky-400'}`}
+              className={clsx('rounded-lg px-4 py-2 font-semibold text-slate-950', won ? 'bg-amber-400 hover:bg-amber-300' : 'bg-sky-500 hover:bg-sky-400')}
             >
               {t('end.mainMenu')}
             </Button>

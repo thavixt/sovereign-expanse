@@ -12,6 +12,7 @@ import GalaxyFields from '../newGame/GalaxyFields'
 import Button from '../ui/Button'
 import CloseButton from '../ui/CloseButton'
 import SegmentedControl from '../ui/SegmentedControl'
+import clsx from 'clsx'
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
@@ -94,7 +95,7 @@ export default function PlayOnlineDialog({ onClose, initialCode = '' }: { onClos
             setBadCode(false)
           }}
           placeholder={t('online.codePlaceholder')}
-          className={`min-w-0 flex-1 font-mono ${TEXT_INPUT}`}
+          className={clsx('min-w-0 flex-1 font-mono', TEXT_INPUT)}
         />
         <Button onClick={() => void paste()} className="rounded-lg border border-slate-600 px-3 text-sm text-slate-300 hover:border-slate-400 hover:text-white">
           {t('online.paste')}

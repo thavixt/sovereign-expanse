@@ -15,6 +15,7 @@ import StarfieldBackground from './StarfieldBackground'
 import Kbd from './ui/Kbd'
 import { isLetter } from './keys'
 import Button from './ui/Button'
+import clsx from 'clsx'
 
 /** The game's author, credited on the start screen (a handle, not translated). */
 const AUTHOR = 'thavixt@github'
@@ -97,7 +98,7 @@ export default function StartScreen() {
 
         {(saved || savedMission) && (
           // Side by side from the wide layout.
-          <div className={`grid gap-3 ${saved && savedMission ? 'md:grid-cols-2' : ''}`}>
+          <div className={clsx('grid gap-3', saved && savedMission && 'md:grid-cols-2')}>
             {saved && <ContinueCard saved={saved} />}
             {savedMission && <ContinueCard saved={savedMission} />}
           </div>

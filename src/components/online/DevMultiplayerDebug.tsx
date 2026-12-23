@@ -4,6 +4,7 @@ import { useDevOnline } from '../../multiplayer/devOnline'
 import { useNetLog, type NetLogEntry } from '../../multiplayer/netLog'
 import { formatRoomCode } from '../../multiplayer/roomCode'
 import Button from '../ui/Button'
+import clsx from 'clsx'
 
 /**
  * Development tool (VITE_MULTIPLAYER_DEBUG): the online session's message inspector
@@ -109,7 +110,7 @@ export default function DevMultiplayerDebug() {
                     <li key={entry.id}>
                       <Button
                         onClick={() => setExpanded(expanded === entry.id ? null : entry.id)}
-                        className={`flex w-full gap-2 py-1 text-left hover:bg-slate-800 ${isDesync(entry) ? 'text-red-400' : KIND_COLOR[entry.kind]}`}
+                        className={clsx('flex w-full gap-2 py-1 text-left hover:bg-slate-800', isDesync(entry) ? 'text-red-400' : KIND_COLOR[entry.kind])}
                       >
                         <span className="text-slate-500">{new Date(entry.time).toLocaleTimeString()}</span>
                         <span className="flex-1 truncate">{describe(entry)}</span>
@@ -133,7 +134,7 @@ function Payload({ entry }: { entry: NetLogEntry }) {
   const json = JSON.stringify(entry, null, 2)
   return (
     <div className="relative mb-2 rounded bg-slate-950 p-2 text-slate-200">
-      <Button onClick={() => void navigator.clipboard.writeText(json)} className={`absolute top-1 right-1 ${BUTTON}`}>
+      <Button onClick={() => void navigator.clipboard.writeText(json)} className={clsx('absolute top-1 right-1', BUTTON)}>
         {t('dev.net.copy')}
       </Button>
       <pre className="max-h-96 overflow-auto whitespace-pre">{json}</pre>

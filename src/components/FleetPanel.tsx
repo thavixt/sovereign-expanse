@@ -16,6 +16,7 @@ import { useGameStore, useMe } from '../store/gameStore'
 import { SHIP_ICON } from './icons'
 import HoldButton from './ui/HoldButton'
 import Button from './ui/Button'
+import clsx from 'clsx'
 
 export default function FleetPanel({ fleetId }: { fleetId: FleetId }) {
   const { t } = useTranslation()
@@ -123,7 +124,7 @@ export default function FleetPanel({ fleetId }: { fleetId: FleetId }) {
               <li key={type} className="flex items-center gap-2 rounded-md px-1.5 py-1 text-sm hover:bg-slate-800/70">
                 <span aria-hidden="true">{SHIP_ICON[type]}</span>
                 <span className="flex-1">{t('fleet.shipCount', { ship: name, count: ships.length })}</span>
-                <span className={`text-xs tabular-nums ${hull < fullHull - 1e-9 ? 'text-amber-300' : 'text-slate-400'}`}>
+                <span className={clsx('text-xs tabular-nums', hull < fullHull - 1e-9 ? 'text-amber-300' : 'text-slate-400')}>
                   {t('fleet.hull', { hull: Math.ceil(hull), max: Math.round(fullHull) })}
                 </span>
                 {canSplit && (
@@ -136,7 +137,7 @@ export default function FleetPanel({ fleetId }: { fleetId: FleetId }) {
                     >
                       −
                     </HoldButton>
-                    <span className={`min-w-4 text-center text-xs tabular-nums ${splitting > 0 ? 'text-sky-300' : 'text-slate-500'}`}>{splitting}</span>
+                    <span className={clsx('min-w-4 text-center text-xs tabular-nums', splitting > 0 ? 'text-sky-300' : 'text-slate-500')}>{splitting}</span>
                     <HoldButton
                       disabled={!docked || splitting === ships.length}
                       onStep={() => changeSplit(type, 1, ships.length)}
@@ -172,7 +173,7 @@ export default function FleetPanel({ fleetId }: { fleetId: FleetId }) {
                 </Button>
               )}
               <Button
-                className={`${action} border-amber-600/70 text-amber-200 hover:border-amber-400`}
+                className={clsx(action, 'border-amber-600/70 text-amber-200 hover:border-amber-400')}
                 title={t('fleet.patrolHint')}
                 data-hint="fleet-patrol"
                 onClick={() => startPatrolPick(fleetId)}
@@ -191,7 +192,7 @@ export default function FleetPanel({ fleetId }: { fleetId: FleetId }) {
               ) : (
                 fleetAttack(fleet) > 0 && (
                   <Button
-                    className={`${action} border-amber-600/70 text-amber-200 hover:border-amber-400`}
+                    className={clsx(action, 'border-amber-600/70 text-amber-200 hover:border-amber-400')}
                     title={t('fleet.guardHint', { range: GUARD_RANGE })}
                     data-hint="fleet-guard"
                     onClick={() => issue({ type: 'setGuard', empireId, fleetId, guard: { post: destination ?? fleet.systemId, retake: true } })}
@@ -212,7 +213,7 @@ export default function FleetPanel({ fleetId }: { fleetId: FleetId }) {
               {colonyTargets.map((planet) => (
                 <Button
                   key={planet.id}
-                  className={`${action} border-emerald-600/70 text-emerald-200 hover:border-emerald-400`}
+                  className={clsx(action, 'border-emerald-600/70 text-emerald-200 hover:border-emerald-400')}
                   data-hint="fleet-colonise"
                   onClick={() => issue({ type: 'colonise', empireId, fleetId, planetId: planet.id })}
                 >
@@ -225,11 +226,11 @@ export default function FleetPanel({ fleetId }: { fleetId: FleetId }) {
                   <Button
                     key={planet.id}
                     data-hint="fleet-invade"
-                    className={`${action} border-red-600/70 text-red-200 hover:border-red-400`}
+                    className={clsx(action, 'border-red-600/70 text-red-200 hover:border-red-400')}
                     onClick={() => issue({ type: 'invade', empireId, fleetId, planetId: planet.id, tactical: !settings.simulatedGroundBattles })}
                   >
                     {t('fleet.invade', { planet: planetName(game, planet) })}
-                    <span className={`block text-xs ${troops > defendingTroops(planet) ? 'text-emerald-300' : 'text-red-300'}`}>
+                    <span className={clsx('block text-xs', troops > defendingTroops(planet) ? 'text-emerald-300' : 'text-red-300')}>
                       {t('fleet.invadeOdds', { troops, defenders })}
                     </span>
                   </Button>
@@ -244,7 +245,7 @@ export default function FleetPanel({ fleetId }: { fleetId: FleetId }) {
                     key={planet.id}
                     aria-pressed={on}
                     data-hint="fleet-bombard"
-                    className={`${action} border-orange-600/70 text-orange-200 hover:border-orange-400 ${on ? 'bg-orange-900/60' : ''}`}
+                    className={clsx(action, 'border-orange-600/70 text-orange-200 hover:border-orange-400', on && 'bg-orange-900/60')}
                     title={t('fleet.bombardHint')}
                     onClick={() => issue({ type: 'bombard', empireId, fleetId, planetId: on ? null : planet.id })}
                   >
@@ -256,7 +257,7 @@ export default function FleetPanel({ fleetId }: { fleetId: FleetId }) {
               {laserTargets.map((planet) => (
                 <Button
                   key={planet.id}
-                  className={`${action} border-fuchsia-600/70 text-fuchsia-200 hover:border-fuchsia-400 ${laserTarget === planet.id ? 'bg-fuchsia-900/60' : ''}`}
+                  className={clsx(action, 'border-fuchsia-600/70 text-fuchsia-200 hover:border-fuchsia-400', laserTarget === planet.id && 'bg-fuchsia-900/60')}
                   onClick={() => {
                     if (laserTarget !== planet.id) setLaserTarget(planet.id)
                     else if (issue({ type: 'firePlanetLaser', empireId, fleetId, planetId: planet.id })) setLaserTarget(null)
@@ -277,7 +278,7 @@ export default function FleetPanel({ fleetId }: { fleetId: FleetId }) {
                 </Button>
               )}
               <Button
-                className={`${action} ${disbanding ? 'border-red-400 bg-red-900/60 text-red-100' : ''}`}
+                className={clsx(action, disbanding && 'border-red-400 bg-red-900/60 text-red-100')}
                 title={t('fleet.disbandHint')}
                 onBlur={() => setDisbanding(false)}
                 onClick={() => {
