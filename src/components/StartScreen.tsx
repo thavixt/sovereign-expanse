@@ -110,20 +110,20 @@ export default function StartScreen() {
 
         <div className="flex flex-col gap-2 sm:flex-row">
           <Button
-            onClick={() => setNewGameOpen(true)}
-            aria-keyshortcuts="N"
-            className="flex flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-lg bg-sky-500 p-4 font-semibold text-slate-950 transition hover:bg-sky-400"
-          >
-            {t('start.begin')}
-            <Kbd k="N" colors="border-slate-950/30 bg-sky-400/60 text-slate-950/80" />
-          </Button>
-          <Button
             onClick={() => setCampaignScreenOpen(true)}
             aria-keyshortcuts="C"
             className="flex flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-lg border border-amber-400/60 bg-amber-400/10 p-4 font-semibold text-amber-200 transition hover:border-amber-300 hover:bg-amber-400/20"
           >
             🎖️ {t('campaign.open')}
             <Kbd k="C" colors="border-amber-300/50 bg-amber-950/40 text-amber-200/80" />
+          </Button>
+          <Button
+            onClick={() => setNewGameOpen(true)}
+            aria-keyshortcuts="N"
+            className="flex flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-lg bg-sky-500 p-4 font-semibold text-slate-950 transition hover:bg-sky-400"
+          >
+            {t('start.begin')}
+            <Kbd k="N" colors="border-slate-950/30 bg-sky-400/60 text-slate-950/80" />
           </Button>
         </div>
         <Button
