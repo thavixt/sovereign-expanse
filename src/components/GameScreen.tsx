@@ -127,7 +127,7 @@ export default function GameScreen() {
         store.toggleEventLog()
       } else if (e.key === 'm' || e.key === 'M') {
         store.updateSettings({ muted: !store.settings.muted })
-      } else if ((e.key === 'n' || e.key === 'N') && !gameOver) {
+      } else if ((e.key === 'n' || e.key === 'N') && !gameOver && !store.game?.campaign) {
         store.setOptionsOpen(false)
         store.setRenameOpen(true)
       } else if ((e.key === 'PageDown' || e.key === 'PageUp') && !overPlanetView(store)) {

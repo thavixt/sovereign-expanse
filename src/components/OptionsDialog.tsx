@@ -43,6 +43,7 @@ export default function OptionsDialog() {
   const inGame = useGameStore((s) => s.game !== null)
   const over = useGameStore((s) => s.game?.outcome != null)
   const onlineRole = useGameStore((s) => s.online?.role ?? null)
+  const inMission = useGameStore((s) => !!s.game?.campaign)
   const { setOptionsOpen, updateSettings, quitToMenu, setRenameOpen } = useGameStore.getState()
   const close = () => setOptionsOpen(false)
 
@@ -77,8 +78,8 @@ export default function OptionsDialog() {
             {inGame && (
               <div className="flex items-center gap-4">
                 <p className="min-w-0 flex-1 text-xs text-slate-400">{onlineRole === 'host' ? t('online.menuHintHost') : onlineRole ? t('online.menuHintGuest') : t('topBar.menuHint')}</p>
-                {/* Renaming is also here: the top bar hides the empire's name on narrower screens. */}
-                {!over && (
+                {/* Renaming is also here: the top bar hides the empire's name on narrower screens. Not in a mission. */}
+                {!over && !inMission && (
                   <Button
                     onClick={() => {
                       close()

@@ -56,6 +56,8 @@ export default function TopBar() {
   const barRef = useRef<HTMLDivElement>(null)
   // The rename dialog is open (from the empire's name, or the menu below xl, where the name is hidden).
   const renaming = useGameStore((s) => s.renameOpen)
+  // A mission's empire keeps the story's name: its name is no rename button there.
+  const inMission = useGameStore((s) => !!s.game?.campaign)
   const shown = player !== null
 
   // Panels and dialogs start under the bar (--top-bar-h, see index.css), which stays on top.
@@ -89,10 +91,10 @@ export default function TopBar() {
         </Button>
         <Button
           onClick={() => setRenameOpen(true)}
-          disabled={outcome !== null}
-          title={t('rename.open')}
-          aria-haspopup="dialog"
-          aria-keyshortcuts="N"
+          disabled={outcome !== null || inMission}
+          title={inMission ? undefined : t('rename.open')}
+          aria-haspopup={inMission ? undefined : 'dialog'}
+          aria-keyshortcuts={inMission ? undefined : 'N'}
           className="hidden max-w-36 truncate font-semibold enabled:hover:text-white enabled:hover:underline 2xl:block"
         >
           {empireName(t, player)}

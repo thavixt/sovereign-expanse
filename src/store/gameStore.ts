@@ -669,7 +669,8 @@ export const useGameStore = create<GameStore>()((set, get) => ({
 
   setFleetListOpen: (open) => set({ fleetListOpen: open }),
   setOptionsOpen: (open) => set({ optionsOpen: open }),
-  setRenameOpen: (open) => set({ renameOpen: open }),
+  // (Never in a campaign mission: its empire has the story's name.)
+  setRenameOpen: (open) => set({ renameOpen: open && !get().game?.campaign }),
   setOverviewOpen: (open) => set({ overviewOpen: open }),
   setGoalHintOpen: (open) => set({ goalHintOpen: open }),
   setBombTargetingOpen: (open) => set({ bombTargetingOpen: open }),

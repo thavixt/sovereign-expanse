@@ -144,7 +144,9 @@ still end a long game with tens of thousands in hand.
   characters, not the current one) costs `RENAME_COST` (50 credits per unit of population in all
   its colonies, at least 500; `renameCost`, paid through `creditPrice`, so in alloys with
   Cryptocurrency). The name replaces any generated title (`title: null`), and `log.empireRenamed`
-  records it. The player opens it by clicking their name in the top bar; the AI doesn't rename.
+  records it. The player opens it by clicking their name in the top bar; the AI doesn't rename. Not in a
+  campaign mission (its empire has the story's name): `validateRename` answers `error.locked`, the store won't
+  open the dialog, the menu hides Rename empire…, and the top bar's name and N do nothing.
 - **Administration** (`administrationCost`, `ADMINISTRATION` in `data/economy.ts`): every
   colony beyond the first 5 costs credits a day, 0.3 × (colonies − 5)², so big empires pay
   for their size. It is part of `EmpireReport.credits` (`administration`), and the top bar's

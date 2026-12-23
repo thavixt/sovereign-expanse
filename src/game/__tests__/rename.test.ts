@@ -5,11 +5,17 @@ import { validateCommand } from '../commands'
 import { renameCost } from '../rename'
 import { syncMegaprojects } from '../megaprojects/megaprojects'
 import type { Command, GameState } from '../types'
+import { createMission } from '../campaign/campaign'
 import { edit, homeworld, newGame, run } from './helpers'
 
 const rename = (s: GameState, name: string): Command => ({ type: 'renameEmpire', empireId: s.playerId, name })
 
 describe('renaming the empire', () => {
+  it('is refused in a campaign mission: its empire has the name its story gives it', () => {
+    const s = edit(createMission('hatching', 'normal', { empire: 'The Brood', rival: 'The Warden' }), (d) => void (d.empires[d.playerId].credits = 10_000))
+    expect(validateCommand(s, rename(s, 'Someone Else'))).toEqual({ key: 'error.locked' })
+  })
+
   it('costs credits by population, at least the minimum', () => {
     const s = newGame()
     expect(renameCost(s, s.playerId)).toBe(Math.max(RENAME_COST.min, Math.round(RENAME_COST.perPopulation * homeworld(s).colony!.population)))

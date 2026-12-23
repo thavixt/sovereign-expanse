@@ -1,4 +1,4 @@
-// Renaming an empire during a game (the player clicks their name in the top bar). It costs
+// Renaming an empire during a game (the player clicks their name in the top bar); not in campaign missions. It costs
 // credits by the empire's population: a big empire has more banners, seals and maps to redo.
 import { EMPIRE_NAME_MAX, RENAME_COST } from './data/empires'
 import { cantPay, charge, creditPrice } from './economy/money'
@@ -12,6 +12,8 @@ export function renameCost(state: GameState, empireId: EmpireId): number {
 }
 
 export function validateRename(state: GameState, empireId: EmpireId, name: string): GameMessage | null {
+  // A mission's empire has the name its story gives it.
+  if (state.campaign) return { key: 'error.locked' }
   const empire = state.empires[empireId]
   const clean = name.trim()
   if (clean.length === 0) return { key: 'error.nameEmpty' }

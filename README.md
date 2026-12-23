@@ -81,7 +81,7 @@ It installs as an app, works offline (online play aside), and runs on desktop, t
 | Close a panel | Space | ✕ |
 | Menu (options, exit to menu) | Esc, or Menu in the top bar | Menu in the top bar |
 | Exit to the main menu | Q with the menu open | Exit to menu in the menu |
-| Rename your empire | N, or click its name in the top bar | Rename empire in the menu |
+| Rename your empire (not in missions) | N, or click its name in the top bar | Rename empire in the menu |
 | Start screen: campaign / new game | C / N (N again starts it, Space closes it) | Buttons |
 | Start screen: play online | O | Play online |
 
