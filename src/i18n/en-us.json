@@ -4,7 +4,7 @@
     "tagline": "Chart the stars - vanquish your enemies - rule the expanse!"
   },
   "start": {
-    "version": "Version: {{version}}",
+    "version": "Version {{version}}",
     "createdBy": "Created by",
     "builtAt": "Built {{date}}",
     "empireName": "Empire name",
@@ -895,10 +895,10 @@
     "orbitalTrade": "Trade Hubs produce +{{value}} credit a day.",
     "arcologyDesign": "Habitat Domes house {{value}} million more people.",
     "automatedLabs": "Research Labs need no workers.",
-    "hardenedHulls": "Ships have +{{value}}% hull, including the ones you already have.",
+    "hardenedHulls": "Ships have +{{value}}% hull strength, including the ones you already have.",
     "targetingComputers": "Ships deal +{{value}}% damage.",
     "planetaryShields": "Colonies have +{{value}}% planetary defense.",
-    "compositeArmor": "Ships have another +{{value}}% hull, including the ones you already have.",
+    "compositeArmor": "Ships have another +{{value}}% hull strength, including the ones you already have.",
     "plasmaWeapons": "Ships deal another +{{value}}% damage.",
     "fieldRepairs": "Ships stopped anywhere outside a battle repair {{value}}% of their hull a day (at your Shipyards they still repair faster).",
     "destroyerDesign": "Unlocks the Destroyer, a fast escort that deals double damage to light ships.",
