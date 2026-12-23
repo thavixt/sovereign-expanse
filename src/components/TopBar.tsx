@@ -101,7 +101,7 @@ export default function TopBar() {
       {renaming && <RenameEmpireDialog onClose={() => setRenameOpen(false)} />}
       <MissionChip />
 
-      <div className="flex gap-2 text-sm tabular-nums lg:gap-5">
+      <div className="flex items-center gap-2 text-sm tabular-nums lg:gap-5">
         {/* Below md only money and time fit: research, colonies, fleets and diplomacy are in the ⋯ list. */}
         <CreditsBreakdown />
         <Resource icon={ALLOYS_ICON} name={t('topBar.alloys')} value={player.alloys} rate={report.alloys} />

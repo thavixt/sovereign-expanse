@@ -47,6 +47,8 @@ export type LobbyChoice = { name: string; color: number; species: SpeciesId }
 
 export type RefuseReason = 'full' | 'started' | 'version' | 'kicked'
 export type PauseReason = 'player' | 'disconnected' | 'battle'
+/** A pause as the host tells it: the tick time stands still at, who paused it (null: the host, for a disconnect), why, who is ready. */
+export type PausedInfo = { tick: number; by: number | null; reason: PauseReason; ready: number[] }
 
 /** A command the host applied, with the seat that gave it. */
 export type FrameCommand = { command: Command; from: number }
@@ -72,8 +74,12 @@ export type GuestMessage =
 export type HostMessage =
   /** Before the game: the line-up, which seat is yours, and the galaxy and speed chosen. */
   | { t: 'lobby'; seats: Seat[]; you: number; options: LobbyOptions }
-  /** The game starts, or you join it under way: the state, the speed and your seat. */
-  | { t: 'start'; state: GameState; speed: OnlineSpeed; seats: Seat[]; you: number }
+  /**
+   * The game starts, or you join it under way: the state, the speed, your seat, and the pause if time stands
+   * still (in here, not a message of its own: a big message arrives in chunks, and a small one sent after it
+   * can overtake it).
+   */
+  | { t: 'start'; state: GameState; speed: OnlineSpeed; seats: Seat[]; you: number; paused?: PausedInfo }
   | Frame
   /** Your game is out of step (or you asked): replace it with this one. */
   | { t: 'snapshot'; state: GameState; reason: 'desync' | 'resync' }
@@ -160,6 +166,8 @@ const isLobbyOptions = (v: unknown): v is LobbyOptions =>
 function isSpeed(v: unknown): v is OnlineSpeed {
   return (ONLINE_SPEEDS as readonly unknown[]).includes(v)
 }
+const isPausedInfo = (v: unknown): v is PausedInfo =>
+  isObject(v) && isCount(v.tick) && (v.by === null || isCount(v.by)) && PAUSE_REASONS.includes(v.reason) && Array.isArray(v.ready) && v.ready.every(isCount)
 const isSeats = (v: unknown): v is Seat[] => Array.isArray(v) && v.length >= 1 && v.length <= 16 && v.every(isSeat)
 const isGameMessage = (v: unknown): v is GameMessage => isObject(v) && isString(v.key) && (v.params === undefined || isObject(v.params))
 const isFrameCommand = (v: unknown) => isObject(v) && isCommand(v.command) && isCount(v.from)
@@ -194,7 +202,9 @@ export function parseHostMessage(data: unknown): HostMessage | null {
     case 'lobby':
       return isSeats(data.seats) && isCount(data.you) && isLobbyOptions(data.options) ? (data as HostMessage) : null
     case 'start':
-      return isGameState(data.state) && isSpeed(data.speed) && isSeats(data.seats) && isCount(data.you) ? (data as HostMessage) : null
+      return isGameState(data.state) && isSpeed(data.speed) && isSeats(data.seats) && isCount(data.you) && (data.paused === undefined || isPausedInfo(data.paused))
+        ? (data as HostMessage)
+        : null
     case 'frame':
       return isCount(data.tick) && Array.isArray(data.commands) && data.commands.every(isFrameCommand) ? (data as HostMessage) : null
     case 'snapshot':

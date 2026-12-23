@@ -246,8 +246,8 @@ const api = {
 
   async leave(): Promise<void> {
     stop()
-    if (host) host.close()
-    else if (guest) guest.leave()
+    if (host) await host.close()
+    else if (guest) await guest.leave()
     else await transport?.leave()
     host = null
     guest = null

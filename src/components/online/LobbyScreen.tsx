@@ -49,9 +49,16 @@ export default function LobbyScreen() {
         <div className="w-full max-w-md space-y-4 rounded-2xl border border-slate-700/70 bg-slate-900/90 p-6 text-center shadow-2xl">
           <h2 className="text-xl font-semibold text-sky-300">🌐 {t('online.lobbyTitle')}</h2>
           <p className={status === 'connecting' ? 'animate-pulse text-slate-300' : 'text-slate-300'}>{message}</p>
-          <Button onClick={() => net.leave()} className={BUTTON}>
-            {status === 'connecting' ? t('online.leave') : t('online.back')}
-          </Button>
+          <div className="flex justify-center gap-2">
+            <Button onClick={() => net.leave()} className={BUTTON}>
+              {status === 'connecting' ? t('online.leave') : t('online.back')}
+            </Button>
+            {status === 'failed' && (
+              <Button onClick={() => void net.retry()} className="rounded-lg bg-sky-500 px-3 py-1.5 text-sm font-semibold text-slate-950 hover:bg-sky-400">
+                {t('online.retry')}
+              </Button>
+            )}
+          </div>
         </div>
       </Backdrop>
     )

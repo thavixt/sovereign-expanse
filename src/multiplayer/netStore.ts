@@ -3,11 +3,13 @@
 // game store (`enterOnline`), which then sends the player's orders here. Trystero is loaded only when a
 // room is opened (`connector`; tests swap in the memory network with `setConnector`).
 import { create } from 'zustand'
-import { MAX_TICKS_PER_FRAME, TICKS_PER_SECOND } from '../game/data/time'
+import { MAX_TICKS_PER_FRAME, TICKS_PER_DAY, TICKS_PER_SECOND } from '../game/data/time'
+import { clearOnlineSave, loadJoinedGame, saveHostedGame, saveJoinedGame } from '../persistence'
+import type { HostedGame } from './onlineSave'
 import type { Command, Difficulty, GameState } from '../game/types'
 import { showNotice, useGameStore, type OnlineGame } from '../store/gameStore'
 import { createGuestSession, type GuestSession } from './guest'
-import { createHostSession, type HostSession } from './host'
+import { createHostSession, type HostSeat, type HostSession } from './host'
 import type { LobbyChoice, LobbyOptions, OnlineSpeed, PauseReason, RefuseReason, Seat } from './protocol'
 import { newRoomCode } from './roomCode'
 import type { NetEvent, Transport } from './transport'
@@ -71,6 +73,16 @@ export type NetState = {
   resumeWithoutThem: () => boolean
   /** Our empire fell: keep watching (true) or not yet decided. */
   setWatching: (watching: boolean) => void
+  /** The host reopens its saved game: the same room, paused until the guests are back (Continue). */
+  resumeHost: (saved: HostedGame) => Promise<void>
+  /** The host: a missing player's empire becomes the AI's for good. */
+  handToAi: (seat: number, difficulty: Difficulty) => boolean
+  /** The host: a missing player's seat opens for anyone with the code, who takes over the empire. */
+  release: (seat: number) => boolean
+  /** Connects again (the page was hidden a long while: its connections may be gone), keeping the game. */
+  reconnect: () => Promise<void>
+  /** A guest whose connection failed tries the same room again. */
+  retry: () => Promise<void>
   /** Leaves the room (the host closes it for everyone). */
   leave: () => void
 }
@@ -102,6 +114,19 @@ export function setConnector(c: Connector | null): void {
 const randomSeed = () => Math.floor(Math.random() * 36 ** 6).toString(36).padStart(6, '0')
 
 let transport: Transport | null = null
+/** The last connection's leaving (asynchronous): a new one to the same room waits for it, or Trystero refuses ("already joined"). */
+let leaving: Promise<unknown> = Promise.resolve()
+/** Leaves the room we are in, if any (once). */
+const dropTransport = () => {
+  const t = transport
+  transport = null
+  if (t) leaving = t.leave().catch(() => {})
+}
+/** A connection to a room, once any earlier one has left it. */
+const connectTo = async (roomCode: string) => {
+  await leaving
+  return connector(roomCode)
+}
 let hostSession: HostSession | null = null
 let guestSession: GuestSession | null = null
 let timer: ReturnType<typeof setInterval> | null = null
@@ -113,6 +138,54 @@ let entered = false
 let autoOrders = new WeakSet<Command>()
 const refused = (error: Parameters<typeof showNotice>[0], command: Command | null) => {
   if (!command || !autoOrders.has(command)) showNotice(error)
+}
+
+/** The page hidden this long (ms), coming back reconnects (phones drop connections while asleep). */
+export const WAKE_RECONNECT_MS = 10_000
+
+let lastSavedDay = -1
+/** The last room a guest tried to join, for Try again. */
+let lastJoin: { roomCode: string; choice: LobbyChoice } | null = null
+let savePending = false
+let stopLeaveSave: (() => void) | null = null
+
+/** The host's session as it is, for its save (none before the game or after its end). */
+function hostedNow(): HostedGame | null {
+  const roomCode = useNetStore.getState().roomCode
+  if (!hostSession || !game || !roomCode || game.outcome) return null
+  return { roomCode, seats: [...hostSession.seats()], lobby: hostSession.lobbyOptions(), game }
+}
+
+const saveHosted = (reason: string) => {
+  const hosted = hostedNow()
+  if (hosted) saveHostedGame(hosted, reason)
+}
+
+/** The host saves once a game day (in idle time), so a reload loses little: guests find the room again. */
+function scheduleHostSave() {
+  if (savePending) return
+  savePending = true
+  const run = () => {
+    savePending = false
+    saveHosted('autosave')
+  }
+  if (typeof requestIdleCallback === 'function') requestIdleCallback(run, { timeout: 2000 })
+  else setTimeout(run, 0)
+}
+
+/** While hosting a game: save when the page may stop (hidden, closed), whatever the solo option says. */
+function watchLeaving() {
+  stopLeaveSave?.()
+  if (typeof document === 'undefined') return
+  const onHidden = () => document.visibilityState === 'hidden' && saveHosted('app hidden')
+  const onPageHide = () => saveHosted('page closed')
+  document.addEventListener('visibilitychange', onHidden)
+  window.addEventListener('pagehide', onPageHide)
+  stopLeaveSave = () => {
+    document.removeEventListener('visibilitychange', onHidden)
+    window.removeEventListener('pagehide', onPageHide)
+    stopLeaveSave = null
+  }
 }
 
 const stopTimers = () => {
@@ -169,10 +242,13 @@ export const useNetStore = create<NetState>()((set, get) => {
   /** Back to no session; the game screen too, if the session's game is on it. */
   const reset = (status: NetStatus = 'idle', keep = false) => {
     stopTimers()
+    stopLeaveSave?.()
+    lastSavedDay = -1
     if (entered && useGameStore.getState().online) useGameStore.setState({ game: null, me: null, online: null })
     hostSession = null
     guestSession = null
-    transport = null
+    // (Refused, closed or timed out, the room is left here too.)
+    dropTransport()
     game = null
     entered = false
     autoOrders = new WeakSet()
@@ -190,6 +266,35 @@ export const useNetStore = create<NetState>()((set, get) => {
     leave: () => get().leave(),
   })
 
+  /** The host's session on a room just opened: the game shown and saved as it goes. */
+  const openHost = (t: Transport, seats: HostSeat[], lobby: Partial<LobbyOptions>, fallbackName?: (seat: number) => string): HostSession => {
+    transport = t
+    const session = createHostSession({
+      transport: t,
+      seats,
+      lobby,
+      fallbackName,
+      getGame: () => game,
+      setGame: (g) => {
+        showGame(g, g.empireOrder[0], online('host'))
+        // Saved once a game day while it goes on; a finished game is never kept.
+        if (g.outcome) clearOnlineSave('hosted')
+        else if (Math.floor(g.tick / TICKS_PER_DAY) !== lastSavedDay) {
+          lastSavedDay = Math.floor(g.tick / TICKS_PER_DAY)
+          scheduleHostSave()
+        }
+      },
+      onRejected: refused,
+      onChange: () => {
+        const { paused, tick, by, reason, ready, resumeAt } = session.pauseState()
+        set({ seats: session.seatInfo(), lobby: session.lobbyOptions(), status: game ? 'playing' : 'lobby', pauseState: { paused, tick, by, reason, ready, resumeAt } })
+      },
+    })
+    hostSession = session
+    watchLeaving()
+    return session
+  }
+
   return {
     ...NOT_CONNECTED,
 
@@ -197,30 +302,28 @@ export const useNetStore = create<NetState>()((set, get) => {
       get().leave()
       const roomCode = newRoomCode()
       set({ role: 'host', roomCode, status: 'connecting', refused: null })
-      const t = await connector(roomCode)
+      const t = await connectTo(roomCode)
       if (get().roomCode !== roomCode) return void t.leave()
-      transport = t
-      const session = createHostSession({
-        transport: t,
-        seats: [{ kind: 'host', name: choice.name, color: choice.color, species: choice.species }],
-        lobby,
-        fallbackName,
-        getGame: () => game,
-        setGame: (g) => showGame(g, g.empireOrder[0], online('host')),
-        onRejected: refused,
-        onChange: () => {
-          const { paused, tick, by, reason, ready, resumeAt } = session.pauseState()
-          set({ seats: session.seatInfo(), lobby: session.lobbyOptions(), status: game ? 'playing' : 'lobby', pauseState: { paused, tick, by, reason, ready, resumeAt } })
-        },
-      })
-      hostSession = session
+      const session = openHost(t, [{ kind: 'host', name: choice.name, color: choice.color, species: choice.species }], lobby, fallbackName)
       set({ status: 'lobby', seats: session.seatInfo(), you: 0, lobby: session.lobbyOptions() })
+    },
+
+    resumeHost: async (saved) => {
+      get().leave()
+      set({ role: 'host', roomCode: saved.roomCode, status: 'connecting', refused: null })
+      const t = await connectTo(saved.roomCode)
+      if (get().roomCode !== saved.roomCode) return void t.leave()
+      const session = openHost(t, saved.seats, saved.lobby)
+      session.resume(saved.game)
+      runHost(session, saved.lobby.speed)
+      set({ status: 'playing', seats: session.seatInfo(), you: 0, speed: saved.lobby.speed, lobby: session.lobbyOptions() })
     },
 
     join: async (roomCode, choice) => {
       get().leave()
+      lastJoin = { roomCode, choice }
       set({ role: 'guest', roomCode, status: 'connecting', refused: null })
-      const t = await connector(roomCode)
+      const t = await connectTo(roomCode)
       if (get().roomCode !== roomCode) return void t.leave()
       transport = t
       let chosen = false
@@ -243,8 +346,14 @@ export const useNetStore = create<NetState>()((set, get) => {
             chosen = true
             session.choose(choice)
           }
-          // The seat comes with the game (after it is set): enter it then.
-          if (state.status === 'playing' && !entered && game && state.you !== null) showGame(game, state.seats[state.you]?.empire ?? null, online('guest'))
+          // The seat comes with the game (after it is set): enter it then, and remember the room to rejoin.
+          if (state.status === 'playing' && !entered && game && state.you !== null) {
+            showGame(game, state.seats[state.you]?.empire ?? null, online('guest'))
+            saveJoinedGame({ roomCode, name: choice.name })
+          }
+          if (state.status === 'playing' && game?.outcome) clearOnlineSave('joined')
+          // Refused: nothing to rejoin. Closed: the host may continue later, and we rejoin then.
+          if (state.status === 'refused') clearOnlineSave('joined')
           if (state.status === 'refused' || state.status === 'closed') {
             const status = state.status
             const refused = state.refused
@@ -291,12 +400,58 @@ export const useNetStore = create<NetState>()((set, get) => {
     canResumeWithoutThem: () => hostSession?.canResumeWithoutThem() ?? false,
     resumeWithoutThem: () => hostSession?.resumeWithoutThem() ?? false,
     setWatching: (watching) => set({ watching }),
+    retry: async () => {
+      if (lastJoin) await get().join(lastJoin.roomCode, lastJoin.choice)
+    },
+    handToAi: (seat, difficulty) => hostSession?.handToAi(seat, difficulty) ?? false,
+    release: (seat) => hostSession?.release(seat) ?? false,
+
+    reconnect: async () => {
+      const { role, roomCode } = get()
+      if (!role || !roomCode) return
+      if (role === 'host') {
+        const hosted = hostedNow()
+        // Drop the old connection without telling the guests: they find the room again by themselves.
+        dropTransport()
+        hostSession = null
+        guestSession = null
+        if (hosted) await get().resumeHost(hosted)
+        return
+      }
+      const joined = loadJoinedGame()
+      const me = get().you !== null ? get().seats[get().you!] : undefined
+      dropTransport()
+      guestSession = null
+      await get().join(roomCode, { name: joined?.name ?? me?.name ?? '', color: me?.color ?? 0, species: me?.species ?? 'concord' })
+    },
 
     leave: () => {
-      if (hostSession) hostSession.close()
-      else if (guestSession) guestSession.leave()
-      else void transport?.leave()
+      // The host keeps its game, to continue later (guests rejoin then).
+      saveHosted('leaving')
+      // The sessions leave the room themselves (after their goodbye); otherwise reset does.
+      const left = hostSession ? hostSession.close() : guestSession ? guestSession.leave() : null
+      if (left) {
+        leaving = left.catch(() => {})
+        transport = null
+      }
       reset()
     },
   }
 })
+
+/** Coming back to the page after a long while (a phone asleep, the app switched away): connect again. */
+export function reconnectOnWake(): () => void {
+  let hiddenAt: number | null = null
+  const onVisibility = () => {
+    if (document.visibilityState === 'hidden') {
+      hiddenAt = Date.now()
+      return
+    }
+    const away = hiddenAt === null ? 0 : Date.now() - hiddenAt
+    hiddenAt = null
+    const { role, status, reconnect } = useNetStore.getState()
+    if (role && (status === 'playing' || status === 'hostLost') && away >= WAKE_RECONNECT_MS) void reconnect()
+  }
+  document.addEventListener('visibilitychange', onVisibility)
+  return () => document.removeEventListener('visibilitychange', onVisibility)
+}

@@ -9,6 +9,7 @@ import { dayOf } from './game/step'
 import { DIFFICULTIES, GALAXY_SIZES, type Difficulty, type GameOptions, type GameState } from './game/types'
 import { DEFAULT_SETTINGS, parseSettings, type Settings } from './settings'
 import { DEFAULT_SPECIES, SPECIES_IDS } from './game/data/species'
+import { deserializeHostedGame, deserializeJoinedGame, serializeHostedGame, serializeJoinedGame, type HostedGame, type JoinedGame } from './multiplayer/onlineSave'
 
 /**
  * Two save slots: custom games and campaign missions, so starting one never overwrites the other.
@@ -169,6 +170,52 @@ export function markMissionDone(missionId: string, difficulty: Difficulty): void
     localStorage.setItem(CAMPAIGN_KEY, JSON.stringify({ done: { ...progress.done, [missionId]: difficulty } }))
   } catch (e) {
     gameLog('warn', 'Could not save campaign progress (storage unavailable or full)', e)
+  }
+}
+
+// ---- online games (docs/MULTIPLAYER.md): the host's whole session, a guest's room and name
+
+const HOSTED_KEY = 'sovereign-expanse.hostedGame'
+const JOINED_KEY = 'sovereign-expanse.joinedGame'
+
+export function loadHostedGame(): HostedGame | null {
+  try {
+    return deserializeHostedGame(localStorage.getItem(HOSTED_KEY))
+  } catch {
+    return null
+  }
+}
+
+export function saveHostedGame(hosted: HostedGame, reason?: string): void {
+  try {
+    localStorage.setItem(HOSTED_KEY, serializeHostedGame(hosted))
+    gameLog('debug', `Saved the hosted game${reason ? ` (${reason})` : ''}`)
+  } catch (e) {
+    gameLog('warn', 'Could not save the hosted game (storage unavailable or full)', e)
+  }
+}
+
+export function loadJoinedGame(): JoinedGame | null {
+  try {
+    return deserializeJoinedGame(localStorage.getItem(JOINED_KEY))
+  } catch {
+    return null
+  }
+}
+
+export function saveJoinedGame(joined: JoinedGame): void {
+  try {
+    localStorage.setItem(JOINED_KEY, serializeJoinedGame(joined))
+  } catch {
+    // Rejoining by the code still works.
+  }
+}
+
+export function clearOnlineSave(which: 'hosted' | 'joined'): void {
+  try {
+    localStorage.removeItem(which === 'hosted' ? HOSTED_KEY : JOINED_KEY)
+  } catch {
+    // nothing to clear
   }
 }
 

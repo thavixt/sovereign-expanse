@@ -1,7 +1,7 @@
 # Multiplayer — online play by link
 
-> Status: **steps 1 to 5 of the [Plan](#plan) are built** (several humans in one game; the lockstep
-> core; a proof over the real network; the lobby and joining; the game itself); resilience and polish are
+> Status: **steps 1 to 6 of the [Plan](#plan) are built** (several humans in one game; the lockstep
+> core; a proof over the real network; the lobby and joining; the game itself; resilience); polish is
 > still to come. When a step is built, mark it in the Plan and move what it settled into `AGENTS.md`.
 
 ## Goal
@@ -393,8 +393,17 @@ type HostMessage =
    effect), their refusals silent; the pause key (0) pauses as Space does; a fallen player's Keep watching /
    Leave came here rather than step 6. Seen once in manual testing and not again in two reruns: a guest
    that stayed at the pause's tick after the countdown, while the host ran on. Watch for it.
-6. **Resilience:** host save and Continue, guest Rejoin, a disconnect pausing, Let the AI play and
+6. ✅ **Resilience:** host save and Continue, guest Rejoin, a disconnect pausing, Let the AI play and
    Free the seat, catching up and snapshots for a guest far behind, reconnect on wake, version refusal.
+   Built: see `AGENTS.md` → Online play. Settled on the way: the host also saves when it exits to the menu
+   (the guests are told `closed` and rejoin once it continues), and a guest keeps its room after `closed`
+   (only a refusal or the end of the game drops it). Found by testing in two browsers: a session that ended
+   (closed, refused, timed out) never left its Trystero room, so joining it again failed ("already joined");
+   every end now leaves it, and a new connection waits for the old one's leaving. `start` now carries the
+   pause: sent after it, a small `paused` message overtook the big `start` (it arrives in chunks) and the
+   guest showed no pause; the same overtaking may explain the frozen guest seen once in step 5. Rejoining
+   through the public relays failed now and then (two browsers that never found each other within 20 s),
+   so a failed connection offers Try again. Reconnecting on wake is tested only in code, not on a phone.
 7. **Polish:** How to play and Controls, the README, `AGENTS.md`, a bundle check (Trystero lazy).
 
 ## Acceptance criteria

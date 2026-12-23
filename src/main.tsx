@@ -5,9 +5,11 @@ import './i18n'
 import App from './App.tsx'
 import { initDebugLogging, MULTIPLAYER_DEBUG } from './debug'
 import { useGameStore } from './store/gameStore'
-import { useNetStore } from './multiplayer/netStore'
+import { reconnectOnWake, useNetStore } from './multiplayer/netStore'
 
 initDebugLogging()
+// Online: coming back to the page after a long while connects again (docs/MULTIPLAYER.md).
+reconnectOnWake()
 
 // Dev builds: the store on `window.__sovereignStore`, for poking at the game from the console
 // (e.g. `__sovereignStore.getState().game`) and for scripted UI checks.

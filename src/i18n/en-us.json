@@ -2142,6 +2142,17 @@
     "stateFallen": "out of the game",
     "stateHosting": "hosting",
     "menuHintHost": "Exit to menu ends the online game for everyone",
-    "menuHintGuest": "Exit to menu leaves the online game"
+    "menuHintGuest": "Exit to menu leaves the online game",
+    "hostLostBar": "The host lost the connection. Waiting for them to come back…",
+    "letAiPlay": "Let the AI play",
+    "freeSeat": "Free the seat",
+    "aiDifficulty": "The AI's difficulty",
+    "freeSeatHint": "Anyone with the room code can join and take over this empire",
+    "continueHosted": "Continue",
+    "hostedSummary": "Hosting · Day {{day}} · {{size}} galaxy · room {{code}}",
+    "rejoin": "Rejoin",
+    "joinedSummary": "Online game · room {{code}}",
+    "onlineSaveTitle": "🌐 Online game",
+    "retry": "Try again"
   }
 }

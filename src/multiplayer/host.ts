@@ -112,6 +112,13 @@ export type HostSession = {
   launch: (seed: string) => boolean
   /** Starts a game made elsewhere (its humans must be the host and guest seats, in order) and sends it to every guest. */
   start: (game: GameState) => void
+  /**
+   * Reopens a saved game (the room again, after the host reloaded): under way at once, the guests' seats
+   * waiting for their devices (each gets `start` when it greets us), paused until they are all back.
+   */
+  resume: (game: GameState) => void
+  /** Opens a disconnected guest's seat for another device, who takes over the empire (no ban). */
+  release: (seat: number) => boolean
   /** One of the host's own orders, for its own empire: it takes effect after the same delay as a guest's. */
   order: (command: Command) => void
   /** Runs up to `ticks` ticks (from the game loop), unless paused; ends a finished countdown first. Returns the ticks run. */
@@ -126,8 +133,8 @@ export type HostSession = {
   handToAi: (seat: number, difficulty: Difficulty) => boolean
   /** Removes a guest for good: their device is refused from now on; in the lobby the seat goes, in a game it opens. */
   kick: (seat: number) => boolean
-  /** Ends the session: tells the guests and leaves the room. */
-  close: () => void
+  /** Ends the session: tells the guests and leaves the room (done when the promise is). */
+  close: () => Promise<void>
 }
 
 type Scheduled = { at: number; command: Command; from: number; id: number | null }
@@ -243,8 +250,10 @@ export function createHostSession(options: HostSessionOptions): HostSession {
     const seat = seats[idx]
     const game = getGame()
     if (seat.kind !== 'guest' || !seat.peerId || !game) return
-    send({ t: 'start', state: game, speed, seats: seatInfo(), you: idx }, seat.peerId)
-    if (pause.paused) send(pausedMessage(), seat.peerId)
+    const paused = pause.paused ? { tick: pause.tick, by: pause.by, reason: pause.reason ?? 'player', ready: pause.ready } : undefined
+    send({ t: 'start', state: game, speed, seats: seatInfo(), you: idx, ...(paused ? { paused } : {}) }, seat.peerId)
+    // A countdown under way goes in a message of its own (after the start, so it may arrive first: harmless, it repeats).
+    if (pause.paused && pause.resumeAt !== null) send({ t: 'resuming', inMs: Math.max(0, pause.resumeAt - now()) }, seat.peerId)
   }
 
   /** A colour no seat but `except` has. */
@@ -463,6 +472,24 @@ export function createHostSession(options: HostSessionOptions): HostSession {
       changed()
     },
 
+    resume: (game) => {
+      if (started) return
+      started = true
+      seats = seats.map((x) => (x.kind === 'guest' ? { ...x, peerId: null } : x))
+      setGame(game)
+      if (missing().length > 0 && !game.outcome) startPause(null, 'disconnected')
+      changed()
+    },
+
+    release: (idx) => {
+      const seat = seats[idx]
+      if (!started || seat?.kind !== 'guest' || seat.peerId !== null) return false
+      replace(idx, { kind: 'open', name: seat.name, color: seat.color, species: seat.species })
+      announce()
+      checkVotes()
+      return true
+    },
+
     order: (command) => {
       const game = getGame()
       if (!started || !game) return
@@ -551,7 +578,7 @@ export function createHostSession(options: HostSessionOptions): HostSession {
 
     close: () => {
       for (const seat of seats) if (seat.kind === 'guest' && seat.peerId) send({ t: 'closed' }, seat.peerId)
-      void transport.leave()
+      return transport.leave()
     },
   }
   return session

@@ -1055,10 +1055,9 @@ empire)` (its own, else `options.difficulty`): production (`AI_PRODUCTION`), the
 
 ### Online play
 
-Steps 2 to 5 of `docs/MULTIPLAYER.md`: the lockstep core in `src/multiplayer/`, plain TypeScript, tested
+Steps 2 to 6 of `docs/MULTIPLAYER.md`: the lockstep core in `src/multiplayer/`, plain TypeScript, tested
 over an in-memory network (`memoryTransport.ts`), played over the real network (Trystero), the lobby and
-joining, and the game itself. Still to come: resilience (saves, rejoin, Let the AI play, catching up) and
-polish.
+joining, the game itself, and resilience.
 
 - **Lockstep** (`lockstep.ts`): every device runs the same simulation and only commands travel. The host
   steps the game and sends a `frame` each tick ("these commands, then step to tick N"); guests apply
@@ -1132,6 +1131,19 @@ polish.
   the net store) or Leave. The menu's `OnlineMenuSection`: the room code (Copy) and every seat's state
   (hosting, connected, disconnected, computer, out of the game); its hint says Exit to menu ends the game
   for everyone (the host) or leaves it. In dev builds the net store is on `window.__netStore`.
+- **Resilience** (step 6): the host saves its whole session (`onlineSave.ts`, `sovereign-expanse.hostedGame`:
+  room, seats without connections, lobby, game; both `SAVE_VERSION` and `PROTOCOL_VERSION` must match) once a
+  game day in idle time, when the page is hidden or closed, and when it exits to the menu; a finished game
+  is never kept. The start screen's `OnlineSaveCards` offer Continue (`resumeHost`: the same room, the
+  host session's `resume`, paused until every guest is back, each getting `start` when it greets) and, for a
+  guest who played (`sovereign-expanse.joinedGame`: room and name; dropped on a refusal or the end), Rejoin.
+  `start` carries the pause (a message sent after a big one can overtake it). A guest whose host is gone
+  sees "The host lost the connection" in the pause bar. While paused for a disconnect, the host has, for
+  each missing player, Let the AI play (at a difficulty: `handToAi`) and Free the seat (`release`: anyone
+  with the code takes the empire over, no ban). A guest more than `CATCH_UP_SECONDS` (10) of frames behind
+  asks for a snapshot instead (`resync`). `reconnectOnWake` (main.tsx) connects again after the page was
+  hidden `WAKE_RECONNECT_MS` (10 s) or more. Every end of a session leaves its Trystero room, and a new
+  connection waits for the old one to have left (`connectTo`); a failed connection offers Try again.
 - **Screens** (`components/online/`): **Play online** (`PlayOnlineDialog`, O on the start screen): the
   player's empire (`EmpireFields`, remembered with the start options), joining by code or link
   (`parseRoomCode`, Paste), and hosting with the galaxy (`GalaxyFields`) and speed. An invite link
@@ -1966,7 +1978,7 @@ src/
                            // ShipQueue, RallyPointPicker; CompactQueue for both queues, under the grid;
                            // rush.ts: rush buttons), CreditsBreakdown (top bar), EventLog, BattleReportView, EndScreen,
                            // FleetList, ColonyOverview, Notice, OptionsDialog, AtomicBombDialog, RandomEventDialog, FpsCounter, StartScreen,
-                           // ContinueCard, StarfieldBackground, newGame/ (NewGameDialog, EmpireFields, GalaxyFields), online/ (PlayOnlineDialog, LobbyScreen, OnlineTimeControls, PauseBar, FallenDialog, OnlineMenuSection, seats.ts, DevMultiplayerDebug), PatrolPickBanner, MerchantOfferCard, icons.ts, ui/, rules/ (How to play),
+                           // ContinueCard, StarfieldBackground, newGame/ (NewGameDialog, EmpireFields, GalaxyFields), online/ (PlayOnlineDialog, LobbyScreen, OnlineTimeControls, PauseBar, FallenDialog, OnlineMenuSection, OnlineSaveCards, seats.ts, DevMultiplayerDebug), PatrolPickBanner, MerchantOfferCard, icons.ts, ui/, rules/ (How to play),
                            // MegaprojectList, MegaprojectLabel, DiplomacyPanel (IntelSection, SpyMissions: spies), ProposalDialog, RelationBadge, research/ (ResearchPanel, TechTree + techTreeLayout.ts, TechCard, MegaprojectSection), battle/ (TacticalBattleView,
                            // GroundBattleView)
   i18n/                    // index.ts, message.ts, en-us.json, __tests__/
@@ -1978,7 +1990,8 @@ src/
   multiplayer/             // online play (see Online play): netStore.ts (the session for the interface), protocol.ts (messages, parsing), lockstep.ts (frames,
                            // order delay, hashes), host.ts + guest.ts (sessions), transport.ts (the Transport
                            // interface and the Trystero adapter), memoryTransport.ts (an in-memory room for
-                           // tests), roomCode.ts, netLog.ts, devOnline.ts (window.__online, a dev harness)
+                           // tests), roomCode.ts, netLog.ts, onlineSave.ts (what survives a reload), devOnline.ts
+                           // (window.__online, a dev harness)
   audio/                   // sound (see Sound): engine.ts, sounds.ts (effects), gameSounds.ts + orders.ts
                            // (what makes which sound), battleSounds.ts, compose.ts + music.ts (music),
                            // useAudio.ts (hooks it all up)
@@ -2015,7 +2028,7 @@ later ideas there). Espionage (`docs/ESPIONAGE.md`) is built.
 **Megaprojects** (`docs/MEGAPROJECTS.md`): all three stages are built.
 <!-- 5. **Ship designer:** hulls with weapon / shield / engine slots, unlocked by research. -->
 3. **Ground combat with unit types** instead of one tank per transport.
-4. **Online multiplayer** (`docs/MULTIPLAYER.md`, in progress: steps 1 to 5, several humans in one game, the lockstep core, a proof over the network, the lobby and the game itself, are built; resilience and polish remain): friends join a hosted game by
+4. **Online multiplayer** (`docs/MULTIPLAYER.md`, in progress: steps 1 to 6, several humans in one game, the lockstep core, a proof over the network, the lobby, the game itself and resilience, are built; polish remains): friends join a hosted game by
    link or code, peer to peer over Trystero as in Birdhouse; every device runs the same deterministic
    simulation in lockstep on the host's clock, at a speed fixed in the lobby, pausing with a ready vote.
    <!-- 6. **Heroes/officers** who lead fleets and govern colonies. -->

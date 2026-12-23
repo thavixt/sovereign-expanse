@@ -86,7 +86,9 @@ describe('net store: hosting', () => {
     net.flush()
     expect(useNetStore.getState().role).toBeNull()
     expect(guest.state().status).toBe('closed')
-    expect([...storage.keys()].filter((k) => k.includes('Game') || k.includes('Save'))).toEqual([])
+    expect([...storage.keys()].filter((k) => k.endsWith('.savedGame') || k.endsWith('.missionSave'))).toEqual([])
+    // (The host keeps its own save, to continue the room later.)
+    expect(storage.has('sovereign-expanse.hostedGame')).toBe(true)
   })
 })
 

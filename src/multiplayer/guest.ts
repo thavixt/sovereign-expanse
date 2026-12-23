@@ -2,6 +2,7 @@
 // the host's frames in order (`pump`, from the game loop, capped so a slow device never freezes), sends
 // its orders to the host instead of applying them, votes, and sends its state's hash once a game day.
 // No React, no storage: the game lives wherever `getGame` / `setGame` point.
+import { TICKS_PER_SECOND } from '../game/data/time'
 import type { Command, GameMessage, GameState } from '../game/types'
 import { applyFrame, isHashTick, orderDelay, stateHash } from './lockstep'
 import { HELLO, parseHostMessage, type Frame, type GuestMessage, type LobbyChoice, type LobbyOptions, type OnlineSpeed, type PauseReason, type RefuseReason, type Seat } from './protocol'
@@ -68,7 +69,8 @@ export type GuestSession = {
   pump: (maxTicks?: number) => number
   /** Frames received and not applied yet. */
   behind: () => number
-  leave: () => void
+  /** Says goodbye and leaves the room (done when the promise is). */
+  leave: () => Promise<void>
 }
 
 const NOT_PAUSED: GuestPause = { paused: false, tick: 0, by: null, reason: null, ready: [], resumeAt: null }
@@ -87,6 +89,9 @@ export const INITIAL_GUEST_STATE: GuestState = {
 
 /** Orders remembered for their refusals. */
 const ORDERS_KEPT = 200
+
+/** More than this many seconds of frames waiting (a slow device, a hidden tab): the game as it is beats catching up. */
+export const CATCH_UP_SECONDS = 10
 
 export function createGuestSession(options: GuestSessionOptions): GuestSession {
   const { transport, name, getGame, setGame } = options
@@ -141,7 +146,14 @@ export function createGuestSession(options: GuestSessionOptions): GuestSession {
       case 'start':
         frames = []
         replaceGame(msg.state)
-        return update({ status: 'playing', seats: msg.seats, you: msg.you, speed: msg.speed, pause: NOT_PAUSED, error: null })
+        return update({
+          status: 'playing',
+          seats: msg.seats,
+          you: msg.you,
+          speed: msg.speed,
+          pause: msg.paused ? { paused: true, ...msg.paused, resumeAt: null } : NOT_PAUSED,
+          error: null,
+        })
       case 'frame':
         if (state.status !== 'playing') return
         frames.push(msg)
@@ -190,6 +202,13 @@ export function createGuestSession(options: GuestSessionOptions): GuestSession {
 
     pump: (maxTicks = Infinity) => {
       let applied = 0
+      // Far behind: ask for the game as it is instead of applying every frame (the snapshot keeps the later ones).
+      if (state.speed && !awaitingSnapshot && frames.length > CATCH_UP_SECONDS * TICKS_PER_SECOND * state.speed) {
+        awaitingSnapshot = true
+        frames = []
+        send({ t: 'resync' })
+        return 0
+      }
       while (frames.length > 0 && applied < maxTicks && !awaitingSnapshot) {
         const frame = frames[0]
         if (frame.tick <= lastTick) {
@@ -220,7 +239,7 @@ export function createGuestSession(options: GuestSessionOptions): GuestSession {
       send({ t: 'bye' })
       hostPeerId = null
       update({ status: 'closed' })
-      void transport.leave()
+      return transport.leave()
     },
   }
 }
