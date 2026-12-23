@@ -21,6 +21,9 @@ export const envFlag = (value: string | undefined): boolean => !!value && value 
 /** The FPS counter in a game: only with VITE_SHOW_FPS set. */
 export const SHOW_FPS = envFlag(import.meta.env.VITE_SHOW_FPS)
 
+/** Online play's dev tools (the message inspector, and window.__online in any build): only with VITE_MULTIPLAYER_DEBUG set. */
+export const MULTIPLAYER_DEBUG = envFlag(import.meta.env.VITE_MULTIPLAYER_DEBUG)
+
 /** Dev builds, or the debug flag (set from the console or with ?debug=1 in the address). */
 export function debugEnabled(): boolean {
   if (import.meta.env.DEV) return true

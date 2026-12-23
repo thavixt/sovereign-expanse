@@ -284,7 +284,26 @@
   },
   "dev": {
     "fps": "{{fps}} fps · slowest {{worst}} ms",
-    "revealMap": "Reveal map"
+    "revealMap": "Reveal map",
+    "net": {
+      "title": "Online messages",
+      "open": "Net",
+      "close": "Close",
+      "roleHost": "Hosting",
+      "roleGuest": "Joined",
+      "messages": "{{count}} messages",
+      "filter": "Filter",
+      "clear": "Clear",
+      "copy": "Copy",
+      "empty": "No messages yet.",
+      "byTag": "By message",
+      "tag": "Message",
+      "sent": "Sent",
+      "received": "Received",
+      "bytes": "Bytes",
+      "biggest": "Biggest",
+      "framesNote": "Frames without commands are counted, not listed."
+    }
   },
   "ship": {
     "scout": "Scout",

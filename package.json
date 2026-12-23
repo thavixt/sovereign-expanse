@@ -12,6 +12,7 @@
     "dev:pages": "node scripts/dev-pages.mjs",
     "lint": "oxlint",
     "narration": "node scripts/narration.mjs",
+    "online:proof": "node scripts/online-proof.mjs",
     "preview": "vite preview",
     "shots": "node scripts/screenshots.mjs",
     "simulate": "node scripts/simulate.mjs",
@@ -27,6 +28,7 @@
     "react-dom": "^19.3.1",
     "react-i18next": "^18.0.2",
     "tailwindcss": "^4.3.5",
+    "trystero": "^0.27.0",
     "zustand": "^5.1.0"
   },
   "devDependencies": {

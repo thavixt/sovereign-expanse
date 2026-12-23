@@ -1055,8 +1055,9 @@ Step 1 of `docs/MULTIPLAYER.md`: one game, several human empires, no network yet
 
 ### Online play
 
-Step 2 of `docs/MULTIPLAYER.md`: the lockstep core in `src/multiplayer/`, plain TypeScript, tested over
-an in-memory network (`memoryTransport.ts`); no real network, lobby or interface yet.
+Steps 2 and 3 of `docs/MULTIPLAYER.md`: the lockstep core in `src/multiplayer/`, plain TypeScript, tested
+over an in-memory network (`memoryTransport.ts`), and played over the real network (Trystero) through a dev
+console harness; no lobby or interface yet.
 
 - **Lockstep** (`lockstep.ts`): every device runs the same simulation and only commands travel. The host
   steps the game and sends a `frame` each tick ("these commands, then step to tick N"); guests apply
@@ -1084,6 +1085,23 @@ an in-memory network (`memoryTransport.ts`); no real network, lobby or interface
   play 500 days at 2×, each human empire driven by the AI's own planning on its own device (its commands
   recorded by wrapping `act` and sent as orders), and every device, plus an observer replaying the
   frames, ends with the same game.
+- **The network** (`transport.ts`, from Birdhouse, the only file importing Trystero): `connect(roomCode)`
+  joins a room (Nostr relays for the handshake, the room code as its password, then WebRTC; public STUN, no
+  TURN). Loaded with `import()` only; `vite.config.ts` keeps Trystero and its dependencies out of the
+  vendor file (`LAZY_ONLY`) and out of the service worker's precache (`globIgnores`). Room codes and
+  `#join=` links: `roomCode.ts`; every message for the inspector: `netLog.ts`.
+- **Dev harness** (`devOnline.ts`, dev builds or `VITE_MULTIPLAYER_DEBUG`): `window.__online` hosts
+  (`host({ speed, galaxySize, guests, rivals })` returns the code; `start()` once the seats are taken) or
+  joins (`join(code, name)`), shows the game on the normal screen (the store's speed stays 0; the session
+  drives it), and has `order`, `pause`, `ready`, `resync` and `report()` (ticks, lag, message counts and
+  sizes by tag). Orders given through the interface still apply locally there (step 5 connects the store).
+  `npm run online:proof` (`scripts/online-proof.mjs`) plays two headless browsers against the running dev
+  server with it and reports connecting time, lag at the chosen speed, message sizes and whether both ended
+  on the same game (`--seconds`, `--speed`, `--galaxy`, `--url`). Measurements: `docs/MULTIPLAYER.md`, plan
+  step 3.
+- **Message inspector** (`components/online/DevMultiplayerDebug`, with `VITE_MULTIPLAYER_DEBUG` only): a
+  📡 button over the game opens every message, newest first, with its payload; counts and bytes by tag;
+  frames without commands are only counted; a desync's snapshot shows in red.
 
 ### Victory and defeat
 
@@ -1376,7 +1394,9 @@ audio files). The one exception is the story's narration, recorded ahead of time
   the store is on `window.__sovereignStore`. Debug mode (dev builds, or `?debug=1` in the
   address once, `?debug=0` to turn it off; see `debug.ts`) logs to the console. With `VITE_SHOW_FPS`
   set (likewise, at build time), a game shows an FPS counter with the slowest frame of each half
-  second (`FpsCounter`), also in production builds, for measuring on devices like tablets.
+  second (`FpsCounter`), also in production builds, for measuring on devices like tablets. With
+  `VITE_MULTIPLAYER_DEBUG` set, online play's message inspector shows, and its console harness
+  (`window.__online`, also in every dev build) is in that build too (see Online play).
 
 ## Tech stack
 
@@ -1396,6 +1416,7 @@ Same base as the sibling project `../birdhouse`, plus PixiJS for the map:
 - **vitest** for tests, **oxlint** for linting
 - **marked** (dev only): renders the docs in the dev gallery's Docs tab
 - **playwright** and **@playwright/mcp** (dev only): `npm run shots` and the browser for agents (`.mcp.json`)
+- **trystero**: online play's connection (WebRTC, Nostr relays for the handshake), lazy-loaded, as in Birdhouse
 - **kokoro-js** and **wasm-media-encoders** (dev only): `npm run narration` records the story's narration
   with the Kokoro voice model and encodes it as MP3
 
@@ -1411,6 +1432,7 @@ Same base as the sibling project `../birdhouse`, plus PixiJS for the map:
 | `npm run dev:pages`  | Only the dev gallery: docs, campaign, cinematics, effects, ships, species, research, sounds |
 | `npm run simulate`   | Plays AI-vs-AI games and prints balance statistics                |
 | `npm run narration`  | Records the story's narration with Kokoro (changed paragraphs)    |
+| `npm run online:proof` | Two headless browsers play online over the real network (dev server) |
 | `npm run shots`      | Screenshots of the screens at desktop, tablet and phone sizes     |
 
 Requires Node.js v26.
@@ -1913,7 +1935,8 @@ src/
   debug.ts                 // debug mode (console logging), env switches (FPS counter)
   multiplayer/             // online play (see Online play): protocol.ts (messages, parsing), lockstep.ts (frames,
                            // order delay, hashes), host.ts + guest.ts (sessions), transport.ts (the Transport
-                           // interface), memoryTransport.ts (an in-memory room for tests)
+                           // interface and the Trystero adapter), memoryTransport.ts (an in-memory room for
+                           // tests), roomCode.ts, netLog.ts, devOnline.ts (window.__online, a dev harness)
   audio/                   // sound (see Sound): engine.ts, sounds.ts (effects), gameSounds.ts + orders.ts
                            // (what makes which sound), battleSounds.ts, compose.ts + music.ts (music),
                            // useAudio.ts (hooks it all up)
@@ -1922,7 +1945,8 @@ scripts/                   // dev-pages.mjs (npm run dev:pages: the dev gallery'
                            // in dev-gallery/, dev-page.mjs (serves such a page live, or writes it),
                            // simulate.mjs (npm run simulate: batches of AI-vs-AI games),
                            // narration.mjs (npm run narration: the story's narration, recorded with Kokoro),
-                           // screenshots.mjs (npm run shots: the screens at every size, with Playwright)
+                           // screenshots.mjs (npm run shots: the screens at every size, with Playwright),
+                           // online-proof.mjs (npm run online:proof: two browsers play online, with Playwright)
 public/                    // icon.svg: app icon source (PWA icons are generated from it)
 ```
 
@@ -1949,7 +1973,7 @@ later ideas there). Espionage (`docs/ESPIONAGE.md`) is built.
    **Megaprojects** (`docs/MEGAPROJECTS.md`): all three stages are built.
 <!-- 5. **Ship designer:** hulls with weapon / shield / engine slots, unlocked by research. -->
 3. **Ground combat with unit types** instead of one tank per transport.
-4. **Online multiplayer** (`docs/MULTIPLAYER.md`, in progress: steps 1 and 2, several humans in one game and the lockstep core, are built): friends join a hosted game by
+4. **Online multiplayer** (`docs/MULTIPLAYER.md`, in progress: steps 1 to 3, several humans in one game, the lockstep core and a proof over the network, are built): friends join a hosted game by
    link or code, peer to peer over Trystero as in Birdhouse; every device runs the same deterministic
    simulation in lockstep on the host's clock, at a speed fixed in the lobby, pausing with a ready vote.
    <!-- 6. **Heroes/officers** who lead fleets and govern colonies. -->

@@ -1,7 +1,7 @@
 # Multiplayer — online play by link
 
-> Status: **steps 1 and 2 of the [Plan](#plan) are built** (several humans in one game; the lockstep
-> core, tested over an in-memory network); the rest is design. When a step is built, mark it in the Plan and move what it settled into `AGENTS.md`.
+> Status: **steps 1 to 3 of the [Plan](#plan) are built** (several humans in one game; the lockstep
+> core; a proof over the real network, played through a dev console harness); the rest is design. When a step is built, mark it in the Plan and move what it settled into `AGENTS.md`.
 
 ## Goal
 
@@ -361,9 +361,19 @@ type HostMessage =
    the host takes effect at the next tick without the delay (it may come while paused). In the full
    game test (500 days at 2×, AI planning for the humans on their own devices): ~2,000 orders, about
    half refused at their tick (plans whose later orders lean on earlier ones), no desync, ~1.2 MB sent.
-3. **Proof over the network:** Birdhouse's `transport.ts`, `roomCode.ts`, `netLog.ts` and the
+3. ✅ **Proof over the network:** Birdhouse's `transport.ts`, `roomCode.ts`, `netLog.ts` and the
    message inspector; two browser contexts play a few days of the same game over real Trystero. Check
-   how frames hold up at 4× and how big snapshots are.
+   how frames hold up at 4× and how big snapshots are. Built: `npm run online:proof` drives two headless
+   browsers (separate profiles) through a dev console harness, `window.__online` (`devOnline.ts`). Measured
+   on one machine (two profiles over public Nostr relays, then WebRTC):
+   - **Connecting:** the guest was seated 0.6 s after joining.
+   - **Keeping up:** at 4× both ran 40 ticks a second, the guest at most 5 ticks (0.13 s) behind in a small
+     galaxy, 8 (0.2 s) in a large one: well inside the 0.3 s order delay, which stays as it is for now.
+   - **Size:** frames ~40 B on average (~400 B with orders); the start message 31 KB (small galaxy) to 82 KB
+     (large), a snapshot after a minute ~35 KB to ~100 KB: far below the 1 MB feared, no splitting needed.
+   - Both devices ended on the same game every run, with no desync. A few of Trystero's public relays
+     refuse connections; the others carry the handshake.
+   - Still to measure: two devices on different networks (and mobile data), in step 6.
 4. **Lobby and joining:** Play online, the lobby (seats, options, speed, colours), the join screen.
 5. **In game:** guests' orders, the speed text, the pause bar and ready vote, events that don't
    pause, the Online section of the menu.
