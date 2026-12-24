@@ -18,6 +18,8 @@
     "randomSeed": "Random",
     "begin": "Start new game",
     "continue": "Continue",
+    "deleteSave": "Delete this saved game",
+    "deleteSaveConfirm": "Click ✕ again to delete this save for good",
     "savedSummary_one": "Day {{day}} · {{difficulty}} · {{size}} galaxy · {{count}} colony",
     "savedSummary_other": "Day {{day}} · {{difficulty}} · {{size}} galaxy · {{count}} colonies",
     "savedMission": "Campaign mission · Day {{day}} · {{difficulty}}",

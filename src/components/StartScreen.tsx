@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { loadHostedGame, loadJoinedGame, loadSavedGame } from '../persistence'
+import { clearSavedGame, loadHostedGame, loadJoinedGame, loadSavedGame } from '../persistence'
 import OnlineSaveCards from './online/OnlineSaveCards'
 import { useGameStore } from '../store/gameStore'
 import ContinueCard from './ContinueCard'
@@ -29,8 +29,8 @@ export default function StartScreen() {
   const campaignOpen = useGameStore((s) => s.campaignScreenOpen)
   const setCampaignScreenOpen = useGameStore((s) => s.setCampaignScreenOpen)
   // Read once when the start screen opens (quitting to the menu saves first).
-  const [saved] = useState(() => loadSavedGame('custom'))
-  const [savedMission] = useState(() => loadSavedGame('mission'))
+  const [saved, setSaved] = useState(() => loadSavedGame('custom'))
+  const [savedMission, setSavedMission] = useState(() => loadSavedGame('mission'))
   const [hosted] = useState(loadHostedGame)
   const [joined] = useState(loadJoinedGame)
   const [rulesOpen, setRulesOpen] = useState(false)
@@ -102,8 +102,24 @@ export default function StartScreen() {
           // Side by side from the wide layout.
           <div className={cn('grid gap-3', [saved, savedMission, hosted, joined].filter(Boolean).length > 1 && 'md:grid-cols-2')}>
             <OnlineSaveCards hosted={hosted} joined={joined} />
-            {saved && <ContinueCard saved={saved} />}
-            {savedMission && <ContinueCard saved={savedMission} />}
+            {saved && (
+              <ContinueCard
+                saved={saved}
+                onDelete={() => {
+                  clearSavedGame('custom')
+                  setSaved(null)
+                }}
+              />
+            )}
+            {savedMission && (
+              <ContinueCard
+                saved={savedMission}
+                onDelete={() => {
+                  clearSavedGame('mission')
+                  setSavedMission(null)
+                }}
+              />
+            )}
           </div>
         )}
 
