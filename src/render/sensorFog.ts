@@ -23,8 +23,8 @@ const CHARTED_RADIUS = 1.05
 const VISIBLE_LEVEL = 255
 const CHARTED_LEVEL = 128
 /** Unexplored space: the background colour laid over the starfield, at most this opaque. */
-const FOG_COLOR = [2, 6, 23] as const
-const FOG_ALPHA = 0.85
+const FOG_COLOR = [1, 3, 12] as const
+const FOG_ALPHA = 0.9
 /** In sight: a faint sky-blue glow, at most this opaque. */
 const GLOW_COLOR = [56, 189, 248] as const
 const GLOW_ALPHA = 0.11
