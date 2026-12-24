@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { clearSavedGame, loadHostedGame, loadJoinedGame, loadSavedGame } from '../persistence'
+import { clearOnlineSave, clearSavedGame, loadHostedGame, loadJoinedGame, loadSavedGame } from '../persistence'
 import OnlineSaveCards from './online/OnlineSaveCards'
 import { useGameStore } from '../store/gameStore'
 import ContinueCard from './ContinueCard'
@@ -31,8 +31,8 @@ export default function StartScreen() {
   // Read once when the start screen opens (quitting to the menu saves first).
   const [saved, setSaved] = useState(() => loadSavedGame('custom'))
   const [savedMission, setSavedMission] = useState(() => loadSavedGame('mission'))
-  const [hosted] = useState(loadHostedGame)
-  const [joined] = useState(loadJoinedGame)
+  const [hosted, setHosted] = useState(loadHostedGame)
+  const [joined, setJoined] = useState(loadJoinedGame)
   const [rulesOpen, setRulesOpen] = useState(false)
   const [newGameOpen, setNewGameOpen] = useState(false)
   // An invite link (#join=<code>) opens Play online with its code, ready to join; the hash is then dropped,
@@ -101,7 +101,18 @@ export default function StartScreen() {
         {(saved || savedMission || hosted || joined) && (
           // Side by side from the wide layout.
           <div className={cn('grid gap-3', [saved, savedMission, hosted, joined].filter(Boolean).length > 1 && 'md:grid-cols-2')}>
-            <OnlineSaveCards hosted={hosted} joined={joined} />
+            <OnlineSaveCards
+              hosted={hosted}
+              joined={joined}
+              onDeleteHosted={() => {
+                clearOnlineSave('hosted')
+                setHosted(null)
+              }}
+              onForgetJoined={() => {
+                clearOnlineSave('joined')
+                setJoined(null)
+              }}
+            />
             {saved && (
               <ContinueCard
                 saved={saved}

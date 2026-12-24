@@ -1905,8 +1905,9 @@ on both. Phones get a compact layout (see Interface → Phones); `npm run shots`
     `blur` if the option is on).
   - The start screen reads both slots once and offers Continue for each (`ContinueCard`; a mission's
     names the mission). A continued game opens
-    paused on the homeworld. The ✕ under the card's colour deletes that save (`clearSavedGame`; a second click
-    confirms, a click elsewhere cancels).
+    paused on the homeworld. The ✕ under the card's colour deletes that save (`SaveColorDelete`, `clearSavedGame`; a
+    second click confirms, a click elsewhere cancels), and so does the hosted online game's (`clearOnlineSave`); the
+    Rejoin card's ✕ forgets the room likewise.
   - A finished game is never kept: `saveGame` clears its slot instead when
     `state.outcome` is set. The store does this as soon as the game ends, and every later
     save attempt (leaving the page, "Exit to menu") does the same.

@@ -2177,6 +2177,8 @@
     "continueHosted": "Continue",
     "hostedSummary": "Hosting · Day {{day}} · {{size}} galaxy · room {{code}}",
     "rejoin": "Rejoin",
+    "forgetRoom": "Forget this room",
+    "forgetRoomConfirm": "Click ✕ again to forget this room (rejoining by its code still works)",
     "joinedSummary": "Online game · room {{code}}",
     "onlineSaveTitle": "🌐 Online game",
     "retry": "Try again"

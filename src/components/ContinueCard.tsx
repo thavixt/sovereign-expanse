@@ -3,10 +3,11 @@ import { useTranslation } from 'react-i18next'
 import { coloniesOf } from '../game/state'
 import { dayOf } from '../game/step'
 import type { GameState } from '../game/types'
-import { cssColor, empireName } from '../i18n/message'
+import { empireName } from '../i18n/message'
 import { useGameStore } from '../store/gameStore'
 import Button from './ui/Button'
 import { cn } from './ui/cn'
+import SaveColorDelete from './SaveColorDelete'
 
 /**
  * A saved game on the start screen (a custom game, or a campaign mission), with a button to resume it and a
@@ -23,20 +24,7 @@ export default function ContinueCard({ saved, onDelete }: { saved: GameState; on
 
   return (
     <div className="flex items-center gap-3 rounded-xl border border-sky-500/40 bg-sky-500/10 p-3">
-      <div className="flex shrink-0 flex-col items-center gap-1.5">
-        <span className="size-3 rounded-full" style={{ backgroundColor: cssColor(player.color) }} />
-        <Button
-          variant="ghost"
-          tone="red"
-          aria-label={t('start.deleteSave')}
-          title={deleting ? t('start.deleteSaveConfirm') : t('start.deleteSave')}
-          className={cn('-m-2 rounded-md p-2 text-xs leading-none', deleting && 'bg-red-500/20 text-red-300')}
-          onBlur={() => setDeleting(false)}
-          onClick={() => (deleting ? onDelete() : setDeleting(true))}
-        >
-          <span aria-hidden="true">✕</span>
-        </Button>
-      </div>
+      <SaveColorDelete color={player.color} armed={deleting} onArmed={setDeleting} onDelete={onDelete} />
       <div className="min-w-0 flex-1">
         <p className="truncate font-semibold" title={title}>
           {mission ? `🎖️ ${title}` : title}
