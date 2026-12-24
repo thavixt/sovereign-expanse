@@ -4,6 +4,7 @@
 import { knowledgeOf, type SystemKnowledge } from '../game/galaxy/visibility'
 import type { EmpireId, GameState, SystemId } from '../game/types'
 import type { Camera } from './camera'
+import { laneStubs } from './frontier'
 
 /** Map units of empty space kept around the outermost stars. */
 const PADDING = 60
@@ -55,35 +56,30 @@ export function drawMinimap(ctx: CanvasRenderingContext2D, width: number, height
 
   ctx.clearRect(0, 0, width, height)
 
-  // Lanes between charted systems, dashed into unexplored space (as on the map).
+  // Lanes between charted systems, and stubs part of the way into uncharted space (as on the map: the
+  // uncharted systems themselves stay hidden).
   ctx.lineWidth = 1
-  const frontier = new Set<SystemId>()
-  for (const dashed of [false, true]) {
-    ctx.setLineDash(dashed ? [2, 2] : [])
-    ctx.strokeStyle = dashed ? 'rgba(148, 163, 184, 0.18)' : 'rgba(148, 163, 184, 0.28)'
-    ctx.beginPath()
-    for (const [a, b] of game.lanes) {
-      const ka = knowledge(a)
-      const kb = knowledge(b)
-      if ((ka === 'unknown' && kb === 'unknown') || (ka === 'unknown' || kb === 'unknown') !== dashed) continue
-      if (ka === 'unknown') frontier.add(a)
-      if (kb === 'unknown') frontier.add(b)
-      const pa = at(game.systems[a].x, game.systems[a].y)
-      const pb = at(game.systems[b].x, game.systems[b].y)
-      ctx.moveTo(pa.x, pa.y)
-      ctx.lineTo(pb.x, pb.y)
-    }
-    ctx.stroke()
+  ctx.strokeStyle = 'rgba(148, 163, 184, 0.28)'
+  ctx.beginPath()
+  for (const [a, b] of game.lanes) {
+    if (knowledge(a) === 'unknown' || knowledge(b) === 'unknown') continue
+    const pa = at(game.systems[a].x, game.systems[a].y)
+    const pb = at(game.systems[b].x, game.systems[b].y)
+    ctx.moveTo(pa.x, pa.y)
+    ctx.lineTo(pb.x, pb.y)
   }
+  ctx.stroke()
+  ctx.setLineDash([2, 2])
+  ctx.strokeStyle = 'rgba(148, 163, 184, 0.22)'
+  ctx.beginPath()
+  for (const stub of laneStubs(game, knowledge)) {
+    const from = at(stub.fromX, stub.fromY)
+    const tip = at(stub.x, stub.y)
+    ctx.moveTo(from.x, from.y)
+    ctx.lineTo(tip.x, tip.y)
+  }
+  ctx.stroke()
   ctx.setLineDash([])
-  // Unexplored systems next to charted space: still to chart.
-  ctx.fillStyle = 'rgba(203, 213, 225, 0.35)'
-  for (const id of frontier) {
-    const p = at(game.systems[id].x, game.systems[id].y)
-    ctx.beginPath()
-    ctx.arc(p.x, p.y, 1.2, 0, Math.PI * 2)
-    ctx.fill()
-  }
 
   // Systems: grey once charted, in the owner's colour while in sight.
   const owners = new Map<SystemId, EmpireId>()

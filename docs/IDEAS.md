@@ -7,9 +7,8 @@ original (see AGENTS.md). Nothing here is decided or built; when an idea is take
 
 ## Suggested order
 
-1. Sensor ranges drawn on the map, fog beyond them (medium; drawing first, no rule changes).
-2. Visible traffic and planet spheres (medium; visuals only).
-3. A prototype of free flight with lanes as fast routes, as a new-game option.
+1. Visible traffic and planet spheres (medium; visuals only).
+2. A prototype of free flight with lanes as fast routes, as a new-game option.
 
 Decide the movement model before building more on distances counted in lanes.
 
@@ -31,16 +30,16 @@ Fleets fly anywhere, in straight lines, at real distances.
   invasion routes. Most of the feel for perhaps a third of the work.
 - Either way, a new-game option first, so the campaign keeps working on lanes.
 
-### Sensor ranges you can see, fog beyond
+### Sensor ranges as real distances
 
-- A soft circle of sight around each colony and fleet. Outside their union the map is dimmed, and charted
-  space keeps a faint remembered look.
-- Fills the empty black of the map and shows what Scouts are for.
-- Research widens the circle around colonies (and ships), so the drawn range grows visibly. Today Long-Range
-  Sensors already adds a lane to every range (`modifiersOf`); later, several upgrades in a row, each
-  widening it further (a chain in the Expansion branch, or a sensor tier of its own).
-- Can be drawn first with today's lane ranges turned into radii. Making sight a real radius is a rule
-  change, tied to the movement model.
+The drawing is built: a glow around each colony and fleet, as wide as its sensor range in lanes turned into
+distance, and uncharted space dimmed (see AGENTS.md, Fog of war). What remains is a rule change, tied to the
+movement model:
+
+- Sight as a real radius around each colony and fleet, in place of lanes counted, so the circle drawn is
+  exactly what it sees.
+- Research widening it in several steps (today Long-Range Sensors adds one lane; later a chain in the
+  Expansion branch, or a sensor tier of its own), so the circle grows visibly.
 
 ### Map feel
 

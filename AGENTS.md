@@ -1633,7 +1633,12 @@ inline in logic.
   pre-built Habitat Dome, Mine, Trade Hub and Shipyard and population 4.
 - **Fog of war:** systems are `unknown` → `explored` (seen once: layout and planets) →
   `visible` (in sensor range of your colonies or fleets: you see fleets there now; see
-  Sensors).
+  Sensors). The map shows it (`render/sensorFog.ts`, under the lanes and stars): a faint sky-blue glow around
+  each of the player's sensors, its colonies and fleets (`sensorSources`), as wide as its range (n lanes drawn
+  as n + 0.35 median lane lengths), charted space clear, and the starfield dimmed where nothing is charted.
+  Discs on a small canvas, merged by their brightest (`lighten`), scaled up
+  softly; redrawn when the camera, the fleets, the colonies, the player's techs or knowledge change; off with Reveal
+  map. Sight itself is unchanged (lanes counted), so the circles show its reach, and range research widens them.
 
 ### Economy
 
@@ -1768,8 +1773,11 @@ inline in logic.
   pinch). Systems are coloured by owner: a colonised system's ring is split into one arc per
   planet, each in the colour of the empire holding it, faint if nobody does. Lanes, fleets
   with movement lines (fleets of empires not at war with the player are faded,
-  `NEUTRAL_FLEET_ALPHA`), and fog of war: unexplored systems one lane from charted space get a
-  dashed ring, and lanes into unexplored space are dashed.
+  `NEUTRAL_FLEET_ALPHA`), and fog of war: uncharted systems are never drawn and can't be clicked or
+  selected; a lane into uncharted space is drawn dashed only part of the way (`STUB_SHARE`, 40%) with a dot at
+  its tip (`laneStubs` in `render/frontier.ts`, also on the minimap), and a right-click, long press or F on the
+  tip sends the selected fleets to the system it leads to (`systemAt(…, orders)`), its hover ring on the tip.
+  Sight shows as a glow (see Galaxy → Fog of war).
 - **Top bar:** always on top: panels, dialogs, 2D battles and the end screen start under it
   (`--top-bar-h`, measured by `TopBar`), so its Menu button works on every screen (its research,
   fleet and diplomacy buttons are off during a 2D battle). The empire's colour dot (centres on the homeworld) and name
@@ -1996,7 +2004,7 @@ src/
                            // military), strength.ts (combat strength estimates)
     __tests__/             // every domain's tests side by side, and helpers.ts
   render/                  // Pixi: galaxyRenderer.ts (layers, render-on-change), camera.ts (pan/zoom),
-                           // input.ts (mouse, touch, keys), resolution.ts (Sharp graphics), minimap.ts + mapView.ts (the minimap), superweaponFx.ts +
+                           // input.ts (mouse, touch, keys), resolution.ts (Sharp graphics), minimap.ts + mapView.ts (the minimap), sensorFog.ts (sight on the map), superweaponFx.ts +
                            // combatFx.ts + effectLayer.ts (blasts and lasers over the map, Canvas 2D),
                            // cinematics/ (the campaign's animations: cinematic.ts, paint.ts, a file per species)
   tactical/                // 2D battles: engine.ts + draw.ts + shipShapes.ts + shapes/ (ships by species),

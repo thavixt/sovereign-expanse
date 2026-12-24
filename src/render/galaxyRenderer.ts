@@ -16,11 +16,12 @@ import { selectedIds } from '../store/selection'
 import { Camera } from './camera'
 import type { ScreenBox } from './input'
 import { LANE_BATTLE_SIDE } from './combatFx'
+import { SensorFog } from './sensorFog'
+import { laneStubs, type LaneStub } from './frontier'
 
 const LANE_COLOR = 0x64748b
-const UNKNOWN_STAR_COLOR = 0x475569
-/** Unexplored systems next to charted space: worth sending a scout to. */
-const FRONTIER_COLOR = 0xa5b4c8
+/** The tips of lanes into uncharted space: right-click one to send a fleet to the system it leads to. */
+const STUB_TIP_COLOR = 0xa5b4c8
 const SELECTION_COLOR = 0x7dd3fc
 const BATTLE_COLOR = 0xf87171
 /** Rings marking the ends of a patrol (being picked, or of the selected fleet). */
@@ -60,7 +61,7 @@ interface SystemView {
   body: Graphics
   label: Text
   /** What the body and label were last drawn for. */
-  drawn: { knowledge: SystemKnowledge; frontier: boolean; owner: number | null; ring: string } | null
+  drawn: { knowledge: SystemKnowledge; owner: number | null; ring: string } | null
 }
 
 const labelStyle = new TextStyle({
@@ -83,6 +84,8 @@ export class GalaxyRenderer {
   private readonly app: Application
   private readonly starfield: TilingSprite
   private readonly world = new Container()
+  /** Sensor coverage: a glow where the player sees, a darker sky where nothing is charted. */
+  private readonly fog = new SensorFog()
   private readonly lanes = new Graphics()
   private readonly systemLayer = new Container()
   private readonly selection = new Graphics()
@@ -93,6 +96,8 @@ export class GalaxyRenderer {
   /** Where each fleet drawn was last drawn, in map units (for the effect layer's lasers). */
   private fleetPoints = new Map<FleetId, { x: number; y: number }>()
   private views = new Map<SystemId, SystemView>()
+  /** Lanes into uncharted space (see frontier.ts), as last drawn. */
+  private stubs: LaneStub[] = []
   private time = 0
   hoveredSystemId: SystemId | null = null
   /** Camera directions held down on the keyboard (see input.ts), e.g. "up". */
@@ -133,7 +138,7 @@ export class GalaxyRenderer {
   constructor(app: Application) {
     this.app = app
     this.starfield = new TilingSprite({ texture: this.makeStarfieldTexture(), width: 1, height: 1 })
-    app.stage.addChild(this.starfield, this.world)
+    app.stage.addChild(this.starfield, this.fog.sprite, this.world)
     this.world.addChild(this.lanes, this.fleetPaths, this.selection, this.systemLayer, this.fleetLayer)
   }
 
@@ -184,12 +189,14 @@ export class GalaxyRenderer {
       this.lanesZoom = cam.zoom
       this.drawLanes(game)
     }
+    const fogRedrawn = this.fog.update(game, this.me, (id) => this.knowledge(id), player.knowledge, this.reveal, cam)
 
     // Anything new since the last drawn frame? Moving fleets glide between ticks, so while time
     // runs they need every frame; pulsing rings alone get a lower frame rate.
     const d = this.drawn
     const changed =
       lanesRedrawn ||
+      fogRedrawn ||
       d.x !== cam.x ||
       d.y !== cam.y ||
       d.zoom !== cam.zoom ||
@@ -245,15 +252,26 @@ export class GalaxyRenderer {
     this.camera.panBy(-dx * step, -dy * step)
   }
 
-  /** The system under a screen point, if any. */
-  systemAt(sx: number, sy: number, touch = false): SystemId | null {
+  /**
+   * The system under a screen point, if any: charted systems only (uncharted ones are hidden). With
+   * `orders` (sending fleets), also the tip of a lane into uncharted space, for the system it leads to.
+   */
+  systemAt(sx: number, sy: number, touch = false, orders = false): SystemId | null {
     if (!this.systems) return null
     let best: SystemId | null = null
     let bestDist = HIT_RADIUS * (touch ? TOUCH_HIT_SCALE : 1)
     for (const s of Object.values(this.systems)) {
+      if (this.knowledge(s.id) === 'unknown') continue
       const p = this.camera.worldToScreen(s.x, s.y)
       const d = Math.hypot(p.x - sx, p.y - sy)
       if (d < bestDist) [best, bestDist] = [s.id, d]
+    }
+    if (orders) {
+      for (const stub of this.stubs) {
+        const p = this.camera.worldToScreen(stub.x, stub.y)
+        const d = Math.hypot(p.x - sx, p.y - sy)
+        if (d < bestDist) [best, bestDist] = [stub.systemId, d]
+      }
     }
     return best
   }
@@ -414,6 +432,7 @@ export class GalaxyRenderer {
 
   destroy(): void {
     this.starfield.texture.destroy(true)
+    this.fog.destroy()
   }
 
   private knowledge(id: SystemId): SystemKnowledge {
@@ -458,14 +477,15 @@ export class GalaxyRenderer {
       const kb = this.knowledge(b)
       if (ka === 'unknown' && kb === 'unknown') continue
       const [sa, sb] = [game.systems[a], game.systems[b]]
-      // Lanes into unexplored space are dashed: routes still to chart.
-      if (ka === 'unknown' || kb === 'unknown') {
-        this.dashedLine(g, sa.x, sa.y, sb.x, sb.y, 0.4, LANE_COLOR)
-        continue
-      }
+      // Lanes into uncharted space are stubs (below).
+      if (ka === 'unknown' || kb === 'unknown') continue
       const alpha = ka === 'visible' || kb === 'visible' ? 0.6 : 0.4
       g.moveTo(sa.x, sa.y).lineTo(sb.x, sb.y).stroke({ width, color: LANE_COLOR, alpha })
     }
+    // Routes still to chart: dashed part of the way, a dot at the tip, the system itself hidden.
+    this.stubs = laneStubs(game, (id) => this.knowledge(id))
+    for (const stub of this.stubs) this.dashedLine(g, stub.fromX, stub.fromY, stub.x, stub.y, 0.45, LANE_COLOR)
+    for (const stub of this.stubs) g.circle(stub.x, stub.y, 2.6 * this.bodyScale).fill({ color: STUB_TIP_COLOR, alpha: 0.85 })
   }
 
   /**
@@ -486,52 +506,22 @@ export class GalaxyRenderer {
     })
   }
 
-  /** Unexplored systems with a lane to a charted one. */
-  private frontier(game: GameState): Set<SystemId> {
-    const frontier = new Set<SystemId>()
-    for (const [a, b] of game.lanes) {
-      const ka = this.knowledge(a)
-      const kb = this.knowledge(b)
-      if (ka === 'unknown' && kb !== 'unknown') frontier.add(a)
-      if (kb === 'unknown' && ka !== 'unknown') frontier.add(b)
-    }
-    return frontier
-  }
-
-  /** A dashed circle: the marker of an unexplored frontier system. */
-  private dashedRing(g: Graphics, radius: number, color: number): void {
-    const dashes = 8
-    const span = (Math.PI * 2) / dashes
-    for (let i = 0; i < dashes; i++) {
-      const start = i * span
-      g.moveTo(Math.cos(start) * radius, Math.sin(start) * radius).arc(0, 0, radius, start, start + span * 0.55)
-    }
-    g.stroke({ width: 1.4, color, alpha: 0.75 })
-  }
-
   private drawSystems(game: GameState, zoomChanged: boolean): void {
     const scale = this.bodyScale
-    const frontierIds = this.frontier(game)
     for (const s of Object.values(game.systems)) {
       const view = this.views.get(s.id)!
       const knowledge = this.knowledge(s.id)
-      const frontier = frontierIds.has(s.id)
       const ownerId = knowledge === 'visible' ? this.owners.get(s.id) : undefined
       const owner = ownerId ? game.empires[ownerId].color : null
       // The ring: one arc per planet (in orbit order), in the colour of the empire holding it.
       const holders = knowledge === 'visible' ? s.planetIds.map((pid) => game.planets[pid].colony?.owner ?? null) : []
       const ringColors = holders.map((id) => (id ? game.empires[id].color : null))
       const ring = ringColors.join(',')
-      if (view.drawn?.knowledge !== knowledge || view.drawn.frontier !== frontier || view.drawn.owner !== owner || view.drawn.ring !== ring) {
-        view.drawn = { knowledge, frontier, owner, ring }
+      if (view.drawn?.knowledge !== knowledge || view.drawn.owner !== owner || view.drawn.ring !== ring) {
+        view.drawn = { knowledge, owner, ring }
         const g = view.body.clear()
-        if (knowledge === 'unknown' && frontier) {
-          g.circle(0, 0, 13).fill({ color: FRONTIER_COLOR, alpha: 0.06 })
-          g.circle(0, 0, 3.5).fill({ color: FRONTIER_COLOR, alpha: 0.95 })
-          this.dashedRing(g, 9, FRONTIER_COLOR)
-        } else if (knowledge === 'unknown') {
-          g.circle(0, 0, 2.5).fill({ color: UNKNOWN_STAR_COLOR, alpha: 0.9 })
-        } else {
+        // Uncharted: nothing at all (fog of war).
+        if (knowledge !== 'unknown') {
           const color = STAR_COLORS[s.star]
           g.circle(0, 0, 18).fill({ color, alpha: 0.07 })
           g.circle(0, 0, 10).fill({ color, alpha: 0.16 })
@@ -598,10 +588,11 @@ export class GalaxyRenderer {
       g.circle(x, y, 15 * scale).stroke({ width: width * 1.6, color: BATTLE_COLOR, alpha: pulse })
     }
     if (this.hoveredSystemId && this.hoveredSystemId !== selected) {
-      const h = game.systems[this.hoveredSystemId]
-      g.circle(h.x, h.y, 17 * scale).stroke({ width, color: SELECTION_COLOR, alpha: 0.35 })
+      // An uncharted one (pointed at by a lane's tip): ring its tips, not the hidden system.
+      const points = this.knowledge(this.hoveredSystemId) === 'unknown' ? this.stubs.filter((t) => t.systemId === this.hoveredSystemId) : [game.systems[this.hoveredSystemId]]
+      for (const h of points) g.circle(h.x, h.y, (this.knowledge(this.hoveredSystemId) === 'unknown' ? 9 : 17) * scale).stroke({ width, color: SELECTION_COLOR, alpha: 0.35 })
     }
-    if (selected) {
+    if (selected && this.knowledge(selected) !== 'unknown') {
       const s = game.systems[selected]
       const pulse = 0.65 + 0.35 * Math.sin(this.time / 300)
       g.circle(s.x, s.y, 18 * scale).stroke({ width: width * 1.4, color: SELECTION_COLOR, alpha: pulse })

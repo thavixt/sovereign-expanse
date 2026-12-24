@@ -55,7 +55,7 @@ It installs as an app, works offline (online play aside), and runs on desktop, t
 1. **Pick a small galaxy** with one rival.
 2. **Build on your homeworld.** Click its planet in the panel on the right, then drag buildings onto its tiles. A Research Lab is a good start.
 3. **Choose a technology** from the research counter in the top bar, or your labs' work is lost. Each tech costs credits and alloys to start (economy techs mostly credits, ship designs mostly alloys). You can queue subsequent research topics to automate your empire's development.
-4. **Explore** with your Scout: select it, then right-click a star (on a tablet, hold your finger on it).
+4. **Explore** with your Scout: select it, then right-click a star, or the dotted tip of a dashed lane into uncharted space (on a tablet, hold your finger on it).
 5. **Settle a planet** with a Colony Ship from your Shipyard.
 6. **Build warships** before your rival does. To take a colony, wear down its defense, then land Troop Transports.
 
@@ -70,7 +70,7 @@ It installs as an app, works offline (online play aside), and runs on desktop, t
 | Select several fleets | Shift-click, or Shift-drag a box | Tick them in the fleet list |
 | Next / previous colony or fleet | Page Down / Page Up | — |
 | Show or hide the minimap / move the map with it | G, or its ✕ and the 🗺️ button / click or drag on it | Its ✕ and the 🗺️ button / tap or drag on it |
-| Send the selected fleets | Right-click a system, or point at it and press F | Hold a finger on a system |
+| Send the selected fleets | Right-click a system (or a lane's dotted tip, into uncharted space), or point at it and press F | Hold a finger on a system (or a lane's tip) |
 | Pause / 1× / 2× / 4× | 0 / 1 / 2 / 3 | Top bar |
 | Pause, or resume at the last speed | Space (with no panel open) | Top bar speeds |
 | Online: pause for everyone / take back your ready vote | Space or 0 / Space | Pause button; Ready in the pause bar |
