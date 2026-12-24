@@ -211,6 +211,24 @@ describe('build modes of new colonies', () => {
     expect(s.settings.newColonyBuildMode).toBe('economy')
     expect(s).toMatchObject({ buildModeQueue: [], speed: 2 })
   })
+
+  it('give the starting colonies of a new game the default, unless it is ask or manual', () => {
+    const homeModes = () => {
+      const game = useGameStore.getState().game!
+      return Object.values(game.planets).filter((p) => p.colony?.owner === game.playerId).map((p) => p.colony!.buildMode ?? 'manual')
+    }
+    useGameStore.setState({ settings: { ...DEFAULT_SETTINGS, newColonyBuildMode: 'defense' } })
+    useGameStore.getState().newGame(options)
+    expect(homeModes()).toEqual(['defense'])
+    // Rivals' colonies are left alone.
+    const game = useGameStore.getState().game!
+    expect(Object.values(game.planets).some((p) => p.colony && p.colony.owner !== game.playerId && p.colony.buildMode)).toBe(false)
+
+    useGameStore.setState({ settings: { ...DEFAULT_SETTINGS, newColonyBuildMode: 'ask' } })
+    useGameStore.getState().newGame(options)
+    expect(homeModes()).toEqual(['manual'])
+    useGameStore.setState({ settings: DEFAULT_SETTINGS })
+  })
 })
 
 describe('war warnings', () => {

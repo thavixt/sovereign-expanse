@@ -121,7 +121,8 @@ still end a long game with tens of thousands in hand.
   player can still place buildings by hand; demolished ones may be built again. Captured colonies
   start manual, and seceding ones go back to manual. The store gives new colonies the option "New
   colonies" (`settings.newColonyBuildMode`: ask, or a mode; `newColonyModes`): a mode is set at
-  once on colonies founded or taken; with ask, a founded colony pauses the game and waits in
+  once on colonies founded or taken, and on the homeworld a new game starts with (`startingColonyModes`;
+  solo and online, not in missions); with ask, a founded colony pauses the game and waits in
   `buildModeQueue` for `BuildModeDialog` (a choice resumes; its tick makes the choice the new
   default; ✕ or Space leaves it manual). The planet view has a switch (`BuildModeControl`), and the
   system panel tags such colonies.

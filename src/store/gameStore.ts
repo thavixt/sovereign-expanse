@@ -292,6 +292,18 @@ export function newColonyModes(before: GameState, after: GameState, setting: Set
   return { orders, ask }
 }
 
+/**
+ * Build-mode orders for the colonies `me` starts a game with (the homeworld), from the option for new
+ * colonies: none with "ask" or "manual", in a campaign mission (its colonies start manual), or once the
+ * game is under way (a continued game keeps what was chosen).
+ */
+export function startingColonyModes(game: GameState, setting: Settings['newColonyBuildMode'], me: EmpireId): Command[] {
+  if (setting === 'ask' || setting === 'manual' || game.campaign || game.tick > 0) return []
+  return Object.values(game.planets)
+    .filter((planet) => planet.colony?.owner === me && (planet.colony.buildMode ?? 'manual') === 'manual')
+    .map((planet) => ({ type: 'setBuildMode', empireId: me, planetId: planet.id, mode: setting }))
+}
+
 /** Id of the player's newest log entry (-1 if none). */
 function latestPlayerLogId(game: GameState | null, me: EmpireId | null): number {
   if (!game) return -1
@@ -446,7 +458,9 @@ export const useGameStore = create<GameStore>()((set, get) => ({
   settings: loadSettings(),
 
   newGame: (options) => {
-    const game = createGame(options)
+    let game = createGame(options)
+    // The homeworld gets the build mode set for new colonies, as every later colony does.
+    for (const order of startingColonyModes(game, get().settings.newColonyBuildMode, game.playerId)) game = applyCommand(game, order)
     gameLog('info', `New game, seed "${game.options.seed}"`, game.options)
     // Replaces any earlier saved game right away, so "Continue" always means this one.
     saveGame(game, 'new game')
@@ -771,6 +785,8 @@ export const useGameStore = create<GameStore>()((set, get) => ({
     gameLog('info', `Online game (${online.role}), seed "${game.options.seed}"`)
     autoSent.clear()
     set({ ...openGame(game, me), online })
+    // Our starting colonies get the build mode set for new colonies, sent like any of the store's own orders.
+    for (const order of startingColonyModes(game, get().settings.newColonyBuildMode, me)) sendAuto(online, order, game.tick)
   },
 
   onlineFrame: (next) => {
