@@ -69,6 +69,7 @@ It installs as an app, works offline (online play aside), and runs on desktop, t
 | Select a system or fleet | Click | Tap |
 | Select several fleets | Shift-click, or Shift-drag a box | Tick them in the fleet list |
 | Next / previous colony or fleet | Page Down / Page Up | — |
+| Show or hide the minimap / move the map with it | G, or its ✕ and the 🗺️ button / click or drag on it | Its ✕ and the 🗺️ button / tap or drag on it |
 | Send the selected fleets | Right-click a system, or point at it and press F | Hold a finger on a system |
 | Pause / 1× / 2× / 4× | 0 / 1 / 2 / 3 | Top bar |
 | Pause, or resume at the last speed | Space (with no panel open) | Top bar speeds |
@@ -85,7 +86,7 @@ It installs as an app, works offline (online play aside), and runs on desktop, t
 | Start screen: campaign / new game | C / N (N again starts it, Space closes it) | Buttons |
 | Start screen: play online | O | Play online |
 
-More keys: **R** research, **T** diplomacy and spies, **O** all your colonies, **L** fleet list, **P** planet, **E** events, **M** sound on or off.
+More keys: **R** research, **T** diplomacy and spies, **O** all your colonies, **L** fleet list, **P** planet, **E** events, **G** minimap, **M** sound on or off.
 
 ## Good to know
 

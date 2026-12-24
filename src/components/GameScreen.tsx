@@ -34,6 +34,7 @@ import SystemPanel from './SystemPanel'
 import TopBar from './TopBar'
 import FpsCounter from './FpsCounter'
 import ColonyOverview from './ColonyOverview'
+import Minimap from './Minimap'
 import { SHOW_FPS } from '../debug'
 import { isLocked } from '../game/campaign/campaign'
 import { isTyping } from './keys'
@@ -125,6 +126,8 @@ export default function GameScreen() {
         store.setFleetListOpen(!store.fleetListOpen)
       } else if (e.key === 'e' || e.key === 'E') {
         store.toggleEventLog()
+      } else if (e.key === 'g' || e.key === 'G') {
+        store.updateSettings({ minimap: !store.settings.minimap })
       } else if (e.key === 'm' || e.key === 'M') {
         store.updateSettings({ muted: !store.settings.muted })
       } else if ((e.key === 'n' || e.key === 'N') && !gameOver && !store.game?.campaign) {
@@ -153,9 +156,13 @@ export default function GameScreen() {
               <PatrolPickBanner />
             </div>
           )}
-          <div className="absolute top-3 right-3 bottom-16 flex flex-col items-end gap-3 overflow-y-auto sm:top-4 sm:right-4 sm:bottom-4">
-            {groupSelected ? <FleetGroupPanel /> : selectedFleetId && <FleetPanel key={selectedFleetId} fleetId={selectedFleetId} />}
-            {selectedSystemId && <SystemPanel key={selectedSystemId} systemId={selectedSystemId} />}
+          <div className="absolute top-3 right-3 bottom-16 flex flex-col items-end gap-3 sm:top-4 sm:right-4 sm:bottom-4">
+            <div className="flex min-h-0 flex-1 flex-col items-end gap-3 overflow-y-auto">
+              {groupSelected ? <FleetGroupPanel /> : selectedFleetId && <FleetPanel key={selectedFleetId} fleetId={selectedFleetId} />}
+              {selectedSystemId && <SystemPanel key={selectedSystemId} systemId={selectedSystemId} />}
+            </div>
+            {/* The minimap under them, bottom right (G). */}
+            <Minimap />
           </div>
           {/* Left: the fleet list at the top, the event log at the bottom; the list shrinks to leave the log
               room. (A mission's goal opens from the top bar's chip.) */}

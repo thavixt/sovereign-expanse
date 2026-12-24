@@ -828,6 +828,8 @@
       "how": "How",
       "pan": "Move / zoom the map",
       "panHow": "Drag or hold W A S D to move, mouse wheel to zoom (pinch on touch screens)",
+      "minimap": "Minimap",
+      "minimapHow": "G shows or hides it (or Options), bottom right; its ✕ hides it, and the 🗺️ button left in its place opens it again. Click or drag on it to move the map there",
       "select": "Select a system or fleet",
       "selectHow": "Click or tap it",
       "move": "Send the selected fleets",
@@ -1021,6 +1023,8 @@
     "autosaveDays_other": "{{count}}",
     "saveOnFocusLoss": "Save when switching away",
     "saveOnFocusLossHint": "Save the game when this window loses focus or the tab is hidden. Closing or reloading the page always saves.",
+    "minimap": "Minimap",
+    "minimapHint": "The whole galaxy small, bottom right of the map: click or drag on it to move the map there. Also G in a game.",
     "sharpGraphics": "Sharp graphics",
     "sharpGraphicsHint": "Draw the map and battles at your screen's full sharpness. Turn it off if the game runs choppily on a tablet or phone: the map looks a little softer, but the device has far less to draw.",
     "simulatedFleetBattles": "Simulated fleet battles",
@@ -1062,6 +1066,11 @@
   },
   "sentinels": {
     "name": "Sentinels"
+  },
+  "minimap": {
+    "label": "Minimap: click or drag to move the map there",
+    "show": "Show the minimap (G)",
+    "hide": "Hide the minimap (G)"
   },
   "fleetList": {
     "title": "Fleets",

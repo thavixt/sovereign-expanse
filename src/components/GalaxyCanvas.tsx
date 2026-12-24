@@ -3,6 +3,7 @@ import { useEffect, useRef } from 'react'
 import { EffectLayer } from '../render/effectLayer'
 import { GalaxyRenderer } from '../render/galaxyRenderer'
 import { attachMapInput } from '../render/input'
+import { mapView } from '../render/mapView'
 import { renderResolution } from '../render/resolution'
 import { useGameStore } from '../store/gameStore'
 import { isWaiting } from '../game/step'
@@ -34,6 +35,7 @@ export default function GalaxyCanvas() {
         app.canvas.classList.add('block', 'touch-none')
         host.appendChild(app.canvas)
         const renderer = new GalaxyRenderer(app)
+        mapView.camera = renderer.camera
         // Superweapon blasts, drawn over the map.
         const effects = new EffectLayer(host)
         // Pixi renders every frame by default; here a frame is rendered only when the map changed.
@@ -91,6 +93,7 @@ export default function GalaxyCanvas() {
         app.ticker.add(onTick)
         cleanup = () => {
           app.ticker.remove(onTick)
+          if (mapView.camera === renderer.camera) mapView.camera = null
           detach()
           renderer.destroy()
           effects.destroy()

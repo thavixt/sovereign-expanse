@@ -1,0 +1,101 @@
+import { useEffect, useRef, type PointerEvent } from 'react'
+import { useTranslation } from 'react-i18next'
+import { mapView } from '../render/mapView'
+import { drawMinimap, minimapToWorld, minimapTransform } from '../render/minimap'
+import { renderResolution } from '../render/resolution'
+import { useGameStore } from '../store/gameStore'
+import Button from './ui/Button'
+import CloseButton from './ui/CloseButton'
+
+/**
+ * The whole galaxy small, bottom right (G, its ✕ or Options shows or hides it; hidden, a small button with
+ * its key opens it again): charted systems, owners and fleets in sight, and the part the map shows as a
+ * rectangle. A click or drag moves the map there. Redrawn on its own animation frames, only when something
+ * it shows changed.
+ */
+export default function Minimap() {
+  const { t } = useTranslation()
+  const shown = useGameStore((s) => s.settings.minimap)
+  const canvasRef = useRef<HTMLCanvasElement>(null)
+
+  useEffect(() => {
+    if (!shown) return
+    const canvas = canvasRef.current!
+    const ctx = canvas.getContext('2d')
+    if (!ctx) return
+    let last: unknown[] = []
+    let frame = 0
+    const draw = () => {
+      frame = requestAnimationFrame(draw)
+      const store = useGameStore.getState()
+      const camera = mapView.camera
+      if (!store.game || !store.me || !camera) return
+      const width = canvas.clientWidth
+      const height = canvas.clientHeight
+      const resolution = renderResolution()
+      const inputs = [store.game, store.me, store.revealMap, store.selectedSystemId, camera.x, camera.y, camera.zoom, camera.width, camera.height, width, height, resolution]
+      if (inputs.every((value, i) => value === last[i])) return
+      last = inputs
+      if (canvas.width !== Math.round(width * resolution) || canvas.height !== Math.round(height * resolution)) {
+        canvas.width = Math.round(width * resolution)
+        canvas.height = Math.round(height * resolution)
+      }
+      ctx.setTransform(resolution, 0, 0, resolution, 0, 0)
+      drawMinimap(ctx, width, height, { game: store.game, me: store.me, revealMap: store.revealMap, selectedSystemId: store.selectedSystemId, camera })
+    }
+    frame = requestAnimationFrame(draw)
+    return () => cancelAnimationFrame(frame)
+  }, [shown])
+
+  const setShown = (minimap: boolean) => useGameStore.getState().updateSettings({ minimap })
+
+  // Hidden: only a small button with its key, which opens it again.
+  if (!shown) {
+    return (
+      <Button
+        variant="outline"
+        size="xs"
+        shortcut="G"
+        title={t('minimap.show')}
+        aria-label={t('minimap.show')}
+        className="pointer-events-auto shrink-0 gap-1.5 bg-slate-950/85 shadow-lg"
+        onClick={() => setShown(true)}
+      >
+        <span aria-hidden="true">🗺️</span>
+      </Button>
+    )
+  }
+
+  /** Centres the map on the point under the pointer. */
+  const moveTo = (e: PointerEvent<HTMLCanvasElement>) => {
+    const game = useGameStore.getState().game
+    const camera = mapView.camera
+    if (!game || !camera) return
+    const rect = e.currentTarget.getBoundingClientRect()
+    const world = minimapToWorld(minimapTransform(game, rect.width, rect.height), e.clientX - rect.left, e.clientY - rect.top)
+    camera.centerOn(world.x, world.y)
+  }
+
+  return (
+    <div className="pointer-events-auto relative shrink-0">
+      <canvas
+        ref={canvasRef}
+        aria-label={t('minimap.label')}
+        className="block h-28 w-40 cursor-crosshair touch-none rounded-lg border border-slate-700/80 bg-slate-950/85 shadow-lg sm:h-40 sm:w-56"
+        onPointerDown={(e) => {
+          if (e.button !== 0) return
+          e.currentTarget.setPointerCapture(e.pointerId)
+          moveTo(e)
+        }}
+        onPointerMove={(e) => {
+          if (e.currentTarget.hasPointerCapture(e.pointerId)) moveTo(e)
+        }}
+        onContextMenu={(e) => e.preventDefault()}
+      />
+      {/* Its ✕ hides it (as G does), leaving the button that opens it again. */}
+      <div className="absolute top-1.5 right-2 text-xs leading-none">
+        <CloseButton onClick={() => setShown(false)} label={t('minimap.hide')} shortcut="G" />
+      </div>
+    </div>
+  )
+}

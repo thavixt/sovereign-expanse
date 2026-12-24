@@ -45,6 +45,8 @@ export interface Settings {
   autoPause: Record<AutoPauseOption, boolean>
   /** The map and 2D battles draw at the screen's full pixel density; off: 1 canvas pixel per CSS pixel. */
   sharpGraphics: boolean
+  /** The minimap, bottom right of the galaxy map (G shows or hides it). */
+  minimap: boolean
   /** Volumes, 0–100 (in steps of VOLUME_STEP). */
   masterVolume: number
   musicVolume: number
@@ -72,6 +74,7 @@ export const DEFAULT_SETTINGS: Settings = {
   simulatedGroundBattles: false,
   autoPause: { enemyFleetArrived: true, battleStarted: true, colonyBesieged: true, colonyLost: true, techResearched: true, randomEvent: true, warDeclared: true, consideringWar: true, proposal: true, agentsStruck: true, megaproject: true },
   sharpGraphics: true,
+  minimap: true,
   masterVolume: 70,
   musicVolume: 50,
   effectsVolume: 70,
@@ -95,6 +98,7 @@ export function parseSettings(text: string | null): Settings {
     if (typeof stored.simulatedGroundBattles === 'boolean') settings.simulatedGroundBattles = stored.simulatedGroundBattles
     if (typeof stored.saveOnFocusLoss === 'boolean') settings.saveOnFocusLoss = stored.saveOnFocusLoss
     if (typeof stored.sharpGraphics === 'boolean') settings.sharpGraphics = stored.sharpGraphics
+    if (typeof stored.minimap === 'boolean') settings.minimap = stored.minimap
     if (typeof stored.muted === 'boolean') settings.muted = stored.muted
     if (typeof stored.narration === 'boolean') settings.narration = stored.narration
     if (stored.newColonyBuildMode === 'ask' || (BUILD_MODES as readonly unknown[]).includes(stored.newColonyBuildMode)) {

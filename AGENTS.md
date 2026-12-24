@@ -1292,6 +1292,7 @@ the defaults. Defaults are the same on every device.
   high-density screens such as tablets.
 - **Simulated fleet battles** and **Simulated ground battles** (both default off): see
   2D battles.
+- **Minimap** (default on; `settings.minimap`, also G in a game): see Interface → Minimap.
 - **Sound:** Volume, Music, Sound effects, Narration and Mute, and Read the story aloud (default on;
   `settings.narration`; see Sound).
 - **New colonies** (default Ask): the build mode of colonies the player founds or takes (see Build
@@ -1407,6 +1408,13 @@ audio files). The one exception is the story's narration, recorded ahead of time
   the empire's name (renaming is in the menu too) and the Colonies, Fleets and Diplomacy labels give way
   to the colour dot and icons, below `xl` the research project's name too, below `lg` the speeds become
   one button stepping 1× → 2× → 4×, the sound button goes (Mute is in Options and on M) and gaps narrow.
+- **Minimap** (`Minimap`, drawn by `render/minimap.ts` on a 2D canvas): bottom right, under the side panels in
+  their column (which shrink to leave it room), smaller below `sm`. It fits the whole galaxy and shows what the map
+  does: charted systems and lanes, unexplored systems next to them, owners and fleets in sight, the selected system,
+  and the part the map shows as a rectangle. A click or drag centres the map there (`Camera.centerOn`, through
+  `render/mapView.ts`, which holds the map's camera). Redrawn on its own animation frames, only when something it
+  shows changed. G, its ✕ (top right) or Options shows or hides it (`settings.minimap`); hidden, it leaves a small 🗺️ button with its
+  keycap in its place, which opens it again.
 - **Phones and small tablets** (below `md`, 768 px): the top bar keeps only money and time: the
   mission chip (icon only below 360 px), credits and alloys (their daily rate only when negative), pause,
   the speed button, and ⋯ (`TopBarMore`): a list of large rows with the day, research and its project, Colonies, Fleets,
@@ -1779,7 +1787,7 @@ inline in logic.
   fleet list, F
   sends the selected fleet to the system under the mouse pointer (or else the open system
   panel's; `sendSelectedFleet`, fed by the map's `onHover`), P opens or closes the planet of
-  the selected system or fleet (`togglePlanet`), E opens or closes the event log, M mutes or
+  the selected system or fleet (`togglePlanet`), E opens or closes the event log, G shows or hides the minimap, M mutes or
   unmutes, N renames the empire, Page Down / Page Up step to the next or previous of the player's colonies, or fleets with
   one selected (`cycleSelection`, `store/cycle.ts`: colonies homeworld first, fleets in the fleet
   list's order; an open planet view moves to the next colony; centred on the map; not under the
@@ -1986,7 +1994,7 @@ src/
                            // military), strength.ts (combat strength estimates)
     __tests__/             // every domain's tests side by side, and helpers.ts
   render/                  // Pixi: galaxyRenderer.ts (layers, render-on-change), camera.ts (pan/zoom),
-                           // input.ts (mouse, touch, keys), resolution.ts (Sharp graphics), superweaponFx.ts +
+                           // input.ts (mouse, touch, keys), resolution.ts (Sharp graphics), minimap.ts + mapView.ts (the minimap), superweaponFx.ts +
                            // combatFx.ts + effectLayer.ts (blasts and lasers over the map, Canvas 2D),
                            // cinematics/ (the campaign's animations: cinematic.ts, paint.ts, a file per species)
   tactical/                // 2D battles: engine.ts + draw.ts + shipShapes.ts + shapes/ (ships by species),
@@ -1995,7 +2003,7 @@ src/
                            // PlanetView (SurfaceGrid + SurfaceTile, BuildPalette + DraggableTool, ShipyardPanel,
                            // ShipQueue, RallyPointPicker; CompactQueue for both queues, under the grid;
                            // rush.ts: rush buttons), CreditsBreakdown (top bar), EventLog, BattleReportView, EndScreen,
-                           // FleetList, ColonyOverview, Notice, OptionsDialog, AtomicBombDialog, RandomEventDialog, FpsCounter, StartScreen,
+                           // FleetList, Minimap, ColonyOverview, Notice, OptionsDialog, AtomicBombDialog, RandomEventDialog, FpsCounter, StartScreen,
                            // ContinueCard, StarfieldBackground, newGame/ (NewGameDialog, EmpireFields, GalaxyFields), online/ (PlayOnlineDialog, LobbyScreen, OnlineTimeControls, PauseBar, FallenDialog, OnlineMenuSection, OnlineSaveCards, seats.ts, DevMultiplayerDebug), PatrolPickBanner, MerchantOfferCard, icons.ts, ui/, rules/ (How to play),
                            // MegaprojectList, MegaprojectLabel, DiplomacyPanel (IntelSection, SpyMissions: spies), ProposalDialog, RelationBadge, research/ (ResearchPanel, TechTree + techTreeLayout.ts, TechCard, MegaprojectSection), battle/ (TacticalBattleView,
                            // GroundBattleView)

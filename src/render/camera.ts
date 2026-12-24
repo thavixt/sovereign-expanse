@@ -39,6 +39,14 @@ export class Camera {
     this.clamp()
   }
 
+  /** Puts the world point (x, y) at the centre of the view at once (the minimap). */
+  centerOn(x: number, y: number): void {
+    this.target = null
+    this.x = x
+    this.y = y
+    this.clamp()
+  }
+
   /** Zooms by `factor`, keeping the world point under (sx, sy) in place. */
   zoomAt(sx: number, sy: number, factor: number): void {
     const before = this.screenToWorld(sx, sy)
