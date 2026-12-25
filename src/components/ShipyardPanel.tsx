@@ -57,6 +57,7 @@ export default function ShipyardPanel({ planet, empire, working, editable }: Pro
   return (
     <section>
       <h3 className="mb-2 text-xs font-semibold tracking-wider text-slate-500 uppercase">{t('planet.shipyard')}</h3>
+      {editable && <RallyPointPicker planet={planet} empire={empire} />}
       {!working && <p className="mb-2 rounded-md bg-amber-500/10 px-2 py-1 text-xs text-amber-200">{t('planet.shipyardIdle')}</p>}
       {editable && (
         <ul
@@ -67,6 +68,9 @@ export default function ShipyardPanel({ planet, empire, working, editable }: Pro
           {SHIP_TYPES.map((ship) => {
             const def = SHIPS[ship]
             const locked = def.requires !== null && !empire.techs.includes(def.requires)
+            if (locked) {
+              return null;
+            }
             const left = shipsLeft(empire, ship)
             return (
               <li key={ship} className="flex gap-1" data-hint={ship === 'colonyShip' ? 'shipyard-colony' : ship === 'frigate' ? 'shipyard-frigate' : ship === 'troopTransport' ? 'shipyard-transport' : ship === 'planetCracker' ? 'shipyard-cracker' : undefined}>
@@ -122,7 +126,6 @@ export default function ShipyardPanel({ planet, empire, working, editable }: Pro
         </ul>
       )}
       {editable && <p className="text-xs text-slate-500">{t('planet.shipButtonHint')}</p>}
-      {editable && <RallyPointPicker planet={planet} empire={empire} />}
     </section>
   )
 }
