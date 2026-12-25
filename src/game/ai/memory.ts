@@ -2,6 +2,7 @@
 // right now updates its memory; everything else stays as last seen (or is forgotten after a
 // while, for fleets). This is the only way an AI learns about other empires.
 import { AI_THREAT_MEMORY_DAYS } from '../data/ai'
+import { defendingTroops } from '../combat/combat'
 import { TICKS_PER_DAY } from '../data/time'
 import type { AiMemory, EmpireId, GameState, PlanetId, SystemId } from '../types'
 import { fleetsStrength, isWarship } from './strength'
@@ -35,7 +36,7 @@ export function observe(state: GameState, empireId: EmpireId): GameState {
     for (const planetId of state.systems[systemId].planetIds) {
       const colony = state.planets[planetId].colony
       if (colony && colony.owner !== empireId) {
-        colonies[planetId] = { systemId, owner: colony.owner, population: colony.population, defense: colony.defense, tick: state.tick }
+        colonies[planetId] = { systemId, owner: colony.owner, population: colony.population, defense: colony.defense, defenders: defendingTroops(state, state.planets[planetId]), tick: state.tick }
       } else {
         delete colonies[planetId as PlanetId]
       }

@@ -17,9 +17,10 @@ export const CAGE_WARDEN: Record<Difficulty, { frigates: number; batteries: numb
 }
 /**
  * The Cage: Troop Transports the goal asks for. The control world starts full (at its cap, 21 on its
- * map), so its people stay as they are: three Brood transports (24 troops) outnumber them.
+ * map), so its people stay as they are: with its batteries (3 troops each, up to 2), 27 defenders, which four Brood
+ * transports (32 troops) outnumber.
  */
-export const CAGE_TRANSPORTS = 3
+export const CAGE_TRANSPORTS = 4
 /** The Cage: what the player starts with. */
 export const CAGE_START = { credits: 300, alloys: 250, frigates: 6 } as const
 

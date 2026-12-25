@@ -74,7 +74,7 @@ export function planConstruction(ctx: AiContext): GameState {
 export function transportsNeeded(ctx: AiContext): number {
   const target = ctx.memory.target && ctx.memory.colonies[ctx.memory.target]
   if (!target || canBombardTarget(ctx)) return 0
-  return Math.ceil((target.population * DEFENDERS_PER_POP + 1) / modifiersOf(ctx.empire).troopsPerTransport) + 1
+  return Math.ceil(((target.defenders ?? target.population * DEFENDERS_PER_POP) + 1) / modifiersOf(ctx.empire).troopsPerTransport) + 1
 }
 
 /** Warships it may have at most, for its difficulty and size. */

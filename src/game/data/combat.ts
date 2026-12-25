@@ -19,5 +19,14 @@ export const CAPTURED_POPULATION_SHARE = 0.5
 /** A failed invasion still kills this much population per landed troop (never below MIN_POPULATION_AFTER_INVASION). */
 export const POPULATION_LOSS_PER_TROOP = 1
 export const MIN_POPULATION_AFTER_INVASION = 1
+/**
+ * A staffed Defense Battery fights an invasion as this many defending troops (×1.5 with Resonant Lattice). In a 2D
+ * ground battle it is a turret on its tile, firing at invaders within BATTERY_REACH tiles until it is destroyed; a
+ * destroyed battery is gone from the colony. A simulated invasion that wins destroys every battery it fought, and one
+ * that fails destroys a share of them, as the troops it cost the defenders.
+ */
+export const BATTERY_TROOPS = 3
+/** How far a Defense Battery fires on the ground, in tiles from its own tile's centre (its tile and the eight around it). */
+export const BATTERY_REACH = 1.5
 /** The game keeps this many battle reports (all empires together). */
 export const BATTLE_REPORT_LIMIT = 30

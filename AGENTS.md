@@ -386,14 +386,21 @@ still end a long game with tens of thousands in hand.
   or several, it's a draw for those still armed. Every side gets a log entry with
   `params.report`, and clicking it in the event log opens the report.
 - **Invasion** (`invade` command): every Troop Transport in the fleet lands 5 troops.
-  Troops win only with _more_ than population × 1. A captured colony keeps its buildings
-  and half its population, loses its queues (kept for its old owner in case they retake it),
-  and starts at 0 defense.
+  Troops win only with _more_ than the defenders (`defendingTroops`): population × 1, plus
+  `BATTERY_TROOPS` (3, ×1.5 with Resonant Lattice) for each staffed Defense Battery (`groundBatteries`). A
+  captured colony keeps its buildings and half its population, loses its queues (kept for its old owner in case
+  they retake it), and starts at 0 defense.
+  - **Batteries destroyed** are gone from the colony, whoever holds it after (`settleInvasion`): a won simulated
+    invasion destroys every battery it fought, a failed one the share of the defence the troops broke (the first
+    by tile); a 2D battle sends the ones its tanks destroyed (`batteriesLost`, validated: the colony's own staffed
+    batteries, each once, and those still standing counted in the defenders left).
   - **Survivors:** a won invasion costs one troop per defender, so 1 − defenders ÷ troops of
     the troops survive (rounded down). Every 5 survivors crew a transport again (the
     healthiest first), which stays in the fleet; the rest of the transports are used up.
   - **Failure:** all transports are lost, and the defenders lose one population per troop
-    (to a minimum of 1).
+    (to a minimum of 1); batteries still standing don't count as population that fell.
+  - **The AI** remembers each colony's defenders, batteries included (`SeenColony.defenders`, optional), and
+    brings troops for them.
 
 ### 2D battles
 
@@ -455,9 +462,14 @@ default, so 2D is the default):
     points and damage scale with its troops. Defenders deal `DEFENDER_FIREPOWER` (8) ×
     damage, tuned so results stay close to the simulated rule. They hold their posts until
     an invader comes near any of them, then the whole garrison turns out. Rough ground
-    halves speed. Same controls as ship battles (A auto-resolves too); the invader can also Retreat (or W).
+    halves speed. Each staffed Defense Battery (stage 5 of `docs/GROUND.md`) is a turret on its own tile
+    (drawn every frame, its barrel on its target; `liveTiles` keeps it out of the still background): it never
+    moves, fires at the nearest invader within `BATTERY_REACH` (1.5) tiles of its tile's centre (its tile and the
+    eight around it, `batteryCover`), and fights until destroyed, so placing batteries decides what ground they
+    hold. Its hit points and damage are those of militia of its troops × `BATTERY_STATS` (×1.5 and ×0.1, tuned so
+    2D results stay close to the simulated rule: 40 of 42 cases in a sweep agree). Same controls as ship battles (A auto-resolves too); the invader can also Retreat (or W).
   - **Result:** sent back as `resolveInvasion` with the troops and defenders left (which
-    can only go down), settled by `settleInvasion` like a simulated invasion: a win
+    can only go down; a battery still standing counts in full) and the batteries destroyed, settled by `settleInvasion` like a simulated invasion: a win
     captures the colony, survivors reboard, and on a loss or retreat the colony loses the
     population that fell. A retreat logs `invasionRetreated`.
 
@@ -945,7 +957,7 @@ No Shots Fired, The Envoys, The Gathering Storm and the finale, The Quieting). R
   world is the dormant Warden's homeworld (`controlWorld`), charted for the player, full of people (at
   its cap, 21, so it doesn't grow), with Defense Batteries placed apart (no adjacency) and Frigates in
   orbit, which its Shipyard repairs (`CAGE_WARDEN`: 2 / 3 / 4 Frigates, 1 / 2 / 2 batteries); goals:
-  have `CAGE_TRANSPORTS` (3) Troop Transports (24 Brood troops), besiege the control world, take it
+  have `CAGE_TRANSPORTS` (4) Troop Transports (32 Brood troops against 21 people and up to 2 batteries), besiege the control world, take it
   (the landing in 2D unless Simulated ground battles is on). On hard the six Frigates need help.
 - **Over the Wall:** the Brood's last mission; a small galaxy, the Tidebound (the Saltwater Compact)
   dormant; 450 credits, 400 alloys; on a path out (`overTheWallSystems`, which avoids only homeworld
@@ -1275,8 +1287,8 @@ online tab (`OnlineRules`). Still to do: testing on separate devices and network
   - Its target is the cheapest known enemy colony: defense strength, defenders and
     distance, chosen from `firstAttackDay` on. It keeps it only while a fleet is on its way
     there or besieging it; otherwise it chooses again every turn.
-  - It sails with `minAttackShips` warships, troops enough to outnumber the population
-    it last saw, and `attackRatio(ctx)` × the estimated defense (the colony plus that
+  - It sails with `minAttackShips` warships, troops enough to outnumber the defenders
+    it last saw (batteries included), and `attackRatio(ctx)` × the estimated defense (the colony plus that
     empire's forces seen nearby).
   - **Boldness:** the ratio falls from the difficulty's `attackRatio` to
     `AI_MIN_ATTACK_RATIO` (0.9) as its credits approach `AI_BOLD_CREDITS` (3,000).
@@ -1316,7 +1328,7 @@ the defaults. Defaults are the same on every device.
   so a fleet split on purpose stays split. The selection follows the merged fleet.
 - **Invade when troops suffice** (`settings.autoInvade`, default off): after every
   `advance`, each of the player's stopped fleets at a besieged enemy colony whose troops
-  outnumber its defenders (population × 1) invades it with an ordinary `invade` command
+  outnumber its defenders (population × 1, plus its staffed batteries) invades it with an ordinary `invade` command
   (`autoInvasions` in `game/fleets/autoInvade.ts`), in 2D unless Simulated ground battles is on.
   One fleet per colony, the first in creation order with troops enough. It never invades
   at even or worse odds; those stay a click in the fleet panel.
@@ -1707,7 +1719,7 @@ inline in logic.
   | Trade Hub       | 40 / 15        | 8    | +3 credits                          |
   | Research Lab    | 50 / 20        | 12   | +2 research                         |
   | Shipyard        | 80 / 40        | 20   | Builds ships; max 1 per colony      |
-  | Defense Battery | 60 / 40        | 15   | +20 planetary defense in battles    |
+  | Defense Battery | 60 / 40        | 15   | +20 planetary defense; fights invasions |
 
 - Buildings can be demolished (no refund). Upkeep: 0.5 credits per building per day.
 - **Bankruptcy:** if credits go below 0, buildings switch off until the day's balance is
@@ -1761,7 +1773,8 @@ inline in logic.
 - **Planetary defense** = 10 base + Defense Batteries. Once it is 0, the planet is
   **besieged**: production stops and Troop Transports can invade.
 - **Invasion:** each Troop Transport lands 5 troops; the planet defends with
-  population × 1. If troops win, the colony (with its buildings) changes owner and loses
+  population × 1, plus 3 for each staffed Defense Battery, which fight on the ground too (from their own tile, in
+  2D) and are destroyed for good when beaten. If troops win, the colony (with its buildings) changes owner and loses
   half its population. Defense regenerates 5 per day when no enemy fleet is present.
 - Every battle produces a `BattleReport` (participants, losses, outcome) shown in the log.
 
@@ -1867,7 +1880,9 @@ inline in logic.
   dragged onto tiles or picked and then clicked; construction queue; ship build queue if it
   has a Shipyard (both with a ⚡ rush button on their head item); population, jobs,
   defense, morale (tap to list its reasons) and output; ✦ marks buildings with their
-  adjacency bonus. On wide screens (`xl`) the view widens and the build palette and
+  adjacency bonus. While a Defense Battery is picked or dragged, the grid shades in red the ground the colony's
+  batteries (built or queued) fire on in an invasion, and outlines what one on the tile pointed at would cover
+  (`batteryCover`; `placingBattery` on `SurfaceGrid`). On wide screens (`xl`) the view widens and the build palette and
   shipyard sit side by side, so the ship list fits. Drag and drop uses `@dnd-kit/core`: the
   `DndContext` is in `PlanetView`, palette buttons are `DraggableTool`s, tiles are
   `SurfaceTile` drop targets. A mouse drag starts after 6 px (so a click still picks the

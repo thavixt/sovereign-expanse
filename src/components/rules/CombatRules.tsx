@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import { BUILDING_OUTPUT } from '../../game/data/buildings'
-import { BASE_DEFENSE, DAMAGE_SPREAD, DEFENSE_REGEN, REPAIR_RATE, TROOPS_PER_TRANSPORT } from '../../game/data/combat'
+import { BASE_DEFENSE, DAMAGE_SPREAD, DEFENSE_REGEN, REPAIR_RATE, BATTERY_TROOPS, TROOPS_PER_TRANSPORT } from '../../game/data/combat'
 import { SHIPS } from '../../game/data/ships'
 import { TECH_EFFECTS } from '../../game/data/techs'
 import RulesSection from './RulesSection'
@@ -19,7 +19,7 @@ export default function CombatRules() {
         <p>{t('rules.combat.siege')}</p>
       </RulesSection>
       <RulesSection title={t('rules.combat.invadeTitle')}>
-        <p>{t('rules.combat.invade', { troops: TROOPS_PER_TRANSPORT })}</p>
+        <p>{t('rules.combat.invade', { troops: TROOPS_PER_TRANSPORT, battery: BATTERY_TROOPS })}</p>
       </RulesSection>
       <RulesSection title={t('rules.combat.countersTitle')}>
         <p>

@@ -1,4 +1,5 @@
 ﻿import { describe, expect, it } from 'vitest'
+import { defendingTroops } from '../combat/combat'
 import { SPECIES } from '../data/species'
 import { TICKS_PER_DAY } from '../data/time'
 import { checkCampaign, closesCampaign, createMission, isLocked, opensCampaign } from '../campaign/campaign'
@@ -233,9 +234,9 @@ describe('The Cage', () => {
     const s = cage()
     const control = s.planets[controlWorld(s)]
     expect(control.colony).toMatchObject({ owner: wardenOf(s), defense: 10 + 2 * 20 })
-    // Full, and the goal's transports outnumber it.
+    // Full, and the goal's transports outnumber it, its batteries included.
     expect(control.colony!.population).toBe(colonyReport(s, control).housing)
-    expect(CAGE_TRANSPORTS * SPECIES.brood.trait.troopsPerTransport!).toBeGreaterThan(control.colony!.population)
+    expect(CAGE_TRANSPORTS * SPECIES.brood.trait.troopsPerTransport!).toBeGreaterThan(defendingTroops(s, control))
     expect(control.surface.filter((t) => t.building === 'defenseBattery')).toHaveLength(2)
     const guard = Object.values(s.fleets).filter((f) => f.owner === wardenOf(s) && f.ships.some((ship) => ship.type === 'frigate'))
     expect(guard.map((f) => [f.systemId, f.ships.length])).toEqual([[control.systemId, 3]])
@@ -278,7 +279,10 @@ describe('The Cage', () => {
     for (let day = 0; day < 80 && !isBesieged(s, control()); day++) s = stepMany(s, TICKS_PER_DAY)
     expect(isBesieged(s, control())).toBe(true)
     expect(goalId(s)).toBe('invade')
-    const transports = playerFleets(s).filter((f) => f.ships.some((ship) => ship.type === 'troopTransport'))
+    const carrying = () => playerFleets(s).filter((f) => f.ships.some((ship) => ship.type === 'troopTransport'))
+    const built = () => carrying().reduce((n, f) => n + f.ships.filter((ship) => ship.type === 'troopTransport').length, 0)
+    for (let day = 0; day < 60 && built() < CAGE_TRANSPORTS; day++) s = stepMany(s, TICKS_PER_DAY)
+    const transports = carrying()
     for (const f of transports.slice(1)) s = run(s, { type: 'mergeFleets', empireId: s.playerId, fleetId: transports[0].id, otherFleetId: f.id })
     s = run(s, { type: 'moveFleet', empireId: s.playerId, fleetId: transports[0].id, to: control().systemId })
     for (let day = 0; day < 60 && s.fleets[transports[0].id]?.systemId !== control().systemId; day++) s = stepMany(s, TICKS_PER_DAY)
@@ -347,7 +351,7 @@ describe('Over the Wall', () => {
     expect(goalId(s)).toBe('breakGuard')
     // Frigates at home (they rally to the front), transports at the front: enough troops for a full world.
     const extra = difficulty === 'hard' ? 4 : 2
-    const transports = Math.floor(post().colony!.population / SPECIES.brood.trait.troopsPerTransport!) + 1
+    const transports = Math.floor(defendingTroops(s, post()) / SPECIES.brood.trait.troopsPerTransport!) + 1
     for (let i = 0; i < extra; i++) s = run(s, { type: 'buildShip', empireId: s.playerId, planetId: home, ship: 'frigate' })
     for (let i = 0; i < transports; i++) s = run(s, { type: 'buildShip', empireId: s.playerId, planetId: front, ship: 'troopTransport' })
     // The Frigates at home join the ones at the front.

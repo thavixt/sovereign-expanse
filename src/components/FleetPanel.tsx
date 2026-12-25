@@ -220,7 +220,7 @@ export default function FleetPanel({ fleetId }: { fleetId: FleetId }) {
                 </Button>
               ))}
               {invasionTargets.map((planet) => {
-                const defenders = Math.floor(defendingTroops(planet))
+                const defenders = Math.floor(defendingTroops(game, planet))
                 return (
                   <Button
                     key={planet.id}
@@ -229,7 +229,7 @@ export default function FleetPanel({ fleetId }: { fleetId: FleetId }) {
                     onClick={() => issue({ type: 'invade', empireId, fleetId, planetId: planet.id, tactical: !settings.simulatedGroundBattles })}
                   >
                     {t('fleet.invade', { planet: planetName(game, planet) })}
-                    <span className={cn('block text-xs', troops > defendingTroops(planet) ? 'text-emerald-300' : 'text-red-300')}>
+                    <span className={cn('block text-xs', troops > defendingTroops(game, planet) ? 'text-emerald-300' : 'text-red-300')}>
                       {t('fleet.invadeOdds', { troops, defenders })}
                     </span>
                   </Button>

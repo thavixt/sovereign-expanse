@@ -234,7 +234,7 @@ export function isGameState(s: unknown): s is GameState {
     isObject(m.colonies) &&
     Object.entries(m.colonies).every(
       ([id, c]) =>
-        isPlanetId(id) && isObject(c) && isSystemId(c.systemId) && isEmpireId(c.owner) && isNumber(c.population) && isNumber(c.defense) && isCount(c.tick),
+        isPlanetId(id) && isObject(c) && isSystemId(c.systemId) && isEmpireId(c.owner) && isNumber(c.population) && isNumber(c.defense) && (c.defenders === undefined || isNumber(c.defenders)) && isCount(c.tick),
     ) &&
     isObject(m.threats) &&
     Object.entries(m.threats).every(([id, t]) => isSystemId(id) && isObject(t) && isEmpireId(t.owner) && isNumber(t.strength) && isCount(t.tick)) &&

@@ -5,12 +5,18 @@ import { fitView, type View } from './draw'
 import { GROUND_UNITS, type GroundBattle } from './ground'
 import type { SpeciesId } from '../game/data/species'
 import { drawGroundUnit } from './groundUnits'
+import { drawBuilding } from './surface/buildings'
+import { ARENA } from './engine'
+import { Rng } from '../game/rng'
 import { battlefieldBackground } from './surface/terrain'
 import { drawMarks, drawSmoke, updateMarks } from './surface/marks'
 import { drawWeather } from './surface/weather'
 
 /** Reduced motion: smoke and weather hold still. */
 const stillMotion = () => typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+
+/** A Defense Battery's drawing takes no chances, but drawBuilding wants a stream. */
+const BATTERY_RNG = new Rng(1)
 
 const css = (color: number, alpha = 1) => `rgba(${(color >> 16) & 255}, ${(color >> 8) & 255}, ${color & 255}, ${alpha})`
 
@@ -55,14 +61,22 @@ export function drawGroundBattle(
   }
   ctx.setLineDash([])
 
-  // Shots: tank shells are thick tracers, militia fire thin ones.
+  // Shots: tank shells are thick tracers, batteries' thicker and red, militia fire thin ones.
   for (const shot of battle.shots) {
-    ctx.strokeStyle = shot.kind === 'tank' ? `rgba(253, 224, 71, ${1 - shot.age / 0.2})` : css(colors.get(shot.owner) ?? 0xffffff, 1 - shot.age / 0.2)
-    ctx.lineWidth = shot.kind === 'tank' ? 3 : 1.2
+    const fade = 1 - shot.age / 0.2
+    ctx.strokeStyle = shot.kind === 'tank' ? `rgba(253, 224, 71, ${fade})` : shot.kind === 'battery' ? `rgba(248, 113, 113, ${fade})` : css(colors.get(shot.owner) ?? 0xffffff, fade)
+    ctx.lineWidth = shot.kind === 'tank' ? 3 : shot.kind === 'battery' ? 4 : 1.2
     ctx.beginPath()
     ctx.moveTo(shot.x1, shot.y1)
     ctx.lineTo(shot.x2, shot.y2)
     ctx.stroke()
+  }
+
+  // Defense Batteries: the building itself, its barrel turned to its target (the still background leaves them out).
+  const tileSize = Math.min(ARENA.width, ARENA.height) / battle.side
+  for (const u of battle.units) {
+    if (u.kind !== 'battery') continue
+    drawBuilding(ctx, BATTERY_RNG, 'defenseBattery', u.x, u.y, tileSize * 0.62, colors.get(u.owner) ?? 0xffffff, species.get(u.owner), u.heading)
   }
 
   for (const u of battle.units) {
@@ -77,8 +91,10 @@ export function drawGroundBattle(
       ctx.arc(0, 0, size + 5, 0, Math.PI * 2)
       ctx.stroke()
     }
-    ctx.rotate(u.heading)
-    drawGroundUnit(ctx, u.kind, size, color, species.get(u.owner))
+    if (u.kind !== 'battery') {
+      ctx.rotate(u.heading)
+      drawGroundUnit(ctx, u.kind, size, color, species.get(u.owner))
+    }
     ctx.restore()
     const share = Math.max(0, u.hp / u.maxHp)
     const barWidth = size * 2.2

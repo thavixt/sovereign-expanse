@@ -17,6 +17,8 @@ interface Props {
   bonus: boolean
   /** Construction queued on it, and whether it is the one being built now. */
   queued: { building: BuildingType; daysLeft: number; first: boolean } | null
+  /** While a Defense Battery is placed: the ground batteries cover, or would cover from the tile pointed at. */
+  cover?: 'covered' | 'preview' | null
   /** Omitted for planets the player can't build on: the tile is then inert. */
   onClick?: () => void
   onHover: () => void
@@ -25,7 +27,7 @@ interface Props {
 }
 
 /** One surface tile: a button to click, and a drop target for tools dragged from the build palette. */
-export default function SurfaceTile({ tile, index, description, idle, bonus, queued, onClick, onHover, canDrop }: Props) {
+export default function SurfaceTile({ tile, index, description, idle, bonus, queued, cover = null, onClick, onHover, canDrop }: Props) {
   const { setNodeRef, isOver } = useDroppable({ id: `tile-${index}`, data: { tile: index }, disabled: !onClick })
   const { active } = useDndContext()
   const dragged = active?.data.current?.tool as Exclude<SurfaceTool, null> | undefined
@@ -44,6 +46,7 @@ export default function SurfaceTile({ tile, index, description, idle, bonus, que
       onPointerEnter={(e) => e.pointerType === 'mouse' && onHover()}
       className={cn('relative flex aspect-square items-center justify-center overflow-hidden rounded-md border text-2xl transition enabled:hover:brightness-125 disabled:cursor-default', TERRAIN_CLASS[tile.terrain], queued && 'border-dashed border-sky-400/70', dropClass)}
     >
+      {cover && <span className={cn('pointer-events-none absolute inset-0', cover === 'preview' ? 'bg-red-400/45 ring-2 ring-red-300/70 ring-inset' : 'bg-red-500/30')} aria-hidden="true" />}
       {tile.building && <span className={idle ? 'opacity-35 grayscale' : ''}>{BUILDING_ICON[tile.building]}</span>}
       {idle && <span className="absolute top-1 right-1 size-2 rounded-full bg-red-500" />}
       {bonus && !idle && <span className="absolute top-0.5 left-1 text-xs leading-none text-amber-300" aria-hidden="true">✦</span>}

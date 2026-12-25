@@ -153,6 +153,7 @@ export default function PlanetView({ planetId }: { planetId: PlanetId }) {
                   working={report?.working ?? null}
                   onTileClick={mine ? (tile) => applyTool(tool, tile) : undefined}
                   canDrop={mine ? canDrop : undefined}
+                  placingBattery={mine && (tool === 'defenseBattery' || dragging === 'defenseBattery')}
                 />
                 {colony && (
                   <div className="grid gap-4 sm:grid-cols-2">

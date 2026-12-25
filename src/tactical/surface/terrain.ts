@@ -26,6 +26,8 @@ export interface Battlefield {
   seed: string
   side: number
   tiles: readonly { terrain: Terrain; building: BuildingType | null }[]
+  /** Tiles whose building is drawn every frame instead (a ground battle's firing Defense Batteries). */
+  liveTiles?: readonly number[]
 }
 
 interface Palette {
@@ -410,7 +412,7 @@ function paint(ctx: CanvasRenderingContext2D, field: Battlefield, area: Rect, ow
   const buildingRng = new Rng(seedFromString(`${field.seed}:buildings`))
   const size = Math.min(w, h) * 0.62
   field.tiles.forEach((tile, i) => {
-    if (tile.building) drawBuilding(ctx, buildingRng, tile.building, (i % field.side) * w + w / 2, Math.floor(i / field.side) * h + h / 2, size, owner.color, owner.species)
+    if (tile.building && !field.liveTiles?.includes(i)) drawBuilding(ctx, buildingRng, tile.building, (i % field.side) * w + w / 2, Math.floor(i / field.side) * h + h / 2, size, owner.color, owner.species)
   })
 }
 

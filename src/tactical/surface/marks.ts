@@ -129,9 +129,9 @@ export function updateMarks(battle: GroundBattle): void {
   // Losses: a burnt wreck that smokes; a loss in a building's tile marks it hit too.
   for (let i = marks.destroyed; i < battle.destroyed.length; i++) {
     const unit = battle.destroyed[i]
-    const size = unit.kind === 'tank' ? 12 : 6
+    const size = unit.kind === 'battery' ? 20 : unit.kind === 'tank' ? 12 : 6
     wreck(ctx, rng, unit.x, unit.y, size)
-    if (unit.kind === 'tank') addSmoke(marks, unit.x, unit.y, battle.time, 1)
+    if (unit.kind !== 'militia') addSmoke(marks, unit.x, unit.y, battle.time, unit.kind === 'battery' ? 1.5 : 1)
     hitBuilding(battle, marks, unit.x, unit.y)
   }
   marks.destroyed = battle.destroyed.length

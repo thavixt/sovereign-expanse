@@ -7,6 +7,8 @@ import {
   BATTLE_REPORT_LIMIT,
   CAPTURED_POPULATION_SHARE,
   DAMAGE_SPREAD,
+  BATTERY_REACH,
+  BATTERY_TROOPS,
   DEFENDERS_PER_POP,
   DEFENSE_REGEN,
   MIN_POPULATION_AFTER_INVASION,
@@ -644,8 +646,37 @@ export function resolveShipBattle(state: GameState, systemId: SystemId, hulls: R
 export const invasionTroops = (fleet: Fleet, empire: Pick<Empire, 'techs' | 'species'>): number =>
   fleet.ships.filter((s) => s.type === 'troopTransport').length * modifiersOf(empire).troopsPerTransport
 
-/** Troops defending a colony. */
-export const defendingTroops = (planet: Planet): number => (planet.colony ? planet.colony.population * DEFENDERS_PER_POP : 0)
+/** The colony's Defense Batteries that fight an invasion: the staffed ones, by tile (in tile order). */
+export function groundBatteries(state: GameState, planet: Planet): number[] {
+  if (!planet.colony) return []
+  const { working } = colonyReport(state, planet)
+  return planet.surface.flatMap((t, i) => (t.building === 'defenseBattery' && working[i] ? [i] : []))
+}
+
+/** The tiles a Defense Battery on `tile` covers on the ground: those whose centre is within BATTERY_REACH tiles of its own. */
+export function batteryCover(side: number, tile: number): number[] {
+  const x = tile % side
+  const y = Math.floor(tile / side)
+  const reach = Math.floor(BATTERY_REACH)
+  const cover: number[] = []
+  for (let ny = Math.max(0, y - reach); ny <= Math.min(side - 1, y + reach); ny++) {
+    for (let nx = Math.max(0, x - reach); nx <= Math.min(side - 1, x + reach); nx++) {
+      if (Math.hypot(nx - x, ny - y) <= BATTERY_REACH) cover.push(ny * side + nx)
+    }
+  }
+  return cover
+}
+
+/** Troops one of the colony's Defense Batteries counts as (BATTERY_TROOPS, ×1.5 with Resonant Lattice). */
+export const batteryTroops = (state: GameState, planet: Planet): number =>
+  planet.colony ? BATTERY_TROOPS * modifiersOf(state.empires[planet.colony.owner]).batteryMultiplier : 0
+
+/** The colony's population that defends it, in troops. */
+export const militiaTroops = (planet: Planet): number => (planet.colony ? planet.colony.population * DEFENDERS_PER_POP : 0)
+
+/** Troops defending a colony: its population, and its staffed Defense Batteries. */
+export const defendingTroops = (state: GameState, planet: Planet): number =>
+  militiaTroops(planet) + groundBatteries(state, planet).length * batteryTroops(state, planet)
 
 /**
  * Lands every Troop Transport of the fleet on the planet (already validated: besieged
@@ -654,12 +685,17 @@ export const defendingTroops = (planet: Planet): number => (planet.colony ? plan
  * the fighting still costs the defenders population.
  */
 export function invade(state: GameState, fleetId: FleetId, planetId: PlanetId): GameState {
+  const planet = state.planets[planetId]
   const troops = invasionTroops(state.fleets[fleetId], state.empires[state.fleets[fleetId].owner])
-  const defenders = defendingTroops(state.planets[planetId])
+  const defenders = defendingTroops(state, planet)
   const won = troops > defenders
   const troopsLeft = won ? troops - defenders : 0
   const defendersLeft = won ? 0 : Math.max(0, defenders - troops * POPULATION_LOSS_PER_TROOP * DEFENDERS_PER_POP)
-  return settleInvasion(state, fleetId, planetId, troopsLeft, defendersLeft)
+  // Batteries fall with the share of the defence the troops broke: every one in a won invasion.
+  const batteries = groundBatteries(state, planet)
+  const broken = defenders > 0 ? 1 - defendersLeft / defenders : 1
+  const batteriesLost = batteries.slice(0, Math.floor(batteries.length * broken + 1e-9))
+  return settleInvasion(state, fleetId, planetId, troopsLeft, defendersLeft, batteriesLost)
 }
 
 /** Puts an invasion aside to be fought on the ground in 2D (see resolveInvasion). */
@@ -671,27 +707,31 @@ export function startGroundBattle(state: GameState, fleetId: FleetId, planetId: 
   return logEvent(s, planet.colony!.owner, { key: 'log.invadersLanding', params: { planet: planetId } }, planet.systemId)
 }
 
-/** The 2D ground battle's result: the troops and defenders left standing. */
-export function resolveInvasion(state: GameState, planetId: PlanetId, troopsLeft: number, defendersLeft: number): GameState {
+/** The 2D ground battle's result: the troops and defenders left standing (batteries in troops), and the batteries destroyed. */
+export function resolveInvasion(state: GameState, planetId: PlanetId, troopsLeft: number, defendersLeft: number, batteriesLost: readonly number[] = []): GameState {
   const pending = state.pendingInvasions.find((p) => p.planetId === planetId)!
   const s = { ...state, pendingInvasions: state.pendingInvasions.filter((p) => p !== pending) }
-  return settleInvasion(s, pending.fleetId, planetId, troopsLeft, defendersLeft)
+  return settleInvasion(s, pending.fleetId, planetId, troopsLeft, defendersLeft, batteriesLost)
 }
 
 /**
  * The outcome of a ground battle, however it was fought. The invaders win if no defenders
  * are left and some troops are. Surviving troops board transports again (whole crews only,
- * the healthiest ships first); the rest of the transports are used up. If the invaders
- * lose or retreat, the colony loses the population that fell defending it.
+ * the healthiest ships first); the rest of the transports are used up. The Defense Batteries destroyed are gone
+ * from the colony, whoever holds it after. If the invaders lose or retreat, the colony loses the population that
+ * fell defending it (the defenders left, less the batteries still standing).
  */
-function settleInvasion(state: GameState, fleetId: FleetId, planetId: PlanetId, troopsLeft: number, defendersLeft: number): GameState {
+function settleInvasion(state: GameState, fleetId: FleetId, planetId: PlanetId, troopsLeft: number, defendersLeft: number, batteriesLost: readonly number[]): GameState {
   const fleet = state.fleets[fleetId]
-  const planet = state.planets[planetId]
+  const before = state.planets[planetId]
+  const defenders = defendingTroops(state, before)
+  const standing = groundBatteries(state, before).filter((i) => !batteriesLost.includes(i)).length * batteryTroops(state, before)
+  const lost = new Set(batteriesLost)
+  const planet: Planet = lost.size === 0 ? before : { ...before, surface: before.surface.map((t, i) => (lost.has(i) && t.building === 'defenseBattery' ? { ...t, building: null } : t)) }
   const colony = planet.colony!
   const attacker = fleet.owner
   const defender = colony.owner
   const troops = invasionTroops(fleet, state.empires[attacker])
-  const defenders = defendingTroops(planet)
   const won = defendersLeft <= 0 && troopsLeft > 0
   const survivors = Math.floor(Math.max(0, Math.min(troops, troopsLeft)))
   const crews = Math.floor(survivors / modifiersOf(state.empires[attacker]).troopsPerTransport)
@@ -699,6 +739,7 @@ function settleInvasion(state: GameState, fleetId: FleetId, planetId: PlanetId, 
   const back = new Set(transports.slice(0, crews).map((sh) => sh.id))
   const ships = fleet.ships.filter((sh) => sh.type !== 'troopTransport' || back.has(sh.id))
   let s = ships.length > 0 ? withFleet(state, { ...fleet, ships }) : withoutFleet(state, fleet.id)
+  if (planet !== before) s = withPlanet(s, planet)
   const params = { planet: planetId, troops, defenders: Math.floor(defenders), survivors, transports: crews }
 
   if (won) {
@@ -708,7 +749,8 @@ function settleInvasion(state: GameState, fleetId: FleetId, planetId: PlanetId, 
     s = logEvent(s, attacker, { key: 'log.colonyCaptured', params }, planet.systemId)
     return logEvent(s, defender, { key: 'log.colonyLost', params }, planet.systemId)
   }
-  const fallen = Math.max(0, defenders - Math.max(0, defendersLeft)) / DEFENDERS_PER_POP
+  const militiaLeft = Math.max(0, defendersLeft - standing)
+  const fallen = Math.max(0, militiaTroops(planet) - militiaLeft) / DEFENDERS_PER_POP
   const population = Math.max(MIN_POPULATION_AFTER_INVASION, colony.population - fallen)
   s = withPlanet(s, { ...planet, colony: { ...colony, population: Math.min(colony.population, population) } })
   s = logEvent(s, attacker, { key: survivors > 0 ? 'log.invasionRetreated' : 'log.invasionFailed', params }, planet.systemId)

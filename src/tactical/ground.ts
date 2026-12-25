@@ -3,7 +3,8 @@
 // from the population. Like the ship battle (engine.ts) it runs in the UI, outside the
 // game's deterministic simulation; what is left of both sides goes back to the game as a
 // 'resolveInvasion' command. For speed it updates its own objects in place.
-import { defendingTroops, invasionTroops } from '../game/combat/combat'
+import { batteryTroops, groundBatteries, invasionTroops, militiaTroops } from '../game/combat/combat'
+import { BATTERY_REACH } from '../game/data/combat'
 import { modifiersOf } from '../game/economy/modifiers'
 import { Rng } from '../game/rng'
 import type { BuildingType, EmpireId, GameState, PlanetId, PlanetType, StarType, Terrain } from '../game/types'
@@ -27,14 +28,22 @@ const ROUGH_SLOWDOWN = 0.5
 /** Units closer than this push each other apart. */
 const SPACING = 22
 
-export type GroundKind = 'tank' | 'militia'
+export type GroundKind = 'tank' | 'militia' | 'battery'
 export type GroundSide = 'invaders' | 'defenders'
 
 /** Per kind: weapon range, speed (units/s), seconds between shots, and size on screen. */
 export const GROUND_UNITS: Record<GroundKind, { range: number; speed: number; reload: number; size: number }> = {
   tank: { range: 180, speed: 55, reload: 1.2, size: 13 },
   militia: { range: 160, speed: 40, reload: 0.8, size: 6 },
+  // A Defense Battery stays on its tile; its reach is BATTERY_REACH tiles (see inReach), not a range in units.
+  battery: { range: 0, speed: 0, reload: 1.5, size: 16 },
 }
+
+/**
+ * A Defense Battery against militia of the troops it counts as (BATTERY_TROOPS): hit points and damage as multiples of
+ * theirs. Tuned so that 2D battles end close to the simulated rule (see the ground tests).
+ */
+export const BATTERY_STATS = { toughness: 1.5, firepower: 0.1 } as const
 
 export type GroundOrder = { kind: 'move'; x: number; y: number } | { kind: 'hold'; x: number; y: number } | { kind: 'attack'; target: string }
 
@@ -53,6 +62,8 @@ export interface GroundUnit {
   cooldown: number
   /** The player's order; computer-steered units (and idle player units) have none. */
   order: GroundOrder | null
+  /** A Defense Battery's tile. */
+  tile?: number
 }
 
 export interface GroundShot {
@@ -90,6 +101,9 @@ export interface GroundBattle {
   shots: GroundShot[]
   blasts: { x: number; y: number; size: number; age: number }[]
   time: number
+  /** The colony's staffed Defense Batteries (their tiles: drawn every frame, as they turn and fall), and the troops each counts as. */
+  liveTiles: number[]
+  batteryTroops: number
   /** Everyone fights, nobody holds back: once the garrison is alerted, or after "Auto-resolve". */
   allOut: boolean
   ended: BattleEnd | null
@@ -143,13 +157,25 @@ export function createGroundBattle(state: GameState, fleetId: string, planetId: 
   // Defenders: at the buildings, else anywhere buildable.
   const built = tiles.flatMap((t, i) => (t.building ? [i] : []))
   const posts = built.length > 0 ? built : tiles.flatMap((t, i) => (t.terrain !== 'rough' ? [i] : []))
-  const defenders = defendingTroops(planet)
+  const defenders = militiaTroops(planet)
   const militia = Math.min(MAX_MILITIA, Math.max(1, Math.ceil(defenders)))
   const w = ARENA.width / side
   const h = ARENA.height / side
   for (let i = 0; i < militia; i++) {
     const at = tileCentre({ side }, posts[i % posts.length])
     units.push(unit(`d${i}`, 'defenders', defender, 'militia', defenders / militia, at.x + rng.range(-0.35, 0.35) * w, at.y + rng.range(-0.35, 0.35) * h))
+  }
+  // Staffed Defense Batteries: turrets on their tiles.
+  const batteries = groundBatteries(state, planet)
+  const perBattery = batteryTroops(state, planet)
+  for (const tile of batteries) {
+    const at = tileCentre({ side }, tile)
+    const battery = unit(`b${tile}`, 'defenders', defender, 'battery', perBattery, at.x, at.y)
+    battery.hp = battery.maxHp = battery.maxHp * BATTERY_STATS.toughness
+    battery.damage *= BATTERY_STATS.firepower
+    battery.heading = Math.atan2(-0.5, 0.62)
+    battery.tile = tile
+    units.push(battery)
   }
 
   // Invaders: on the edge (left or right) away from where the buildings are.
@@ -169,14 +195,24 @@ export function createGroundBattle(state: GameState, fleetId: string, planetId: 
   }
 
   const playerSide: GroundSide = fleet.owner === me ? 'invaders' : 'defenders'
-  return { planetId, planetType: planet.type, seed: planet.id, defender, star: state.systems[planet.systemId].star, playerSide, playerId: me, tiles, side, units, destroyed: [], shots: [], blasts: [], time: 0, allOut: false, ended: null }
+  return { planetId, planetType: planet.type, seed: planet.id, defender, star: state.systems[planet.systemId].star, playerSide, playerId: me, tiles, side, units, destroyed: [], shots: [], blasts: [], time: 0, liveTiles: batteries, batteryTroops: perBattery, allOut: false, ended: null }
 }
 
+/** Whether `unit` can hit `target`: within its range, or for a Defense Battery within BATTERY_REACH tiles of its own. */
+function inReach(battle: GroundBattle, unit: GroundUnit, target: GroundUnit): boolean {
+  if (unit.kind !== 'battery') return dist(unit, target) <= GROUND_UNITS[unit.kind].range
+  const w = ARENA.width / battle.side
+  const h = ARENA.height / battle.side
+  return Math.hypot((target.x - unit.x) / w, (target.y - unit.y) / h) <= BATTERY_REACH
+}
+
+/** The nearest enemy (for a Defense Battery, the nearest within its reach). */
 function nearestEnemy(battle: GroundBattle, unit: GroundUnit): GroundUnit | null {
   let best: GroundUnit | null = null
   let bestDist = Infinity
   for (const other of battle.units) {
     if (other.side === unit.side) continue
+    if (unit.kind === 'battery' && !inReach(battle, unit, other)) continue
     const d = dist(unit, other)
     if (d < bestDist) [best, bestDist] = [other, d]
   }
@@ -211,7 +247,10 @@ export function updateGroundBattle(battle: GroundBattle, dt: number): void {
     if (order?.kind === 'attack' && !target) unit.order = null
     target ??= nearestEnemy(battle, unit)
 
-    if (order?.kind === 'move') {
+    if (unit.kind === 'battery') {
+      // A turret: turns to its target, never moves.
+      if (target) unit.heading = Math.atan2(target.y - unit.y, target.x - unit.x)
+    } else if (order?.kind === 'move') {
       drive(battle, unit, order.x, order.y, dt)
       if (dist(unit, order) < 4) unit.order = { kind: 'hold', x: order.x, y: order.y }
     } else if (order?.kind === 'hold') {
@@ -226,11 +265,11 @@ export function updateGroundBattle(battle: GroundBattle, dt: number): void {
     unit.cooldown -= dt
     if (unit.cooldown <= 0) {
       const nearest = nearestEnemy(battle, unit)
-      const inRange = target && dist(unit, target) <= stats.range ? target : nearest && dist(unit, nearest) <= stats.range ? nearest : null
+      const inRange = target && inReach(battle, unit, target) ? target : nearest && inReach(battle, unit, nearest) ? nearest : null
       if (inRange) {
         inRange.hp -= unit.damage
         battle.shots.push({ x1: unit.x, y1: unit.y, x2: inRange.x, y2: inRange.y, kind: unit.kind, owner: unit.owner, age: 0 })
-        if (unit.kind === 'tank') battle.blasts.push({ x: inRange.x, y: inRange.y, size: 5, age: 0.4 })
+        if (unit.kind !== 'militia') battle.blasts.push({ x: inRange.x, y: inRange.y, size: 5, age: 0.4 })
         unit.cooldown = stats.reload
       }
     }
@@ -238,6 +277,8 @@ export function updateGroundBattle(battle: GroundBattle, dt: number): void {
 
   // Keep units apart and on the battlefield.
   for (const a of battle.units) {
+    // Batteries stand where they were built; others give way to them.
+    if (a.kind === 'battery') continue
     for (const b of battle.units) {
       if (a === b) continue
       const d = dist(a, b)
@@ -278,7 +319,7 @@ function groundEndOf(battle: GroundBattle): BattleEnd | null {
 
 /** Player orders: move to a point (spread around it), or attack an enemy unit. */
 export function orderGroundMove(battle: GroundBattle, ids: readonly string[], x: number, y: number): void {
-  const units = battle.units.filter((u) => ids.includes(u.id) && u.side === battle.playerSide)
+  const units = battle.units.filter((u) => ids.includes(u.id) && u.side === battle.playerSide && u.kind !== 'battery')
   const cols = Math.ceil(Math.sqrt(units.length))
   units.forEach((u, i) => {
     const dx = ((i % cols) - (cols - 1) / 2) * 30
@@ -288,7 +329,7 @@ export function orderGroundMove(battle: GroundBattle, ids: readonly string[], x:
 }
 
 export function orderGroundAttack(battle: GroundBattle, ids: readonly string[], target: string): void {
-  for (const u of battle.units) if (ids.includes(u.id) && u.side === battle.playerSide) u.order = { kind: 'attack', target }
+  for (const u of battle.units) if (ids.includes(u.id) && u.side === battle.playerSide && u.kind !== 'battery') u.order = { kind: 'attack', target }
 }
 
 /** Fights the rest of the battle out, everyone on their own and nobody holding back. */
@@ -299,10 +340,16 @@ export function autoResolveGround(battle: GroundBattle, maxSeconds = 900): void 
   if (!battle.ended) battle.ended = 'draw'
 }
 
-/** Troops left on each side (what the game needs to settle the invasion). */
-export function groundResult(battle: GroundBattle): { troopsLeft: number; defendersLeft: number } {
-  const left = (side: GroundSide) => battle.units.filter((u) => u.side === side).reduce((sum, u) => sum + Math.max(0, u.hp), 0) / HP_PER_TROOP
-  return { troopsLeft: left('invaders'), defendersLeft: left('defenders') }
+/**
+ * What the game needs to settle the invasion: the troops left on each side (a battery still standing counts in full),
+ * and the Defense Batteries destroyed (their tiles).
+ */
+export function groundResult(battle: GroundBattle): { troopsLeft: number; defendersLeft: number; batteriesLost: number[] } {
+  const left = (side: GroundSide) =>
+    battle.units.filter((u) => u.side === side && u.kind !== 'battery').reduce((sum, u) => sum + Math.max(0, u.hp), 0) / HP_PER_TROOP
+  const standing = battle.units.filter((u) => u.kind === 'battery').length
+  const batteriesLost = battle.destroyed.flatMap((u) => (u.kind === 'battery' && u.tile !== undefined ? [u.tile] : []))
+  return { troopsLeft: left('invaders'), defendersLeft: left('defenders') + standing * battle.batteryTroops, batteriesLost }
 }
 
 /** The unit under a battlefield point, if any. */

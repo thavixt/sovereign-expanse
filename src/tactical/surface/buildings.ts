@@ -115,11 +115,14 @@ function windows(ctx: CanvasRenderingContext2D, rng: Rng, style: Style, x: numbe
   }
 }
 
+/** Where a Defense Battery's barrel points when it isn't aiming (up and to the right). */
+const BARREL_AIM = Math.atan2(-0.5, 0.62)
+
 /**
  * Draws a building centred at (x, y), `size` across, in `species`' architecture (the default species' without one), with
- * `color` (its owner's) as accents.
+ * `color` (its owner's) as accents. A Defense Battery's barrel points at `aim` (radians; in a ground battle, its target).
  */
-export function drawBuilding(ctx: CanvasRenderingContext2D, rng: Rng, building: BuildingType, x: number, y: number, size: number, color: number, species: SpeciesId = DEFAULT_SPECIES): void {
+export function drawBuilding(ctx: CanvasRenderingContext2D, rng: Rng, building: BuildingType, x: number, y: number, size: number, color: number, species: SpeciesId = DEFAULT_SPECIES, aim = BARREL_AIM): void {
   const style = STYLES[species]
   const r = size / 2
   const accent = css(color)
@@ -275,7 +278,7 @@ export function drawBuilding(ctx: CanvasRenderingContext2D, rng: Rng, building: 
       ctx.lineCap = 'round'
       ctx.beginPath()
       ctx.moveTo(x, y)
-      ctx.lineTo(x + r * 0.62, y - r * 0.5)
+      ctx.lineTo(x + Math.cos(aim) * r * 0.8, y + Math.sin(aim) * r * 0.8)
       ctx.stroke()
       ctx.fillStyle = style.light
       ctx.beginPath()

@@ -102,7 +102,7 @@ function chooseTarget(ctx: AiContext): PlanetId | null {
   // Cheapest first: little defense, few defenders to outnumber (each needs a share of a transport), close by.
   // A megaproject there makes it well worth the trouble.
   const cost = (id: PlanetId) =>
-    (targetStrength(ctx, id) + memory.colonies[id].population + 2 * (ctx.hops.get(memory.colonies[id].systemId) ?? Infinity)) *
+    (targetStrength(ctx, id) + (memory.colonies[id].defenders ?? memory.colonies[id].population) + 2 * (ctx.hops.get(memory.colonies[id].systemId) ?? Infinity)) *
     (siteAt(ctx.state, id) ? AI_PRIZE_COST : 1)
   const options = (Object.keys(memory.colonies) as PlanetId[])
     .map((id) => ({ id, cost: cost(id) }))
@@ -167,7 +167,7 @@ export function planMilitary(ctxIn: AiContext): GameState {
     const atTarget = seen !== null && target !== null && current.systemId === seen.systemId
     if (atTarget) {
       const planet = s.planets[target]
-      if (planet.colony && planet.colony.owner !== ctx.empire.id && isBesieged(s, planet) && invasionTroops(current, ctx.empire) > defendingTroops(planet)) {
+      if (planet.colony && planet.colony.owner !== ctx.empire.id && isBesieged(s, planet) && invasionTroops(current, ctx.empire) > defendingTroops(s, planet)) {
         // Against an empire that fights on the ground in 2D, the battle waits for it.
         const tactical = planet.colony.owner === ctx.groundEmpire
         s = act(s, { type: 'invade', empireId: ctx.empire.id, fleetId: current.id, planetId: target, tactical })
@@ -208,7 +208,7 @@ export function planMilitary(ctxIn: AiContext): GameState {
     // warships, troops and strength.
     if (seen && target && ownSystems.has(current.systemId)) {
       const warships = current.ships.filter((sh) => isWarship(sh.type)).length
-      const troopsOk = invasionTroops(current, ctx.empire) > seen.population || canBombardTarget(ctx)
+      const troopsOk = invasionTroops(current, ctx.empire) > (seen.defenders ?? seen.population) || canBombardTarget(ctx)
       const strongEnough = strength >= attackRatio(ctx) * targetStrength(ctx, target)
       if (warships >= aggression.minAttackShips && troopsOk && strongEnough) {
         s = move(s, current, seen.systemId)

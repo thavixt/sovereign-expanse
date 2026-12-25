@@ -604,6 +604,8 @@ export interface SeenColony {
   owner: EmpireId
   population: number
   defense: number
+  /** Troops defending it, staffed Defense Batteries included (absent in older saves: its population). */
+  defenders?: number
   /** Tick it was last seen. */
   tick: number
 }
@@ -646,7 +648,7 @@ export type Command =
   /** `tactical`: fought on the ground in 2D (it waits in `pendingInvasions`) instead of at once. */
   | { type: 'invade'; empireId: EmpireId; fleetId: FleetId; planetId: PlanetId; tactical?: boolean }
   /** The result of a ground battle fought in 2D: the troops and defenders left (in troops). */
-  | { type: 'resolveInvasion'; empireId: EmpireId; planetId: PlanetId; troopsLeft: number; defendersLeft: number }
+  | { type: 'resolveInvasion'; empireId: EmpireId; planetId: PlanetId; troopsLeft: number; defendersLeft: number; batteriesLost?: number[] }
   /** Orbital Lances: the fleet bombards a besieged colony until it surrenders (null: it stops). */
   | { type: 'bombard'; empireId: EmpireId; fleetId: FleetId; planetId: PlanetId | null }
   /** A Planet Cracker in the system shatters the planet (and is used up). */

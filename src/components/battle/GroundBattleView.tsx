@@ -25,7 +25,7 @@ import Button from '../ui/Button'
 import { cn } from '../ui/cn'
 
 interface Snapshot {
-  sides: { side: GroundSide; units: number; troops: number }[]
+  sides: { side: GroundSide; units: number; batteries: number; troops: number }[]
   ended: BattleEnd | null
 }
 
@@ -33,8 +33,13 @@ function snapshotOf(battle: GroundBattle): Snapshot {
   const { troopsLeft, defendersLeft } = groundResult(battle)
   return {
     sides: [
-      { side: 'invaders', units: battle.units.filter((u) => u.side === 'invaders').length, troops: troopsLeft },
-      { side: 'defenders', units: battle.units.filter((u) => u.side === 'defenders').length, troops: defendersLeft },
+      { side: 'invaders', units: battle.units.filter((u) => u.side === 'invaders').length, batteries: 0, troops: troopsLeft },
+      {
+        side: 'defenders',
+        units: battle.units.filter((u) => u.side === 'defenders' && u.kind !== 'battery').length,
+        batteries: battle.units.filter((u) => u.kind === 'battery').length,
+        troops: defendersLeft,
+      },
     ],
     ended: battle.ended,
   }
@@ -184,8 +189,8 @@ export default function GroundBattleView({ invasion }: { invasion: PendingInvasi
         autoResolveGround(battle)
         setSnapshot(snapshotOf(battle))
       } else if (key && e.code === 'KeyW' && battle.playerSide === 'invaders') {
-        const { troopsLeft, defendersLeft } = groundResult(battle)
-        useGameStore.getState().resolveInvasion(troopsLeft, defendersLeft)
+        const { troopsLeft, defendersLeft, batteriesLost } = groundResult(battle)
+        useGameStore.getState().resolveInvasion(troopsLeft, defendersLeft, batteriesLost)
       }
     }
     canvas.addEventListener('pointerdown', onDown)
@@ -213,8 +218,8 @@ export default function GroundBattleView({ invasion }: { invasion: PendingInvasi
   const ended = snapshot.ended
   const finish = () => {
     if (battleRef.current) {
-      const { troopsLeft, defendersLeft } = groundResult(battleRef.current)
-      resolveInvasion(troopsLeft, defendersLeft)
+      const { troopsLeft, defendersLeft, batteriesLost } = groundResult(battleRef.current)
+      resolveInvasion(troopsLeft, defendersLeft, batteriesLost)
     }
   }
   const outcomeKey = ended && `ground.outcome.${playerSide}.${ended}`
@@ -226,12 +231,13 @@ export default function GroundBattleView({ invasion }: { invasion: PendingInvasi
           🪖 {t('ground.title', { planet: planetName(game, planet) })}
         </h2>
         <ul className="flex flex-wrap gap-4 text-sm">
-          {snapshot.sides.map(({ side, units, troops }) => (
+          {snapshot.sides.map(({ side, units, batteries, troops }) => (
             <li key={side} className="flex items-center gap-1.5">
               <span className="size-2.5 rounded-full" style={{ backgroundColor: cssColor(ownerOf(side).color) }} />
               {empireName(t, ownerOf(side))}
               <span className="text-slate-400 tabular-nums">
-                {t(side === 'invaders' ? 'ground.tanks' : 'ground.militia', { count: units })} · {t('ground.troops', { count: Math.ceil(troops) })}
+                {t(side === 'invaders' ? 'ground.tanks' : 'ground.militia', { count: units })}
+                {batteries > 0 && ` · ${t('ground.batteries', { count: batteries })}`} · {t('ground.troops', { count: Math.ceil(troops) })}
               </span>
             </li>
           ))}

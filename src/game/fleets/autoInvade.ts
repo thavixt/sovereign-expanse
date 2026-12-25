@@ -20,7 +20,7 @@ export function autoInvasions(state: GameState, empireId: EmpireId, tactical: bo
     if (troops === 0) continue
     for (const planetId of state.systems[fleet.systemId].planetIds) {
       if (used.has(fleet.id) || taken.has(planetId)) continue
-      if (troops <= defendingTroops(state.planets[planetId])) continue
+      if (troops <= defendingTroops(state, state.planets[planetId])) continue
       const command: Command = { type: 'invade', empireId, fleetId: fleet.id, planetId, tactical }
       if (validateCommand(state, command)) continue
       commands.push(command)

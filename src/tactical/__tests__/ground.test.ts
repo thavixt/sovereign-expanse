@@ -1,4 +1,6 @@
 import { describe, expect, it } from 'vitest'
+import { BATTERY_TROOPS } from '../../game/data/combat'
+import { batteryCover, defendingTroops, groundBatteries } from '../../game/combat/combat'
 import { validateCommand } from '../../game/commands'
 import { SHIPS } from '../../game/data/ships'
 import { TICKS_PER_DAY } from '../../game/data/time'
@@ -113,7 +115,7 @@ describe('the ground battle engine', () => {
     expect(battle.star).toBe(s.systems[s.planets[planetId].systemId].star)
     expect(battle.units.filter((u) => u.kind === 'tank')).toHaveLength(3)
     expect(battle.units.filter((u) => u.kind === 'militia')).toHaveLength(7)
-    expect(groundResult(battle)).toEqual({ troopsLeft: 15, defendersLeft: expect.closeTo(6.5, 6) })
+    expect(groundResult(battle)).toEqual({ troopsLeft: 15, defendersLeft: expect.closeTo(6.5, 6), batteriesLost: [] })
   })
 
   it('lets the bigger force win, with losses', () => {
@@ -149,5 +151,97 @@ describe('the ground battle engine', () => {
     const { troopsLeft, defendersLeft } = groundResult(battle)
     const after = run(state, { type: 'resolveInvasion', empireId: s.playerId, planetId, troopsLeft, defendersLeft })
     expect(after.pendingInvasions).toEqual([])
+  })
+})
+
+/** The landing above, with `batteries` staffed Defense Batteries on the rival's homeworld (on even, empty, open tiles). */
+function fortified(transports: number, population: number, batteries: number) {
+  const { s, rival, planetId, fleetId } = landing(transports, population)
+  const state = edit(s, (d) => {
+    let placed = 0
+    d.planets[planetId].surface.forEach((t, i) => {
+      if (placed < batteries && !t.building && t.terrain !== 'rough' && i % 2 === 0) {
+        t.building = 'defenseBattery'
+        t.builtAt = -1
+        placed++
+      }
+    })
+  })
+  const tiles = state.planets[planetId].surface.flatMap((t, i) => (t.building === 'defenseBattery' ? [i] : []))
+  return { s: state, rival, planetId, fleetId, tiles }
+}
+
+describe('Defense Batteries in invasions', () => {
+  it('cover their tile and the eight around it', () => {
+    expect(batteryCover(5, 12)).toEqual([6, 7, 8, 11, 12, 13, 16, 17, 18])
+    expect(batteryCover(5, 0)).toEqual([0, 1, 5, 6])
+    expect(batteryCover(4, 7)).toEqual([2, 3, 6, 7, 10, 11])
+  })
+
+  it('count as defenders while staffed', () => {
+    const { s, planetId } = fortified(1, 6, 2)
+    expect(groundBatteries(s, s.planets[planetId])).toHaveLength(2)
+    expect(defendingTroops(s, s.planets[planetId])).toBe(6 + 2 * BATTERY_TROOPS)
+    // Unstaffed (the newest buildings, with one worker for the older ones), they don't fight.
+    const empty = edit(s, (d) => {
+      d.planets[planetId].colony!.population = 1
+      for (const t of d.planets[planetId].surface) if (t.building === 'defenseBattery') t.builtAt = 1e9
+    })
+    expect(defendingTroops(empty, empty.planets[planetId])).toBe(1)
+  })
+
+  it('in a simulated invasion: all destroyed when it wins, a share when it fails', () => {
+    const won = fortified(4, 6, 2)
+    let after = run(won.s, { type: 'invade', empireId: won.s.playerId, fleetId: won.fleetId, planetId: won.planetId })
+    expect(after.planets[won.planetId].colony!.owner).toBe(won.s.playerId)
+    expect(after.planets[won.planetId].surface.some((t) => t.building === 'defenseBattery')).toBe(false)
+    // 10 troops against 12 defenders: they break 10 of the 12, so one battery of two falls.
+    const failed = fortified(2, 6, 2)
+    after = run(failed.s, { type: 'invade', empireId: failed.s.playerId, fleetId: failed.fleetId, planetId: failed.planetId })
+    expect(after.planets[failed.planetId].colony!.owner).toBe(failed.rival)
+    expect(after.planets[failed.planetId].surface.filter((t) => t.building === 'defenseBattery')).toHaveLength(1)
+  })
+
+  it('fire from their tiles in 2D, and those destroyed are gone from the colony', () => {
+    const { s, planetId, fleetId, tiles } = fortified(5, 6, 2)
+    const state = invadeIn2D(s, fleetId, planetId)
+    const battle = createGroundBattle(state, fleetId, planetId, s.playerId)
+    const turrets = battle.units.filter((u) => u.kind === 'battery')
+    expect(turrets.map((u) => u.tile)).toEqual(tiles)
+    expect(battle.liveTiles).toEqual(tiles)
+    const where = turrets.map((u) => ({ x: u.x, y: u.y }))
+    for (let i = 0; i < 40; i++) updateGroundBattle(battle, 0.1)
+    // They never move.
+    battle.units.filter((u) => u.kind === 'battery').forEach((u) => expect({ x: u.x, y: u.y }).toEqual(where[turrets.indexOf(u)]))
+    autoResolveGround(battle)
+    expect(battle.ended).toBe('victory')
+    const result = groundResult(battle)
+    expect(result.batteriesLost.sort()).toEqual([...tiles].sort())
+    const after = run(state, { type: 'resolveInvasion', empireId: s.playerId, planetId, ...result })
+    expect(after.planets[planetId].colony!.owner).toBe(s.playerId)
+    expect(after.planets[planetId].surface.some((t) => t.building === 'defenseBattery')).toBe(false)
+  })
+
+  it('end 2D battles close to the simulated rule', () => {
+    // 12 defenders (6 people, 2 batteries): 10 troops fail, 20 win.
+    for (const [transports, outcome] of [[2, 'defeat'], [4, 'victory']] as const) {
+      const { s, planetId, fleetId } = fortified(transports, 6, 2)
+      const battle = createGroundBattle(invadeIn2D(s, fleetId, planetId), fleetId, planetId, s.playerId)
+      autoResolveGround(battle)
+      expect(battle.ended).toBe(outcome)
+    }
+  })
+
+  it('reject results that make batteries up', () => {
+    const { s, planetId, fleetId, tiles } = fortified(4, 6, 2)
+    const state = invadeIn2D(s, fleetId, planetId)
+    const key = (defendersLeft: number, batteriesLost: number[]) =>
+      validateCommand(state, { type: 'resolveInvasion', empireId: s.playerId, planetId, troopsLeft: 5, defendersLeft, batteriesLost })?.key
+    expect(key(2 * BATTERY_TROOPS, [])).toBeUndefined()
+    expect(key(0, tiles)).toBeUndefined()
+    // A tile without a battery, one twice, or no defenders left with a battery still standing.
+    expect(key(0, [...tiles, 1])).toBe('error.invalidBattleResult')
+    expect(key(0, [tiles[0], tiles[0]])).toBe('error.invalidBattleResult')
+    expect(key(0, [tiles[0]])).toBe('error.invalidBattleResult')
   })
 })
