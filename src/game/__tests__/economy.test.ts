@@ -5,7 +5,7 @@ import { ADMINISTRATION, AI_PRODUCTION, COLONY_START_POPULATION, RUSH_COST_FACTO
 import { HOMEWORLD_BUILDINGS, HOMEWORLD_POPULATION } from '../data/empires'
 import { SHIPS } from '../data/ships'
 import { TICKS_PER_DAY } from '../data/time'
-import { applyCommand, validateCommand } from '../commands'
+import { applyCommand, atBuildingLimit, validateCommand } from '../commands'
 import { administrationCost, colonyReport, empireReport, hasAdjacencyBonus, housingOf, moraleOutput, neighbourTiles, rushCost } from '../economy/economy'
 import { createGame } from '../galaxy/setup'
 import type { BuildingType, Command, GameState, PlanetId, ShipId } from '../types'
@@ -141,6 +141,14 @@ describe('construction', () => {
     const rough = homeworld(s).surface.findIndex((t) => t.terrain === 'rough')
     if (rough >= 0) expect(() => run(s, build(rough))).toThrow(/roughTerrain/)
     expect(() => run(s, build(freeTile(s), 'shipyard'))).toThrow(/maxPerColony/)
+    // The palette's check: a Shipyard built or queued counts; Mines have no limit.
+    expect(atBuildingLimit(homeworld(s), 'shipyard')).toBe(true)
+    expect(atBuildingLimit(homeworld(s), 'mine')).toBe(false)
+    const bare = edit(s, (d) => {
+      for (const t of homeworld(d).surface) if (t.building === 'shipyard') t.building = null
+    })
+    expect(atBuildingLimit(homeworld(bare), 'shipyard')).toBe(false)
+    expect(atBuildingLimit(homeworld(run(bare, { type: 'build', empireId: s.playerId, planetId, tile: freeTile(bare), building: 'shipyard' })), 'shipyard')).toBe(true)
     const queued = run(s, build(freeTile(s)))
     expect(() => run(queued, build(freeTile(s)))).toThrow(/tileQueued/)
     const poor = edit(s, (d) => {

@@ -5,6 +5,7 @@ import { useNetStore } from '../../multiplayer/netStore'
 import { useGameStore } from '../../store/gameStore'
 import Button from '../ui/Button'
 import Kbd from '../ui/Kbd'
+import Select from '../ui/Select'
 import { inPlay, missing, seatName, voters } from './seats'
 
 /** The host's choices for a player who lost the connection: their empire to the AI (at a difficulty), or their seat to anyone. */
@@ -15,18 +16,13 @@ function MissingSeat({ seat, name }: { seat: number; name: string }) {
   return (
     <span className="flex flex-wrap items-center gap-2 border-l border-slate-700 pl-3">
       <span className="font-medium text-slate-200">{name}</span>
-      <select
-        value={difficulty}
-        onChange={(e) => setDifficulty(e.target.value as Difficulty)}
-        aria-label={t('online.aiDifficulty')}
-        className="rounded-md border border-slate-600 bg-slate-950 px-1.5 py-1 text-xs text-slate-200"
-      >
+      <Select value={difficulty} onChange={(e) => setDifficulty(e.target.value as Difficulty)} aria-label={t('online.aiDifficulty')}>
         {DIFFICULTIES.map((d) => (
           <option key={d} value={d}>
             {t(`difficulty.${d}`)}
           </option>
         ))}
-      </select>
+      </Select>
       <Button onClick={() => net.handToAi(seat, difficulty)} variant="outline" tone="sky" size="xs" className="rounded-lg px-2.5 py-1">
         {t('online.letAiPlay')}
       </Button>

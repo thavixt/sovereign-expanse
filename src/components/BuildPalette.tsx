@@ -2,7 +2,8 @@ import { useTranslation } from 'react-i18next'
 import { ADJACENCY, BUILDING_OUTPUT, BUILDINGS } from '../game/data/buildings'
 import { priceFor } from '../game/economy/money'
 import { modifiersOf } from '../game/economy/modifiers'
-import { BUILDING_TYPES, type BuildingType, type Empire } from '../game/types'
+import { BUILDING_TYPES, type BuildingType, type Empire, type Planet } from '../game/types'
+import { atBuildingLimit } from '../game/commands'
 import { BUILDING_ICON } from './icons'
 import Cost from './ui/Cost'
 import DraggableTool from './DraggableTool'
@@ -28,11 +29,13 @@ function effectParams(empire: Empire): Record<BuildingType, Record<string, numbe
 
 interface Props {
   empire: Empire
+  /** The colony it builds on (a building it already has as many of as it may is disabled). */
+  planet: Planet
   tool: SurfaceTool
   onToolChange: (tool: SurfaceTool) => void
 }
 
-export default function BuildPalette({ empire, tool, onToolChange }: Props) {
+export default function BuildPalette({ empire, planet, tool, onToolChange }: Props) {
   const { t } = useTranslation()
   const params = effectParams(empire)
   // A campaign mission may not have brought research in yet.
@@ -44,13 +47,16 @@ export default function BuildPalette({ empire, tool, onToolChange }: Props) {
           const def = BUILDINGS[b]
           const selected = tool === b
           const adjacency = ADJACENCY[b]
+          const full = atBuildingLimit(planet, b)
           return (
             <li key={b} data-hint={b === 'mine' ? 'build-mine' : b === 'habitatDome' ? 'build-dome' : b === 'researchLab' ? 'build-lab' : b === 'defenseBattery' ? 'build-battery' : undefined}>
               <DraggableTool
                 tool={b}
                 selected={selected}
+                disabled={full}
+                title={full ? t('error.maxPerColony', { building: t(`building.${b}`) }) : undefined}
                 onClick={() => onToolChange(selected ? null : b)}
-                className={cn('flex w-full cursor-grab items-center gap-2.5 rounded-lg border px-2.5 py-1.5 text-left transition', selected ? 'border-sky-400 bg-sky-500/15' : 'border-slate-700 hover:border-slate-500')}
+                className={cn('flex w-full cursor-grab items-center gap-2.5 rounded-lg border px-2.5 py-1.5 text-left transition', full ? 'cursor-not-allowed opacity-45' : selected ? 'border-sky-400 bg-sky-500/15' : 'border-slate-700 hover:border-slate-500')}
               >
                 <span className="text-xl">{BUILDING_ICON[b]}</span>
                 <span className="min-w-0 flex-1">

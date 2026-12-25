@@ -1891,9 +1891,14 @@ inline in logic.
   fleet, fleet list) close with their ✕. Keys are ignored while typing or with Ctrl / Alt / Cmd held,
   and speed keys do nothing once the game is over.
 - **System panel** (side): the selected system's world as one card (its type and size, owner, population and
-  defense; click it, or P, to open it), or a list of its planets where there are several, and the fleets there.
+  defense; click it, or P, to open it), or a list of its planets where there are several, and the fleets there. Under the
+  player's colony with a Shipyard, a quick ship order (`QuickShipOrder`, also in the colonies table): a "Queue a ship…"
+  select of the ships it can build now with their price (an ordinary `buildShip`), and a ♾ toggle: armed, the next ship
+  picked is built continuously (`setRepeatShip`, one queued if the queue is empty); while one is, it stays lit (its title names the ship) and
+  stops it. A ✕ (two clicks) clears the queue, every ship cancelled and refunded, and stops continuous production.
 - **Planet view:** the surface grid; the build palette, whose buildings (and Demolish) are
-  dragged onto tiles or picked and then clicked; construction queue; ship build queue if it
+  dragged onto tiles or picked and then clicked (one the colony already has as many of as it may, built or queued,
+  such as a second Shipyard, is disabled: `atBuildingLimit`); construction queue; ship build queue if it
   has a Shipyard (both with a ⚡ rush button on their head item); population, jobs,
   defense, morale (tap to list its reasons) and output; ✦ marks buildings with their
   adjacency bonus. While a Defense Battery is picked or dragged, the grid shades in red the ground the colony's
@@ -1913,7 +1918,7 @@ inline in logic.
   colony of the player's in a table, the homeworld first: population and cap, morale (red to 30, amber
   below 50) with any unrest, workers (idle, or buildings unstaffed), output, defense or Besieged, the
   head of its construction and ship queues (Idle in amber when empty, unless a build mode picks its
-  buildings; ♾ for continuous production) and its build mode (a select). Columns sort; a name opens the
+  buildings; ♾ for continuous production), under a Shipyard the quick ship order (`QuickShipOrder`, see System panel) and its build mode (a select). Columns sort; a name opens the
   planet view over the table (Space closes that first, `closeTopPanel`), ⌖ centres the map on it.
   Ticked colonies get a build mode at once (ordinary `setBuildMode` orders). Below `lg` (phones,
   upright tablets) each colony is a card instead, with a Sort by list and a direction button.
@@ -1964,6 +1969,9 @@ on both. Phones get a compact layout (see Interface → Phones); `npm run shots`
   `className` adds to or overrides that (layout, margins, a one-off). A button that is something else (a
   surface tile, a list row, a tab, a swatch, the top bar's compact controls) has no variant and its own
   classes.
+- **Drop-downs:** always `ui/Select`, never a bare `<select>`: a native select (the device's own picker on touch
+  screens) in the game's look with its own chevron. It takes every `<select>` prop, plus `size` (`sm`, `md`), `tone`
+  (`neutral`, or `violet` for one armed for something) and `block` (full width); `className` goes on its wrapper, for layout.
 - **Same look on every device.** No per-device visual or quality modes; a visual trade-off
   is either applied everywhere or offered as an option with one default for all. Input
   handling (mouse vs touch) may differ.

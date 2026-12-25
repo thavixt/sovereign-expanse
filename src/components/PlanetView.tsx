@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { BUILDINGS } from '../game/data/buildings'
 import { PLANET_BONUS, PLANET_COLORS } from '../game/data/planets'
 import { maxDefense } from '../game/combat/combat'
-import { validateCommand } from '../game/commands'
+import { atBuildingLimit, validateCommand } from '../game/commands'
 import DevelopmentRow from './DevelopmentRow'
 import { daysToSurrender, firingOn } from '../game/combat/bombard'
 import MegaprojectLabel from './MegaprojectLabel'
@@ -61,6 +61,8 @@ export default function PlanetView({ planetId }: { planetId: PlanetId }) {
   const report = colony ? colonyReport(game, planet) : null
   const buildable = planet.surface.filter((tile) => tile.terrain !== 'rough').length
   const shipyardTile = planet.surface.findIndex((tile) => tile.building === 'shipyard')
+  // A building the colony already has as many of as it may (a second Shipyard) can't stay picked.
+  const activeTool: SurfaceTool = tool && tool !== 'demolish' && atBuildingLimit(planet, tool) ? null : tool
 
   /** The order a tool gives on a tile (null: nothing to do, e.g. demolishing an empty tile). */
   const commandFor = (use: Exclude<SurfaceTool, null>, tile: number): Command | null => {
@@ -151,9 +153,9 @@ export default function PlanetView({ planetId }: { planetId: PlanetId }) {
                 <SurfaceGrid
                   planet={planet}
                   working={report?.working ?? null}
-                  onTileClick={mine ? (tile) => applyTool(tool, tile) : undefined}
+                  onTileClick={mine ? (tile) => applyTool(activeTool, tile) : undefined}
                   canDrop={mine ? canDrop : undefined}
-                  placingBattery={mine && (tool === 'defenseBattery' || dragging === 'defenseBattery')}
+                  placingBattery={mine && (activeTool === 'defenseBattery' || dragging === 'defenseBattery')}
                 />
                 {colony && (
                   <div className="grid gap-4 sm:grid-cols-2">
@@ -251,7 +253,7 @@ export default function PlanetView({ planetId }: { planetId: PlanetId }) {
                     <section>
                       <BuildModeControl planet={planet} />
                       <h3 className="mb-2 text-xs font-semibold tracking-wider text-slate-500 uppercase">{t('planet.build')}</h3>
-                      <BuildPalette empire={owner} tool={tool} onToolChange={setTool} />
+                      <BuildPalette empire={owner} planet={planet} tool={activeTool} onToolChange={setTool} />
                     </section>
                   ) : (
                     <p className="text-sm text-slate-500">{t('planet.notYours')}</p>

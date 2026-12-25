@@ -39,7 +39,7 @@ import { routeTo } from './fleets/movement'
 import { startPatrol } from './fleets/patrol'
 import { countLimitedShip, dropAtomicBomb, firePlanetLaser, shipLimitReached } from './combat/superweapons'
 import { addFleet, fleetAttack, fleetsAt, hostileArmedFleetAt, isBesieged, isDocked, logEvent, withFleet, withoutFleet, withPlanet } from './state'
-import type { Colony, Command, Empire, Fleet, GameMessage, GameState, Planet, ShipId } from './types'
+import type { BuildingType, Colony, Command, Empire, Fleet, GameMessage, GameState, Planet, ShipId } from './types'
 import { checkVictory } from './victory'
 import { campaignChoose, campaignContinue, campaignSignal, checkCampaign, isLocked, missionOf } from './campaign/campaign'
 import { updateVisibility } from './galaxy/visibility'
@@ -71,6 +71,12 @@ const paidFor = (empire: Empire, price: Price): { paid?: Price } => (paysInAlloy
 
 const withColony = (state: GameState, planet: Planet, colony: Colony) => withPlanet(state, { ...planet, colony })
 
+/** Whether a colony already has (built or queued) as many of a building as it may (BUILDINGS[…].maxPerColony: one Shipyard). */
+export function atBuildingLimit(planet: Planet, building: BuildingType): boolean {
+  const count = planet.surface.filter((t) => t.building === building).length + (planet.colony?.construction ?? []).filter((o) => o.building === building).length
+  return count >= BUILDINGS[building].maxPerColony
+}
+
 export function validateCommand(state: GameState, cmd: Command): GameMessage | null {
   const empire = state.empires[cmd.empireId]
   if (!empire) return err('notFound')
@@ -88,9 +94,7 @@ export function validateCommand(state: GameState, cmd: Command): GameMessage | n
       const queue = planet.colony!.construction
       if (queue.some((o) => o.tile === cmd.tile)) return err('tileQueued')
       const def = BUILDINGS[cmd.building]
-      const count =
-        planet.surface.filter((t) => t.building === cmd.building).length + queue.filter((o) => o.building === cmd.building).length
-      if (count >= def.maxPerColony) return err('maxPerColony', { building: cmd.building })
+      if (atBuildingLimit(planet, cmd.building)) return err('maxPerColony', { building: cmd.building })
       return cantPay(empire, priceFor(empire, def))
     }
     case 'cancelConstruction': {

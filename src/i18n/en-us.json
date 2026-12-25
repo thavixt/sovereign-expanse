@@ -1458,6 +1458,20 @@
     "ticked_one": "{{count}} colony ticked: give it a build mode",
     "ticked_other": "{{count}} colonies ticked: give them a build mode"
   },
+  "quickShip": {
+    "pick": "Queue a ship…",
+    "pickRepeat": "♾ Build continuously…",
+    "of": "Queue a ship at {{planet}}",
+    "hint": "Add a ship to this colony's shipyard queue, paid now, without opening the planet",
+    "price": "{{credits}} cr / {{alloys}} al",
+    "arm": "Continuous production: the next ship you pick is built again and again",
+    "disarm": "Cancel: the next ship you pick is built once",
+    "stop": "Stop building {{ship}} continuously",
+    "clear_one": "Clear the shipyard queue ({{count}} ship, refunded) and stop continuous production",
+    "clear_other": "Clear the shipyard queue ({{count}} ships, refunded) and stop continuous production",
+    "clearConfirm": "Click again to clear the queue",
+    "clearSure": "Clear?"
+  },
   "rename": {
     "open": "Rename your empire (N)",
     "menu": "Rename empire…",

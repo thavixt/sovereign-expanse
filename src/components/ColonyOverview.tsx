@@ -7,11 +7,13 @@ import { developmentOf } from '../game/economy/development'
 import { DEVELOPMENT } from '../game/data/economy'
 import { coloniesOf, isBesieged } from '../game/state'
 import { BUILD_MODES, type BuildMode, type Command, type Planet, type PlanetId } from '../game/types'
+import QuickShipOrder from './QuickShipOrder'
 import { planetName } from '../i18n/message'
 import { useGameStore, useMe } from '../store/gameStore'
 import { ALLOYS_ICON, BUILDING_ICON, CREDITS_ICON, RESEARCH_ICON, SHIP_ICON } from './icons'
 import CloseButton from './ui/CloseButton'
 import Button from './ui/Button'
+import Select from './ui/Select'
 import { cn } from './ui/cn'
 
 /** Morale at or below this is shown in red (unrest builds up below 15), up to `OK` in amber. */
@@ -227,20 +229,21 @@ export default function ColonyOverview() {
       ) : (
         <span className="text-amber-200">{t('overview.idleQueue')}</span>
       ),
+      // A quick order: one more ship in its queue, without opening the planet.
+      queueShip: row.shipyard && editable && <QuickShipOrder planet={row.planet} empire={empire} className="mt-1 max-w-56" />,
       mode: (
-        <select
+        <Select
           value={mode}
           disabled={!editable}
           aria-label={t('overview.buildModeOf', { planet: row.name })}
           onChange={(e) => setMode([row], e.target.value as BuildMode)}
-          className="min-h-8 rounded-md border border-slate-600 bg-slate-950 px-1.5 text-xs text-slate-200"
         >
           {BUILD_MODES.map((m) => (
             <option key={m} value={m}>
               {t(`buildMode.${m}`)}
             </option>
           ))}
-        </select>
+        </Select>
       ),
     }
   }
@@ -297,17 +300,13 @@ export default function ColonyOverview() {
             {ticking && tickAll}
             <label className="flex flex-1 items-center gap-2">
               {t('overview.sortBy')}
-              <select
-                value={sort.key}
-                onChange={(e) => setSort({ key: e.target.value as SortKey, descending: e.target.value !== 'name' })}
-                className="min-h-8 rounded-md border border-slate-600 bg-slate-950 px-1.5 text-xs text-slate-200"
-              >
+              <Select value={sort.key} onChange={(e) => setSort({ key: e.target.value as SortKey, descending: e.target.value !== 'name' })}>
                 {SORTS.map(([key, label]) => (
                   <option key={key} value={key}>
                     {label}
                   </option>
                 ))}
-              </select>
+              </Select>
             </label>
             <Button
               onClick={() => setSort((s) => ({ ...s, descending: !s.descending }))}
@@ -336,7 +335,7 @@ export default function ColonyOverview() {
                     {line(t('overview.defense'), c.defense)}
                     {line(t('overview.output'), c.output, true)}
                     {line(t('overview.construction'), c.construction, true)}
-                    {line(t('overview.shipyard'), c.shipyard, true)}
+                    {line(t('overview.shipyard'), <>{c.shipyard}{c.queueShip}</>, true)}
                   </dl>
                 </li>
               )
@@ -386,7 +385,10 @@ export default function ColonyOverview() {
                     <td className="px-2 py-1.5 text-right text-xs whitespace-nowrap tabular-nums">{c.output}</td>
                     <td className="px-2 py-1.5 text-right tabular-nums">{c.defense}</td>
                     <td className="px-2 py-1.5 text-xs">{c.construction}</td>
-                    <td className="px-2 py-1.5 text-xs">{c.shipyard}</td>
+                    <td className="px-2 py-1.5 text-xs">
+                      {c.shipyard}
+                      {c.queueShip}
+                    </td>
                     {!modesLocked && <td className="px-2 py-1.5 pr-4">{c.mode}</td>}
                   </tr>
                 )

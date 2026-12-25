@@ -9,6 +9,7 @@ import { knowledgeOf } from '../game/galaxy/visibility'
 import { cssColor, empireName, fleetLabel, planetName, systemName } from '../i18n/message'
 import MegaprojectLabel from './MegaprojectLabel'
 import RallyHereDialog from './RallyHereDialog'
+import QuickShipOrder from './QuickShipOrder'
 import RelationBadge from './RelationBadge'
 import { useGameStore, useMe } from '../store/gameStore'
 import { ownSelected, selectedIds } from '../store/selection'
@@ -147,12 +148,15 @@ export default function SystemPanel({ systemId }: { systemId: SystemId }) {
               )
             })}
           </ul>
+          {ownColony && !game.outcome && ownColony.surface.some((tile) => tile.building === 'shipyard') && (
+            <QuickShipOrder planet={ownColony} empire={game.empires[me]} className="mx-2 mt-1.5" />
+          )}
           {ownColony && !game.outcome && (
             <Button
               onClick={() => setRallying(true)}
               title={t('rally.buttonHint')}
               aria-haspopup="dialog"
-              variant="outline" size="sm" className="mx-2 mt-1 py-1 text-xs"
+              variant="outline" size="sm" className="mx-2 mt-2 py-1 text-xs"
             >
               {t('rally.button')}
             </Button>

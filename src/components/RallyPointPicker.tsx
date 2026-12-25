@@ -4,6 +4,7 @@ import type { Empire, Planet, PlanetId } from '../game/types'
 import { planetName } from '../i18n/message'
 import { useGameStore } from '../store/gameStore'
 import { sortByKey } from '../utils'
+import Select from './ui/Select'
 
 interface Props {
   /** The colony with the Shipyard. */
@@ -30,10 +31,11 @@ export default function RallyPointPicker({ planet, empire }: Props) {
   return (
     <label className="mb-2 block text-xs text-slate-400" title={t('planet.rallyHint')} data-hint="rally-point">
       <span className="mb-1 block font-semibold tracking-wider text-slate-500 uppercase">{t('planet.rallyPoint')}</span>
-      <select
+      <Select
+        size="md"
+        block
         value={current ?? ''}
         onChange={(e) => issue({ type: 'setRallyPoint', empireId: empire.id, planetId: planet.id, target: (e.target.value || null) as PlanetId | null })}
-        className="w-full rounded-lg border border-slate-700 bg-slate-950 px-2 py-1.5 text-sm text-slate-200 focus:border-sky-400 focus:outline-none"
       >
         <option value="">{t('planet.rallyNone')}</option>
         {options.map((o) => (
@@ -41,7 +43,7 @@ export default function RallyPointPicker({ planet, empire }: Props) {
             {o.name}
           </option>
         ))}
-      </select>
+      </Select>
     </label>
   )
 }
