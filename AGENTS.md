@@ -1610,7 +1610,8 @@ of them, or its name in code (`docs/SOUND.md`), opens its tab.
 `https://localhost:8345`) in headless Chromium with a fresh profile per shot (your save and options are
 never touched), reaches each scene through `window.__sovereignStore` (start, map, planet, research,
 diplomacy, fleets, mission, goal, overview; `--scene`) and saves it per size (`--size`) in `screenshots/` (git-ignored),
-listing console errors. After installing packages, restart the dev server: its prebundled dependencies
+listing console errors. **Screenshots are JPEG** (quality 88), for file size: the script's, and the README's images
+(`screenshots/*.jpg`, the only files tracked there); a PNG of a detailed battlefield is over a megabyte. After installing packages, restart the dev server: its prebundled dependencies
 go stale and the map's lazily loaded PixiJS chunk fails (a 504). `.mcp.json` adds a Playwright MCP
 server (headless, isolated) for agents such as `playtester` to drive the game in a browser.
 

@@ -3,7 +3,7 @@
 // reaches situations through `window.__sovereignStore` (dev builds only). Each size gets a fresh
 // browser profile, so the saved game and options in your own browser are never touched.
 //
-//   npm run shots                          every scene at every size, into screenshots/ (git-ignored)
+//   npm run shots                          every scene at every size, into screenshots/ (git-ignored), as JPEG
 //   npm run shots -- --scene planet,map    only these scenes
 //   npm run shots -- --size tablet         only sizes whose name contains this
 //   npm run shots -- --url https://localhost:8345
@@ -128,8 +128,9 @@ try {
           await page.evaluate(SCENES[scene])
         }
         await page.waitForTimeout(800)
-        const file = join(out, `${scene}-${size.name}.png`)
-        await page.screenshot({ path: file })
+        // JPEG, for file size (a screen with a detailed battlefield is over a megabyte as PNG).
+        const file = join(out, `${scene}-${size.name}.jpg`)
+        await page.screenshot({ path: file, type: 'jpeg', quality: 88 })
         console.log(`${file}${errors.length ? `  (${errors.length} console error(s): ${errors[0]})` : ''}`)
       } catch (e) {
         failed = true
