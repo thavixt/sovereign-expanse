@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { clearOnlineSave, clearSavedGame, loadHostedGame, loadJoinedGame, loadSavedGame } from '../persistence'
 import OnlineSaveCards from './online/OnlineSaveCards'
 import { useGameStore } from '../store/gameStore'
+import ChangelogDialog from './ChangelogDialog'
 import ContinueCard from './ContinueCard'
 import FullscreenButton from './FullscreenButton'
 import MuteButton from './MuteButton'
@@ -35,6 +36,7 @@ export default function StartScreen() {
   const [joined, setJoined] = useState(loadJoinedGame)
   const [rulesOpen, setRulesOpen] = useState(false)
   const [newGameOpen, setNewGameOpen] = useState(false)
+  const [changelogOpen, setChangelogOpen] = useState(false)
   // An invite link (#join=<code>) opens Play online with its code, ready to join; the hash is then dropped,
   // so leaving the game later doesn't open it again.
   const [joinCode] = useState(() => readJoinCode(window.location.hash))
@@ -44,9 +46,10 @@ export default function StartScreen() {
   }, [joinCode])
   const closeRules = () => setRulesOpen(false)
   const closeOnline = () => setOnlineOpen(false)
+  const closeChangelog = () => setChangelogOpen(false)
 
   // C opens the campaign, N the new game's options, O Play online: not while typing, nor under a dialog.
-  const dialogOpen = rulesOpen || campaignOpen || optionsOpen || newGameOpen || onlineOpen
+  const dialogOpen = rulesOpen || changelogOpen || campaignOpen || optionsOpen || newGameOpen || onlineOpen
   useEffect(() => {
     if (dialogOpen) return
     const onKeyDown = (e: KeyboardEvent) => {
@@ -71,16 +74,7 @@ export default function StartScreen() {
 
       <main className="relative mt-10 w-full max-w-md space-y-5 rounded-2xl border border-slate-700/70 bg-slate-900/85 p-4 shadow-2xl sm:mt-0 sm:p-7 md:max-w-2xl">
         <header className="text-center">
-          {/* The version beside the title (the build time in its tooltip). */}
-          <div className="flex flex-wrap items-baseline justify-center gap-x-2">
-            <h1 className="text-3xl font-bold tracking-wide text-sky-300">{t('app.title')}</h1>
-            <span
-              className="text-xs text-slate-500 tabular-nums"
-              title={`${t('start.version', { version: __APP_VERSION__ })} · ${t('start.builtAt', { date: new Date(__BUILD_TIME__).toLocaleString() })}`}
-            >
-              {t('start.version', { version: __APP_VERSION__ })}
-            </span>
-          </div>
+          <h1 className="text-3xl font-bold tracking-wide text-sky-300">{t('app.title')}</h1>
           <p className="mt-1 text-sm text-slate-400">{t('app.tagline')}</p>
           <div className="mt-3 flex flex-wrap items-center justify-center gap-x-4 gap-y-2">
             <Button
@@ -89,12 +83,20 @@ export default function StartScreen() {
             >
               📖 {t('rules.open')}
             </Button>
-            <p className="text-xs text-slate-400">
-              {t('start.createdBy')}{' '}
-              <a href={AUTHOR_URL} target="_blank" rel="noopener noreferrer" className="text-sky-300 underline-offset-2 hover:text-sky-200 hover:underline">
-                {AUTHOR}
-              </a>
-            </p>
+            <div className="flex items-center gap-2">
+              <p className="text-xs text-slate-400">
+                {t('start.createdBy')}{' '}
+                <a href={AUTHOR_URL} target="_blank" rel="noopener noreferrer" className="text-sky-300 underline-offset-2 hover:text-sky-200 hover:underline">
+                  {AUTHOR}
+                </a>
+              </p>
+              <Button
+                onClick={() => setChangelogOpen(true)}
+                className="shrink-0 rounded-full border border-slate-600 px-2.5 py-0.5 text-xs text-slate-300 hover:border-slate-400 hover:bg-slate-500/10 hover:text-white"
+              >
+                {t('changelog.open')}
+              </Button>
+            </div>
           </div>
         </header>
 
@@ -171,6 +173,7 @@ export default function StartScreen() {
       {newGameOpen && <NewGameDialog onClose={() => setNewGameOpen(false)} />}
       {onlineOpen && <PlayOnlineDialog onClose={closeOnline} initialCode={joinCode ?? ''} />}
       {rulesOpen && <RulesModal onClose={closeRules} />}
+      {changelogOpen && <ChangelogDialog onClose={closeChangelog} />}
       {campaignOpen && <CampaignScreen />}
       {optionsOpen && <OptionsDialog />}
     </div>

@@ -46,6 +46,17 @@
     "galaxy": "Galaxy",
     "launch": "Start"
   },
+  "changelog": {
+    "open": "Changelog",
+    "title": "Changelog",
+    "intro": "What changed, day by day, newest first.",
+    "close": "Close the changelog",
+    "kind": {
+      "feature": "New feature",
+      "improvement": "Improvement",
+      "fix": "Fix"
+    }
+  },
   "galaxySize": {
     "tiny": "Tiny",
     "small": "Small",

@@ -1535,7 +1535,7 @@ audio files). The one exception is the story's narration, recorded ahead of time
     requesting it again after the page was hidden (the browser drops it then), paused or
     not. Released on leaving the game screen. Desktops and browsers without the API are
     left alone.
-- **Version:** the start screen shows `__APP_VERSION__`, set in `vite.config.ts` from git:
+- **Version:** the Changelog dialog (from the start screen) shows `__APP_VERSION__` beside its title, set in `vite.config.ts` from git:
   "<commit date> · <short hash>" (e.g. "2026.12.01 · 8568976"), the same wherever the commit
   is built, shallow clones included (Vercel fetches only 10 commits, so a commit count is
   unusable). "-dev" marks the dev server and local builds with uncommitted changes; CI
@@ -1589,7 +1589,8 @@ Same base as the sibling project `../birdhouse`, plus PixiJS for the map:
 | `npm run simulate`     | Plays AI-vs-AI games and prints balance statistics                                                          |
 | `npm run narration`    | Records the story's narration with Kokoro (changed paragraphs)                                              |
 | `npm run online:proof` | Two headless browsers play online over the real network (dev server)                                        |
-| `npm run shots`        | Screenshots of the screens at every size (`screenshots/temp/`); `--readme`: the README's images          |
+| `npm run shots`        | Screenshots of the screens at every size (`screenshots/temp/`); `--readme`: the README's images             |
+| `npm run changelog`    | Writes CHANGELOG.md from the commit history and commits it (`docs: changelog`) if it changed                |
 
 Requires Node.js v26.
 
@@ -1864,9 +1865,8 @@ inline in logic.
 ## Screens
 
 - **Start screen** (over a slowly drifting starfield, `StarfieldBackground`: three
-  parallax layers whose drift direction wanders, still with reduced motion): the version
-  at the top, a fullscreen button top right (browser tabs only: hidden in the installed app,
-  which opens full screen anyway; `fullscreen.ts`, `FullscreenButton`), continue the saved custom game or campaign mission (a card each, side by side from `md` when there are both), Start new game (N), Campaign (C) and Play online (O; see Online play) (keys from `components/keys.ts`, not while typing or under a dialog), Options, and "How to play". Each of them opens its own dialog, so the screen itself stays light.
+  parallax layers whose drift direction wanders, still with reduced motion): a fullscreen button top right (browser tabs only: hidden in the installed app,
+  which opens full screen anyway; `fullscreen.ts`, `FullscreenButton`), continue the saved custom game or campaign mission (a card each, side by side from `md` when there are both), Start new game (N), Campaign (C) and Play online (O; see Online play) (keys from `components/keys.ts`, not while typing or under a dialog), Options, "How to play", and a Changelog pill beside the credit line (`ChangelogDialog`: CHANGELOG.md, read with `?raw` and `parseChangelog` in `src/changelog.ts`, with the version beside its title, as a scrolling list of days, each entry tagged New feature, Improvement or Fix; Space or ✕ closes it). Each of them opens its own dialog, so the screen itself stays light.
   **Start new game** opens `NewGameDialog` (`components/newGame/`; full screen on phones, two columns from `md`): "Your empire" (`EmpireFields`: species with its card and ships, name, colour) and "Galaxy" (`GalaxyFields`: size, seed, random or typed, random events, diplomacy and megaprojects), plus a solo game's rivals and difficulty (`GalaxyFields`' `extra`). `EmpireFields` and `GalaxyFields` are shared with the online game's dialog to come (`EmpireFields` takes the colours other seats hold). All of it but the seed is remembered in localStorage as it was last left (`sovereign-expanse.startOptions`, via `loadStartOptions` / `saveStartOptions`). N again (or Enter in a field) starts the game, Space (not while typing) or ✕ closes it. "How to play" is a tabbed
   rules dialog (`components/rules/`) covering the goal and flow of a game, playing online, resources and
   research, colonies, fleets, combat and controls. Its numbers and the building and ship
@@ -2176,6 +2176,7 @@ scripts/                   // dev-pages.mjs (npm run dev:pages: the dev gallery'
                            // simulate.mjs (npm run simulate: batches of AI-vs-AI games),
                            // narration.mjs (npm run narration: the story's narration, recorded with Kokoro),
                            // screenshots.mjs (npm run shots: the screens at every size, with Playwright),
+                           // changelog.mjs (npm run changelog: CHANGELOG.md from the commit history),
                            // online-proof.mjs (npm run online:proof: two browsers play online, with Playwright)
 public/                    // icon.svg: app icon source (PWA icons are generated from it)
 ```
