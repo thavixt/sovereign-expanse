@@ -2,6 +2,7 @@
 // redraws only the layers whose inputs changed (compared by reference) and says whether the
 // frame needs rendering at all: nothing is drawn while nothing changes.
 import { Application, Container, Graphics, Rectangle, Sprite, Texture, TilingSprite } from 'pixi.js'
+import { depthOf } from './view'
 import { STAR_COLORS } from '../game/data/galaxy'
 import { fleetSpeed, freeFlightShortcuts, hopLength } from '../game/fleets/movement'
 import { atWar } from '../game/diplomacy/relations'
@@ -172,6 +173,12 @@ export class GalaxyRenderer {
   viewRotation = 0
   /** The zoom a new galaxy (a new or loaded game) starts at: the one last used (settings.cameraZoom). */
   startZoom = DEFAULT_ZOOM
+  /**
+   * Where a point of the map canvas appears on screen, and its depth scale (render/view.ts: projectToScreen, set by
+   * GalaxyCanvas for the current view; flat by default). Picking measures on screen with it, so a star or fleet is as
+   * easy to hit as it looks, near or far.
+   */
+  toScreen: (x: number, y: number) => { x: number; y: number; scale: number } = (x, y) => ({ x, y, scale: 1 })
   /** Bumped whenever a system's name, colour or visibility changes (the billboard layer redraws then). */
   namesVersion = 0
   /** The rotation names and docked fleets were last laid out for. */
@@ -424,20 +431,18 @@ export class GalaxyRenderer {
   systemAt(sx: number, sy: number, touch = false, orders = false): SystemId | null {
     if (!this.systems) return null
     let best: SystemId | null = null
-    let bestDist = HIT_RADIUS * (touch ? TOUCH_HIT_SCALE : 1)
-    for (const s of Object.values(this.systems)) {
-      if (this.knowledge(s.id) === 'unknown') continue
-      const p = this.camera.worldToScreen(s.x, s.y)
-      const d = Math.hypot(p.x - sx, p.y - sy)
-      if (d < bestDist) [best, bestDist] = [s.id, d]
+    let bestDist = Infinity
+    const reach = HIT_RADIUS * (touch ? TOUCH_HIT_SCALE : 1)
+    const pointer = this.toScreen(sx, sy)
+    // On screen, each within its reach scaled as it is drawn (a little smaller far away).
+    const consider = (id: SystemId, x: number, y: number) => {
+      const p = this.camera.worldToScreen(x, y)
+      const q = this.toScreen(p.x, p.y)
+      const d = Math.hypot(q.x - pointer.x, q.y - pointer.y)
+      if (d < reach * depthOf(q.scale) && d < bestDist) [best, bestDist] = [id, d]
     }
-    if (orders) {
-      for (const stub of this.stubs) {
-        const p = this.camera.worldToScreen(stub.x, stub.y)
-        const d = Math.hypot(p.x - sx, p.y - sy)
-        if (d < bestDist) [best, bestDist] = [stub.systemId, d]
-      }
-    }
+    for (const s of Object.values(this.systems)) if (this.knowledge(s.id) !== 'unknown') consider(s.id, s.x, s.y)
+    if (orders) for (const stub of this.stubs) consider(stub.systemId, stub.x, stub.y)
     return best
   }
 
@@ -446,9 +451,12 @@ export class GalaxyRenderer {
     let best: FleetId | null = null
     // The nearest marker whose reach (its icon's, at least FLEET_HIT_RADIUS) covers the point.
     let bestDist = Infinity
+    const pointer = this.toScreen(sx, sy)
     for (const m of this.fleetMarkers) {
-      const d = Math.hypot(m.x - sx, m.y - sy)
-      if (d < m.r * (touch ? TOUCH_HIT_SCALE : 1) && d < bestDist) [best, bestDist] = [m.id, d]
+      // On screen, as the billboard layer draws the icon there (depth-scaled).
+      const q = this.toScreen(m.x, m.y)
+      const d = Math.hypot(q.x - pointer.x, q.y - pointer.y)
+      if (d < m.r * depthOf(q.scale) * (touch ? TOUCH_HIT_SCALE : 1) && d < bestDist) [best, bestDist] = [m.id, d]
     }
     return best
   }

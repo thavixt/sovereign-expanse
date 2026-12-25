@@ -7,11 +7,10 @@
 
 import type { Camera } from './camera'
 import type { FleetBillboard, GalaxyRenderer } from './galaxyRenderer'
-import { projectToScreen, type ViewAngle } from './view'
+import { depthOf, projectToScreen, type ViewAngle } from './view'
 
-/** The names' font size (CSS px at the middle of the screen), and how much it may grow or shrink with depth. */
+/** The names' font size (CSS px at the middle of the screen). */
 const FONT_SIZE = 14
-const DEPTH_SCALE = { min: 0.8, max: 1.2 } as const
 
 const css = (color: number) => `#${color.toString(16).padStart(6, '0')}`
 
@@ -72,7 +71,7 @@ export class BillboardLayer {
       const at = projectToScreen(name.x, name.y, view, plane, host)
       // Off screen: nothing to draw.
       if (at.x < -100 || at.y < -40 || at.x > host.width + 100 || at.y > host.height + 40) continue
-      const depth = Math.max(DEPTH_SCALE.min, Math.min(DEPTH_SCALE.max, at.scale))
+      const depth = depthOf(at.scale)
       // Below the orbit as the tilted plane shows it (squashed by the tilt), and the gap.
       const y = at.y + (name.orbit * lean + name.gap) * at.scale
       ctx.font = `500 ${Math.round(FONT_SIZE * depth * 10) / 10}px system-ui, "Segoe UI", sans-serif`
@@ -98,7 +97,7 @@ export class BillboardLayer {
     placed.sort((a, b) => a.at.scale - b.at.scale)
     for (const { fleet, at, angle } of placed) {
       if (at.x < -60 || at.y < -60 || at.x > host.width + 60 || at.y > host.height + 60) continue
-      const depth = Math.max(DEPTH_SCALE.min, Math.min(DEPTH_SCALE.max, at.scale))
+      const depth = depthOf(at.scale)
       const w = fleet.image.width * fleet.pixel * depth
       const h = fleet.image.height * fleet.pixel * depth
       ctx.save()

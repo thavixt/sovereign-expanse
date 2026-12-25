@@ -6,7 +6,7 @@ import { GalaxyRenderer } from '../render/galaxyRenderer'
 import { attachMapInput } from '../render/input'
 import { mapView } from '../render/mapView'
 import { renderResolution } from '../render/resolution'
-import { applyView, clampView, DEFAULT_VIEW, planeSize, VIEW_SPEED, type ViewAngle } from '../render/view'
+import { applyView, clampView, DEFAULT_VIEW, planeSize, projectToScreen, VIEW_SPEED, type ViewAngle } from '../render/view'
 import { useGameStore } from '../store/gameStore'
 import { isWaiting } from '../game/step'
 
@@ -83,6 +83,11 @@ export default function GalaxyCanvas() {
         // Pixi renders every frame by default; here a frame is rendered only when the map changed.
         app.ticker.remove(app.render, app)
         renderer.viewRotation = (view.rotation * Math.PI) / 180
+        // Picking measures on screen: the current view's projection (render/view.ts).
+        renderer.toScreen = (x, y) => {
+          const outer = hostRef.current!
+          return projectToScreen(x, y, view, { width: renderer.camera.width, height: renderer.camera.height }, { width: outer.clientWidth, height: outer.clientHeight })
+        }
         // New and loaded games start at the zoom last used; it is kept once it has held still a moment.
         renderer.startZoom = useGameStore.getState().settings.cameraZoom
         let keptZoom = renderer.startZoom

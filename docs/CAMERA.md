@@ -65,8 +65,9 @@ Fleet icons are drawn on the billboard layer's second canvas (fleets move every 
 the camera): the renderer hands over `fleetBillboards` (each icon's picture, point and heading on the map canvas, its
 size and opacity; `fleetsVersion`) where it used to place Pixi sprites, and each is drawn at its projected point,
 facing the viewer, pointing where it heads as the screen shows it (the projection of a point a little ahead), 0.8–1.2×
-with depth, farther ones first. Picking stays on the plane (a click there finds the fleet whose point it is near), and
-selection rings, movement lines and routes stay on the plane too.
+with depth, farther ones first. Picking is measured on screen (`GalaxyRenderer.toScreen`, the view's projection): a
+star or fleet is hit within its reach scaled as it is drawn there (`depthOf`, 0.8–1.2×), so near and far things are as
+easy to hit as they look. Selection rings, movement lines and routes stay on the plane.
 
 ## Stage 3: depth and the hologram look (built)
 

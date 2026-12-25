@@ -25,6 +25,10 @@ export interface ViewAngle {
 export const DEFAULT_VIEW: ViewAngle = { tilt: 35, rotation: 0 }
 /** The tilt's range (degrees). */
 export const TILT_RANGE = { min: 0, max: 50 } as const
+/** How much bigger or smaller upright things (names, fleet icons) are drawn, and hit, with depth on the tilted map. */
+export const DEPTH_SCALE = { min: 0.8, max: 1.2 } as const
+/** A depth scale within DEPTH_SCALE. */
+export const depthOf = (scale: number) => Math.max(DEPTH_SCALE.min, Math.min(DEPTH_SCALE.max, scale))
 /** How fast held keys change the view (degrees per second). */
 export const VIEW_SPEED = { tilt: 30, rotation: 60 } as const
 /** How much a Ctrl-drag changes the view (degrees per screen px). */
