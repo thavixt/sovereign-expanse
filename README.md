@@ -28,8 +28,10 @@ The game is playable from start to finish, and still under active development.
   only it can research. Rivals get the others.
 - **Planets you build tile by tile.** Each planet is a grid of tiles. Ore makes better mines, some
   buildings work better side by side, and unhappy colonies can break away and join a rival. Place
-  every building yourself, or let a colony build for its economy or its defense on its own.
-- **Battles you can command.** Travel between star systems on *hyperlanes*, then fight your fleet battles and invasions yourself in 2D, or let the game simulate and resolve battles automatically.
+  every building yourself, or let a colony build for its economy or its defense on its own, and give your
+  colonies names of their own.
+- **Battles you can command.** Travel between star systems on *hyperlanes* (or, with Free flight, straight across
+  short gaps), then fight your fleet battles and invasions yourself in 2D, or let the game simulate and resolve battles automatically.
 - **Rivals with opinions.** They remember broken treaties and gifts, declare war, sue for peace
   and grow bolder as they grow rich, and you're warned when one is considering war. They know
   only what they can see, just like you.
@@ -45,8 +47,12 @@ The game is playable from start to finish, and still under active development.
 - **Play online with friends.** Host a game and send a link or a code; everyone plays their own empire
   from their own device, with computer players too if you like. No account and no server: the browsers
   connect to each other directly. Anyone can pause, and play goes on when everyone is ready.
+- **A living map.** Your colonies and ships glow as far as their sensors reach, and uncharted systems stay hidden
+  in the dark until you find them. Planets circle their stars, freighters ply your trade routes, and a minimap
+  shows the whole galaxy.
 - **A different galaxy every time.** 6 to 100 star systems and 1 to 10 rivals, generated from a
-  seed you can share. Pirates, merchants, epidemics and lucky finds shake things up.
+  seed you can share, with terran, ocean, desert, ice, barren, volcanic, toxic, verdant and rare crystal worlds.
+  Pirates, merchants, epidemics and lucky finds shake things up.
 
 It installs as an app, works offline (online play aside), and runs on desktop, tablets and phones.
 

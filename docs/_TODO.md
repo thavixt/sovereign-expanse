@@ -10,16 +10,6 @@ Keep it current: update it whenever something is decided, built or dropped.
 - **Decided** entries say so in their heading.
 - **Built** work leaves this file: its rules go into AGENTS.md (and a plan in `docs/` if it was big). Anything left
   over stays here as a smaller entry.
-- **Suggested order** below is the next few steps, reordered as priorities change.
-
-## Suggested order
-
-1. Play games with Free flight on (the prototype: a new-game option) and decide the movement model: keep it as an
-   option, make it the default, or go further (real distances everywhere).
-
-Decide the movement model before building more on distances counted in lanes.
-
-## Map and movement
 
 ### Precise movement instead of hyperlanes
 

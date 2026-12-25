@@ -16,9 +16,12 @@ const percent = (multiplier: number | undefined) => Math.round(Math.abs((multipl
 /** Every number a species' trait texts may use, from the data. */
 export function traitParams(species: SpeciesId) {
   const { trait, habitability } = SPECIES[species]
+  // Its habitability on the worlds it can live on: lowest and best ("65–75%", or "75%" where they are the same).
+  const livable = PLANET_TYPES.map((type) => habitability[type]).filter((value) => value > 0)
+  const [low, high] = [Math.round(Math.min(...livable) * 100), Math.round(Math.max(...livable) * 100)]
   return {
-    // Its best habitability (the same everywhere for the Ashen Choir).
-    habitability: Math.round(Math.max(...PLANET_TYPES.map((type) => habitability[type])) * 100),
+    habitability: high,
+    habitabilityRange: low === high ? `${high}%` : `${low}–${high}%`,
     hub: trait.tradeHubBonus ?? 0,
     trade: percent(trait.tradeIncome),
     attitude: trait.attitude ?? 0,
@@ -46,8 +49,10 @@ export function useThrives(species: SpeciesId): string {
   const livable = PLANET_TYPES.filter((type) => table[type] > 0)
   const best = Math.max(...livable.map((type) => table[type]))
   if (livable.every((type) => table[type] === best)) return t('species.everywhere', { value: Math.round(best * 100) })
+  // Its best worlds: those at 0.8 or more, or else (a species at home everywhere at less) those at its best.
+  const threshold = Math.min(0.8, best)
   const types = livable
-    .filter((type) => table[type] >= 0.8)
+    .filter((type) => table[type] >= threshold)
     .sort((a, b) => table[b] - table[a])
     .map((type) => t(`planetType.${type}`))
   return t('species.thrives', { types: types.join(', ') })

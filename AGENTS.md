@@ -34,6 +34,11 @@ text from any published game.
   sharp graphics, simulated or 2D battles, volumes), auto-pause, 2D fleet battles and 2D ground
   battles you command yourself, touch controls, the screen kept on on tablets, and sound
   effects and music made in code.
+- **The map:** sensor ranges as a glow around colonies and ships, uncharted systems hidden (lanes into them as
+  stubs), planets circling their stars, traffic on the trade routes, and a minimap (G). Free flight (a new-game
+  option): fleets may fly straight across short gaps, slower than along lanes.
+- **Worlds:** nine planet types (volcanic, toxic, verdant and crystal in new custom and online games), and colonies
+  their owners can name.
 - **Espionage** (part of diplomacy): spy networks that reveal other empires' finances, colonies and
   fleets, missions (stealing research, sabotage, inciting unrest) and counter-intelligence.
 - **Megaprojects:** game-changing projects, each worked on at a planet every empire sees and can
@@ -637,7 +642,7 @@ Stages 1–3 of `docs/SPECIES.md`. Numbers in `data/species.ts` (`SPECIES`).
   agreements (`error.noTradeSpecies`, either side), spy networks grow ×0.5); Lithari (Stone
   Patience: Mines ×1.5, hull ×1.2, defense ×1.25, growth ×0.6, speed ×0.9); Tidebound (Deep Minds:
   research ×1.25, +1 sensor lane, 4 troops a transport, ocean 1.2 but barren 0.1); Ashen Choir (No
-  Flesh: 0.75 everywhere, morale at least 40, no epidemics, but `assembled`: a flat 0.15 people a
+  Flesh: livable on every world but gas giants, 0.65 (verdant 0.75), morale at least 40, no epidemics, but `assembled`: a flat 0.15 people a
   day (`minGrowth`) and 3 more for each Habitat Dome finished, in `advanceQueues`). Troops go
   through `invasionTroops(fleet, empire)` and `Modifiers.troopsPerTransport`.
 - **AI:** colonises by its own habitability (`context.ts`), never offers trade it can't sign; its
@@ -1644,11 +1649,12 @@ inline in logic.
   (`${seed}:worlds`, `mixInNewWorlds` in `setup.ts`). Their tiles (`TERRAIN_WEIGHTS`): volcanic mostly ore and rock,
   verdant crowded with rough growth. Bonuses (`PLANET_BONUS`, `planetBonus` in `economy.ts`): Mines +0.5 alloys on
   volcanic, Habitat Domes +1 housing on verdant, Research Labs +1 on crystal; toxic has none, but only the Ashen Choir
-  (0.75 everywhere) lives there well (0.1 for the rest). The planet view and How to play name the bonus.
+  (0.65) lives there well (0.1–0.3 for the rest). The planet view and How to play name the bonus.
   Sizes: small (4×4 grid), medium (5×5), large (6×6).
 - Habitability by type (max population per buildable tile): terran 1.0, ocean 0.8,
   desert 0.6, ice 0.4, barren 0.2, volcanic 0.3, toxic 0.1, verdant 0.8, crystal 0.3 (each species has its own
-  table: the Lithari like volcanic 0.9 and crystal 0.7, the Brood and the Tidebound verdant 0.8).
+  table, `SPECIES[…].habitability`: the Lithari like crystal 1.0 and volcanic 0.8, the Concord, the Brood and the
+  Tidebound verdant 0.8, the Choir verdant 0.75).
 - Surface tiles: `plain` (buildable), `ore` (buildable, mines +50%), `rough` (not buildable).
 - Star and system names are generated from original syllable tables.
 - Empires start on a medium terran homeworld, spread as far apart as possible, with a

@@ -22,11 +22,11 @@ All species, names, traits and looks are **original to this project** (see AGENT
 
 | Species | In short | Thrives on | Trait | Bonus | Drawback |
 | --- | --- | --- | --- | --- | --- |
-| **Aurel Concord** | Humanoid traders and talkers | Terran, ocean | **Silver Tongues** | Trade Hubs +1 credit, trade agreements +50%, +10 attitude from every rival | Its people hate war: −10 morale at every colony while at war (was: warships cost 10% more) |
-| **Thorn Brood** | An insect hive that breeds and swarms | Desert, barren | **Hive** | Population grows ×1.5, no unrest from crowding, Troop Transports land 8 troops | No trade agreements; spies at half strength |
-| **Lithari** | Slow, long-lived crystal minds | Barren, ice | **Stone Patience** | Mines +50%, ship hull +20%, colonies' defense +25% | Population grows ×0.6; ships 10% slower |
-| **Tidebound** | Amphibious scholars of the deep | Ocean (1.2), terran | **Deep Minds** | Research +25%, +1 lane of sensor range | Desert 0.3 and barren 0.1 habitability; Troop Transports land 4 troops |
-| **Ashen Choir** | Machine remnants of a dead empire | Anything (0.75 everywhere) | **No Flesh** | Every planet but gas giants is livable alike; morale never below 40; no epidemics | No natural growth: a flat 0.15 people a day, plus 3 per Habitat Dome finished |
+| **Aurel Concord** | Humanoid traders and talkers | Terran, ocean, verdant | **Silver Tongues** | Trade Hubs +1 credit, trade agreements +50%, +10 attitude from every rival | Its people hate war: −10 morale at every colony while at war (was: warships cost 10% more) |
+| **Thorn Brood** | An insect hive that breeds and swarms | Desert, barren, verdant | **Hive** | Population grows ×1.5, no unrest from crowding, Troop Transports land 8 troops | No trade agreements; spies at half strength |
+| **Lithari** | Slow, long-lived crystal minds | Crystal (1.0), ice, volcanic | **Stone Patience** | Mines +50%, ship hull +20%, colonies' defense +25% | Population grows ×0.6; ships 10% slower |
+| **Tidebound** | Amphibious scholars of the deep | Ocean (1.2), terran, verdant | **Deep Minds** | Research +25%, +1 lane of sensor range | Desert 0.3 and barren 0.1 habitability; Troop Transports land 4 troops |
+| **Ashen Choir** | Machine remnants of a dead empire | Anything (0.65; verdant 0.75), toxic worlds nobody else wants | **No Flesh** | Every planet but gas giants is livable (0.65, verdant 0.75); morale never below 40; no epidemics | No natural growth: a flat 0.15 people a day, plus 3 per Habitat Dome finished |
 
 The player picks one; each rival gets one at random, preferring species not taken yet. Empires
 without a species (older saves, and games started without the option, such as rule tests) play by
@@ -36,9 +36,12 @@ the plain rules: no trait, and the Aurel Concord's habitability, which is the ol
 
 Each species has its own habitability table instead of the shared one (`HABITABILITY` in
 `data/planets.ts` becomes the Aurel Concord's). The AI's colonising, the planet view and the How to
-play tables use the viewing empire's. Xenoterraforming still adds +0.2 to barren and ice.
+play tables use the viewing empire's. Xenoterraforming still adds +0.2 to barren and ice. The tables cover the newer
+world types too (volcanic, toxic, verdant, crystal; in new custom and online games only, see AGENTS.md).
 
-**Homeworlds:** medium and of the species' favourite type (the Ashen Choir: barren). The galaxy is
+**Homeworlds:** medium and of the species' own type (`SPECIES[…].homeworld`): terran, desert, barren, ocean and
+barren (the Ashen Choir). Mostly its favourite; the Lithari's barren homeworld (0.7) is no longer their best type
+(crystal, 1.0). The galaxy is
 generated as now; only the homeworld planets' types are set afterwards, so a seed still gives the
 same map.
 
