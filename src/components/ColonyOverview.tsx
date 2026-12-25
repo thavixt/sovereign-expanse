@@ -217,7 +217,10 @@ export default function ColonyOverview() {
       ) : (
         <span className="text-amber-200">{t('overview.idleQueue')}</span>
       ),
-      shipyard: !row.shipyard ? (
+      // An editable colony's shipyard is the quick order itself (it shows what is being built); otherwise, the text.
+      shipyard: row.shipyard && editable ? (
+        <QuickShipOrder planet={row.planet} empire={empire} className="max-w-60" />
+      ) : !row.shipyard ? (
         <span className="text-slate-600">—</span>
       ) : ship ? (
         <span className="whitespace-nowrap">
@@ -230,7 +233,6 @@ export default function ColonyOverview() {
         <span className="text-amber-200">{t('overview.idleQueue')}</span>
       ),
       // A quick order: one more ship in its queue, without opening the planet.
-      queueShip: row.shipyard && editable && <QuickShipOrder planet={row.planet} empire={empire} className="mt-1 max-w-56" />,
       mode: (
         <Select
           value={mode}
@@ -335,7 +337,7 @@ export default function ColonyOverview() {
                     {line(t('overview.defense'), c.defense)}
                     {line(t('overview.output'), c.output, true)}
                     {line(t('overview.construction'), c.construction, true)}
-                    {line(t('overview.shipyard'), <>{c.shipyard}{c.queueShip}</>, true)}
+                    {line(t('overview.shipyard'), c.shipyard, true)}
                   </dl>
                 </li>
               )
@@ -387,7 +389,6 @@ export default function ColonyOverview() {
                     <td className="px-2 py-1.5 text-xs">{c.construction}</td>
                     <td className="px-2 py-1.5 text-xs">
                       {c.shipyard}
-                      {c.queueShip}
                     </td>
                     {!modesLocked && <td className="px-2 py-1.5 pr-4">{c.mode}</td>}
                   </tr>

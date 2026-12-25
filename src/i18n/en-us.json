@@ -1459,7 +1459,7 @@
     "ticked_other": "{{count}} colonies ticked: give them a build mode"
   },
   "quickShip": {
-    "pick": "Queue a ship…",
+    "idle": "Idle: queue a ship…",
     "pickRepeat": "♾ Build continuously…",
     "of": "Queue a ship at {{planet}}",
     "hint": "Add a ship to this colony's shipyard queue, paid now, without opening the planet",

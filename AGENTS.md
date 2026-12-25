@@ -1845,8 +1845,7 @@ inline in logic.
   a second language.)
 - **Galaxy map** (main screen, Pixi): pan (drag, or hold W A S D: `input.ts` tracks the
   held keys by physical position, the renderer moves the camera each frame), zoom (wheel /
-  pinch). Systems are coloured by owner: a colonised system's ring is split into one arc per
-  planet, each in the colour of the empire holding it, faint if nobody does. Lanes, fleets
+  pinch). Systems show their owner by the colour of their name (no ring around them). Lanes, fleets
   (each drawn as a formation of the kinds of ship it holds: `render/fleetIcon.ts`, every ship type once, however many,
   with its 2D battle silhouette, in a triangle of rows of 1, 2, 3 and 4 (`triangleRows`; 10 slots, one per type) filled
   from the tip, lightest first (two ships side by side, as the second row), so heavier ships ride at the back, rows tucked close, each ship with a black outline (`drawShip`'s `outline`, none in
@@ -1892,8 +1891,9 @@ inline in logic.
   and speed keys do nothing once the game is over.
 - **System panel** (side): the selected system's world as one card (its type and size, owner, population and
   defense; click it, or P, to open it), or a list of its planets where there are several, and the fleets there. Under the
-  player's colony with a Shipyard, a quick ship order (`QuickShipOrder`, also in the colonies table): a "Queue a ship…"
-  select of the ships it can build now with their price (an ordinary `buildShip`), and a ♾ toggle: armed, the next ship
+  player's colony with a Shipyard, a quick ship order (`QuickShipOrder`, also in the colonies table, in place of its shipyard text): a
+  select showing what is being built (♾ if continuously, days left, how many more wait) or "Idle", listing the ships it
+  can build now with their price (picking one queues it, an ordinary `buildShip`), and a ♾ toggle: armed, the next ship
   picked is built continuously (`setRepeatShip`, one queued if the queue is empty); while one is, it stays lit (its title names the ship) and
   stops it. A ✕ (two clicks) clears the queue, every ship cancelled and refunded, and stops continuous production.
 - **Planet view:** the surface grid; the build palette, whose buildings (and Demolish) are

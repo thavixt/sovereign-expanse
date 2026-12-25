@@ -38,6 +38,13 @@ export default function QuickShipOrder({ planet, empire, className }: Props) {
   const name = planetName(game, planet)
   const buildable = SHIP_TYPES.filter((ship) => (SHIPS[ship].requires === null || empire.techs.includes(SHIPS[ship].requires!)) && shipsLeft(empire, ship) > 0)
 
+  // What it shows when nothing is being picked: the ship being built (♾ if continuously, its days left, and how many
+  // more wait), or that the shipyard is idle.
+  const head = colony.shipQueue[0]
+  const current = head
+    ? `${repeat ? '♾ ' : ''}${SHIP_ICON[head.ship]} ${t(`ship.${head.ship}`)} · ${t('planet.daysShort', { count: head.daysLeft })}${colony.shipQueue.length > 1 ? ` +${colony.shipQueue.length - 1}` : ''}`
+    : t('quickShip.idle')
+
   const pick = (ship: ShipType) => {
     if (armed) {
       setArmed(false)
@@ -61,25 +68,6 @@ export default function QuickShipOrder({ planet, empire, className }: Props) {
 
   return (
     <div className={cn('flex min-w-0 items-center gap-2', className)}>
-      <Select
-        value=""
-        tone={armed ? 'violet' : 'neutral'}
-        aria-label={t('quickShip.of', { planet: name })}
-        title={t('quickShip.hint')}
-        onClick={(e) => e.stopPropagation()}
-        onChange={(e) => e.target.value && pick(e.target.value as ShipType)}
-        className="flex-1"
-      >
-        <option value="">{armed ? t('quickShip.pickRepeat') : t('quickShip.pick')}</option>
-        {buildable.map((ship) => {
-          const price = priceFor(empire, SHIPS[ship])
-          return (
-            <option key={ship} value={ship}>
-              {SHIP_ICON[ship]} {t(`ship.${ship}`)} · {t('quickShip.price', { credits: price.credits, alloys: price.alloys })}
-            </option>
-          )
-        })}
-      </Select>
       <Button
         variant="outline"
         tone="violet"
@@ -93,6 +81,25 @@ export default function QuickShipOrder({ planet, empire, className }: Props) {
       >
         ♾
       </Button>
+      <Select
+        value=""
+        tone={armed ? 'violet' : 'neutral'}
+        aria-label={t('quickShip.of', { planet: name })}
+        title={t('quickShip.hint')}
+        onClick={(e) => e.stopPropagation()}
+        onChange={(e) => e.target.value && pick(e.target.value as ShipType)}
+        className="flex-1"
+      >
+        <option value="">{armed ? t('quickShip.pickRepeat') : current}</option>
+        {buildable.map((ship) => {
+          const price = priceFor(empire, SHIPS[ship])
+          return (
+            <option key={ship} value={ship}>
+              {SHIP_ICON[ship]} {t(`ship.${ship}`)} · {t('quickShip.price', { credits: price.credits, alloys: price.alloys })}
+            </option>
+          )
+        })}
+      </Select>
       <Button
         variant="outline"
         tone="red"

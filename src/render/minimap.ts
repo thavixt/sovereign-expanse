@@ -8,6 +8,8 @@ import { laneStubs } from './frontier'
 
 /** Map units of empty space kept around the outermost stars. */
 const PADDING = 60
+/** A fleet's mark on the minimap, CSS pixels across. */
+const FLEET_MARK = 4.5
 
 /** How minimap pixels relate to map units: minimap = (world − origin) × scale + offset. */
 export interface MinimapTransform {
@@ -109,7 +111,13 @@ export function drawMinimap(ctx: CanvasRenderingContext2D, width: number, height
     const to = fleet.path.length > 0 ? game.systems[fleet.path[0]] : from
     const p = at(from.x + (to.x - from.x) * fleet.progress, from.y + (to.y - from.y) * fleet.progress)
     ctx.fillStyle = css(game.empires[fleet.owner]?.color ?? 0xffffff)
-    ctx.fillRect(Math.round(p.x) - 1.5, Math.round(p.y) - 5, 3, 3)
+    // A small square just above the point, with a dark edge so it stands out on a star.
+    const x = Math.round(p.x) - FLEET_MARK / 2
+    const y = Math.round(p.y) - FLEET_MARK - 3
+    ctx.fillRect(x, y, FLEET_MARK, FLEET_MARK)
+    ctx.strokeStyle = 'rgba(2, 6, 23, 0.85)'
+    ctx.lineWidth = 1
+    ctx.strokeRect(x - 0.5, y - 0.5, FLEET_MARK + 1, FLEET_MARK + 1)
   }
 
   // What the main view shows.
