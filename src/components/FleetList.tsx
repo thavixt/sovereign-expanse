@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next'
 import { maxHull } from '../game/economy/modifiers'
 import { fleetSpeed } from '../game/fleets/movement'
 import { SHIP_TYPES, type Fleet } from '../game/types'
-import { fleetLabel } from '../i18n/message'
+import { fleetLabel, systemName } from '../i18n/message'
 import { useGameStore } from '../store/gameStore'
 import { selectedIds } from '../store/selection'
 import { SHIP_ICON } from './icons'
@@ -19,12 +19,14 @@ export default function FleetList() {
   const { t } = useTranslation()
   const fleets = useGameStore((s) => s.game?.fleets)
   const systems = useGameStore((s) => s.game?.systems)
+  const planets = useGameStore((s) => s.game?.planets)
   const battles = useGameStore((s) => s.game?.battles)
   const player = useGameStore((s) => (s.game ? s.game.empires[s.me!] : undefined))
   const selectedFleetId = useGameStore((s) => s.selectedFleetId)
   const fleetGroup = useGameStore((s) => s.fleetGroup)
   const { selectFleet, toggleFleet, focusSystem, setFleetListOpen } = useGameStore.getState()
-  if (!fleets || !systems || !player) return null
+  if (!fleets || !systems || !planets || !player) return null
+  const nameOf = (id: Fleet['systemId']) => systemName({ systems, planets }, id)
 
   // Object order: the order the fleets were created, so the list stays put as they move.
   const own = Object.values(fleets).filter((f) => f.owner === player.id)
@@ -33,11 +35,11 @@ export default function FleetList() {
 
   const status = (fleet: Fleet): string => {
     if (fleet.path.length === 0) {
-      if (battles?.[fleet.systemId]) return t('fleetList.inBattle', { system: systems[fleet.systemId].name })
-      return t('fleet.docked', { system: systems[fleet.systemId].name })
+      if (battles?.[fleet.systemId]) return t('fleetList.inBattle', { system: nameOf(fleet.systemId) })
+      return t('fleet.docked', { system: nameOf(fleet.systemId) })
     }
     const days = Math.ceil((fleet.path.length - fleet.progress) / fleetSpeed(fleet, player))
-    return `${t('fleet.moving', { system: systems[fleet.path[fleet.path.length - 1]].name })}, ${t('fleet.eta', { count: days })}`
+    return `${t('fleet.moving', { system: nameOf(fleet.path[fleet.path.length - 1]) })}, ${t('fleet.eta', { count: days })}`
   }
 
   const focus = (fleet: Fleet) => {
@@ -94,7 +96,7 @@ export default function FleetList() {
                     )}
                   </span>
                   <span className="block truncate text-xs text-slate-400">
-                    {fleet.guard ? `${t('fleet.guarding', { system: systems[fleet.guard.post].name })} · ${status(fleet)}` : patrol ? t('fleet.patrolling', { a: systems[patrol.systems[0]].name, b: systems[patrol.systems[1]].name }) : status(fleet)}
+                    {fleet.guard ? `${t('fleet.guarding', { system: nameOf(fleet.guard.post) })} · ${status(fleet)}` : patrol ? t('fleet.patrolling', { a: nameOf(patrol.systems[0]), b: nameOf(patrol.systems[1]) }) : status(fleet)}
                   </span>
                   <span className="mt-0.5 flex flex-wrap gap-x-2 gap-y-0.5">
                     {counts.map(({ type, count }) => {

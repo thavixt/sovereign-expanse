@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { EmpireId, GameState, ShipId, SystemId } from '../../game/types'
-import { cssColor, empireName } from '../../i18n/message'
+import { cssColor, empireName, systemName } from '../../i18n/message'
 import { isOutsider } from '../../game/diplomacy/relations'
 import { useGameStore } from '../../store/gameStore'
 import { renderResolution } from '../../render/resolution'
@@ -217,7 +217,7 @@ export default function TacticalBattleView({ systemId }: { systemId: SystemId })
     <div className="pointer-events-auto fixed inset-x-0 bottom-0 top-(--top-bar-h) z-30 flex flex-col bg-slate-950 pad-safe-0 text-slate-200" role="dialog" aria-modal="true" aria-labelledby="battle-title">
       <header className="flex flex-wrap items-center gap-x-5 gap-y-2 border-b border-slate-700/70 bg-slate-900/35 px-4 py-2">
         <h2 id="battle-title" className="text-lg font-semibold text-red-300">
-          ⚔ {t('tactical.title', { system: game.systems[systemId].name })}
+          ⚔ {t('tactical.title', { system: systemName(game, systemId) })}
         </h2>
         <ul className="flex flex-wrap gap-4 text-sm">
           {snapshot.owners.map(({ id, alive, lost }) => (

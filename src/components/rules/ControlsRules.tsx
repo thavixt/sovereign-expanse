@@ -9,7 +9,7 @@ const SECTIONS = {
   galaxy: ['pan', 'minimap', 'select', 'selectSeveral', 'cycle', 'move', 'home', 'rename'],
   time: ['pause', 'speed'],
   panels: ['planet', 'research', 'diplomacy', 'fleets', 'overview', 'events', 'goal', 'tooltip', 'close', 'menu', 'exitToMenu', 'mute'],
-  planets: ['build', 'ships'],
+  planets: ['build', 'ships', 'nameColony'],
   battles: ['battleSelect', 'battleOrders', 'battlePause', 'battleAutoResolve', 'battleWithdraw'],
 } as const
 

@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next'
 import { SHIP_TYPES, type Command, type SystemId } from '../game/types'
 import { GUARD_RANGE } from '../game/data/guard'
 import { fleetAttack, isDocked } from '../game/state'
-import { fleetLabel } from '../i18n/message'
+import { fleetLabel, systemName } from '../i18n/message'
 import { useGameStore, useMe } from '../store/gameStore'
 import { ownSelected } from '../store/selection'
 import { SHIP_ICON } from './icons'
@@ -64,7 +64,7 @@ export default function FleetGroupPanel() {
                 <span className="block truncate">{fleetLabel(t, fleet)}</span>
                 <span className="block truncate text-xs text-slate-400">
                   {isDocked(fleet)
-                    ? t('fleet.docked', { system: game.systems[fleet.systemId].name })
+                    ? t('fleet.docked', { system: systemName(game, fleet.systemId) })
                     : t('fleet.moving', { system: game.systems[fleet.path[fleet.path.length - 1]].name })}
                 </span>
               </Button>

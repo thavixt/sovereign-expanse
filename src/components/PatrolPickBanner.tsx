@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next'
+import { systemName } from '../i18n/message'
 import { useGameStore } from '../store/gameStore'
 import Button from './ui/Button'
 
@@ -6,7 +7,7 @@ import Button from './ui/Button'
 export default function PatrolPickBanner() {
   const { t } = useTranslation()
   const first = useGameStore((s) => s.patrolPick?.first ?? null)
-  const firstName = useGameStore((s) => (first && s.game ? s.game.systems[first].name : null))
+  const firstName = useGameStore((s) => (first && s.game ? systemName(s.game, first) : null))
   const { cancelPatrolPick } = useGameStore.getState()
 
   return (

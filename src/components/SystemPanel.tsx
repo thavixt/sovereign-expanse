@@ -6,7 +6,7 @@ import { maxDefense } from '../game/combat/combat'
 import { fleetsAt, isBesieged } from '../game/state'
 import type { SystemId } from '../game/types'
 import { knowledgeOf } from '../game/galaxy/visibility'
-import { cssColor, empireName, fleetLabel, planetName } from '../i18n/message'
+import { cssColor, empireName, fleetLabel, planetName, systemName } from '../i18n/message'
 import MegaprojectLabel from './MegaprojectLabel'
 import RallyHereDialog from './RallyHereDialog'
 import RelationBadge from './RelationBadge'
@@ -41,16 +41,18 @@ export default function SystemPanel({ systemId }: { systemId: SystemId }) {
   // The player's colony here (where "Rally ships here" sends new ships).
   const ownColony = system.planetIds.map((pid) => game.planets[pid]).find((p) => p.colony?.owner === me)
   const sendable = ownSelected(game, { selectedFleetId, fleetGroup }, me).filter((f) => (f.path.at(-1) ?? f.systemId) !== systemId)
+  // One place, one name: a system's only planet goes by the panel's title, so its card says what kind of world it is.
+  const single = system.planetIds.length === 1
 
   return (
     <aside className="pointer-events-auto w-80 max-w-[calc(100vw-2rem)] rounded-xl border border-slate-700/70 bg-slate-900/85 text-slate-200 shadow-xl">
-      <header className="flex items-start gap-3 border-b border-slate-700/70 p-4">
+      <header className="flex items-start gap-3 border-b border-slate-700/70 px-4 py-2">
         <span
-          className="mt-1 size-4 shrink-0 rounded-full shadow-[0_0_12px_currentColor]"
+          className="self-center size-4 shrink-0 rounded-full shadow-[0_0_12px_currentColor]"
           style={{ backgroundColor: known ? cssColor(STAR_COLORS[system.star]) : '#475569', color: known ? cssColor(STAR_COLORS[system.star]) : 'transparent' }}
         />
         <div className="min-w-0 flex-1">
-          <h2 className="truncate text-lg font-semibold">{known ? system.name : t('system.unknownName')}</h2>
+          <h2 className="truncate text-lg font-semibold">{known ? systemName(game, system.id) : t('system.unknownName')}</h2>
           <p className="text-xs text-slate-400">
             {known && `${t(`star.${system.star}`)} · `}
             {t(`knowledge.${knowledge}`)}
@@ -82,7 +84,7 @@ export default function SystemPanel({ systemId }: { systemId: SystemId }) {
 
       {known ? (
         <div className="p-2">
-          <h3 className="px-2 pt-1 pb-1.5 text-xs font-semibold tracking-wider text-slate-500 uppercase">{t('system.planets')}</h3>
+          {!single && <h3 className="px-2 pt-1 pb-1.5 text-xs font-semibold tracking-wider text-slate-500 uppercase">{t('system.planets')}</h3>}
           <ul>
             {system.planetIds.map((pid) => {
               const planet = game.planets[pid]
@@ -101,10 +103,19 @@ export default function SystemPanel({ systemId }: { systemId: SystemId }) {
                       <span className={cn(PLANET_DOT_SIZE[planet.size], 'rounded-full')} style={{ backgroundColor: cssColor(PLANET_COLORS[planet.type]) }} />
                     </span>
                     <span className="min-w-0 flex-1">
-                      <span className="block truncate text-sm font-medium">{planetName(game, planet)}</span>
-                      <span className="block text-xs text-slate-400">
-                        {t(`planetSize.${planet.size}`)} · {t(`planetType.${planet.type}`)}
-                      </span>
+                      {single ? (
+                        <>
+                          <span className="block truncate text-sm font-medium">{t(`planetType.${planet.type}`)}</span>
+                          <span className="block text-xs text-slate-400">{t(`planetSize.${planet.size}`)}</span>
+                        </>
+                      ) : (
+                        <>
+                          <span className="block truncate text-sm font-medium">{planetName(game, planet)}</span>
+                          <span className="block text-xs text-slate-400">
+                            {t(`planetSize.${planet.size}`)} · {t(`planetType.${planet.type}`)}
+                          </span>
+                        </>
+                      )}
                       <MegaprojectLabel game={game} planetId={pid} />
                     </span>
                     {owner && colony ? (

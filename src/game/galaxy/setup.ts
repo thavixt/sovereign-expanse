@@ -16,6 +16,7 @@ import { generateGalaxy, generateSurface, type Galaxy } from './generate'
 import { generateName } from './names'
 import { hopDistances } from './graph'
 import { Rng, seedFromString } from '../rng'
+import { NEW_WORLD_ODDS } from '../data/planets'
 import { TEMPERAMENTS } from '../data/diplomacy'
 import { SPECIES, SPECIES_IDS, type SpeciesId } from '../data/species'
 import { emptyMemory } from '../ai/memory'
@@ -139,6 +140,27 @@ function speciesFor(options: GameOptions, count: number): (SpeciesId | undefined
   return Array.from({ length: count }, (_, i) => (i < humans.length ? humans[i] : undefined) ?? pool[next++ % pool.length])
 }
 
+/**
+ * With `newWorlds`: some livable planets outside the home systems become volcanic, toxic, verdant or crystal
+ * (NEW_WORLD_ODDS), with a new surface to match, drawn from a stream of their own so the rest of the galaxy (and
+ * every game without the option, missions included) is as before. Changes `planets` in place.
+ */
+function mixInNewWorlds(planets: Record<string, Planet>, seed: string): void {
+  const rng = new Rng(seedFromString(`${seed}:worlds`))
+  for (const id of Object.keys(planets).sort()) {
+    const planet = planets[id]
+    if (planet.colony || planet.type === 'gas') continue
+    let roll = rng.next()
+    for (const [type, odds] of Object.entries(NEW_WORLD_ODDS) as [keyof typeof NEW_WORLD_ODDS, number][]) {
+      roll -= odds
+      if (roll < 0) {
+        planets[id] = { ...planet, type, surface: generateSurface(rng, type, planet.size) }
+        break
+      }
+    }
+  }
+}
+
 export function createGame(rawOptions: GameOptions): GameState {
   const options = normalizeOptions(rawOptions)
   const rng = new Rng(seedFromString(options.seed))
@@ -211,6 +233,7 @@ export function createGame(rawOptions: GameOptions): GameState {
     }
     planets[pid] = homeworld
   })
+  if (options.newWorlds) mixInNewWorlds(planets, options.seed)
 
   let state: GameState = {
     options,

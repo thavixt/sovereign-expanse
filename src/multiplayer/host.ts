@@ -452,6 +452,7 @@ export function createHostSession(options: HostSessionOptions): HostSession {
         randomEvents: lobby.randomEvents,
         diplomacy: lobby.diplomacy,
         megaprojects: lobby.megaprojects,
+        newWorlds: true,
         ...(players[0].species ? { species: players[0].species } : {}),
         players,
         aiDifficulties: ais.map((x) => x.difficulty ?? 'normal'),

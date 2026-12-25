@@ -3,6 +3,7 @@
 import { difficultyOf } from '../players'
 import { TRADE_CREDITS, TRADE_PER_COLONY } from '../data/diplomacy'
 import { ADJACENCY, BUILDING_OUTPUT, BUILDING_UPKEEP, BUILDINGS } from '../data/buildings'
+import { PLANET_BONUS } from '../data/planets'
 import { ADMINISTRATION, AI_PRODUCTION, ALLOYS_PER_CREDIT, RUSH_COST_FACTOR, TAX_PER_POP } from '../data/economy'
 import { developmentOf } from './development'
 import { DEVELOPMENT } from '../data/economy'
@@ -80,11 +81,17 @@ export const habitabilityFor = (type: PlanetType, empire: Pick<Empire, 'techs' |
   return base > 0 ? base + modifiersOf(empire).habitabilityBonus(type) : 0
 }
 
+/** What the planet's type adds to a building of this kind on it (PLANET_BONUS: volcanic Mines, verdant Domes, crystal Labs). */
+export function planetBonus(planet: Pick<Planet, 'type'>, building: BuildingType): number {
+  const bonus = PLANET_BONUS[planet.type]
+  return bonus?.building === building ? bonus.amount : 0
+}
+
 /** Population cap for the given empire: habitability × buildable tiles, plus housing from Habitat Domes. */
 export function housingOf(planet: Planet, empire: Pick<Empire, 'techs' | 'species'>): number {
   const buildable = planet.surface.filter((t) => t.terrain !== 'rough').length
   const domes = planet.surface.filter((t) => t.building === 'habitatDome').length
-  return habitabilityFor(planet.type, empire) * buildable + domes * (BUILDING_OUTPUT.habitatDomeHousing + modifiersOf(empire).domeBonus)
+  return habitabilityFor(planet.type, empire) * buildable + domes * (BUILDING_OUTPUT.habitatDomeHousing + modifiersOf(empire).domeBonus + planetBonus(planet, 'habitatDome'))
 }
 
 /** Whether a building needs a worker, for its empire (Automated Labs frees the labs). */
@@ -186,13 +193,13 @@ export function colonyReport(state: GameState, planet: Planet, idled: ReadonlySe
     switch (tile.building) {
       case 'mine':
         report.alloys +=
-          ((tile.terrain === 'ore' ? BUILDING_OUTPUT.mineAlloysOnOre : BUILDING_OUTPUT.mineAlloys) + mods.mineBonus + adjacency) * mods.mineMultiplier * multiplier
+          ((tile.terrain === 'ore' ? BUILDING_OUTPUT.mineAlloysOnOre : BUILDING_OUTPUT.mineAlloys) + mods.mineBonus + adjacency + planetBonus(planet, 'mine')) * mods.mineMultiplier * multiplier
         break
       case 'tradeHub':
         report.credits += (BUILDING_OUTPUT.tradeHubCredits + mods.tradeBonus + adjacency) * multiplier
         break
       case 'researchLab':
-        report.research += (BUILDING_OUTPUT.researchLabResearch + adjacency) * mods.researchMultiplier * multiplier
+        report.research += (BUILDING_OUTPUT.researchLabResearch + adjacency + planetBonus(planet, 'researchLab')) * mods.researchMultiplier * multiplier
         break
       case 'defenseBattery':
         // Defense isn't production: morale doesn't change it.

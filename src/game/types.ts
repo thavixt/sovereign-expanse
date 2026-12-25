@@ -23,8 +23,11 @@ export type Difficulty = (typeof DIFFICULTIES)[number]
 export const STAR_TYPES = ['yellow', 'orange', 'red', 'white', 'blue'] as const
 export type StarType = (typeof STAR_TYPES)[number]
 
-export const PLANET_TYPES = ['terran', 'ocean', 'desert', 'ice', 'barren', 'gas'] as const
+export const PLANET_TYPES = ['terran', 'ocean', 'desert', 'ice', 'barren', 'gas', 'volcanic', 'toxic', 'verdant', 'crystal'] as const
 export type PlanetType = (typeof PLANET_TYPES)[number]
+/** The types a galaxy is generated with; the rest (NEW_WORLD_ODDS) are mixed in afterwards, in new games only. */
+export type ClassicPlanetType = 'terran' | 'ocean' | 'desert' | 'ice' | 'barren' | 'gas'
+export type NewWorldType = Exclude<PlanetType, ClassicPlanetType>
 
 export const PLANET_SIZES = ['small', 'medium', 'large'] as const
 export type PlanetSize = (typeof PLANET_SIZES)[number]
@@ -179,6 +182,8 @@ export interface Planet {
   colony: Colony | null
   /** Ruined by a superweapon: 'irradiated' (atomic bomb) or 'shattered' (planetary laser). Uninhabitable for good. */
   ruin: PlanetRuin | null
+  /** A name its owner gave it (see rename.ts), kept when it changes hands; absent: named after its system, as in older saves. */
+  name?: string
 }
 
 export type PlanetRuin = 'irradiated' | 'shattered'
@@ -322,6 +327,8 @@ export interface GameOptions {
   megaprojects?: boolean
   /** The player's species (data/species.ts). Absent: every empire is of the default species, as before species. */
   species?: SpeciesId
+  /** Volcanic, toxic, verdant and crystal worlds mixed into the galaxy (setup.ts); absent: only the classic types (missions, older saves, rule tests). */
+  newWorlds?: boolean
   /**
    * The humans of a game with several (online play), in seat order: the first is `playerId` and gives
    * `empireName`, `empireColor` and `species`. Absent: one human, as before. `rivals` counts the AI empires.
@@ -675,6 +682,8 @@ export type Command =
   | { type: 'develop'; empireId: EmpireId; planetId: PlanetId }
   /** A new name for the empire, for credits (see rename.ts). */
   | { type: 'renameEmpire'; empireId: EmpireId; name: string }
+  /** Names one of its colonies (an empty name: back to its system's name). */
+  | { type: 'renamePlanet'; empireId: EmpireId; planetId: PlanetId; name: string }
   /** A human's empire becomes the AI's for good, at a difficulty (several humans: one who left; see players.ts).
    *  `empireId` is the empire handed over; online, only the host gives it. */
   | { type: 'handToAi'; empireId: EmpireId; difficulty: Difficulty }

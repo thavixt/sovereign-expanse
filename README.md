@@ -75,6 +75,7 @@ It installs as an app, works offline (online play aside), and runs on desktop, t
 | Pause, or resume at the last speed | Space (with no panel open) | Top bar speeds |
 | Online: pause for everyone / take back your ready vote | Space or 0 / Space | Pause button; Ready in the pause bar |
 | Build on a planet | Drag a building onto a tile | Hold, then drag |
+| Name a colony | ✎ next to its name in the planet view (Enter keeps it, Esc cancels) | ✎ |
 | In a 2D battle: select | Click, or drag a box | Tap, or drag a box |
 | In a 2D battle: move or attack | Right-click | Tap the ground or an enemy |
 | In a 2D battle: pause / auto-resolve / withdraw | Space / A / W | Buttons at the top |

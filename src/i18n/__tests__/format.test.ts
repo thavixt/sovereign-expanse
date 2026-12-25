@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest'
-import { formatAmount } from '../message'
+import { formatAmount, planetName, systemName } from '../message'
+import { createGame } from '../../game/galaxy/setup'
+import type { PlanetId } from '../../game/types'
 
 describe('formatAmount', () => {
   it('shows amounts below a thousand as they are, rounded down', () => {
@@ -25,5 +27,28 @@ describe('formatAmount', () => {
   it('keeps the sign of debts', () => {
     expect(formatAmount(-40)).toBe('−40')
     expect(formatAmount(-2500)).toBe('−2.5k')
+  })
+})
+
+describe('place names', () => {
+  const game = createGame({ seed: 'names', galaxySize: 'small', rivals: 1, difficulty: 'normal', empireName: 'Namers', empireColor: 0x38bdf8 })
+  const home = Object.values(game.planets).find((p) => p.colony?.owner === game.playerId)!
+  const system = game.systems[home.systemId]
+
+  it('a lone planet goes by its system’s name, without a numeral', () => {
+    expect(planetName(game, home)).toBe(system.name)
+    expect(systemName(game, system.id)).toBe(system.name)
+  })
+
+  it('a numeral only where a system has several planets', () => {
+    const crowded = { ...game, systems: { ...game.systems, [system.id]: { ...system, planetIds: [home.id, 'p-extra' as PlanetId] } } }
+    expect(planetName(crowded, { ...home, orbit: 2 })).toBe(`${system.name} III`)
+  })
+
+  it('a colony’s own name is the planet’s, and its system’s while it is the only planet there', () => {
+    const renamed = { ...home, name: 'New Hope' }
+    const named = { ...game, planets: { ...game.planets, [home.id]: renamed } }
+    expect(planetName(named, renamed)).toBe('New Hope')
+    expect(systemName(named, system.id)).toBe('New Hope')
   })
 })

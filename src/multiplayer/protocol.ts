@@ -103,7 +103,7 @@ export const COMMAND_TYPES = [
   'stopFleet', 'setPatrol', 'setGuard', 'colonise', 'invade', 'resolveInvasion', 'bombard', 'firePlanetLaser', 'dropAtomicBomb',
   'setResearch', 'queueResearch', 'unqueueResearch', 'resolveBattle', 'splitFleet', 'mergeFleets', 'disbandShips', 'acceptOffer',
   'declineOffer', 'declareWar', 'proposePeace', 'proposeTrade', 'cancelTrade', 'proposeAlliance', 'endAlliance', 'giveCredits',
-  'setBuildMode', 'develop', 'renameEmpire', 'handToAi', 'campaignSignal', 'campaignContinue', 'campaignChoose', 'startMegaproject',
+  'setBuildMode', 'develop', 'renameEmpire', 'renamePlanet', 'handToAi', 'campaignSignal', 'campaignContinue', 'campaignChoose', 'startMegaproject',
   'focusMegaproject', 'fundNetwork', 'fundCounterIntel', 'spyMission', 'answerProposal',
 ] as const satisfies readonly Command['type'][]
 // A command type missing from the list above fails to compile here.

@@ -8,7 +8,7 @@ import { defendingTroops, invasionTroops } from '../game/combat/combat'
 import { fleetAttack, fleetsAt, isBesieged, isDocked } from '../game/state'
 import { SHIP_TYPES, type FleetId, type PlanetId, type ShipCounts, type ShipType } from '../game/types'
 import { knowledgeOf } from '../game/galaxy/visibility'
-import { cssColor, empireName, fleetLabel, planetName } from '../i18n/message'
+import { cssColor, empireName, fleetLabel, planetName, systemName } from '../i18n/message'
 import Toggle from './ui/Toggle'
 import { GUARD_RANGE } from '../game/data/guard'
 import RelationBadge from './RelationBadge'
@@ -38,8 +38,8 @@ export default function FleetPanel({ fleetId }: { fleetId: FleetId }) {
   const mine = fleet.owner === me
   const empireId = me
   const docked = isDocked(fleet)
-  const systemName = (id: (typeof fleet)['systemId']) =>
-    revealMap || knowledgeOf(game.empires[me], id) !== 'unknown' ? game.systems[id].name : t('fleet.uncharted')
+  const placeName = (id: (typeof fleet)['systemId']) =>
+    revealMap || knowledgeOf(game.empires[me], id) !== 'unknown' ? systemName(game, id) : t('fleet.uncharted')
   const destination = fleet.path[fleet.path.length - 1]
   const speed = fleetSpeed(fleet, owner)
   const { guard } = fleet
@@ -95,15 +95,15 @@ export default function FleetPanel({ fleetId }: { fleetId: FleetId }) {
               </>
             )}
             {docked
-              ? t('fleet.docked', { system: systemName(fleet.systemId) })
-              : `${t('fleet.moving', { system: systemName(destination) })}, ${t('fleet.eta', { count: etaDays })}`}
+              ? t('fleet.docked', { system: placeName(fleet.systemId) })
+              : `${t('fleet.moving', { system: placeName(destination) })}, ${t('fleet.eta', { count: etaDays })}`}
             {' · '}
             {t('fleet.speed', { speed })}
           </p>
-          {mine && fleet.guard && <p className="text-xs text-amber-300">{t('fleet.guarding', { system: systemName(fleet.guard.post) })}</p>}
+          {mine && fleet.guard && <p className="text-xs text-amber-300">{t('fleet.guarding', { system: placeName(fleet.guard.post) })}</p>}
           {mine && fleet.patrol && (
             <p className="text-xs text-amber-300">
-              {t('fleet.patrolling', { a: systemName(fleet.patrol.systems[0]), b: systemName(fleet.patrol.systems[1]) })}
+              {t('fleet.patrolling', { a: placeName(fleet.patrol.systems[0]), b: placeName(fleet.patrol.systems[1]) })}
             </p>
           )}
         </div>

@@ -1,5 +1,5 @@
 import type { GameState, SystemId } from '../../game/types'
-import { cssColor } from '../../i18n/message'
+import { cssColor, systemName } from '../../i18n/message'
 
 const PADDING = 40
 
@@ -52,7 +52,7 @@ export default function SystemPickMap({ game, known, pickable, selected, onPick,
             {marked?.has(s.id) && <rect x={s.x - 9} y={s.y - 32} width={14} height={14} transform={`rotate(45 ${s.x} ${s.y - 25})`} fill="#fbbf24" />}
             <circle cx={s.x} cy={s.y} r={canPick ? 14 : 8} fill={ownerColor(s.id)} opacity={canPick ? 1 : 0.6} />
             <text x={s.x} y={s.y + 34} textAnchor="middle" fontSize={18} fill={canPick ? '#e2e8f0' : '#64748b'}>
-              {s.name}
+              {systemName(game, s.id)}
             </text>
           </g>
         )

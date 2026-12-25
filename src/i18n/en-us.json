@@ -155,7 +155,16 @@
     "desert": "Desert",
     "ice": "Ice",
     "barren": "Barren",
+    "volcanic": "Volcanic",
+    "toxic": "Toxic",
+    "verdant": "Verdant",
+    "crystal": "Crystal",
     "gas": "Gas giant"
+  },
+  "planetBonus": {
+    "mine": "Mines on {{type}} worlds +{{amount}} alloys",
+    "habitatDome": "Habitat Domes on {{type}} worlds +{{amount}} housing",
+    "researchLab": "Research Labs on {{type}} worlds +{{amount}} research"
   },
   "planetSize": {
     "small": "Small",
@@ -218,6 +227,11 @@
     "defenseBattery": "Defense Battery"
   },
   "planet": {
+    "rename": "Name this colony",
+    "renameField": "The colony's name",
+    "renameHint": "Leave it empty to call it {{system}} again, after its star.",
+    "renameSave": "Keep this name",
+    "renameCancel": "Cancel",
     "surface": "Surface",
     "habitability": "Habitability {{value}}%",
     "buildableTiles": "{{count}} buildable tiles",
@@ -761,6 +775,7 @@
       "population": "Population grows by {{rate}}% a day (at least {{min}} million) up to the colony's cap: its habitability × buildable tiles, plus {{dome}} for each Habitat Dome. Each whole million staffs one building; the oldest buildings get workers first, and buildings without workers produce nothing.",
       "habitabilityTitle": "Planet types",
       "habitability": "Habitability per planet type: {{list}}. Gas giants can't be colonised.",
+      "newWorlds": "In new games some worlds are volcanic, toxic, verdant or crystal (rare: about {{crystal}} in 100 livable worlds). Each species likes them differently (see Species), and some help one kind of building: {{list}}. Volcanic worlds are mostly ore and rock, verdant ones crowded with growth, and toxic ones fit only for the Ashen Choir.",
       "terrainTitle": "Terrain",
       "terrain": "Plain tiles take any building, ore deposits make better mines, and rough ground can't be built on.",
       "buildTitle": "Buildings",
@@ -778,7 +793,7 @@
     },
     "fleets": {
       "exploreTitle": "Exploring",
-      "explore": "Systems are uncharted until one of your colonies or ships sees them. Colonies see {{colony}} lane away, Scouts {{scout}} lanes, other ships 1. Systems you have seen stay charted, but you only see enemy fleets while a system is in sensor range. On the map, your colonies and ships glow faintly blue as far as their sensors reach, and uncharted space is darker; uncharted systems are hidden, and a lane into uncharted space shows only its first stretch, with a dot at its tip to send a ship there.",
+      "explore": "Systems are uncharted until one of your colonies or ships sees them. Colonies see {{colony}} lane away, Scouts {{scout}} lanes, other ships 1. Systems you have seen stay charted, but you only see enemy fleets while a system is in sensor range. On the map, your colonies and ships glow faintly blue as far as their sensors reach, and uncharted space is darker; uncharted systems are hidden, and a lane into uncharted space shows only its first stretch, with a dot at its tip to send a ship there. While time runs, planets circle their stars, freighters fly between your colonies (amber ones to your trade partners), and a small craft circles each colony building a ship.",
       "moveTitle": "Moving",
       "move": "Select a fleet (the small arrows on the map), then right-click a system to send it there. Fleets follow the route with the fewest hyperlanes, at the speed of their slowest ship. New ships form a fleet of their own; you can merge and split fleets while they are stopped. A colony with a Shipyard can have a rally point (“Send new ships to” in its planet view): every ship finished there then sets off for that colony on its own. “Rally ships here…” in a colony's planet view (or its system panel) sets this for several shipyards at once. “Patrol” in the fleet panel sends a fleet back and forth between two systems you pick on the map, until you give it another order; it stays to fight armed enemies it meets, and fleets that meet don't merge with it.",
       "coloniseTitle": "Founding colonies",
@@ -890,6 +905,8 @@
       "buildHow": "Drag it from the build palette onto a free tile, or pick it and click tiles (on a touch screen: hold, then drag)",
       "ships": "Queue ships",
       "shipsHow": "Click a ship in the shipyard; Ctrl-click (or ×5) for five, Shift-click (or ♾) to build it continuously",
+      "nameColony": "Name a colony",
+      "nameColonyHow": "✎ next to its name in the planet view; Enter keeps the name, Esc cancels. Left empty, it goes back to its star's name",
       "battleSelect": "Select your ships or units",
       "battleSelectHow": "Click, or drag a box; Shift adds to the selection (on a touch screen, tap your own to add or remove them)",
       "battleOrders": "Move or attack",

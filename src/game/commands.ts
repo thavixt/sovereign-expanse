@@ -1,7 +1,7 @@
 // Player and AI orders. validateCommand explains why an order can't be carried out;
 // applyCommand carries it out, or returns the state unchanged if it is invalid.
 import { defendingTroops, invade, invasionTroops, resolveInvasion, resolveShipBattle, startGroundBattle } from './combat/combat'
-import { renameEmpire, validateRename } from './rename'
+import { renameEmpire, renamePlanet, validateRename, validateRenamePlanet } from './rename'
 import { handToAi, validateHandToAi } from './players'
 import { develop, validateDevelop } from './economy/development'
 import { bombardBlocker, orderBombard } from './combat/bombard'
@@ -324,6 +324,8 @@ export function validateCommand(state: GameState, cmd: Command): GameMessage | n
       return validateDevelop(state, cmd.empireId, cmd.planetId)
     case 'renameEmpire':
       return validateRename(state, cmd.empireId, cmd.name)
+    case 'renamePlanet':
+      return validateRenamePlanet(state, cmd.empireId, cmd.planetId, cmd.name)
     case 'handToAi':
       return validateHandToAi(state, cmd.empireId, cmd.difficulty)
     case 'campaignSignal':
@@ -514,6 +516,8 @@ function apply(state: GameState, cmd: Command): GameState {
       return develop(state, cmd.empireId, cmd.planetId)
     case 'renameEmpire':
       return renameEmpire(state, cmd.empireId, cmd.name)
+    case 'renamePlanet':
+      return renamePlanet(state, cmd.planetId, cmd.name)
     case 'handToAi':
       return handToAi(state, cmd.empireId, cmd.difficulty)
     case 'campaignSignal':

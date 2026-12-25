@@ -76,28 +76,28 @@ export const SPECIES: Record<SpeciesId, Species> = {
   },
   // Hive: breeds fast and swarms; no use for trade or subtlety.
   brood: {
-    habitability: { desert: 1.0, barren: 0.8, terran: 0.6, ocean: 0.3, ice: 0.3, gas: 0 },
+    habitability: { desert: 1.0, barren: 0.8, terran: 0.7, ocean: 0.3, ice: 0.3, gas: 0, volcanic: 0.4, toxic: 0.3, verdant: 0.8, crystal: 0.2 },
     homeworld: 'desert',
     trait: { growth: 1.5, noCrowding: true, troopsPerTransport: 8, noTrade: true, spyGrowth: 0.5 },
     temperaments: { aggressive: 3, balanced: 2, peaceful: 0 },
   },
   // Stone Patience: slow crystal minds, hard as their worlds.
   lithari: {
-    habitability: { barren: 1.0, ice: 0.8, desert: 0.6, terran: 0.4, ocean: 0.2, gas: 0 },
-    homeworld: 'barren',
+    habitability: { barren: 0.7, ice: 0.8, desert: 0.6, terran: 0.4, ocean: 0.2, gas: 0, volcanic: 0.8, toxic: 0.3, verdant: 0.2, crystal: 1.0 },
+    homeworld: 'crystal',
     trait: { mineOutput: 1.5, hull: 1.2, defense: 1.25, growth: 0.6, speed: 0.9 },
     temperaments: { aggressive: 1, balanced: 3, peaceful: 1 },
   },
   // Deep Minds: amphibious scholars, out of their depth on dry worlds and in a ground war.
   tidebound: {
-    habitability: { ocean: 1.2, terran: 0.9, ice: 0.6, desert: 0.3, barren: 0.1, gas: 0 },
+    habitability: { ocean: 1.2, terran: 0.9, ice: 0.6, desert: 0.3, barren: 0.1, gas: 0, volcanic: 0.1, toxic: 0.1, verdant: 0.8, crystal: 0.3 },
     homeworld: 'ocean',
     trait: { researchOutput: 1.25, sensorBonus: 1, troopsPerTransport: 4 },
     temperaments: { aggressive: 1, balanced: 2, peaceful: 2 },
   },
   // No Flesh: machine remnants, at home anywhere, built rather than born.
   choir: {
-    habitability: { terran: 0.75, ocean: 0.75, desert: 0.75, ice: 0.75, barren: 0.75, gas: 0 },
+    habitability: { terran: 0.65, ocean: 0.65, desert: 0.65, ice: 0.65, barren: 0.65, gas: 0, volcanic: 0.65, toxic: 0.65, verdant: 0.75, crystal: 0.65 },
     homeworld: 'barren',
     trait: { assembled: true, assembly: 0.15, domePeople: 3, moraleFloor: 40, noEpidemics: true },
     temperaments: { aggressive: 2, balanced: 2, peaceful: 1 },

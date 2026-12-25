@@ -4,7 +4,7 @@
 import { TEMPERAMENTS } from './data/diplomacy'
 import { INTEL_LEVELS, SPY_FUNDINGS } from './data/espionage'
 import { DEVELOPMENT } from './data/economy'
-import { MAX_RIVALS_BY_SIZE, MIN_RIVALS } from './data/empires'
+import { MAX_RIVALS_BY_SIZE, MIN_RIVALS, PLANET_NAME_MAX } from './data/empires'
 import { MEGAPROJECT_IDS } from './data/megaprojects'
 import { SPECIES_IDS } from './data/species'
 import { MISSIONS } from './campaign/missions'
@@ -90,6 +90,7 @@ export function isGameState(s: unknown): s is GameState {
     (options.unrest === undefined || typeof options.unrest === 'boolean') &&
     (options.diplomacy === undefined || typeof options.diplomacy === 'boolean') &&
     (options.megaprojects === undefined || typeof options.megaprojects === 'boolean') &&
+    (options.newWorlds === undefined || typeof options.newWorlds === 'boolean') &&
     (options.species === undefined || isOneOf(SPECIES_IDS)(options.species))
 
   const validSystem = (sys: Obj) =>
@@ -111,6 +112,8 @@ export function isGameState(s: unknown): s is GameState {
     const side = PLANET_SIZE_SIDE[p.size as keyof typeof PLANET_SIZE_SIDE]
     // A shattered planet has no surface left, and no colony.
     if (!(p.ruin === null || p.ruin === 'irradiated' || p.ruin === 'shattered')) return false
+    // A name its owner gave it (absent in older saves).
+    if (p.name !== undefined && !(isString(p.name) && p.name.length > 0 && p.name.length <= PLANET_NAME_MAX)) return false
     const tiles = p.type === 'gas' || p.ruin === 'shattered' ? 0 : side * side
     if (!isArrayOf(p.surface, validTile) || p.surface.length !== tiles) return false
     if (p.colony === null) return true

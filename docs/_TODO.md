@@ -1,14 +1,20 @@
-# Ideas
+# To do
 
-Notes on where the game could go, in the spirit of the classic real-time space 4X games (such as
-_Imperium Galactica II_). Inspiration from the genre only: every name, rule, layout and visual stays
-original (see AGENTS.md). Nothing here is decided or built; when an idea is taken up, it gets a plan in
-`docs/` and leaves this file.
+A living list of what's next for the game, in the spirit of the classic real-time space 4X games (such as
+_Imperium Galactica II_). Inspiration from the genre only: every name, rule, layout and visual stays original
+(see AGENTS.md).
+
+Keep it current: update it whenever something is decided, built or dropped.
+
+- **New ideas** go in under their topic. Until marked otherwise, an entry is an idea, not a decision.
+- **Decided** entries say so in their heading.
+- **Built** work leaves this file: its rules go into AGENTS.md (and a plan in `docs/` if it was big). Anything left
+  over stays here as a smaller entry.
+- **Suggested order** below is the next few steps, reordered as priorities change.
 
 ## Suggested order
 
-1. Visible traffic and planet spheres (medium; visuals only).
-2. A prototype of free flight with lanes as fast routes, as a new-game option.
+1. A prototype of free flight with lanes as fast routes, as a new-game option.
 
 Decide the movement model before building more on distances counted in lanes.
 
@@ -43,10 +49,7 @@ movement model:
 
 ### Map feel
 
-- Planets drawn as small shaded spheres by type.
 - Nebulae (slower movement, sensors blind) and asteroid fields: terrain that matters with free flight.
-- Visible traffic: freighters between your colonies and trade partners, ships leaving shipyards. No rule
-  changes.
 - Zoom levels: close in, planets and fleet icons; far out, territory shaded in empire colours.
 
 ## Colonies
@@ -55,6 +58,26 @@ movement model:
   coloured squares.
 - A tax rate per colony, trading morale for income: a lever for the player, and a use for big treasuries.
 - Several planets per system (the data model already allows it: `StarSystem.planetIds`).
+
+## Campaign
+
+### Every planet type in the missions (decided: wanted eventually)
+
+Volcanic, toxic, verdant and crystal worlds appear only in new custom and online games (`GameOptions.newWorlds`),
+so the 25 missions keep the galaxies they were built and tuned on. Eventually all planet types should be in the
+campaign too. That needs, mission by mission:
+
+- **Setups:** they pick planets by type ("ice and ocean next door, desert and barren two and three lanes out"), so
+  with new worlds mixed in, check that what each setup expects is still there, or place it on purpose.
+- **Texts:** briefings, hints and story beats that describe worlds must still match the galaxy.
+- **Re-tuning:** difficulty was checked against the current galaxies (several missions note how they are won or
+  lost on each difficulty), and the Brood's missions are about desert and barren worlds, of which there would be
+  fewer. Each mission needs re-checking, and tuning where it moved.
+- **Tests:** a test per mission that its setup still finds what it needs with new worlds on, and AI runs that it
+  stays winnable.
+
+Natural first steps: toxic worlds in the Choir's missions (only the Choir live there) and volcanic and crystal ones in
+the Lithari's, perhaps a crystal world placed as a mission's prize.
 
 ## Military
 

@@ -28,6 +28,8 @@ export const DEFAULT_RIVALS_BY_SIZE: Record<GalaxySize, number> = { tiny: 1, sma
 
 /** The longest name a player can give their empire. */
 export const EMPIRE_NAME_MAX = 32
+/** The longest name a colony can be given (rename.ts: free, by its owner). */
+export const PLANET_NAME_MAX = 24
 
 export const START_CREDITS = 200
 export const START_ALLOYS = 100

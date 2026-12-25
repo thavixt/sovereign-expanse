@@ -39,7 +39,7 @@ export default function NewGameDialog({ onClose }: { onClose: () => void }) {
     saveStartOptions(next)
   }
   const [seed, setSeed] = useState(randomSeed)
-  const begin = () => newGame({ ...options, seed: seed.trim() || randomSeed() })
+  const begin = () => newGame({ ...options, seed: seed.trim() || randomSeed(), newWorlds: true })
 
   // N starts the game, Space closes the dialog: not while typing, nor under the menu (Esc opens it over this).
   useEffect(() => {

@@ -148,6 +148,12 @@ still end a long game with tens of thousands in hand.
   records it. The player opens it by clicking their name in the top bar; the AI doesn't rename. Not in a
   campaign mission (its empire has the story's name): `validateRename` answers `error.locked`, the store won't
   open the dialog, the menu hides Rename empire…, and the top bar's name and N do nothing.
+- **Naming colonies** (`rename.ts`; `renamePlanet`): one place, one name. A planet is named after its system
+  (`planetName` in `i18n/message.ts`), with its orbit as a numeral only where a system has more than one planet. Its
+  owner can give it a name of its own, free (`Planet.name`, optional, so older saves load; 1–`PLANET_NAME_MAX` (24)
+  characters, trimmed; an empty name drops it), in missions too; it stays with the planet when it changes hands. A
+  system whose only planet has a name goes by it everywhere (`systemName`: map labels, panels, messages). The planet
+  view's ✎ (`PlanetNameEditor`) edits it. The AI doesn't name colonies.
 - **Administration** (`administrationCost`, `ADMINISTRATION` in `data/economy.ts`): every
   colony beyond the first 5 costs credits a day, 0.3 × (colonies − 5)², so big empires pay
   for their size. It is part of `EmpireReport.credits` (`administration`), and the top bar's
@@ -1623,10 +1629,18 @@ inline in logic.
   settled; the five livable types are equally likely (18% each; the middle orbit zone of
   `PLANET_TYPE_WEIGHTS`, the only one a lone planet uses), so every species finds about as many
   of its best worlds (about 4 per empire in the presets). Planet types: `terran`, `ocean`, `desert`,
-  `ice`, `barren`, `gas` (gas giants can't be colonised).
+  `ice`, `barren`, `gas` (gas giants can't be colonised), and in new custom and online games
+  (`GameOptions.newWorlds`, set by the new game dialog and the lobby; absent in missions, older saves and rule tests,
+  so their galaxies are unchanged) `volcanic`, `toxic`, `verdant` and `crystal`: after the homeworlds, each livable
+  planet nobody holds may become one (`NEW_WORLD_ODDS`: 9% / 8% / 9% / 3%) with a new surface, from a stream of its own
+  (`${seed}:worlds`, `mixInNewWorlds` in `setup.ts`). Their tiles (`TERRAIN_WEIGHTS`): volcanic mostly ore and rock,
+  verdant crowded with rough growth. Bonuses (`PLANET_BONUS`, `planetBonus` in `economy.ts`): Mines +0.5 alloys on
+  volcanic, Habitat Domes +1 housing on verdant, Research Labs +1 on crystal; toxic has none, but only the Ashen Choir
+  (0.75 everywhere) lives there well (0.1 for the rest). The planet view and How to play name the bonus.
   Sizes: small (4×4 grid), medium (5×5), large (6×6).
 - Habitability by type (max population per buildable tile): terran 1.0, ocean 0.8,
-  desert 0.6, ice 0.4, barren 0.2.
+  desert 0.6, ice 0.4, barren 0.2, volcanic 0.3, toxic 0.1, verdant 0.8, crystal 0.3 (each species has its own
+  table: the Lithari like volcanic 0.9 and crystal 0.7, the Brood and the Tidebound verdant 0.8).
 - Surface tiles: `plain` (buildable), `ore` (buildable, mines +50%), `rough` (not buildable).
 - Star and system names are generated from original syllable tables.
 - Empires start on a medium terran homeworld, spread as far apart as possible, with a
@@ -1777,7 +1791,13 @@ inline in logic.
   selected; a lane into uncharted space is drawn dashed only part of the way (`STUB_SHARE`, 40%) with a dot at
   its tip (`laneStubs` in `render/frontier.ts`, also on the minimap), and a right-click, long press or F on the
   tip sends the selected fleets to the system it leads to (`systemAt(…, orders)`), its hover ring on the tip.
-  Sight shows as a glow (see Galaxy → Fog of war).
+  Sight shows as a glow (see Galaxy → Fog of war). Each charted system's planet is a small shaded sphere
+  circling its star on a faint orbit line (`render/planetSprites.ts`: one picture per type and ruin, drawn once on
+  a 2D canvas; sized by planet size; each system's starting angle and speed from a hash of its id,
+  `ORBIT_SPEED`), moving only while time runs. **Traffic** (`render/traffic.ts`, only for show, nothing in the game state): while time runs
+  (the game ticked in the last 0.4 s, so online too), freighters fly the lanes between the player's colonies
+  (each colonised system to its nearest other one) and, in amber, to each trade partner's nearest colony in
+  sight, over charted space only; a craft circles each colony building a ship (`shipyardsAtWork`).
 - **Top bar:** always on top: panels, dialogs, 2D battles and the end screen start under it
   (`--top-bar-h`, measured by `TopBar`), so its Menu button works on every screen (its research,
   fleet and diplomacy buttons are off during a 2D battle). The empire's colour dot (centres on the homeworld) and name
@@ -1803,8 +1823,8 @@ inline in logic.
   battles included (`App`); a 2D battle stands still while it is open. Side panels (system,
   fleet, fleet list) close with their ✕. Keys are ignored while typing or with Ctrl / Alt / Cmd held,
   and speed keys do nothing once the game is over.
-- **System panel** (side): the selected system's planets (click one to open it) and the
-  fleets there.
+- **System panel** (side): the selected system's world as one card (its type and size, owner, population and
+  defense; click it, or P, to open it), or a list of its planets where there are several, and the fleets there.
 - **Planet view:** the surface grid; the build palette, whose buildings (and Demolish) are
   dragged onto tiles or picked and then clicked; construction queue; ship build queue if it
   has a Shipyard (both with a ⚡ rush button on their head item); population, jobs,
@@ -2004,7 +2024,7 @@ src/
                            // military), strength.ts (combat strength estimates)
     __tests__/             // every domain's tests side by side, and helpers.ts
   render/                  // Pixi: galaxyRenderer.ts (layers, render-on-change), camera.ts (pan/zoom),
-                           // input.ts (mouse, touch, keys), resolution.ts (Sharp graphics), minimap.ts + mapView.ts (the minimap), sensorFog.ts (sight on the map), superweaponFx.ts +
+                           // input.ts (mouse, touch, keys), resolution.ts (Sharp graphics), minimap.ts + mapView.ts (the minimap), sensorFog.ts (sight on the map), frontier.ts (lanes into uncharted space), planetSprites.ts + traffic.ts (planets and freighters), superweaponFx.ts +
                            // combatFx.ts + effectLayer.ts (blasts and lasers over the map, Canvas 2D),
                            // cinematics/ (the campaign's animations: cinematic.ts, paint.ts, a file per species)
   tactical/                // 2D battles: engine.ts + draw.ts + shipShapes.ts + shapes/ (ships by species),

@@ -94,7 +94,7 @@ export function saveSettings(settings: Settings): void {
 }
 
 /** What the start screen offers for a new game, all but the seed (a new one every time) and unrest (a campaign mission's alone). */
-export type StartOptions = Required<Omit<GameOptions, 'seed' | 'unrest' | 'players' | 'aiDifficulties'>>
+export type StartOptions = Required<Omit<GameOptions, 'seed' | 'unrest' | 'players' | 'aiDifficulties' | 'newWorlds'>>
 
 export const DEFAULT_START_OPTIONS: StartOptions = {
   empireName: '',

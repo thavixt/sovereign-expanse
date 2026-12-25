@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import { BAD_EVENTS } from '../game/data/events'
 import type { FleetId, PlanetId, RandomEvent, SystemId } from '../game/types'
-import { formatMessage, planetName } from '../i18n/message'
+import { formatMessage, planetName, systemName } from '../i18n/message'
 import { useGameStore } from '../store/gameStore'
 import MerchantOfferCard from './MerchantOfferCard'
 import Button from './ui/Button'
@@ -73,7 +73,7 @@ export default function RandomEventDialog({ entryId }: { entryId: number }) {
       }
     if (system)
       return {
-        label: t('randomEvent.showSystem', { system: system.name }),
+        label: t('randomEvent.showSystem', { system: systemName({ systems, planets }, system.id) }),
         go: () => {
           focusSystem(system.id)
           selectSystem(system.id)

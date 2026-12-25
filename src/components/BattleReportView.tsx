@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import { dayOf } from '../game/step'
 import { SHIP_TYPES, type BattleOutcome } from '../game/types'
-import { cssColor, empireName, planetName } from '../i18n/message'
+import { cssColor, empireName, planetName, systemName } from '../i18n/message'
 import { useGameStore } from '../store/gameStore'
 import { SHIP_ICON } from './icons'
 import CloseButton from './ui/CloseButton'
@@ -34,7 +34,7 @@ export default function BattleReportView({ reportId }: { reportId: number }) {
         <header className="mb-4 flex items-start gap-3">
           <div className="flex-1">
             <h2 id="report-title" className="text-xl font-semibold">
-              {report ? t('report.title', { system: game.systems[report.systemId].name }) : t('log.title')}
+              {report ? t('report.title', { system: systemName(game, report.systemId) }) : t('log.title')}
             </h2>
             {report && (
               <p className="text-sm text-slate-400">

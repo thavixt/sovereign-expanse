@@ -2,7 +2,7 @@ import { DndContext, DragOverlay, MouseSensor, pointerWithin, TouchSensor, useSe
 import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { BUILDINGS } from '../game/data/buildings'
-import { PLANET_COLORS } from '../game/data/planets'
+import { PLANET_BONUS, PLANET_COLORS } from '../game/data/planets'
 import { maxDefense } from '../game/combat/combat'
 import { validateCommand } from '../game/commands'
 import DevelopmentRow from './DevelopmentRow'
@@ -13,12 +13,13 @@ import { SECESSION_DAYS, UNREST_MORALE } from '../game/data/unrest'
 import { colonyReport, habitabilityFor, moraleOutput } from '../game/economy/economy'
 import { isBesieged } from '../game/state'
 import type { Command, PlanetId } from '../game/types'
-import { cssColor, empireName, formatRate, planetName } from '../i18n/message'
+import { cssColor, empireName, formatRate } from '../i18n/message'
 import { useGameStore, useMe } from '../store/gameStore'
 import BuildModeControl from './BuildModeControl'
 import BuildPalette, { type SurfaceTool } from './BuildPalette'
 import CompactQueue from './CompactQueue'
 import MerchantOfferCard from './MerchantOfferCard'
+import PlanetNameEditor from './PlanetNameEditor'
 import { followPointer } from './dragPointer'
 import { ALLOYS_ICON, BUILDING_ICON, CREDITS_ICON, RESEARCH_ICON } from './icons'
 import { rushControl } from './rush'
@@ -101,14 +102,17 @@ export default function PlanetView({ planetId }: { planetId: PlanetId }) {
         <header className="mb-4 flex items-start gap-3">
           <span className="mt-1 size-6 shrink-0 rounded-full" style={{ backgroundColor: cssColor(PLANET_COLORS[planet.type]) }} />
           <div className="flex-1">
-            <h2 id="planet-title" className="text-xl font-semibold">
-              {planetName(game, planet)}
-            </h2>
+            <PlanetNameEditor game={game} planet={planet} />
             <p className="text-sm text-slate-400">
               {t(`planetSize.${planet.size}`)} · {t(`planetType.${planet.type}`)}
               {planet.type !== 'gas' && !planet.ruin && ` · ${t('planet.habitability', { value: Math.round(habitabilityFor(planet.type, owner ?? game.empires[me]) * 100) })}`}
               {planet.type !== 'gas' && ` · ${t('planet.buildableTiles', { count: buildable })}`}
             </p>
+            {PLANET_BONUS[planet.type] && (
+              <p className="text-sm text-emerald-300">
+                ✦ {t(`planetBonus.${PLANET_BONUS[planet.type]!.building}`, { type: t(`planetType.${planet.type}`), amount: PLANET_BONUS[planet.type]!.amount })}
+              </p>
+            )}
             <MegaprojectLabel game={game} planetId={planetId} />
             {surrender !== null && <p className="mt-0.5 text-sm font-semibold text-red-300">{t('planet.bombarded', { count: surrender })}</p>}
             {planet.ruin && <p className="mt-0.5 text-sm text-fuchsia-300">{t(`ruin.${planet.ruin}Hint`)}</p>}

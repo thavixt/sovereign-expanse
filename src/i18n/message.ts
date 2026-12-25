@@ -15,7 +15,7 @@ export function formatMessage(t: TFunction, msg: GameMessage, game: NameSource):
     if (name === 'building' || name === 'ship' || name === 'tech') params[name] = t(`${name}.${value}`)
     else if (name === 'project') params[name] = t(`megaproject.${value}`)
     else if (name === 'planet') params.planet = game.planets[value as PlanetId] ? planetName(game, game.planets[value as PlanetId]) : value
-    else if (name === 'system') params.system = game.systems[value as SystemId]?.name ?? value
+    else if (name === 'system') params.system = game.systems[value as SystemId] ? systemName(game, value as SystemId) : value
     else if (name === 'empire') params.empire = game.empires[value as EmpireId] ? empireName(t, game.empires[value as EmpireId]) : value
     else params[name] = value
   }
@@ -53,9 +53,26 @@ export function romanNumeral(n: number): string {
   return out
 }
 
-/** "Velorax III": the system name and the planet's orbit (not translated). */
-export const planetName = (state: Pick<GameState, 'systems'>, planet: Planet): string =>
-  `${state.systems[planet.systemId].name} ${romanNumeral(planet.orbit + 1)}`
+/**
+ * A planet's name (not translated): the one its owner gave it, else its system's ("Velorax"), with its orbit
+ * as a numeral only where the system has more than one planet ("Velorax III").
+ */
+export function planetName(state: Pick<GameState, 'systems'>, planet: Planet): string {
+  if (planet.name) return planet.name
+  const system = state.systems[planet.systemId]
+  return system.planetIds.length > 1 ? `${system.name} ${romanNumeral(planet.orbit + 1)}` : system.name
+}
+
+/**
+ * A system's name as shown: one place, one name, so a system whose only planet was given a name of its own
+ * goes by that name (on the map, in panels and messages).
+ */
+export function systemName(state: Pick<GameState, 'systems' | 'planets'>, systemId: SystemId): string {
+  const system = state.systems[systemId]
+  if (!system) return systemId
+  const only = system.planetIds.length === 1 ? state.planets[system.planetIds[0]] : undefined
+  return only?.name ?? system.name
+}
 
 /** A daily rate with its sign: "+3.2", "−0.5", "0". */
 export function formatRate(value: number): string {

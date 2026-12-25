@@ -4,7 +4,7 @@ import { BASE_MORALE } from '../../game/data/morale'
 import { SECESSION_DAYS, UNREST_MORALE, UNREST_WARNING_DAYS } from '../../game/data/unrest'
 import { moraleOutput } from '../../game/economy/economy'
 import { AUTO_BUILD, GROWTH_RATE, MIN_GROWTH } from '../../game/data/economy'
-import { COLONISABLE, HABITABILITY } from '../../game/data/planets'
+import { COLONISABLE, HABITABILITY, NEW_WORLD_ODDS, PLANET_BONUS } from '../../game/data/planets'
 import { BUILDING_TYPES, PLANET_TYPES, TERRAINS } from '../../game/types'
 import { BUILDING_ICON, TERRAIN_CLASS } from '../icons'
 import Cost from '../ui/Cost'
@@ -28,6 +28,11 @@ export default function ColonyRules() {
   const habitability = PLANET_TYPES.filter((type) => COLONISABLE[type])
     .map((type) => `${t(`planetType.${type}`)} ${Math.round(HABITABILITY[type] * 100)}%`)
     .join(', ')
+  // What some worlds add to one kind of building on them.
+  const bonuses = PLANET_TYPES.flatMap((type) => {
+    const bonus = PLANET_BONUS[type]
+    return bonus ? [t(`planetBonus.${bonus.building}`, { type: t(`planetType.${type}`), amount: bonus.amount })] : []
+  }).join('; ')
 
   return (
     <div className="space-y-5">
@@ -38,6 +43,7 @@ export default function ColonyRules() {
       </RulesSection>
       <RulesSection title={t('rules.colonies.habitabilityTitle')}>
         <p>{t('rules.colonies.habitability', { list: habitability })}</p>
+        <p>{t('rules.colonies.newWorlds', { list: bonuses, crystal: Math.round(NEW_WORLD_ODDS.crystal * 100) })}</p>
       </RulesSection>
       <RulesSection title={t('rules.colonies.terrainTitle')}>
         <p>{t('rules.colonies.terrain')}</p>

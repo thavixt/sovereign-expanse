@@ -1,7 +1,7 @@
 // Draws the galaxy map with PixiJS. `update` runs every frame with the current store state,
 // redraws only the layers whose inputs changed (compared by reference) and says whether the
 // frame needs rendering at all: nothing is drawn while nothing changes.
-import { Application, Container, Graphics, Rectangle, Text, TextStyle, TilingSprite, type Texture } from 'pixi.js'
+import { Application, Container, Graphics, Rectangle, Sprite, Text, TextStyle, Texture, TilingSprite } from 'pixi.js'
 import { STAR_COLORS } from '../game/data/galaxy'
 import { fleetSpeed } from '../game/fleets/movement'
 import { atWar } from '../game/diplomacy/relations'
@@ -18,6 +18,9 @@ import type { ScreenBox } from './input'
 import { LANE_BATTLE_SIDE } from './combatFx'
 import { SensorFog } from './sensorFog'
 import { laneStubs, type LaneStub } from './frontier'
+import { drawPlanet, PLANET_TEXTURE_SIZE } from './planetSprites'
+import { freighterPositions, shipyardsAtWork, trafficRoutes, type TrafficRoute } from './traffic'
+import { systemName } from '../i18n/message'
 
 const LANE_COLOR = 0x64748b
 /** The tips of lanes into uncharted space: right-click one to send a fleet to the system it leads to. */
@@ -28,6 +31,19 @@ const BATTLE_COLOR = 0xf87171
 const PATROL_COLOR = 0xfbbf24
 const LABEL_VISIBLE = 0xe2e8f0
 const LABEL_EXPLORED = 0x94a3b8
+/** A system's planet circles its star at this distance; its radius by size (map units at zoom 1, scaled like the stars). */
+const PLANET_ORBIT = 23
+const PLANET_RADIUS = { small: 4.5, medium: 5.5, large: 7 } as const
+/** Orbital speeds (radians per second of game time at 1×), each system's somewhere in between, all anticlockwise. */
+const ORBIT_SPEED = { min: 0.05, max: 0.14 } as const
+const ORBIT_COLOR = 0x94a3b8
+/** The sphere's share of its picture (planetSprites.ts leaves a margin for the atmosphere). */
+const PLANET_FILL = 0.4
+/** Freighters between the player's colonies, and to trade partners; the craft circling a shipyard at work. */
+const FREIGHTER_COLOR = 0xe2e8f0
+const TRADE_FREIGHTER_COLOR = 0xfcd34d
+/** Traffic moves for this long (ms) after the last tick: while time runs (online too, where the session steps it). */
+const TRAFFIC_RUNNING_MS = 400
 /** Ring segments of planets nobody holds. */
 const FREE_PLANET_COLOR = 0x94a3b8
 /** Clicks within this many screen px of a star select it. */
@@ -60,8 +76,10 @@ interface SystemView {
   container: Container
   body: Graphics
   label: Text
-  /** What the body and label were last drawn for. */
-  drawn: { knowledge: SystemKnowledge; owner: number | null; ring: string } | null
+  /** Its planet, a shaded sphere beside the star (charted systems only). */
+  planet: Sprite
+  /** What the body, planet and label were last drawn for. */
+  drawn: { knowledge: SystemKnowledge; owner: number | null; ring: string; planet: string } | null
 }
 
 const labelStyle = new TextStyle({
@@ -91,6 +109,17 @@ export class GalaxyRenderer {
   private readonly selection = new Graphics()
   private readonly fleetPaths = new Graphics()
   private readonly fleetLayer = new Graphics()
+  /** Freighters and shipyard craft (traffic.ts), over the lanes and under the fleets. */
+  private readonly trafficLayer = new Graphics()
+  /** Planet pictures, by type and ruin. */
+  private readonly planetTextures = new Map<string, Texture>()
+  /** The traffic routes, and what they were worked out from. */
+  private routes: TrafficRoute[] = []
+  private routesFor: unknown[] = []
+  /** Seconds of traffic movement (it advances only while time runs), and when the game last ticked. */
+  private trafficTime = 0
+  private lastTick = -1
+  private sinceTick = Infinity
   /** Screen positions of the fleets drawn last frame, for hit testing. */
   private fleetMarkers: { id: FleetId; x: number; y: number }[] = []
   /** Where each fleet drawn was last drawn, in map units (for the effect layer's lasers). */
@@ -139,7 +168,7 @@ export class GalaxyRenderer {
     this.app = app
     this.starfield = new TilingSprite({ texture: this.makeStarfieldTexture(), width: 1, height: 1 })
     app.stage.addChild(this.starfield, this.fog.sprite, this.world)
-    this.world.addChild(this.lanes, this.fleetPaths, this.selection, this.systemLayer, this.fleetLayer)
+    this.world.addChild(this.lanes, this.trafficLayer, this.fleetPaths, this.selection, this.systemLayer, this.fleetLayer)
   }
 
   /** Called every frame. Returns true if the frame changed and must be rendered. */
@@ -191,12 +220,20 @@ export class GalaxyRenderer {
     }
     const fogRedrawn = this.fog.update(game, this.me, (id) => this.knowledge(id), player.knowledge, this.reveal, cam)
 
+    // Traffic moves while time runs: the game ticked lately (online too, where the store's speed stays 0).
+    if (game.tick !== this.lastTick) [this.lastTick, this.sinceTick] = [game.tick, 0]
+    else this.sinceTick += deltaMs
+    const running = this.sinceTick < TRAFFIC_RUNNING_MS && !game.outcome
+    if (running) this.trafficTime += (deltaMs / 1000) * Math.max(1, store.speed)
+    const trafficChanged = this.updateRoutes(game, player)
+
     // Anything new since the last drawn frame? Moving fleets glide between ticks, so while time
-    // runs they need every frame; pulsing rings alone get a lower frame rate.
+    // runs they need every frame (and so does traffic); pulsing rings alone get a lower frame rate.
     const d = this.drawn
     const changed =
       lanesRedrawn ||
       fogRedrawn ||
+      trafficChanged ||
       d.x !== cam.x ||
       d.y !== cam.y ||
       d.zoom !== cam.zoom ||
@@ -209,7 +246,8 @@ export class GalaxyRenderer {
       d.hoveredSystemId !== this.hoveredSystemId ||
       d.revealMap !== store.revealMap ||
       d.patrolPick !== store.patrolPick
-    const gliding = store.speed > 0 && Object.values(game.fleets).some((f) => f.path.length > 0)
+    // While time runs, planets circle their stars and traffic moves: every frame.
+    const gliding = (store.speed > 0 && Object.values(game.fleets).some((f) => f.path.length > 0)) || running
     const pulsing = store.selectedSystemId !== null || store.selectedFleetId !== null || Object.keys(game.battles).length > 0 || game.laneBattles.length > 0 || game.megaprojects.some((m) => m.finishedAt === null)
     if (!changed && !gliding && !(pulsing && this.sinceDrawn >= ANIMATION_FRAME_MS)) return false
 
@@ -231,7 +269,84 @@ export class GalaxyRenderer {
     this.drawSelection(game, store.selectedSystemId)
     this.drawPatrol(game, store.selectedFleetId, store.patrolPick)
     this.drawFleets(game, new Set(selectedIds(store)), store.speed > 0 ? tickFraction() : 0)
+    this.orbitPlanets()
+    this.drawTraffic(game)
     return true
+  }
+
+  /** Where a system's planet is on its orbit now (radians), from a starting angle and speed of its own. */
+  private planetAngle(systemId: SystemId): number {
+    let hash = 2166136261
+    for (let i = 0; i < systemId.length; i++) hash = Math.imul(hash ^ systemId.charCodeAt(i), 16777619)
+    const phase = ((hash >>> 0) % 3600) / 3600
+    const speed = ORBIT_SPEED.min + (((hash >>> 12) % 1000) / 1000) * (ORBIT_SPEED.max - ORBIT_SPEED.min)
+    // Anticlockwise on screen (y points down).
+    return phase * Math.PI * 2 - this.trafficTime * speed
+  }
+
+  /** A system's planet's position relative to its star (map units). */
+  private planetOffset(systemId: SystemId, scale: number): { x: number; y: number } {
+    const angle = this.planetAngle(systemId)
+    return { x: Math.cos(angle) * PLANET_ORBIT * scale, y: Math.sin(angle) * PLANET_ORBIT * scale }
+  }
+
+  /** Moves every shown planet along its orbit. */
+  private orbitPlanets(): void {
+    const scale = this.bodyScale
+    for (const [systemId, view] of this.views) {
+      if (!view.planet.visible) continue
+      const p = this.planetOffset(systemId, scale)
+      view.planet.position.set(p.x, p.y)
+    }
+  }
+
+  /** Works the traffic routes out again if what they depend on changed; says whether it did. */
+  private updateRoutes(game: GameState, player: Empire): boolean {
+    const inputs = [game.planets, game.relations, player.knowledge, this.reveal]
+    if (inputs.every((value, i) => value === this.routesFor[i])) return false
+    this.routesFor = inputs
+    this.routes = trafficRoutes(game, this.me, (id) => this.knowledge(id))
+    return true
+  }
+
+  /** Freighters along the routes, and a craft circling each planet whose shipyard is building. */
+  private drawTraffic(game: GameState): void {
+    const g = this.trafficLayer.clear()
+    const scale = this.bodyScale
+    const size = 3.2 * scale
+    for (const route of this.routes) {
+      const color = route.kind === 'trade' ? TRADE_FREIGHTER_COLOR : FREIGHTER_COLOR
+      for (const p of freighterPositions(route, this.trafficTime)) g.poly([p.x, p.y - size / 2, p.x + size / 2, p.y, p.x, p.y + size / 2, p.x - size / 2, p.y]).fill({ color, alpha: 0.9 })
+    }
+    for (const planetId of shipyardsAtWork(game, this.me)) {
+      const planet = game.planets[planetId]
+      const s = game.systems[planet.systemId]
+      const at = this.planetOffset(planet.systemId, scale)
+      const [cx, cy] = [s.x + at.x, s.y + at.y]
+      const orbit = (PLANET_RADIUS[planet.size] + 3) * scale
+      const angle = this.trafficTime * 1.6
+      g.circle(cx + Math.cos(angle) * orbit, cy + Math.sin(angle) * orbit * 0.6, 1.6 * scale).fill({ color: FREIGHTER_COLOR, alpha: 0.95 })
+    }
+  }
+
+  /** A planet's picture (drawn once per type and ruin). */
+  private planetTexture(type: Planet['type'], ruin: Planet['ruin']): Texture {
+    const key = `${type}:${ruin ?? ''}`
+    let texture = this.planetTextures.get(key)
+    if (!texture) {
+      texture = Texture.from(drawPlanet(type, ruin))
+      this.planetTextures.set(key, texture)
+    }
+    return texture
+  }
+
+  /** Puts a system's planet on its orbit, sized by the planet's size and scaled like the stars. */
+  private placePlanet(view: SystemView, planet: Planet | undefined, scale: number): void {
+    if (!planet) return
+    const p = this.planetOffset(planet.systemId, scale)
+    view.planet.position.set(p.x, p.y)
+    // The sphere's radius in the picture is PLANET_FILL of its side.
+    view.planet.scale.set((PLANET_RADIUS[planet.size] * scale) / (PLANET_FILL * PLANET_TEXTURE_SIZE))
   }
 
   /** The next update draws the frame whatever changed (e.g. after the canvas was resized). */
@@ -433,6 +548,7 @@ export class GalaxyRenderer {
   destroy(): void {
     this.starfield.texture.destroy(true)
     this.fog.destroy()
+    for (const texture of this.planetTextures.values()) texture.destroy(true)
   }
 
   private knowledge(id: SystemId): SystemKnowledge {
@@ -455,9 +571,10 @@ export class GalaxyRenderer {
       container.position.set(s.x, s.y)
       const body = new Graphics()
       const label = new Text({ text: s.name, style: labelStyle, anchor: { x: 0.5, y: 0 } })
-      container.addChild(body, label)
+      const planet = new Sprite({ anchor: 0.5, visible: false })
+      container.addChild(body, planet, label)
       this.systemLayer.addChild(container)
-      this.views.set(s.id, { container, body, label, drawn: null })
+      this.views.set(s.id, { container, body, label, planet, drawn: null })
     }
     const xs = Object.values(game.systems).map((s) => s.x)
     const ys = Object.values(game.systems).map((s) => s.y)
@@ -517,12 +634,23 @@ export class GalaxyRenderer {
       const holders = knowledge === 'visible' ? s.planetIds.map((pid) => game.planets[pid].colony?.owner ?? null) : []
       const ringColors = holders.map((id) => (id ? game.empires[id].color : null))
       const ring = ringColors.join(',')
-      if (view.drawn?.knowledge !== knowledge || view.drawn.owner !== owner || view.drawn.ring !== ring) {
-        view.drawn = { knowledge, owner, ring }
+      // Its name (a world renamed by its owner gives its system the name: see systemName).
+      const name = systemName(game, s.id)
+      if (view.label.text !== name) view.label.text = name
+      // Its planet, once charted (a ruin looks like one).
+      const first = s.planetIds.length > 0 ? game.planets[s.planetIds[0]] : undefined
+      const planetLook = first && knowledge !== 'unknown' ? `${first.type}:${first.ruin ?? ''}:${first.size}` : ''
+      if (view.drawn?.knowledge !== knowledge || view.drawn.owner !== owner || view.drawn.ring !== ring || view.drawn.planet !== planetLook) {
+        view.drawn = { knowledge, owner, ring, planet: planetLook }
+        view.planet.visible = planetLook !== ''
+        if (first && planetLook) view.planet.texture = this.planetTexture(first.type, first.ruin)
+        this.placePlanet(view, first, scale)
         const g = view.body.clear()
         // Uncharted: nothing at all (fog of war).
         if (knowledge !== 'unknown') {
           const color = STAR_COLORS[s.star]
+          // The planet's orbit, faintly.
+          if (planetLook) g.circle(0, 0, PLANET_ORBIT).stroke({ width: 0.8, color: ORBIT_COLOR, alpha: 0.2 })
           g.circle(0, 0, 18).fill({ color, alpha: 0.07 })
           g.circle(0, 0, 10).fill({ color, alpha: 0.16 })
           g.circle(0, 0, 5).fill({ color })
@@ -533,6 +661,7 @@ export class GalaxyRenderer {
       }
       if (zoomChanged || view.drawn === null) {
         view.body.scale.set(scale)
+        this.placePlanet(view, first, scale)
         view.label.scale.set(1 / this.camera.zoom)
         view.label.position.set(0, 15 * scale)
       }
