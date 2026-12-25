@@ -1,10 +1,12 @@
-// Things that stand upright above the tilted galaxy map (stage 1 of docs/CAMERA.md): a flat Canvas 2D layer over the
-// map's plane (render/view.ts), on which each system's name is drawn at the point where the plane shows its star
+// Things that stand upright above the tilted galaxy map (stages 1 and 2 of docs/CAMERA.md): flat Canvas 2D layers over
+// the map's plane (render/view.ts). Each system's name is drawn at the point where the plane shows its star
 // (projectToScreen, the CSS transform's own maths), below the planet's orbit, facing the viewer and a little smaller
-// farther away. Redrawn only when something it shows changed (the camera, the view, the names, the screen).
+// farther away; each fleet's icon at its point, facing the viewer, pointing where it heads as the screen shows it,
+// farther ones first. Names and fleets have a canvas each (fleets move every frame while time runs, names only with the
+// camera), each redrawn only when something it shows changed.
 
 import type { Camera } from './camera'
-import type { GalaxyRenderer } from './galaxyRenderer'
+import type { FleetBillboard, GalaxyRenderer } from './galaxyRenderer'
 import { planeSize, projectToScreen, type ViewAngle } from './view'
 
 /** The names' font size (CSS px at the middle of the screen), and how much it may grow or shrink with depth. */
@@ -13,29 +15,54 @@ const DEPTH_SCALE = { min: 0.8, max: 1.2 } as const
 
 const css = (color: number) => `#${color.toString(16).padStart(6, '0')}`
 
+/** A canvas over the host, cleared and sized for drawing (CSS px). */
+function layer(host: HTMLElement): { canvas: HTMLCanvasElement; ctx: CanvasRenderingContext2D } {
+  const canvas = document.createElement('canvas')
+  canvas.className = 'pointer-events-none absolute inset-0 block'
+  host.appendChild(canvas)
+  return { canvas, ctx: canvas.getContext('2d')! }
+}
+
+function prepare(canvas: HTMLCanvasElement, ctx: CanvasRenderingContext2D, host: { width: number; height: number }, resolution: number): void {
+  if (canvas.width !== Math.round(host.width * resolution) || canvas.height !== Math.round(host.height * resolution)) {
+    canvas.width = Math.round(host.width * resolution)
+    canvas.height = Math.round(host.height * resolution)
+  }
+  ctx.setTransform(resolution, 0, 0, resolution, 0, 0)
+  ctx.clearRect(0, 0, host.width, host.height)
+}
+
 export class BillboardLayer {
-  private readonly canvas = document.createElement('canvas')
-  private readonly ctx = this.canvas.getContext('2d')!
-  private last: unknown[] = []
+  private readonly names: { canvas: HTMLCanvasElement; ctx: CanvasRenderingContext2D }
+  private readonly fleets: { canvas: HTMLCanvasElement; ctx: CanvasRenderingContext2D }
+  private lastNames: unknown[] = []
+  private lastFleets: unknown[] = []
 
   constructor(host: HTMLElement) {
-    this.canvas.className = 'pointer-events-none absolute inset-0 block'
-    host.appendChild(this.canvas)
+    // Fleets over names.
+    this.names = layer(host)
+    this.fleets = layer(host)
   }
 
-  /** Called every frame; draws only when something changed. */
+  /** Called every frame; draws only what changed. */
   update(renderer: GalaxyRenderer, camera: Camera, view: ViewAngle, host: { width: number; height: number }, resolution: number): void {
-    const inputs = [renderer.namesVersion, camera.x, camera.y, camera.zoom, camera.width, camera.height, view.tilt, view.rotation, host.width, host.height, resolution]
-    if (inputs.every((value, i) => value === this.last[i])) return
-    this.last = inputs
-    const ctx = this.ctx
-    if (this.canvas.width !== Math.round(host.width * resolution) || this.canvas.height !== Math.round(host.height * resolution)) {
-      this.canvas.width = Math.round(host.width * resolution)
-      this.canvas.height = Math.round(host.height * resolution)
-    }
-    ctx.setTransform(resolution, 0, 0, resolution, 0, 0)
-    ctx.clearRect(0, 0, host.width, host.height)
+    const frame = [camera.x, camera.y, camera.zoom, camera.width, camera.height, view.tilt, view.rotation, host.width, host.height, resolution]
     const plane = planeSize(host.width, host.height, view)
+    const names = [renderer.namesVersion, ...frame]
+    if (!names.every((value, i) => value === this.lastNames[i])) {
+      this.lastNames = names
+      this.drawNames(renderer, view, plane, host, resolution)
+    }
+    const fleets = [renderer.fleetsVersion, ...frame]
+    if (!fleets.every((value, i) => value === this.lastFleets[i])) {
+      this.lastFleets = fleets
+      this.drawFleets(renderer.fleetBillboards, view, plane, host, resolution)
+    }
+  }
+
+  private drawNames(renderer: GalaxyRenderer, view: ViewAngle, plane: { width: number; height: number }, host: { width: number; height: number }, resolution: number): void {
+    const { canvas, ctx } = this.names
+    prepare(canvas, ctx, host, resolution)
     const lean = Math.cos((view.tilt * Math.PI) / 180)
     ctx.textAlign = 'center'
     ctx.textBaseline = 'top'
@@ -57,7 +84,33 @@ export class BillboardLayer {
     }
   }
 
+  private drawFleets(fleets: readonly FleetBillboard[], view: ViewAngle, plane: { width: number; height: number }, host: { width: number; height: number }, resolution: number): void {
+    const { canvas, ctx } = this.fleets
+    prepare(canvas, ctx, host, resolution)
+    const placed = fleets.map((fleet) => {
+      const at = projectToScreen(fleet.x, fleet.y, view, plane, host)
+      // Its heading as the screen shows it: where a point a little ahead of it lands.
+      const ahead = projectToScreen(fleet.x + Math.cos(fleet.angle) * 10, fleet.y + Math.sin(fleet.angle) * 10, view, plane, host)
+      return { fleet, at, angle: Math.atan2(ahead.y - at.y, ahead.x - at.x) }
+    })
+    // Farther first, so nearer ones are drawn over them.
+    placed.sort((a, b) => a.at.scale - b.at.scale)
+    for (const { fleet, at, angle } of placed) {
+      if (at.x < -60 || at.y < -60 || at.x > host.width + 60 || at.y > host.height + 60) continue
+      const depth = Math.max(DEPTH_SCALE.min, Math.min(DEPTH_SCALE.max, at.scale))
+      const w = fleet.image.width * fleet.pixel * depth
+      const h = fleet.image.height * fleet.pixel * depth
+      ctx.save()
+      ctx.globalAlpha = fleet.alpha
+      ctx.translate(at.x, at.y)
+      ctx.rotate(angle)
+      ctx.drawImage(fleet.image, -w / 2, -h / 2, w, h)
+      ctx.restore()
+    }
+  }
+
   destroy(): void {
-    this.canvas.remove()
+    this.names.canvas.remove()
+    this.fleets.canvas.remove()
   }
 }

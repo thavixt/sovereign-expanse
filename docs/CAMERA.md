@@ -58,11 +58,14 @@ repeats the CSS transform's maths. So the stages below replace the old ones.
   Redrawn only when the camera, the view, the names (`GalaxyRenderer.namesVersion`, `names()`) or the screen change.
   The renderer no longer draws names itself.
 
-## Stage 2: fleets upright
+## Stage 2: fleets upright (built)
 
-Fleet icons (and their selection rings) on the billboard layer, facing the viewer at their projected points, nearer ones
-over farther ones (sorted by depth); picking stays on the plane (a click there finds the fleet whose point it is near).
-Movement lines and routes stay on the plane.
+Fleet icons are drawn on the billboard layer's second canvas (fleets move every frame while time runs, names only with
+the camera): the renderer hands over `fleetBillboards` (each icon's picture, point and heading on the map canvas, its
+size and opacity; `fleetsVersion`) where it used to place Pixi sprites, and each is drawn at its projected point,
+facing the viewer, pointing where it heads as the screen shows it (the projection of a point a little ahead), 0.8–1.2×
+with depth, farther ones first. Picking stays on the plane (a click there finds the fleet whose point it is near), and
+selection rings, movement lines and routes stay on the plane too.
 
 ## Stage 3: depth and the hologram look
 
@@ -90,7 +93,7 @@ Movement lines and routes stay on the plane.
 ## Files
 
 - `src/render/view.ts`: the view (tilt, rotation, limits), the plane's size and CSS, `projectToScreen`.
-- `src/render/billboards.ts`: the flat layer of upright things (names; fleets in stage 2).
+- `src/render/billboards.ts`: the flat layers of upright things (names, fleet icons).
 - `src/components/GalaxyCanvas.tsx`: the plane, the view keys' effect each frame, the layers.
 - `src/render/input.ts`: the view keys; pointers in the canvas's own coordinates.
 - `src/render/galaxyRenderer.ts`: `viewRotation` (docked fleets upright, WASD along the screen), `names()`.

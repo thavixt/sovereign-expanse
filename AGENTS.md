@@ -1866,9 +1866,9 @@ inline in logic.
   held keys by physical position, the renderer moves the camera each frame), zoom (wheel /
   pinch). **Seen at an angle** (`docs/CAMERA.md`, `render/view.ts`): the map's canvases lie on a plane CSS tilts
   (35° by default) and turns; hold ↑ / ↓ to tilt it (0–50°), ← / → to turn it, Home to set it back; kept with the
-  options (`settings.cameraTilt` / `cameraRotation`). Names stand upright on a flat layer above the plane
-  (`render/billboards.ts`, placed by `projectToScreen`, which repeats the CSS maths; a little smaller farther away), docked
-  fleets stay upright (`viewRotation`), WASD pans along the screen, and pointers are read in the canvas's own
+  options (`settings.cameraTilt` / `cameraRotation`). Names and fleet icons stand upright on flat layers above the plane
+  (`render/billboards.ts`, placed by `projectToScreen`, which repeats the CSS maths; a little smaller farther away; the
+  renderer hands over `names()` and `fleetBillboards`), docked fleets sit above their star (`viewRotation`), WASD pans along the screen, and pointers are read in the canvas's own
   coordinates (`offsetX` / `offsetY`). Systems show their owner by the colour of their name (no ring around them). Lanes, fleets
   (each drawn as a formation of the kinds of ship it holds: `render/fleetIcon.ts`, every ship type once, however many,
   with its 2D battle silhouette, in a triangle of rows of 1, 2, 3 and 4 (`triangleRows`; 10 slots, one per type) filled

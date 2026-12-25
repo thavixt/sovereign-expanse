@@ -81,6 +81,16 @@ const ANIMATION_FRAME_MS = 50
 const KEY_PAN_SPEED = 700
 
 export type PanDirection = 'up' | 'down' | 'left' | 'right'
+
+/** A fleet's icon to stand upright (billboards.ts): picture, point and heading on the map canvas, canvas px per picture px, opacity. */
+export interface FleetBillboard {
+  image: HTMLCanvasElement
+  x: number
+  y: number
+  angle: number
+  pixel: number
+  alpha: number
+}
 export type ViewDirection = 'tiltMore' | 'tiltLess' | 'turnLeft' | 'turnRight'
 
 /** A vector turned by `angle` radians (clockwise on screen, where y points down). */
@@ -117,9 +127,14 @@ export class GalaxyRenderer {
   private readonly fleetPaths = new Graphics()
   private readonly fleetLayer = new Graphics()
   /** Fleet icons (fleetIcon.ts): one sprite per fleet shown, under the selection rings drawn in fleetLayer. */
-  private readonly fleetIconLayer = new Container()
-  private readonly fleetSprites: Sprite[] = []
-  private readonly fleetIconTextures = new Map<string, Texture>()
+  /** Fleet icon pictures, by composition, colour and species (fleetIcon.ts); drawn upright by the billboard layer. */
+  private readonly fleetIconImages = new Map<string, HTMLCanvasElement>()
+  /**
+   * The fleet icons to draw this frame, for the billboard layer (billboards.ts): picture, point and heading on the map
+   * canvas, how many canvas px a picture px covers, and whether faded. Bumped `fleetsVersion` when redrawn.
+   */
+  fleetBillboards: FleetBillboard[] = []
+  fleetsVersion = 0
   /** Freighters and shipyard craft (traffic.ts), over the lanes and under the fleets. */
   private readonly trafficLayer = new Graphics()
   /** Planet pictures, by type and ruin. */
@@ -190,7 +205,7 @@ export class GalaxyRenderer {
     this.app = app
     this.starfield = new TilingSprite({ texture: this.makeStarfieldTexture(), width: 1, height: 1 })
     app.stage.addChild(this.starfield, this.fog.sprite, this.world)
-    this.world.addChild(this.lanes, this.trafficLayer, this.fleetPaths, this.selection, this.systemLayer, this.fleetIconLayer, this.fleetLayer)
+    this.world.addChild(this.lanes, this.trafficLayer, this.fleetPaths, this.selection, this.systemLayer, this.fleetLayer)
   }
 
   /** Called every frame. Returns true if the frame changed and must be rendered. */
@@ -504,7 +519,7 @@ export class GalaxyRenderer {
       if (new Set(docked.map((id) => game.fleets[id].owner)).size > 1) faceOff(system.x + above.x, system.y + above.y, -this.viewRotation, docked)
     }
 
-    let spriteIndex = 0
+    const billboards: FleetBillboard[] = []
     for (const fleet of fleets) {
       const from = game.systems[fleet.systemId]
       let x: number
@@ -555,13 +570,8 @@ export class GalaxyRenderer {
       // Fleets of empires the player is not at war with are no threat: drawn faded.
       const neutral = fleet.owner !== this.me && !atWar(game, fleet.owner, this.me)
       // The icon: a formation of its ships, pointing where it heads.
-      const sprite = this.fleetSprite(spriteIndex++)
-      sprite.texture = this.fleetIconTexture(icon.parts, owner.color, owner.species)
-      sprite.position.set(x, y)
-      sprite.rotation = angle
-      sprite.scale.set(iconScale / FLEET_ICON_TEXTURE_SCALE)
-      sprite.alpha = neutral ? NEUTRAL_FLEET_ALPHA : 1
-      sprite.visible = true
+      const at = this.camera.worldToScreen(x, y)
+      billboards.push({ image: this.fleetIconImage(icon.parts, owner.color, owner.species), x: at.x, y: at.y, angle, pixel: (iconScale / FLEET_ICON_TEXTURE_SCALE) * zoom, alpha: neutral ? NEUTRAL_FLEET_ALPHA : 1 })
       const radius = Math.max(FLEET_SIZE * scale, Math.hypot(icon.length, icon.width) / 2)
       if (selected.has(fleet.id)) {
         const pulse = 0.7 + 0.3 * Math.sin(this.time / 250)
@@ -571,7 +581,8 @@ export class GalaxyRenderer {
       markers.push({ id: fleet.id, x: screen.x, y: screen.y, r: Math.max(FLEET_HIT_RADIUS, radius * zoom) })
       points.set(fleet.id, { x, y })
     }
-    for (let i = spriteIndex; i < this.fleetSprites.length; i++) this.fleetSprites[i].visible = false
+    this.fleetBillboards = billboards
+    this.fleetsVersion++
     this.drawJumps(game, paths, selected)
     this.fleetMarkers = markers
     this.fleetPoints = points
@@ -595,34 +606,17 @@ export class GalaxyRenderer {
     }
   }
 
-  /** The `i`th fleet icon sprite (made when first needed; the unused ones are hidden). */
-  private fleetSprite(i: number): Sprite {
-    while (this.fleetSprites.length <= i) {
-      const sprite = new Sprite({ anchor: 0.5 })
-      this.fleetIconLayer.addChild(sprite)
-      this.fleetSprites.push(sprite)
-    }
-    return this.fleetSprites[i]
-  }
-
   /** A fleet icon's picture, drawn once per composition, colour and species (the cache is emptied when it grows large). */
-  private fleetIconTexture(parts: FleetPart[], color: number, species: Empire['species']): Texture {
+  private fleetIconImage(parts: FleetPart[], color: number, species: Empire['species']): HTMLCanvasElement {
     const key = `${species ?? ''}|${color}|${compositionKey(parts)}`
-    let texture = this.fleetIconTextures.get(key)
-    if (!texture) {
-      if (this.fleetIconTextures.size >= FLEET_ICON_CACHE) {
-        // Only textures not shown this frame can go; the rest are drawn again when needed.
-        const shown = new Set(this.fleetSprites.filter((s) => s.visible).map((s) => s.texture))
-        for (const [k, t] of this.fleetIconTextures) {
-          if (shown.has(t)) continue
-          t.destroy(true)
-          this.fleetIconTextures.delete(k)
-        }
-      }
-      texture = Texture.from(fleetIconCanvas(parts, color, species, FLEET_ICON_TEXTURE_SCALE))
-      this.fleetIconTextures.set(key, texture)
+    let image = this.fleetIconImages.get(key)
+    if (!image) {
+      // Pictures are cheap to draw again: when there are too many, start afresh.
+      if (this.fleetIconImages.size >= FLEET_ICON_CACHE) this.fleetIconImages.clear()
+      image = fleetIconCanvas(parts, color, species, FLEET_ICON_TEXTURE_SCALE)
+      this.fleetIconImages.set(key, image)
     }
-    return texture
+    return image
   }
 
   /** Where a fleet's marker is on the map (map units), or undefined if it isn't drawn (out of sight). */
@@ -653,7 +647,7 @@ export class GalaxyRenderer {
     this.starfield.texture.destroy(true)
     this.fog.destroy()
     for (const texture of this.planetTextures.values()) texture.destroy(true)
-    for (const texture of this.fleetIconTextures.values()) texture.destroy(true)
+    this.fleetIconImages.clear()
   }
 
   private knowledge(id: SystemId): SystemKnowledge {
