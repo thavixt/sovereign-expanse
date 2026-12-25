@@ -85,7 +85,15 @@ background uses. The Ground tab shows a sheet of every building by species.
    the Lithari, domes over water for the Tidebound, machine blocks for the Ashen Choir, ports and towers for the Aurel
    Concord. The building's type stays recognisable in every style (a dome is still a dome).
 
-## Stage 4: life during the fight
+## Stage 4: life during the fight (built)
+
+In `src/tactical/surface/marks.ts` and `weather.ts`, drawn by `groundDraw.ts` over the still background. Marks are stamped
+onto a layer of their own (one per battle) from the shots and losses the battle records, so its rules are untouched: a
+crater for each tank shell, a burnt wreck for each loss (tanks keep smoking), tracks every few units a tank moves (none
+on rough ground), and a building tile hit by a shell or a loss scorched once and smoking. Weather is worked out from
+each particle's index and the battle's clock, so nothing is stored, it stands still while the battle is paused, and with
+reduced motion it is a still frame. The star (`GroundBattle.star`) tints the background faintly (soft light). The Ground
+tab's Fight switch fights every battle out live.
 
 8. **Lasting marks:** craters and scorch marks where shells land, tank tracks behind moving tanks, smoke from wrecks,
    and buildings looking damaged (scorched, smoking) once fighting has come near them. Cosmetic: nothing is destroyed.

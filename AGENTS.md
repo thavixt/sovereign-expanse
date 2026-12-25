@@ -446,7 +446,10 @@ default, so 2D is the default):
     canvas (`battlefieldBackground`) that each frame copies. Buildings (stage 3; `surface/buildings.ts`, `drawBuilding`)
     are drawn in their owner's architecture (`GroundBattle.defender`: a footprint and materials per species, `STYLES`)
     with the owner's colour as accents: a glass dome, a pit with a headframe, a landing pad with containers, a dish, a
-    gantry round a half-built hull in the owner's ship shape, a turret.
+    gantry round a half-built hull in the owner's ship shape, a turret. During the fight (stage 4, only for show): craters
+    where shells land, burnt wrecks that smoke, tank tracks and hit buildings scorched and smoking, stamped onto a layer
+    per battle (`surface/marks.ts`), weather by world over everything (`surface/weather.ts`: snow, ash and embers, haze,
+    sand, rain; from the battle's clock, still with reduced motion) and the star's light as a faint tint (`GroundBattle.star`).
     One tank lands per transport (5 troops) on the edge away from the buildings; militia
     (up to 40 units, sharing the population's troops) garrison the buildings. A unit's hit
     points and damage scale with its troops. Defenders deal `DEFENDER_FIREPOWER` (8) ×

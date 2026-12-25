@@ -8,7 +8,7 @@ import { Rng, seedFromString } from '../../src/game/rng'
 import { addFleet, newShips } from '../../src/game/state'
 import { PLANET_TYPES, type BuildingType, type EmpireId, type GameState, type PlanetType, type Tile } from '../../src/game/types'
 import en from '../../src/i18n/en-us.json'
-import { createGroundBattle } from '../../src/tactical/ground'
+import { createGroundBattle, updateGroundBattle, type GroundBattle } from '../../src/tactical/ground'
 import { drawGroundBattle } from '../../src/tactical/groundDraw'
 import { drawBuilding } from '../../src/tactical/surface/buildings'
 import { BUILDING_TYPES } from '../../src/game/types'
@@ -85,9 +85,42 @@ function card(type: PlanetType): HTMLElement {
   const { battle, me, defender } = sampleBattle(type)
   const colors = new Map<EmpireId, number>([[me, INVADER.color], [defender, color]])
   const kinds = new Map<EmpireId, SpeciesId>([[me, INVADER.species], [defender, species]])
-  drawGroundBattle(ctx, width, height, battle, colors, kinds, new Set(), null)
+  const live: Live = { battle, draw: (b) => drawGroundBattle(ctx, width, height, b, colors, kinds, new Set(), null), restart: () => sampleBattle(type).battle }
+  live.draw(battle)
+  lives.push(live)
   el.append(canvas)
   return el
+}
+
+/** A card's battle, fought live while Fight is on (stage 4 of docs/GROUND.md: marks, smoke and weather). */
+interface Live {
+  battle: GroundBattle
+  draw: (battle: GroundBattle) => void
+  restart: () => GroundBattle
+  endedAt?: number
+}
+let lives: Live[] = []
+let fighting = false
+let last = 0
+
+function fight(now: number) {
+  if (!fighting) return
+  const dt = Math.min(0.1, (now - last) / 1000 || 0)
+  last = now
+  for (const live of lives) {
+    live.battle.allOut = true
+    updateGroundBattle(live.battle, dt)
+    // Over: a few seconds to look at it, then a fresh one.
+    if (live.battle.ended) {
+      live.endedAt ??= now
+      if (now - live.endedAt > 4000) {
+        live.battle = live.restart()
+        live.endedAt = undefined
+      }
+    }
+    live.draw(live.battle)
+  }
+  requestAnimationFrame(fight)
 }
 
 /** Every building in every species' architecture, enlarged, in the defenders' colour (stage 3 of docs/GROUND.md). */
@@ -128,6 +161,7 @@ function buildingSheet(): HTMLElement {
 
 function render() {
   gallery.replaceChildren()
+  lives = []
   const grid = document.createElement('div')
   grid.className = 'grid'
   grid.append(buildingSheet())
@@ -146,6 +180,17 @@ function controls(bar: HTMLElement) {
   const pick = document.createElement('label')
   pick.append('Defenders ', picker)
   bar.append(pick)
+  const box = document.createElement('input')
+  box.type = 'checkbox'
+  box.onchange = () => {
+    fighting = box.checked
+    last = performance.now()
+    if (fighting) requestAnimationFrame(fight)
+  }
+  const fightLabel = document.createElement('label')
+  fightLabel.title = 'Fight every battle out live: marks, smoke and weather'
+  fightLabel.append(box, ' Fight')
+  bar.append(fightLabel)
   for (const c of COLORS) {
     const b = document.createElement('button')
     b.style.background = `#${c.toString(16).padStart(6, '0')}`

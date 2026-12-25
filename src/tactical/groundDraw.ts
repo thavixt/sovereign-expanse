@@ -6,6 +6,11 @@ import { GROUND_UNITS, type GroundBattle } from './ground'
 import type { SpeciesId } from '../game/data/species'
 import { drawGroundUnit } from './groundUnits'
 import { battlefieldBackground } from './surface/terrain'
+import { drawMarks, drawSmoke, updateMarks } from './surface/marks'
+import { drawWeather } from './surface/weather'
+
+/** Reduced motion: smoke and weather hold still. */
+const stillMotion = () => typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
 
 const css = (color: number, alpha = 1) => `rgba(${(color >> 16) & 255}, ${(color >> 8) & 255}, ${color & 255}, ${alpha})`
 
@@ -30,6 +35,9 @@ export function drawGroundBattle(
   ctx.save()
   ctx.translate(view.offsetX, view.offsetY)
   ctx.scale(view.scale, view.scale)
+  // The marks of the fight so far (craters, tracks, wrecks, hit buildings: surface/marks.ts).
+  updateMarks(battle)
+  drawMarks(ctx, battle)
 
   // Orders of the selected units.
   ctx.setLineDash([6, 6])
@@ -87,6 +95,10 @@ export function drawGroundBattle(
     ctx.arc(blast.x, blast.y, blast.size * (1 + 2 * t), 0, Math.PI * 2)
     ctx.fill()
   }
+  // Smoke from wrecks and hit buildings, then the world's weather over everything (light: units stay readable).
+  const still = stillMotion()
+  drawSmoke(ctx, battle, still)
+  drawWeather(ctx, battle.planetType, still ? 0 : battle.time, { x: -view.offsetX / view.scale, y: -view.offsetY / view.scale, w: width / view.scale, h: height / view.scale })
   ctx.restore()
 
   if (box) {

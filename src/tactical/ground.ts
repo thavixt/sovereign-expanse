@@ -6,7 +6,7 @@
 import { defendingTroops, invasionTroops } from '../game/combat/combat'
 import { modifiersOf } from '../game/economy/modifiers'
 import { Rng } from '../game/rng'
-import type { BuildingType, EmpireId, GameState, PlanetId, PlanetType, Terrain } from '../game/types'
+import type { BuildingType, EmpireId, GameState, PlanetId, PlanetType, StarType, Terrain } from '../game/types'
 import { ARENA, type BattleEnd } from './engine'
 
 /** Hit points per troop: a unit's strength is its troops. */
@@ -77,6 +77,8 @@ export interface GroundBattle {
   seed: string
   /** Whose colony it is (its buildings are drawn in their colour and architecture). */
   defender: EmpireId
+  /** The system's star, which tints the light on the battlefield. */
+  star: StarType
   /** The side the player commands. */
   playerSide: GroundSide
   playerId: EmpireId
@@ -167,7 +169,7 @@ export function createGroundBattle(state: GameState, fleetId: string, planetId: 
   }
 
   const playerSide: GroundSide = fleet.owner === me ? 'invaders' : 'defenders'
-  return { planetId, planetType: planet.type, seed: planet.id, defender, playerSide, playerId: me, tiles, side, units, destroyed: [], shots: [], blasts: [], time: 0, allOut: false, ended: null }
+  return { planetId, planetType: planet.type, seed: planet.id, defender, star: state.systems[planet.systemId].star, playerSide, playerId: me, tiles, side, units, destroyed: [], shots: [], blasts: [], time: 0, allOut: false, ended: null }
 }
 
 function nearestEnemy(battle: GroundBattle, unit: GroundUnit): GroundUnit | null {

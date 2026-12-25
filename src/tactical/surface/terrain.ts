@@ -4,7 +4,8 @@
 // seeded generator (the planet's id), so a world always looks the same. Plain canvas code with no game state.
 
 import { Rng, seedFromString } from '../../game/rng'
-import type { BuildingType, PlanetType, Terrain } from '../../game/types'
+import type { BuildingType, PlanetType, StarType, Terrain } from '../../game/types'
+import { STAR_COLORS } from '../../game/data/galaxy'
 import type { View } from '../draw'
 import { ARENA } from '../engine'
 import { drawColony } from './colony'
@@ -20,6 +21,8 @@ export interface Owner {
 /** What the background needs from a battle. */
 export interface Battlefield {
   planetType: PlanetType
+  /** The system's star, whose light tints the ground (absent: none). */
+  star?: StarType
   seed: string
   side: number
   tiles: readonly { terrain: Terrain; building: BuildingType | null }[]
@@ -53,6 +56,8 @@ const PALETTES: Record<PlanetType, Palette> = {
 const GRID_LINE = 'rgba(255, 255, 255, 0.05)'
 const GRID_EDGE = 'rgba(255, 255, 255, 0.16)'
 const BEYOND = 'rgba(2, 6, 23, 0.4)'
+/** How strongly the star's light tints the battlefield (soft light). */
+const STAR_LIGHT = 0.35
 
 interface Rect {
   x: number
@@ -431,6 +436,15 @@ export function battlefieldBackground(field: Battlefield, view: View, width: num
   ctx.scale(view.scale, view.scale)
   paint(ctx, field, area, owner)
   ctx.restore()
+  // The light of the system's star, faintly.
+  if (field.star) {
+    const star = STAR_COLORS[field.star]
+    ctx.save()
+    ctx.globalCompositeOperation = 'soft-light'
+    ctx.fillStyle = `rgba(${(star >> 16) & 255}, ${(star >> 8) & 255}, ${star & 255}, ${STAR_LIGHT})`
+    ctx.fillRect(0, 0, width, height)
+    ctx.restore()
+  }
   // A vignette towards the view's edges.
   const g = ctx.createRadialGradient(width / 2, height / 2, Math.min(width, height) * 0.45, width / 2, height / 2, Math.hypot(width, height) * 0.6)
   g.addColorStop(0, 'rgba(2, 6, 23, 0)')
