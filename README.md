@@ -8,13 +8,13 @@ machines that change the rules of the game. You win by taking every rival's last
 
 The game is playable from start to finish, and still under active development.
 
-![The galaxy map: four empires, their sensor ranges glowing, fleets as formations of their ships, planets circling their stars](screenshots/galaxy-map.png)
+![The galaxy map seen at an angle, like a hologram: four empires, fleets as formations of their ships, their territories on the minimap](screenshots/galaxy-map.png)
 
 | | |
 | --- | --- |
-| ![A fleet battle in 2D, with battleships trading fire](screenshots/fleet-battle.png) | ![An invasion fought on a planet's surface, tanks against militia](screenshots/ground-battle.png) |
+| ![A fleet battle in 2D, with battleships trading fire](screenshots/fleet-battle.png) | ![An invasion fought on a colony's surface: tanks against militia and the turrets of its Defense Batteries](screenshots/ground-battle.png) |
 | *Command your fleets in battle* | *Invade planets with ground forces* |
-| ![The diplomacy screen: a rival's attitude, and a spy network with its missions](screenshots/diplomacy-and-spies.png) | ![Starting a new game: your species, name and colour, and the galaxy](screenshots/start-screen.png) |
+| ![Diplomacy beside the map: a trading partner, a rival at war, and spy networks](screenshots/diplomacy-and-spies.png) | ![Starting a new game: your species, name and colour, and the galaxy](screenshots/start-screen.png) |
 | *Deal with, and spy on rivals* | *Set up a new galaxy every time* |
 
 ## Features
