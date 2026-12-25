@@ -1,59 +1,13 @@
-// Drawing the 2D ground battle on a canvas: the planet's surface (terrain and buildings),
+// Drawing the 2D ground battle on a canvas: the planet's surface (terrain and buildings, surface/terrain.ts),
 // tanks, militia (drawn per species by groundUnits.ts), hit bars, selection, orders, shots and explosions.
-import { BUILDING_ICON } from '../components/icons'
-import type { EmpireId, Terrain } from '../game/types'
+import type { EmpireId } from '../game/types'
 import { fitView, type View } from './draw'
-import { ARENA } from './engine'
-import { GROUND_UNITS, tileCentre, type GroundBattle } from './ground'
+import { GROUND_UNITS, type GroundBattle } from './ground'
 import type { SpeciesId } from '../game/data/species'
 import { drawGroundUnit } from './groundUnits'
-
-const TERRAIN_FILL: Record<Terrain, string> = { plain: '#14352a', ore: '#3d2c12', rough: '#292524' }
-const TERRAIN_LINE: Record<Terrain, string> = { plain: '#1f4d3c', ore: '#6b4d1c', rough: '#44403c' }
+import { battlefieldBackground } from './surface/terrain'
 
 const css = (color: number, alpha = 1) => `rgba(${(color >> 16) & 255}, ${(color >> 8) & 255}, ${color & 255}, ${alpha})`
-
-function drawSurface(ctx: CanvasRenderingContext2D, battle: GroundBattle): void {
-  const w = ARENA.width / battle.side
-  const h = ARENA.height / battle.side
-  battle.tiles.forEach((tile, i) => {
-    const x = (i % battle.side) * w
-    const y = Math.floor(i / battle.side) * h
-    ctx.fillStyle = TERRAIN_FILL[tile.terrain]
-    ctx.fillRect(x, y, w, h)
-    if (tile.terrain === 'rough') {
-      // Hatching: slow ground.
-      ctx.save()
-      ctx.beginPath()
-      ctx.rect(x, y, w, h)
-      ctx.clip()
-      ctx.strokeStyle = 'rgba(0, 0, 0, 0.35)'
-      ctx.lineWidth = 4
-      for (let d = -h; d < w; d += 16) {
-        ctx.beginPath()
-        ctx.moveTo(x + d, y + h)
-        ctx.lineTo(x + d + h, y)
-        ctx.stroke()
-      }
-      ctx.restore()
-    }
-    ctx.strokeStyle = TERRAIN_LINE[tile.terrain]
-    ctx.lineWidth = 1
-    ctx.strokeRect(x + 0.5, y + 0.5, w - 1, h - 1)
-  })
-  // Buildings, faded so the fighting stays readable.
-  ctx.save()
-  ctx.globalAlpha = 0.55
-  ctx.font = `${Math.round(Math.min(w, h) * 0.38)}px sans-serif`
-  ctx.textAlign = 'center'
-  ctx.textBaseline = 'middle'
-  battle.tiles.forEach((tile, i) => {
-    if (!tile.building) return
-    const c = tileCentre(battle, i)
-    ctx.fillText(BUILDING_ICON[tile.building], c.x, c.y)
-  })
-  ctx.restore()
-}
 
 export function drawGroundBattle(
   ctx: CanvasRenderingContext2D,
@@ -66,14 +20,16 @@ export function drawGroundBattle(
   box: { x1: number; y1: number; x2: number; y2: number } | null,
 ): View {
   const view = fitView(width, height)
-  ctx.clearRect(0, 0, width, height)
-  ctx.fillStyle = '#020617'
-  ctx.fillRect(0, 0, width, height)
+  // The still battlefield (ground, terrain, buildings: surface/terrain.ts), drawn once per view size, at the canvas's density.
+  const resolution = ctx.getTransform().a || 1
+  ctx.save()
+  ctx.setTransform(1, 0, 0, 1, 0, 0)
+  ctx.drawImage(battlefieldBackground(battle, view, width, height, resolution), 0, 0)
+  ctx.restore()
 
   ctx.save()
   ctx.translate(view.offsetX, view.offsetY)
   ctx.scale(view.scale, view.scale)
-  drawSurface(ctx, battle)
 
   // Orders of the selected units.
   ctx.setLineDash([6, 6])

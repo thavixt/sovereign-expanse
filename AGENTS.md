@@ -436,7 +436,11 @@ default, so 2D is the default):
     `invadersLanding`. While one waits, time stands still (`isWaiting` in `step.ts`), and
     the landing fleet takes no orders (`error.fleetInBattle`).
   - **The fight** (`src/tactical/ground.ts`, drawn by `groundDraw.ts`, shown by
-    `GroundBattleView`): the battlefield is the planet's surface grid, with its buildings.
+    `GroundBattleView`): the battlefield is the planet's surface grid, with its buildings, drawn as the world
+    (`surface/terrain.ts`, `docs/GROUND.md` stage 1): its ground by planet type with details from a seed (the planet's
+    id; `GroundBattle.planetType` / `seed`), rough tiles as rocks or thickets, ore as mineral veins, ocean colonies on
+    platforms, faint grid lines, and the land beyond the grid dimmed, all drawn once per view size into an offscreen
+    canvas (`battlefieldBackground`) that each frame copies; buildings are still emoji on a dark plot.
     One tank lands per transport (5 troops) on the edge away from the buildings; militia
     (up to 40 units, sharing the population's troops) garrison the buildings. A unit's hit
     points and damage scale with its troops. Defenders deal `DEFENDER_FIREPOWER` (8) ×

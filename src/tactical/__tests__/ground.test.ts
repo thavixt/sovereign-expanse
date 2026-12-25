@@ -105,6 +105,9 @@ describe('the ground battle engine', () => {
     const { s, planetId, fleetId } = landing(3, 6.5)
     const battle = createGroundBattle(invadeIn2D(s, fleetId, planetId), fleetId, planetId, s.playerId)
     expect(battle.playerSide).toBe('invaders')
+    // The world, for the battlefield's art: its type, and its id as the seed for the details.
+    expect(battle.planetType).toBe(s.planets[planetId].type)
+    expect(battle.seed).toBe(planetId)
     expect(battle.units.filter((u) => u.kind === 'tank')).toHaveLength(3)
     expect(battle.units.filter((u) => u.kind === 'militia')).toHaveLength(7)
     expect(groundResult(battle)).toEqual({ troopsLeft: 15, defendersLeft: expect.closeTo(6.5, 6) })

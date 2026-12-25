@@ -21,7 +21,11 @@ fighting stays as readable as it is now.
 has the tiles and buildings; `GroundBattleView` can pass the rest, as it passes each empire's species to the units), and
 a seed for the details (the planet's id), so a planet always looks the same.
 
-## Stage 1: the ground
+## Stage 1: the ground (built)
+
+In `src/tactical/surface/terrain.ts` (`battlefieldBackground`, cached per battle and view size); the battle carries
+`planetType` and `seed` (the planet's id). Until stage 3, buildings stay emoji, each on a faint dark plot so they read on
+the textured ground.
 
 1. **Ground by planet type** (a palette and a texture for each of the nine types):
 
