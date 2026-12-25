@@ -47,6 +47,8 @@ export interface Settings {
   sharpGraphics: boolean
   /** The minimap, bottom right of the galaxy map (G shows or hides it). */
   minimap: boolean
+  /** The speed 2D battles (fleet and ground) run at, as last chosen in one (1× or 2×). */
+  battleSpeed: 1 | 2
   /** Volumes, 0–100 (in steps of VOLUME_STEP). */
   masterVolume: number
   musicVolume: number
@@ -75,6 +77,7 @@ export const DEFAULT_SETTINGS: Settings = {
   autoPause: { enemyFleetArrived: true, battleStarted: true, colonyBesieged: true, colonyLost: true, techResearched: true, randomEvent: true, warDeclared: true, consideringWar: true, proposal: true, agentsStruck: true, megaproject: true },
   sharpGraphics: true,
   minimap: true,
+  battleSpeed: 1,
   masterVolume: 70,
   musicVolume: 50,
   effectsVolume: 70,
@@ -99,6 +102,7 @@ export function parseSettings(text: string | null): Settings {
     if (typeof stored.saveOnFocusLoss === 'boolean') settings.saveOnFocusLoss = stored.saveOnFocusLoss
     if (typeof stored.sharpGraphics === 'boolean') settings.sharpGraphics = stored.sharpGraphics
     if (typeof stored.minimap === 'boolean') settings.minimap = stored.minimap
+    if (stored.battleSpeed === 1 || stored.battleSpeed === 2) settings.battleSpeed = stored.battleSpeed
     if (typeof stored.muted === 'boolean') settings.muted = stored.muted
     if (typeof stored.narration === 'boolean') settings.narration = stored.narration
     if (stored.newColonyBuildMode === 'ask' || (BUILD_MODES as readonly unknown[]).includes(stored.newColonyBuildMode)) {

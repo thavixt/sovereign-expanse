@@ -61,7 +61,12 @@ export default function TacticalBattleView({ systemId }: { systemId: SystemId })
   const battleRef = useRef<TacticalBattle | null>(null)
   const selectedRef = useRef<Set<ShipId>>(new Set())
   const [paused, setPaused] = useState(false)
-  const [speed, setSpeed] = useState<1 | 2>(1)
+  // The speed last chosen in a 2D battle, fleet or ground (kept in the settings).
+  const [speed, setSpeedState] = useState<1 | 2>(() => useGameStore.getState().settings.battleSpeed)
+  const setSpeed = (next: 1 | 2) => {
+    setSpeedState(next)
+    useGameStore.getState().updateSettings({ battleSpeed: next })
+  }
   const pausedRef = useRef(paused)
   const speedRef = useRef(speed)
   // What the panels show, refreshed from the battle a few times a second.

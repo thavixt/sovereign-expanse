@@ -68,7 +68,12 @@ export default function GroundBattleView({ invasion }: { invasion: PendingInvasi
   const battleRef = useRef<GroundBattle | null>(null)
   const selectedRef = useRef<Set<string>>(new Set())
   const [paused, setPaused] = useState(false)
-  const [speed, setSpeed] = useState<1 | 2>(1)
+  // The speed last chosen in a 2D battle, fleet or ground (kept in the settings).
+  const [speed, setSpeedState] = useState<1 | 2>(() => useGameStore.getState().settings.battleSpeed)
+  const setSpeed = (next: 1 | 2) => {
+    setSpeedState(next)
+    useGameStore.getState().updateSettings({ battleSpeed: next })
+  }
   const pausedRef = useRef(paused)
   const speedRef = useRef(speed)
   const [snapshot, setSnapshot] = useState<Snapshot>({ sides: [], ended: null })

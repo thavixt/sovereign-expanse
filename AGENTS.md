@@ -430,7 +430,8 @@ default, so 2D is the default):
     The dev gallery's Ships tab (`npm run dev:pages`, see Tech stack → Commands; page code in
     `scripts/dev-docs/ships.ts`) draws every ship with the same code, live.
   - **Controls:** click or drag selects, right-click moves or attacks (touch: see Touch
-    screens); Space pauses; 1× / 2× (buttons, or the keys 1 and 2, which the map ignores during a battle); Auto-resolve (or A) fights it out with every ship on its own; Withdraw (or W).
+    screens); Space pauses; 1× / 2× (buttons, or the keys 1 and 2, which the map ignores during a battle; the speed chosen is
+    remembered for the next battle, fleet or ground alike: `settings.battleSpeed`); Auto-resolve (or A) fights it out with every ship on its own; Withdraw (or W).
   - **Result:** sent back as `resolveBattle` with each ship's final hull.
     `resolveShipBattle` applies the losses and records the battle like any other
     (report, log). Hulls can only go down. Withdraw resolves the battle as it stands,
