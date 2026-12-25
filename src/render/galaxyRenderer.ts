@@ -55,6 +55,8 @@ const GRID_STEP = 120
 const GRID_MARGIN = 600
 const GRID_COLOR = 0x38bdf8
 const GRID_ALPHA = 0.07
+/** The grid fades out beyond the galaxy in this many steps of opacity. */
+const GRID_FADE_STEPS = 6
 /** Clicks within this many screen px of a star select it. */
 const HIT_RADIUS = 20
 /** Hit areas grow by this much for taps: a finger is less precise than a mouse. */
@@ -723,9 +725,27 @@ export class GalaxyRenderer {
     const snap = (v: number, down: boolean) => (down ? Math.floor(v / GRID_STEP) : Math.ceil(v / GRID_STEP)) * GRID_STEP
     const [x0, x1] = [snap(b.minX - GRID_MARGIN, true), snap(b.maxX + GRID_MARGIN, false)]
     const [y0, y1] = [snap(b.minY - GRID_MARGIN, true), snap(b.maxY + GRID_MARGIN, false)]
-    for (let x = x0; x <= x1; x += GRID_STEP) g.moveTo(x, y0).lineTo(x, y1)
-    for (let y = y0; y <= y1; y += GRID_STEP) g.moveTo(x0, y).lineTo(x1, y)
-    g.stroke({ width: 1 / this.camera.zoom, color: GRID_COLOR, alpha: GRID_ALPHA })
+    // A soft edge: each cell side as strong as how far inside the galaxy it is (full over it, nothing GRID_MARGIN past its
+    // edge, on an ellipse round its bounds), in a few steps so it is a few strokes, not hundreds.
+    const [cx, cy] = [(b.minX + b.maxX) / 2, (b.minY + b.maxY) / 2]
+    const [rx, ry] = [Math.max(1, (b.maxX - b.minX) / 2), Math.max(1, (b.maxY - b.minY) / 2)]
+    const fade = GRID_MARGIN / Math.max(rx, ry)
+    const strength = (x: number, y: number) => {
+      const out = Math.hypot((x - cx) / rx, (y - cy) / ry) - 1
+      return Math.max(0, Math.min(1, 1 - out / fade))
+    }
+    const steps: [number, number, number, number][][] = Array.from({ length: GRID_FADE_STEPS }, () => [])
+    const add = (xa: number, ya: number, xb: number, yb: number) => {
+      const k = Math.round(strength((xa + xb) / 2, (ya + yb) / 2) * GRID_FADE_STEPS)
+      if (k > 0) steps[k - 1].push([xa, ya, xb, yb])
+    }
+    for (let x = x0; x <= x1; x += GRID_STEP) for (let y = y0; y < y1; y += GRID_STEP) add(x, y, x, y + GRID_STEP)
+    for (let y = y0; y <= y1; y += GRID_STEP) for (let x = x0; x < x1; x += GRID_STEP) add(x, y, x + GRID_STEP, y)
+    steps.forEach((segments, i) => {
+      if (segments.length === 0) return
+      for (const [xa, ya, xb, yb] of segments) g.moveTo(xa, ya).lineTo(xb, yb)
+      g.stroke({ width: 1 / this.camera.zoom, color: GRID_COLOR, alpha: (GRID_ALPHA * (i + 1)) / GRID_FADE_STEPS })
+    })
   }
 
   private drawLanes(game: GameState): void {

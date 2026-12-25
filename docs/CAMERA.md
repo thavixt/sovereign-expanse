@@ -83,8 +83,9 @@ easy to hit as they look. Selection rings, movement lines and routes stay on the
   it from the point under the viewer's eye, far behind the screen's near edge: it lit ground that isn't on screen and grew
   with the tilt, so it was dropped. A test checks that a galaxy point is inside the outline exactly when it is on screen.
 - **Effects** (`effectLayer.ts`) stay on the plane: blasts and lasers read well lying on it.
-- **Not done:** a soft edge where the galaxy ends and a glow along charted space (the sensor glow and the dimmed
-  uncharted starfield already do much of it).
+- **A soft edge:** the grid is full strength over the galaxy and fades out beyond it, to nothing 600 map units past its
+  edge (on an ellipse round its bounds, in 6 steps of opacity, `GRID_FADE_STEPS`). A glow along charted space was left
+  out: the sensor glow and the dimmed uncharted starfield already show it.
 - **Cost:** the plane is sized exactly to what the screen shows (`planeSize`: the screen's corners found on the plane):
   about 1.5 screens of pixels at 35° (it was over 3, and over 7 turned 45°). Still to measure on a tablet with
   `VITE_SHOW_FPS`; if too slow there, Sharp graphics off draws it at a quarter of the pixels.
