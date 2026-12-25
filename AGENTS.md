@@ -420,7 +420,7 @@ default, so 2D is the default):
   - **Ship looks** (`shipShapes.ts`, shapes by species in `shapes/`): each type has its own silhouette (`drawShip`) and size
     (`SHIP_SIZE`, from 8 for a Scout to 28 for a Battleship), solid if armed, outlined if not.
     The dev gallery's Ships tab (`npm run dev:pages`, see Tech stack → Commands; page code in
-    `scripts/dev-gallery/ships.ts`) draws every ship with the same code, live.
+    `scripts/dev-docs/ships.ts`) draws every ship with the same code, live.
   - **Controls:** click or drag selects, right-click moves or attacks (touch: see Touch
     screens); Space pauses; 1× / 2×; Auto-resolve (or A) fights it out with every ship on its own; Withdraw (or W).
   - **Result:** sent back as `resolveBattle` with each ship's final hull.
@@ -655,7 +655,7 @@ Stages 1–3 of `docs/SPECIES.md`. Numbers in `data/species.ts` (`SPECIES`).
   Wherever a species' name is shown, its symbol comes first (`SPECIES_ICON` in `icons.ts`, through
   `speciesLabel` in `speciesText.ts`): ⚖️ 🪲 💎 🌊 📡. The dev gallery has a Species tab (every
   species' numbers side by side, then its trait, habitability, techs, sample names, ships and
-  ground units; `scripts/dev-gallery/species.ts`).
+  ground units; `scripts/dev-docs/species.ts`).
 - **Looks** (stage 2): ship silhouettes per species in `tactical/shapes/` (`drawShip(…, species)`,
   with a glow colour each), ground units per species in `tactical/groundUnits.ts`, empire names
   from `SPECIES_NAMES` (`generateName(rng, species)`), and `SpeciesPreview` (four warships) on
@@ -719,7 +719,7 @@ Stages 1–3 of `docs/SPECIES.md`. Numbers in `data/species.ts` (`SPECIES`).
 - **Displays** that show game numbers use the viewing empire's modifiers: the build
   palette's effects, habitability in the planet view, the fleet panel's hull. The How to
   play rules show the base numbers, plus a Research tab listing the tree.
-- **Dev gallery:** its Research tab (`scripts/dev-gallery/research.ts`) draws the whole tree with the
+- **Dev gallery:** its Research tab (`scripts/dev-docs/research.ts`) draws the whole tree with the
   research panel's layout, every species' pair included, each node with its icon, cost and effect,
   then every tech in a table.
 
@@ -912,7 +912,7 @@ No Shots Fired, The Envoys, The Gathering Storm and the finale, The Quieting). R
   `sovereign-expanse.campaign`): missions won and the difficulty, kept apart from the saved game. A
   mission is open once the one before it is done (in dev builds every built mission is open, for testing). A mission saves in a slot of its own (see Persistence), so it
   never replaces a custom game's save, nor a custom game a mission's.
-- **Dev gallery:** its Campaign tab (`scripts/dev-gallery/campaign.ts`) lists every mission in order
+- **Dev gallery:** its Campaign tab (`scripts/dev-docs/campaign.ts`) lists every mission in order
   with its plan, read from `docs/CAMPAIGN.md` (each mission's numbered item, matched by its English
   name, and the finale's section), and for those built their goals, hints, story texts and setup,
   with a badge: ready (built, every text there), WIP (built, a text missing) or missing (not built).
@@ -1406,7 +1406,7 @@ audio files). The one exception is the story's narration, recorded ahead of time
 - **Options:** Volume, Music, Sound effects and Narration (0–100 in steps of 5; 70 / 50 / 70 / 80), Read the story aloud and Mute,
   also the speaker button (`MuteButton`) in the top bar and on the start screen, and M in a game.
 - **Sound gallery:** the dev gallery's Sounds tab (`npm run dev:pages`; page code in
-  `scripts/dev-gallery/sounds.ts`) has a button for every sound and piece of music, the volumes,
+  `scripts/dev-docs/sounds.ts`) has a button for every sound and piece of music, the volumes,
   and battle demos that fire many sounds at once to hear the limits. It reloads when a recipe is
   saved.
 
@@ -1515,29 +1515,30 @@ Same base as the sibling project `../birdhouse`, plus PixiJS for the map:
 
 ### Commands
 
-| Command                | Purpose                                                                                     |
-| ---------------------- | ------------------------------------------------------------------------------------------- |
-| `npm run dev`          | Dev server (HTTPS, `https://localhost:8345`) and the dev gallery                            |
-| `npm run build`        | Type-check (`tsc -b`) + build                                                               |
-| `npm run lint`         | oxlint                                                                                      |
-| `npm run preview`      | Serve the production build (HTTPS)                                                          |
-| `npm run test`         | vitest: every `__tests__/*.test.ts` under `src/`                                            |
-| `npm run dev:pages`    | Only the dev gallery: docs, campaign, cinematics, effects, ships, fleets, species, research, sounds |
-| `npm run simulate`     | Plays AI-vs-AI games and prints balance statistics                                          |
-| `npm run narration`    | Records the story's narration with Kokoro (changed paragraphs)                              |
-| `npm run online:proof` | Two headless browsers play online over the real network (dev server)                        |
-| `npm run shots`        | Screenshots of the screens at desktop, tablet and phone sizes                               |
+| Command                | Purpose                                                                                                     |
+| ---------------------- | ----------------------------------------------------------------------------------------------------------- |
+| `npm run dev`          | Dev server (HTTPS, `https://localhost:8345`) and the dev gallery                                            |
+| `npm run build`        | Type-check (`tsc -b`) + build                                                                               |
+| `npm run lint`         | oxlint                                                                                                      |
+| `npm run preview`      | Serve the production build (HTTPS)                                                                          |
+| `npm run test`         | vitest: every `__tests__/*.test.ts` under `src/`                                                            |
+| `npm run dev:pages`    | Only the dev gallery: docs, campaign, cinematics, effects, ships, fleets, ground, species, research, sounds |
+| `npm run simulate`     | Plays AI-vs-AI games and prints balance statistics                                                          |
+| `npm run narration`    | Records the story's narration with Kokoro (changed paragraphs)                                              |
+| `npm run online:proof` | Two headless browsers play online over the real network (dev server)                                        |
+| `npm run shots`        | Screenshots of the screens at desktop, tablet and phone sizes                                               |
 
 Requires Node.js v26.
 
 The dev gallery (`scripts/dev-pages.mjs`, one page with a tab each for the docs, the campaign, its
-cinematics, effects, ships, fleets (their map icons), species, the research tree and sounds, kept in the address as `#docs` / `#campaign` /
-`#cinematics` / `#effects` / `#ships` / `#fleets` / `#species` / `#research` / `#sounds`; served by `dev-page.mjs`) runs a small Vite dev server of its
+cinematics, effects, ships, fleets (their map icons), ground (the ground battles' battlefield on each planet type,
+`scripts/dev-docs/ground.ts`), species, the research tree and sounds, kept in the address as `#docs` / `#campaign` /
+`#cinematics` / `#effects` / `#ships` / `#fleets` / `#ground` / `#species` / `#research` / `#sounds`; served by `dev-page.mjs`) runs a small Vite dev server of its
 own (from port 5180, with a cache of its own, `node_modules/.vite-dev-pages`) and prints its address;
 it reloads by itself when a file it uses changes. `npm run dev` starts it beside the game's server.
 With `--file` (`npm run dev:pages -- --file`) it writes a standalone HTML file instead
-(`dev-gallery.html`, git-ignored) and opens it in the default browser. The Docs tab, first
-(`scripts/dev-gallery/docs.ts`), shows every Markdown document about the game, a tab each: README.md
+(`dev-docs.html`, git-ignored) and opens it in the default browser. The Docs tab, first
+(`scripts/dev-docs/docs.ts`), shows every Markdown document about the game, a tab each: README.md
 first, then AGENTS.md, then every file in `docs/` (a new one gets its tab by itself; `#docs/<name>`),
 rendered with `marked`. Headings get GitHub's ids, so links to a section work, and a link to another
 of them, or its name in code (`docs/SOUND.md`), opens its tab.
@@ -1909,7 +1910,7 @@ on both. Phones get a compact layout (see Interface → Phones); `npm run shots`
 - **Styling:** Tailwind utility classes only. Classes that depend on something are joined with `cn`
   (`ui/cn.ts`: `clsx`, then `tailwind-merge`, so the later of two conflicting Tailwind classes wins), never
   template strings and never `clsx` directly: `cn('rounded-lg px-3', active && 'ring-2', size === 'big' ?
-  'text-lg' : 'text-sm', className)`. Components are function components, one per file, PascalCase filenames.
+'text-lg' : 'text-sm', className)`. Components are function components, one per file, PascalCase filenames.
 - **Buttons:** always `ui/Button`, never a bare `<button>`: it takes every `<button>` prop and defaults
   to `type="button"`. Give it the game's look with props rather than classes: `variant` (`solid` for the
   action a dialog is about, `outline` for the everyday button, `soft` for big tinted choices, `ghost` for
@@ -2077,7 +2078,7 @@ src/
                            // useAudio.ts (hooks it all up)
   __tests__/               // store, persistence and wake lock tests
 scripts/                   // dev-pages.mjs (npm run dev:pages: the dev gallery's docs, campaign, cinematics, effects, ships, species, research and sounds tabs) and its page code
-                           // in dev-gallery/, dev-page.mjs (serves such a page live, or writes it),
+                           // in dev-docs/, dev-page.mjs (serves such a page live, or writes it),
                            // simulate.mjs (npm run simulate: batches of AI-vs-AI games),
                            // narration.mjs (npm run narration: the story's narration, recorded with Kokoro),
                            // screenshots.mjs (npm run shots: the screens at every size, with Playwright),

@@ -79,6 +79,8 @@ the Lithari's, perhaps a crystal world placed as a mission's prize.
 - Ship fitting: hulls plus weapons, shields and engines unlocked by research. A big change from "no ship
   designer", but central to the genre.
 - Ground units by type (tanks, artillery, fighters): roadmap item 3.
+- **The ground battle's battlefield (decided: planned in `docs/GROUND.md`):** ground by planet type, terrain that
+  shows its rule, cosmetic roads, drawn buildings by species, marks and weather; later, Defense Batteries that fire.
 - Officers who command fleets and govern colonies: a commented-out roadmap idea.
 - 2D battles: asteroid cover, retreat routes.
 

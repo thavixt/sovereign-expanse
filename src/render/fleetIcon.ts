@@ -2,7 +2,7 @@
 // once, however many of it there are, with its own silhouette (the 2D battles' shapes, by species), in a triangle of
 // slots pointing where the fleet heads: rows of 1, 2, 3 and 4 (10 slots, one for each ship type). Types fill it from
 // the tip, lightest first, so heavier ships ride towards the back and a fleet of any few types is still a triangle.
-// Plain canvas code with no game state, so the dev gallery's Fleets tab (scripts/dev-gallery/fleets.ts) draws the
+// Plain canvas code with no game state, so the dev gallery's Fleets tab (scripts/dev-docs/fleets.ts) draws the
 // same icons.
 //
 // The icon is laid out nose towards +x (the fleet's heading), like the ship shapes: rows one behind the other along

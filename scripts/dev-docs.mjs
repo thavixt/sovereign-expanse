@@ -1,5 +1,5 @@
 // The dev gallery: one page, with a tab for each look at the game's own code without the game.
-// Docs: every Markdown document about the game (README.md, AGENTS.md, docs/), rendered. Ships: every ship type as the 2D battles draw it (src/tactical/shipShapes.ts). Fleets: fleets' icons on the galaxy map (src/render/fleetIcon.ts). Species: every
+// Docs: every Markdown document about the game (README.md, AGENTS.md, docs/), rendered. Ships: every ship type as the 2D battles draw it (src/tactical/shipShapes.ts). Fleets: fleets' icons on the galaxy map (src/render/fleetIcon.ts). Ground: the ground battle's battlefield on each planet type (src/tactical/groundDraw.ts, docs/GROUND.md). Species: every
 // species' numbers, trait, techs, names, ships and ground units (src/game/data/species.ts). Research:
 // the tech tree as the research panel lays it out, with every tech's icon, cost and effect. Effects:
 // the superweapons going off, with their sounds (src/render/superweaponFx.ts), and the lasers of
@@ -10,9 +10,9 @@
 import { devPage } from './dev-page.mjs'
 
 await devPage({
-  entry: 'scripts/dev-gallery/main.ts',
+  entry: 'scripts/dev-docs/main.ts',
   name: 'DevGallery',
-  out: 'dev-gallery.html',
+  out: 'dev-docs.html',
   title: 'Sovereign Expanse – dev gallery',
   style: `  html {scrollbar-gutter: stable;} body { margin: 0; padding: 0 24px 24px; background: #0f172a; color: #e2e8f0; font: 14px system-ui, sans-serif; }
   #tabs { display: flex; gap: 4px; position: sticky; top: 0; z-index: 2; padding: 12px 0 0; background: #0f172a; border-bottom: 1px solid #334155; }
@@ -35,6 +35,11 @@ await devPage({
   #fleets .card { background: #1e293b; border-radius: 8px; padding: 10px; }
   #fleets .card h3 { margin: 0 0 2px; color: #e2e8f0; font-size: 14px; }
   #fleets canvas { display: block; border-radius: 6px; max-width: 100%; margin-top: 6px; }
+  #ground .controls button { width: 26px; height: 26px; border-radius: 50%; border: 2px solid #1e293b; cursor: pointer; }
+  #ground .grid { grid-template-columns: repeat(auto-fill, minmax(540px, 1fr)); gap: 12px; }
+  #ground .card { background: #1e293b; border-radius: 8px; padding: 10px; }
+  #ground .card h3 { margin: 0 0 6px; color: #e2e8f0; font-size: 14px; }
+  #ground canvas { display: block; border-radius: 6px; max-width: 100%; }
   #species .summary { border-collapse: collapse; font-size: 13px; margin-bottom: 8px; }
   #species .summary th, #species .summary td { padding: 4px 10px; border-bottom: 1px solid #334155; text-align: right; white-space: nowrap; }
   #species .summary th:first-child, #species .summary td:first-child { text-align: left; }
@@ -165,6 +170,12 @@ await devPage({
 <section id="fleets" hidden>
 <h1>Fleets on the map</h1>
 <p>Each fleet's icon is a formation of its ships, drawn by the map's own code (src/render/fleetIcon.ts): every kind of ship it holds drawn once, in a triangle of rows of 1, 2, 3 and 4 filled from the tip, lightest first. Change it and save: the page reloads by itself.</p>
+<div class="controls"></div>
+<div class="gallery"></div>
+</section>
+<section id="ground" hidden>
+<h1>Ground battles: the battlefield</h1>
+<p>A sample colony on each planet type, as the 2D ground battle draws it (src/tactical/groundDraw.ts): the invaders' tanks landed, the garrison at its posts. The plan for its art is docs/GROUND.md. Change the drawing and save: the page reloads by itself.</p>
 <div class="controls"></div>
 <div class="gallery"></div>
 </section>

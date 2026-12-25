@@ -1,0 +1,126 @@
+// The Ground tab of the dev gallery (scripts/dev-pages.mjs): the 2D ground battle's battlefield, drawn by the battle's
+// own code (src/tactical/groundDraw.ts), on a sample colony of each planet type, with the invaders' tanks landed and the
+// garrison at its posts. The plan for the battlefield's art is docs/GROUND.md; each stage shows up here as it is built.
+import { SPECIES_IDS, type SpeciesId } from '../../src/game/data/species'
+import { generateSurface } from '../../src/game/galaxy/generate'
+import { createGame } from '../../src/game/galaxy/setup'
+import { Rng, seedFromString } from '../../src/game/rng'
+import { addFleet, newShips } from '../../src/game/state'
+import { PLANET_TYPES, type BuildingType, type EmpireId, type GameState, type PlanetType, type Tile } from '../../src/game/types'
+import en from '../../src/i18n/en-us.json'
+import { createGroundBattle } from '../../src/tactical/ground'
+import { drawGroundBattle } from '../../src/tactical/groundDraw'
+
+const COLORS = [0xf87171, 0x38bdf8, 0x4ade80, 0xfacc15, 0xc084fc, 0xfb923c]
+/** The invaders' colour and species (the defenders' are picked above the cards). */
+const INVADER = { color: 0x38bdf8, species: 'concord' as SpeciesId }
+/** A sample colony's buildings, in the order they are placed on its buildable tiles (Mines go on ore first). */
+const LAYOUT: BuildingType[] = ['shipyard', 'habitatDome', 'tradeHub', 'researchLab', 'habitatDome', 'defenseBattery', 'tradeHub', 'researchLab', 'defenseBattery', 'tradeHub', 'habitatDome', 'researchLab']
+/** How many of a large world's buildable tiles get a building: the rest stay empty, as in a growing colony. */
+const BUILT_SHARE = 0.6
+const LIVABLE = PLANET_TYPES.filter((type) => type !== 'gas')
+
+let color = COLORS[0]
+let species: SpeciesId = 'lithari'
+let gallery: HTMLElement
+
+/** A large world of `type` with a colony on it, buildings placed by LAYOUT, deterministically. */
+function sampleSurface(type: PlanetType): Tile[] {
+  const rng = new Rng(seedFromString(`ground:${type}`))
+  const surface = generateSurface(rng, type, 'large')
+  const buildable = surface.map((t, i) => ({ t, i })).filter(({ t }) => t.terrain !== 'rough')
+  const count = Math.round(buildable.length * BUILT_SHARE)
+  const ore = buildable.filter(({ t }) => t.terrain === 'ore')
+  const plain = buildable.filter(({ t }) => t.terrain === 'plain')
+  let placed = 0
+  for (const { i } of ore.slice(0, Math.ceil(count / 4))) {
+    surface[i] = { ...surface[i], building: 'mine', builtAt: 0 }
+    placed++
+  }
+  for (const [k, { i }] of plain.entries()) {
+    if (placed >= count) break
+    // Every other plain tile, so empty ground shows between buildings.
+    if (k % 3 === 2) continue
+    surface[i] = { ...surface[i], building: LAYOUT[placed % LAYOUT.length], builtAt: 0 }
+    placed++
+  }
+  return surface
+}
+
+/** A game with the sample colony on a world of `type`, the invaders' transports in orbit, and the battle made from it. */
+function sampleBattle(type: PlanetType) {
+  let s: GameState = createGame({ seed: 'ground-gallery', galaxySize: 'small', rivals: 1, difficulty: 'normal', empireName: 'Invaders', empireColor: INVADER.color, species: INVADER.species })
+  const me = s.playerId
+  const defender = s.empireOrder.find((id) => id !== me)!
+  const planet = Object.values(s.planets).find((p) => p.colony?.owner === defender)!
+  s = {
+    ...s,
+    empires: { ...s.empires, [defender]: { ...s.empires[defender], species, color } },
+    planets: { ...s.planets, [planet.id]: { ...planet, type, size: 'large', surface: sampleSurface(type), colony: { ...planet.colony!, population: 14, defense: 0 } } },
+  }
+  const [ships, withShips] = newShips(s, Array.from({ length: 6 }, () => 'troopTransport' as const), me)
+  const [fleetId, withFleet] = addFleet(withShips, me, planet.systemId, ships)
+  return { battle: createGroundBattle(withFleet, fleetId, planet.id, me), me, defender }
+}
+
+function card(type: PlanetType): HTMLElement {
+  const el = document.createElement('div')
+  el.className = 'card'
+  const title = document.createElement('h3')
+  title.textContent = en.planetType[type]
+  el.append(title)
+
+  const width = 520
+  const height = 380
+  const canvas = document.createElement('canvas')
+  const dpr = window.devicePixelRatio || 1
+  canvas.width = width * dpr
+  canvas.height = height * dpr
+  canvas.style.width = `${width}px`
+  canvas.style.height = `${height}px`
+  const ctx = canvas.getContext('2d')!
+  ctx.scale(dpr, dpr)
+  const { battle, me, defender } = sampleBattle(type)
+  const colors = new Map<EmpireId, number>([[me, INVADER.color], [defender, color]])
+  const kinds = new Map<EmpireId, SpeciesId>([[me, INVADER.species], [defender, species]])
+  drawGroundBattle(ctx, width, height, battle, colors, kinds, new Set(), null)
+  el.append(canvas)
+  return el
+}
+
+function render() {
+  gallery.replaceChildren()
+  const grid = document.createElement('div')
+  grid.className = 'grid'
+  for (const type of LIVABLE) grid.append(card(type))
+  gallery.append(grid)
+}
+
+function controls(bar: HTMLElement) {
+  const picker = document.createElement('select')
+  for (const id of SPECIES_IDS) picker.append(new Option(en.species.name[id], id))
+  picker.value = species
+  picker.onchange = () => {
+    species = picker.value as SpeciesId
+    render()
+  }
+  const pick = document.createElement('label')
+  pick.append('Defenders ', picker)
+  bar.append(pick)
+  for (const c of COLORS) {
+    const b = document.createElement('button')
+    b.style.background = `#${c.toString(16).padStart(6, '0')}`
+    b.title = 'Defenders’ colour'
+    b.onclick = () => {
+      color = c
+      render()
+    }
+    bar.append(b)
+  }
+}
+
+export function mountGround(bar: HTMLElement, root: HTMLElement) {
+  gallery = root
+  controls(bar)
+  render()
+}

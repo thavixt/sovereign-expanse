@@ -28,9 +28,6 @@ dist-ssr
 # vite-plugin-pwa dev service worker (only if devOptions.enabled)
 dev-dist
 
-# Dev gallery (npm run dev:utils -- --file)
-dev-gallery.html
-
 # Narration voice samples (npm run narration -- --sample)
 narration-samples
 
