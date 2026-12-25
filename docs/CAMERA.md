@@ -94,8 +94,8 @@ selection rings, movement lines and routes stay on the plane too.
 
 ## Open questions
 
-- How strong the perspective is (`PERSPECTIVE`, how much smaller the far edge): a gentle one reads best on small screens.
-- Whether names should shrink with depth (more depth, as now within 0.8–1.2×) or stay one size (easier to read).
+- Decided: a gentle perspective (`PERSPECTIVE` 2400 px: at 35° the top of the screen is about 0.9× the middle), and names
+  shrinking with depth as they do (0.8–1.2×).
 
 ## Files
 

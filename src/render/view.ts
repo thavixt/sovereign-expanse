@@ -9,8 +9,9 @@
 // view back (input.ts); the angle and rotation are
 // kept with the player's options (settings.cameraTilt / cameraRotation).
 
-/** The viewer's distance from the plane (CSS perspective), in px. */
-const PERSPECTIVE = 1600
+/** The viewer's distance from the plane (CSS perspective), in px: far enough for a gentle perspective (the far side only a
+ * little smaller), which reads best on small screens. */
+const PERSPECTIVE = 2400
 /** Plane sizes are rounded up to this many px, so turning the view resizes the map's canvas now and then, not every frame. */
 const SIZE_STEP = 64
 
