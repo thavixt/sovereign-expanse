@@ -86,6 +86,7 @@ It installs as an app, works offline (online play aside), and runs on desktop, t
 | In a 2D battle: move or attack | Right-click | Tap the ground or an enemy |
 | In an invasion: pick off a battery's turret (close up) | Right-click the turret | Tap the turret |
 | In a 2D battle: pause / auto-resolve / withdraw | Space / A / W | Buttons at the top |
+| In a 2D battle: speed 1× / 2× | 1 / 2 | Buttons at the top |
 | Read what a button does | Point at it | Hold a finger on it |
 | Close a panel | Space | ✕ |
 | Menu (options, exit to menu) | Esc, or Menu in the top bar | Menu in the top bar |

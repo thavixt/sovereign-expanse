@@ -10,7 +10,7 @@ const SECTIONS = {
   time: ['pause', 'speed'],
   panels: ['planet', 'research', 'diplomacy', 'fleets', 'overview', 'events', 'goal', 'tooltip', 'close', 'menu', 'exitToMenu', 'mute'],
   planets: ['build', 'ships', 'nameColony'],
-  battles: ['battleSelect', 'battleOrders', 'battlePause', 'battleAutoResolve', 'battleWithdraw'],
+  battles: ['battleSelect', 'battleOrders', 'battlePause', 'battleSpeed', 'battleAutoResolve', 'battleWithdraw'],
 } as const
 
 export default function ControlsRules() {

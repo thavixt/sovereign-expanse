@@ -281,7 +281,8 @@ still end a long game with tens of thousands in hand.
   battles where fleets meet on it, sight from both ends, interception at systems. Sensor and other ranges are still
   counted in lanes. Without the option, movement and routes are exactly as before (the same loop, `findPath`).
   On the map: a route's legs of free flight are drawn in longer, brighter dashes, and the player's one selected fleet
-  shows faint dotted lines to every system it could fly straight to from where it stands, or its next stop (`drawJumps`).
+  shows faint dotted lines to every system it could fly straight to from where it stands, or its next stop, faster
+  than along the lanes (`freeFlightShortcuts`: hopLength below the lane hops; `drawJumps`).
 - **New ships** join the last of their empire's fleets stopped above the planet (the
   last in the system panel's list), or form a new fleet if there is none (ships sent to a
   rally point don't). For the
@@ -429,7 +430,7 @@ default, so 2D is the default):
     The dev gallery's Ships tab (`npm run dev:pages`, see Tech stack → Commands; page code in
     `scripts/dev-docs/ships.ts`) draws every ship with the same code, live.
   - **Controls:** click or drag selects, right-click moves or attacks (touch: see Touch
-    screens); Space pauses; 1× / 2×; Auto-resolve (or A) fights it out with every ship on its own; Withdraw (or W).
+    screens); Space pauses; 1× / 2× (buttons, or the keys 1 and 2, which the map ignores during a battle); Auto-resolve (or A) fights it out with every ship on its own; Withdraw (or W).
   - **Result:** sent back as `resolveBattle` with each ship's final hull.
     `resolveShipBattle` applies the losses and records the battle like any other
     (report, log). Hulls can only go down. Withdraw resolves the battle as it stands,
@@ -1862,7 +1863,8 @@ inline in logic.
   `ORBIT_SPEED`), moving only while time runs. **Traffic** (`render/traffic.ts`, only for show, nothing in the game state): while time runs
   (the game ticked in the last 0.4 s, so online too), freighters fly the lanes between the player's colonies
   (each colonised system to its nearest other one) and, in amber, to each trade partner's nearest colony in
-  sight, over charted space only; a craft circles each colony building a ship (`shipyardsAtWork`).
+  sight, over charted space only, slowly (`FREIGHTER_SPEED`, a little faster or slower per route), in trips that each
+  happen by chance in either direction (`SLOT_CHANCES`: mostly one freighter, now and then two or three, sometimes none); a craft circles each colony building a ship (`shipyardsAtWork`).
 - **Top bar:** always on top: panels, dialogs, 2D battles and the end screen start under it
   (`--top-bar-h`, measured by `TopBar`), so its Menu button works on every screen (its research,
   fleet and diplomacy buttons are off during a 2D battle). The empire's colour dot (centres on the homeworld) and name

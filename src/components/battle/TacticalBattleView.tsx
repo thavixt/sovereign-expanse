@@ -185,6 +185,8 @@ export default function TacticalBattleView({ systemId }: { systemId: SystemId })
       }
       // A: auto-resolve, W: withdraw, as the buttons do (not over the menu, nor with Ctrl and the like).
       const key = !e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey && !battle.ended && !useGameStore.getState().optionsOpen
+      // 1 and 2: the battle's speed, as the buttons set it.
+      if (key && (e.key === '1' || e.key === '2')) setSpeed(e.key === '1' ? 1 : 2)
       if (key && e.code === 'KeyA') {
         autoResolve(battle)
         setSnapshot(snapshotOf(battle, battleOrder(state)))
@@ -235,9 +237,13 @@ export default function TacticalBattleView({ systemId }: { systemId: SystemId })
           <Button variant="outline" size="sm" className="rounded-md" onClick={() => setPaused((p) => !p)} aria-keyshortcuts="Space" disabled={!!ended}>
             {paused ? t('tactical.resume') : t('tactical.pause')} <Kbd k="Space" className="ml-1" />
           </Button>
-          <Button variant="outline" size="sm" className="rounded-md" onClick={() => setSpeed((s) => (s === 1 ? 2 : 1))} disabled={!!ended}>
-            {t('tactical.speed', { speed })}
-          </Button>
+          <div className="flex gap-1" role="group" aria-label={t('tactical.speedLabel')}>
+            {([1, 2] as const).map((s) => (
+              <Button key={s} variant="outline" size="sm" className="rounded-md" active={speed === s} aria-pressed={speed === s} shortcut={String(s)} onClick={() => setSpeed(s)} disabled={!!ended}>
+                {t('tactical.speed', { speed: s })}
+              </Button>
+            ))}
+          </div>
           <Button
             variant="outline" size="sm" className="rounded-md"
             disabled={!!ended}
