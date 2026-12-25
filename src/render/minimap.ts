@@ -228,8 +228,8 @@ export function drawMinimap(ctx: CanvasRenderingContext2D, width: number, height
   const near = { x: (nearLeft.x + nearRight.x) / 2, y: (nearLeft.y + nearRight.y) / 2 }
   const far = { x: (farLeft.x + farRight.x) / 2, y: (farLeft.y + farRight.y) / 2 }
   const light = ctx.createLinearGradient(near.x, near.y, far.x, far.y)
-  light.addColorStop(0, 'rgba(255, 255, 255, 0.05)')
-  light.addColorStop(1, 'rgba(255, 255, 255, 0.01)')
+  light.addColorStop(0, 'rgba(255, 255, 255, 0.15)')
+  light.addColorStop(1, 'rgba(255, 255, 255, 0.03)')
   ctx.fillStyle = light
   ctx.fill()
   ctx.restore()
