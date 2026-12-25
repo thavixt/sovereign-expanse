@@ -50,8 +50,8 @@ export default function PlayOnlineDialog({ onClose, initialCode = '' }: { onClos
     onClose()
   }
   const host = () => {
-    const { galaxySize, randomEvents, diplomacy, megaprojects } = options
-    void useNetStore.getState().host({ ...choice, name: choice.name || fallbackName(0) }, { galaxySize, randomEvents, diplomacy, megaprojects, seed: seed.trim(), speed }, fallbackName)
+    const { galaxySize, randomEvents, diplomacy, megaprojects, freeFlight } = options
+    void useNetStore.getState().host({ ...choice, name: choice.name || fallbackName(0) }, { galaxySize, randomEvents, diplomacy, megaprojects, freeFlight, seed: seed.trim(), speed }, fallbackName)
     onClose()
   }
   const paste = async () => {

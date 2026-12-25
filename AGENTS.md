@@ -267,6 +267,14 @@ still end a long game with tens of thousands in hand.
 - **Movement:** speed is in lanes per day, so routes minimise lane count. A redirected
   fleet first finishes its current lane, unless the order sends it back where it came
   from, in which case it turns around. "Stop" halts at the next system.
+- **Free flight** (`GameOptions.freeFlight`, a switch in the new game dialog and the lobby, off by default; never in
+  missions; `FREE_FLIGHT` in `data/galaxy.ts`; `movement.ts`): a fleet may also fly straight to a charted system with no
+  lane to it, up to `range` (2) median lane lengths away (`canJump`, both ends charted by its empire). Such a hop is
+  one step of the route like a lane, but takes `slowdown` (3) × its length in median lanes as long (`hopLength`; a lane
+  is 1). `findRoute` (Dijkstra over lanes and such hops, by time) gives every route through `routeTo`, so the player,
+  the AI, patrols, guards and rally points all use it; `routeDays` gives ETAs. Everything else treats the hop as a lane:
+  battles where fleets meet on it, sight from both ends, interception at systems. Sensor and other ranges are still
+  counted in lanes. Without the option, movement and routes are exactly as before (the same loop, `findPath`).
 - **New ships** join the last of their empire's fleets stopped above the planet (the
   last in the system panel's list), or form a new fleet if there is none (ships sent to a
   rally point don't). For the

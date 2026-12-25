@@ -21,7 +21,7 @@ describe('online saves', () => {
   it('round-trip, without the guests’ connections, and drop what is malformed or finished', () => {
     const game = twoHumans()
     const seats: HostSeat[] = [{ kind: 'host', name: 'Host' }, { kind: 'guest', name: 'Ann', userId: 'u-ann', peerId: 'peer9' }, { kind: 'ai', name: '', difficulty: 'hard' }]
-    const lobby = { galaxySize: 'small' as const, seed: 's', randomEvents: true, diplomacy: true, megaprojects: false, speed: 2 as const }
+    const lobby = { galaxySize: 'small' as const, seed: 's', randomEvents: true, diplomacy: true, megaprojects: false, freeFlight: false, speed: 2 as const }
     const text = serializeHostedGame({ roomCode: 'abcdefghjk', seats, lobby, game })
     const back = deserializeHostedGame(text)!
     expect(back.seats[1]).toEqual({ kind: 'guest', name: 'Ann', userId: 'u-ann', peerId: null })

@@ -105,6 +105,7 @@ export const DEFAULT_START_OPTIONS: StartOptions = {
   randomEvents: true,
   diplomacy: true,
   megaprojects: true,
+  freeFlight: false,
   species: DEFAULT_SPECIES,
 }
 
@@ -126,7 +127,7 @@ export function loadStartOptions(): StartOptions {
     const rivals = o.rivals as number
     const fits = Number.isInteger(rivals) && rivals >= MIN_RIVALS && rivals <= MAX_RIVALS_BY_SIZE[options.galaxySize]
     options.rivals = fits ? rivals : DEFAULT_RIVALS_BY_SIZE[options.galaxySize]
-    for (const toggle of ['randomEvents', 'diplomacy', 'megaprojects'] as const) {
+    for (const toggle of ['randomEvents', 'diplomacy', 'megaprojects', 'freeFlight'] as const) {
       const value = o[toggle]
       if (typeof value === 'boolean') options[toggle] = value
     }

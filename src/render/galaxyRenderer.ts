@@ -3,7 +3,7 @@
 // frame needs rendering at all: nothing is drawn while nothing changes.
 import { Application, Container, Graphics, Rectangle, Sprite, Text, TextStyle, Texture, TilingSprite } from 'pixi.js'
 import { STAR_COLORS } from '../game/data/galaxy'
-import { fleetSpeed } from '../game/fleets/movement'
+import { fleetSpeed, hopLength } from '../game/fleets/movement'
 import { atWar } from '../game/diplomacy/relations'
 import { TICKS_PER_DAY } from '../game/data/time'
 import { Rng } from '../game/rng'
@@ -480,7 +480,8 @@ export class GalaxyRenderer {
         if (spot) ({ x, y, angle } = spot)
       } else {
         const to = game.systems[fleet.path[0]]
-        const ahead = engaged.has(fleet.id) ? 0 : (fraction * fleetSpeed(fleet, game.empires[fleet.owner])) / TICKS_PER_DAY
+        // (A hop of free flight takes longer than a lane: hopLength.)
+        const ahead = engaged.has(fleet.id) ? 0 : (fraction * fleetSpeed(fleet, game.empires[fleet.owner])) / TICKS_PER_DAY / hopLength(game.systems, fleet.systemId, fleet.path[0])
         const t = Math.min(1, fleet.progress + ahead)
         x = from.x + (to.x - from.x) * t
         y = from.y + (to.y - from.y) * t

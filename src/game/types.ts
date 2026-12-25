@@ -329,6 +329,8 @@ export interface GameOptions {
   species?: SpeciesId
   /** Volcanic, toxic, verdant and crystal worlds mixed into the galaxy (setup.ts); absent: only the classic types (missions, older saves, rule tests). */
   newWorlds?: boolean
+  /** Free flight (movement.ts, FREE_FLIGHT): fleets may fly straight to a charted system nearby with no lane to it, slowly; absent: lanes only. */
+  freeFlight?: boolean
   /**
    * The humans of a game with several (online play), in seat order: the first is `playerId` and gives
    * `empireName`, `empireColor` and `species`. Absent: one human, as before. `rivals` counts the AI empires.

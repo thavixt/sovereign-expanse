@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { COLONISABLE } from '../game/data/planets'
 import { maxHull } from '../game/economy/modifiers'
-import { fleetSpeed } from '../game/fleets/movement'
+import { fleetSpeed, routeDays } from '../game/fleets/movement'
 import { bombardBlocker, bombardersOf, daysToSurrender } from '../game/combat/bombard'
 import { defendingTroops, invasionTroops } from '../game/combat/combat'
 import { fleetAttack, fleetsAt, isBesieged, isDocked } from '../game/state'
@@ -43,7 +43,7 @@ export default function FleetPanel({ fleetId }: { fleetId: FleetId }) {
   const destination = fleet.path[fleet.path.length - 1]
   const speed = fleetSpeed(fleet, owner)
   const { guard } = fleet
-  const etaDays = docked ? 0 : Math.ceil((fleet.path.length - fleet.progress) / speed)
+  const etaDays = docked ? 0 : Math.ceil(routeDays(game, fleet))
 
   // Ships grouped by type, in the usual type order.
   const groups = SHIP_TYPES.map((type) => ({ type, ships: fleet.ships.filter((s) => s.type === type) })).filter((g) => g.ships.length > 0)

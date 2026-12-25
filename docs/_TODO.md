@@ -14,7 +14,8 @@ Keep it current: update it whenever something is decided, built or dropped.
 
 ## Suggested order
 
-1. A prototype of free flight with lanes as fast routes, as a new-game option.
+1. Play games with Free flight on (the prototype: a new-game option) and decide the movement model: keep it as an
+   option, make it the default, or go further (real distances everywhere).
 
 Decide the movement model before building more on distances counted in lanes.
 
@@ -35,6 +36,10 @@ Fleets fly anywhere, in straight lines, at real distances.
   about 3× faster on a lane. Ranges become distances, while lanes stay worth holding as trade and
   invasion routes. Most of the feel for perhaps a third of the work.
 - Either way, a new-game option first, so the campaign keeps working on lanes.
+- **Built: the prototype** of the middle ground (Free flight, see AGENTS.md: jumps up to about 2 lanes, 3× slower than
+  lanes). Still lane-based: sensor, guard, raid and AI threat ranges, mutiny distance, the "shared border" attitude
+  factor, secession targets, the AI's own planning (it gets jumps only through its routes), and the campaign. To
+  check: `npm run simulate -- --free-flight` against without.
 
 ### Sensor ranges as real distances
 

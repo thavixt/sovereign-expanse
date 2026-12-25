@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import { maxHull } from '../game/economy/modifiers'
-import { fleetSpeed } from '../game/fleets/movement'
+import { routeDays } from '../game/fleets/movement'
 import { SHIP_TYPES, type Fleet } from '../game/types'
 import { fleetLabel, systemName } from '../i18n/message'
 import { useGameStore } from '../store/gameStore'
@@ -38,7 +38,7 @@ export default function FleetList() {
       if (battles?.[fleet.systemId]) return t('fleetList.inBattle', { system: nameOf(fleet.systemId) })
       return t('fleet.docked', { system: nameOf(fleet.systemId) })
     }
-    const days = Math.ceil((fleet.path.length - fleet.progress) / fleetSpeed(fleet, player))
+    const days = Math.ceil(routeDays({ systems, empires: { [player.id]: player } }, fleet))
     return `${t('fleet.moving', { system: nameOf(fleet.path[fleet.path.length - 1]) })}, ${t('fleet.eta', { count: days })}`
   }
 

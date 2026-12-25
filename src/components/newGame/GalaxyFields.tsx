@@ -8,7 +8,7 @@ import Toggle from '../ui/Toggle'
 import { FIELD_LABEL, randomSeed, TEXT_INPUT } from './fields'
 import { cn } from '../ui/cn'
 
-export type GalaxyChoice = { galaxySize: GalaxySize; randomEvents: boolean; diplomacy: boolean; megaprojects: boolean }
+export type GalaxyChoice = { galaxySize: GalaxySize; randomEvents: boolean; diplomacy: boolean; megaprojects: boolean; freeFlight: boolean }
 
 /** A switch with its name and explanation. */
 function ToggleRow({ title, hint, checked, onChange }: { title: string; hint: string; checked: boolean; onChange: (on: boolean) => void }) {
@@ -24,7 +24,7 @@ function ToggleRow({ title, hint, checked, onChange }: { title: string; hint: st
 }
 
 /**
- * The galaxy: its size, the seed and the rules switched on (random events, diplomacy, megaprojects).
+ * The galaxy: its size, the seed and the rules switched on (random events, diplomacy, megaprojects, free flight).
  * Shared by the new game dialogs. `extra` goes under the size: what only one of them has (a solo game's
  * rivals and difficulty; online, the lobby's seats decide those).
  */
@@ -42,7 +42,7 @@ export default function GalaxyFields({
   extra?: ReactNode
 }) {
   const { t } = useTranslation()
-  const { galaxySize, randomEvents, diplomacy, megaprojects } = value
+  const { galaxySize, randomEvents, diplomacy, megaprojects, freeFlight } = value
   return (
     <div className="grid grid-cols-1 gap-x-8 gap-y-4 md:grid-cols-2">
       <div className="space-y-4">
@@ -72,6 +72,7 @@ export default function GalaxyFields({
         <ToggleRow title={t('start.randomEvents')} hint={t('start.randomEventsHint')} checked={randomEvents} onChange={(on) => onChange({ randomEvents: on })} />
         <ToggleRow title={t('start.diplomacy')} hint={t('start.diplomacyHint')} checked={diplomacy} onChange={(on) => onChange({ diplomacy: on })} />
         <ToggleRow title={t('start.megaprojects')} hint={t('start.megaprojectsHint')} checked={megaprojects} onChange={(on) => onChange({ megaprojects: on })} />
+        <ToggleRow title={t('start.freeFlight')} hint={t('start.freeFlightHint')} checked={freeFlight} onChange={(on) => onChange({ freeFlight: on })} />
       </div>
     </div>
   )

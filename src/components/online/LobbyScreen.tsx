@@ -111,6 +111,7 @@ export default function LobbyScreen() {
               <Fact term={t('start.randomEvents')} value={t(lobby.randomEvents ? 'online.on' : 'online.off')} />
               <Fact term={t('start.diplomacy')} value={t(lobby.diplomacy ? 'online.on' : 'online.off')} />
               <Fact term={t('start.megaprojects')} value={t(lobby.megaprojects ? 'online.on' : 'online.off')} />
+              <Fact term={t('start.freeFlight')} value={t(lobby.freeFlight ? 'online.on' : 'online.off')} />
             </dl>
           )}
         </Section>

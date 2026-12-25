@@ -37,3 +37,10 @@ export const STAR_COLORS: Record<StarType, number> = {
   white: 0xf1f5f9,
   blue: 0x93c5fd,
 }
+
+/**
+ * Free flight (GameOptions.freeFlight, movement.ts): a fleet may fly straight to a system with no lane to it, up to
+ * `range` median lane lengths away, `slowdown` times slower than along a lane of the same length. Lanes stay the
+ * fast routes.
+ */
+export const FREE_FLIGHT = { range: 2, slowdown: 3 } as const
