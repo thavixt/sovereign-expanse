@@ -260,7 +260,7 @@ describe('options', () => {
 
 describe('start screen options', () => {
   const KEY = 'sovereign-expanse.startOptions'
-  const chosen: StartOptions = { empireName: 'Testers', empireColor: EMPIRE_COLORS.find((c) => c !== DEFAULT_EMPIRE_COLOR)!, galaxySize: 'large', rivals: 2, difficulty: 'hard', randomEvents: false, diplomacy: false, megaprojects: false, freeFlight: true, species: 'lithari' }
+  const chosen: StartOptions = { empireName: 'Testers', empireColor: EMPIRE_COLORS.find((c) => c !== DEFAULT_EMPIRE_COLOR)!, galaxySize: 'large', rivals: 2, difficulty: 'hard', randomEvents: false, diplomacy: false, megaprojects: false, freeFlight: false, species: 'lithari' }
 
   it('are remembered as they were left', () => {
     expect(loadStartOptions()).toEqual(DEFAULT_START_OPTIONS)

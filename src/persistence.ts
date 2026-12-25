@@ -105,7 +105,7 @@ export const DEFAULT_START_OPTIONS: StartOptions = {
   randomEvents: true,
   diplomacy: true,
   megaprojects: true,
-  freeFlight: false,
+  freeFlight: true,
   species: DEFAULT_SPECIES,
 }
 

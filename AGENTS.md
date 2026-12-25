@@ -267,7 +267,7 @@ still end a long game with tens of thousands in hand.
 - **Movement:** speed is in lanes per day, so routes minimise lane count. A redirected
   fleet first finishes its current lane, unless the order sends it back where it came
   from, in which case it turns around. "Stop" halts at the next system.
-- **Free flight** (`GameOptions.freeFlight`, a switch in the new game dialog and the lobby, off by default; never in
+- **Free flight** (`GameOptions.freeFlight`, a switch in the new game dialog and the lobby, on by default; never in
   missions; `FREE_FLIGHT` in `data/galaxy.ts`; `movement.ts`): a fleet may also fly straight to a charted system with no
   lane to it, up to `range` (2) median lane lengths away (`canJump`, both ends charted by its empire). Such a hop is
   one step of the route like a lane, but takes `slowdown` (3) × its length in median lanes as long (`hopLength`; a lane
