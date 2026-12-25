@@ -242,11 +242,11 @@ export function validateCommand(state: GameState, cmd: Command): GameMessage | n
       if (cmd.empireId !== fleet.owner && cmd.empireId !== planet.colony!.owner) return err('noPendingBattle')
       const within = (n: number, max: number) => Number.isFinite(n) && n >= 0 && n <= max + 1e-6
       if (!within(cmd.troopsLeft, invasionTroops(fleet, state.empires[fleet.owner])) || !within(cmd.defendersLeft, defendingTroops(state, planet))) return err('invalidBattleResult')
-      // Batteries destroyed: the colony's own, each once; those still standing are part of the defenders left.
-      const batteries = groundBatteries(state, planet)
-      const lost = cmd.batteriesLost ?? []
-      if (!Array.isArray(lost) || new Set(lost).size !== lost.length || lost.some((i) => !batteries.includes(i))) return err('invalidBattleResult')
-      if (cmd.defendersLeft < (batteries.length - lost.length) * batteryTroops(state, planet) - 1e-6) return err('invalidBattleResult')
+      // Buildings destroyed: the colony's own, each once; the batteries still standing are part of the defenders left.
+      const lost = cmd.buildingsLost ?? []
+      if (!Array.isArray(lost) || new Set(lost).size !== lost.length || lost.some((i) => !planet.surface[i]?.building)) return err('invalidBattleResult')
+      const standing = groundBatteries(state, planet).filter((i) => !lost.includes(i)).length
+      if (cmd.defendersLeft < standing * batteryTroops(state, planet) - 1e-6) return err('invalidBattleResult')
       return null
     }
     case 'bombard': {
@@ -468,7 +468,7 @@ function apply(state: GameState, cmd: Command): GameState {
     case 'invade':
       return cmd.tactical ? startGroundBattle(state, cmd.fleetId, cmd.planetId) : invade(state, cmd.fleetId, cmd.planetId)
     case 'resolveInvasion':
-      return resolveInvasion(state, cmd.planetId, cmd.troopsLeft, cmd.defendersLeft, cmd.batteriesLost)
+      return resolveInvasion(state, cmd.planetId, cmd.troopsLeft, cmd.defendersLeft, cmd.buildingsLost)
     case 'bombard':
       // Given by hand, it is an order like any other: it ends defending an area.
       return orderBombard(state, { ...state.fleets[cmd.fleetId], guard: null }, cmd.planetId)

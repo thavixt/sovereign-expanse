@@ -68,15 +68,15 @@ export default function DiplomacyPanel() {
             </h2>
             <p className="text-sm text-slate-400">{t('diplomacy.subtitle')}</p>
             {!spiesLocked && (
-            <>
-            <FundingButtons
-              label={t('espionage.counterIntel')}
-              value={game.empires[playerId].counterIntel}
-              costs={SPY_FUNDINGS.map((f) => dailyCost(game.empires[playerId], counterIntelCost(game, playerId, f)))}
-              onChange={(funding) => issue({ type: 'fundCounterIntel', empireId: playerId, funding })}
-            />
-            <p className="mt-1 text-xs text-slate-400">{t('espionage.counterIntelHint')}</p>
-            </>
+              <>
+                <FundingButtons
+                  label={t('espionage.counterIntel')}
+                  value={game.empires[playerId].counterIntel}
+                  costs={SPY_FUNDINGS.map((f) => dailyCost(game.empires[playerId], counterIntelCost(game, playerId, f)))}
+                  onChange={(funding) => issue({ type: 'fundCounterIntel', empireId: playerId, funding })}
+                />
+                <p className="mt-1 text-xs text-slate-400">{t('espionage.counterIntelHint')}</p>
+              </>
             )}
           </div>
           <CloseButton onClick={close} label={t('system.close')} />
@@ -224,6 +224,8 @@ export default function DiplomacyPanel() {
                           {t('diplomacy.proposeAlliance')}
                         </Button>
                       )}
+                    </div>
+                    <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1">
                       {GIFT_AMOUNTS.map((amount) => (
                         <Button
                           key={amount}
@@ -236,12 +238,13 @@ export default function DiplomacyPanel() {
                       ))}
                     </div>
                   </>
-                )}
+                )
+                }
               </li>
             )
           })}
         </ul>
       </div>
-    </div>
+    </div >
   )
 }

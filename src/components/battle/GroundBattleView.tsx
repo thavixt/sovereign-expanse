@@ -12,10 +12,13 @@ import {
   createGroundBattle,
   groundResult,
   GROUND_UNITS,
+  groundStructureAt,
   groundTargetAt,
   groundUnitAt,
   orderGroundAttack,
   orderGroundMove,
+  orderGroundRaze,
+  retreatResult,
   updateGroundBattle,
   type GroundBattle,
   type GroundSide,
@@ -146,8 +149,11 @@ export default function GroundBattleView({ invasion }: { invasion: PendingInvasi
         const p = toArena(view, local(e).x, local(e).y)
         const ids = [...selectedRef.current]
         // A battery's turret under the pointer is the target, else the unit (or the battery's building).
+        // A battery's turret under the pointer is the target, else an enemy unit, else (the invader) a building to raze.
         const target = groundTargetAt(battle, p.x, p.y)
+        const structure = groundStructureAt(battle, p.x, p.y)
         if (target && target.unit.side !== battle.playerSide) orderGroundAttack(battle, ids, target.unit.id, target.turret)
+        else if (structure !== null && battle.playerSide === 'invaders') orderGroundRaze(battle, ids, structure)
         else orderGroundMove(battle, ids, p.x, p.y)
         return
       }
@@ -172,7 +178,9 @@ export default function GroundBattleView({ invasion }: { invasion: PendingInvasi
         // Touch has no right-click: with units selected, a tap orders them.
         else if (e.pointerType !== 'mouse' && ids.length > 0) {
           const target = groundTargetAt(battle, p.x, p.y)
+          const structure = groundStructureAt(battle, p.x, p.y)
           if (target && target.unit.side !== battle.playerSide) orderGroundAttack(battle, ids, target.unit.id, target.turret)
+          else if (structure !== null && battle.playerSide === 'invaders') orderGroundRaze(battle, ids, structure)
           else orderGroundMove(battle, ids, p.x, p.y)
         } else if (!keep) selectedRef.current = new Set()
       }
@@ -194,8 +202,8 @@ export default function GroundBattleView({ invasion }: { invasion: PendingInvasi
         autoResolveGround(battle)
         setSnapshot(snapshotOf(battle))
       } else if (key && e.code === 'KeyW' && battle.playerSide === 'invaders') {
-        const { troopsLeft, defendersLeft, batteriesLost } = groundResult(battle)
-        useGameStore.getState().resolveInvasion(troopsLeft, defendersLeft, batteriesLost)
+        const { troopsLeft, defendersLeft, buildingsLost } = retreatResult(battle)
+        useGameStore.getState().resolveInvasion(troopsLeft, defendersLeft, buildingsLost)
       }
     }
     canvas.addEventListener('pointerdown', onDown)
@@ -221,12 +229,14 @@ export default function GroundBattleView({ invasion }: { invasion: PendingInvasi
   const playerSide: GroundSide = fleet.owner === me ? 'invaders' : 'defenders'
   const ownerOf = (side: GroundSide) => game.empires[side === 'invaders' ? fleet.owner : planet.colony!.owner]
   const ended = snapshot.ended
-  const finish = () => {
+  // The battle's result for the game: as it ended, or (retreating) less the rearguard.
+  const finish = (retreat: boolean) => {
     if (battleRef.current) {
-      const { troopsLeft, defendersLeft, batteriesLost } = groundResult(battleRef.current)
-      resolveInvasion(troopsLeft, defendersLeft, batteriesLost)
+      const { troopsLeft, defendersLeft, buildingsLost } = retreat ? retreatResult(battleRef.current) : groundResult(battleRef.current)
+      resolveInvasion(troopsLeft, defendersLeft, buildingsLost)
     }
   }
+  const retreatPercent = Math.round((battleRef.current?.retreatLoss ?? 0) * 100)
   const outcomeKey = ended && `ground.outcome.${playerSide}.${ended}`
 
   return (
@@ -282,8 +292,8 @@ export default function GroundBattleView({ invasion }: { invasion: PendingInvasi
             {t('tactical.autoResolve')} <Kbd k="A" className="ml-1" />
           </Button>
           {playerSide === 'invaders' && (
-            <Button variant="outline" tone="amber" size="sm" className="rounded-md" disabled={!!ended} aria-keyshortcuts="W" onClick={finish}>
-              {t('ground.retreat')} <Kbd k="W" className="ml-1" />
+            <Button variant="outline" tone="amber" size="sm" className="rounded-md" disabled={!!ended} aria-keyshortcuts="W" title={t('ground.retreatHint', { percent: retreatPercent })} onClick={() => finish(true)}>
+              {t('ground.retreatCost', { percent: retreatPercent })} <Kbd k="W" className="ml-1" />
             </Button>
           )}
         </div>
@@ -304,7 +314,7 @@ export default function GroundBattleView({ invasion }: { invasion: PendingInvasi
                   </li>
                 ))}
               </ul>
-              <Button variant="solid" block className="mt-5" onClick={finish}>
+              <Button variant="solid" block className="mt-5" onClick={() => finish(false)}>
                 {t('tactical.continue')}
               </Button>
             </div>

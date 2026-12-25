@@ -176,7 +176,7 @@ export interface GameStore extends FleetSelection {
   /** Ends the waiting 2D battle with its result; `withdraw` also sends the player's surviving ships away. */
   resolveBattle: (hulls: Record<ShipId, number>, withdraw: boolean) => void
   /** Ends the waiting ground battle with the troops and defenders left (a retreat leaves both). */
-  resolveInvasion: (troopsLeft: number, defendersLeft: number, batteriesLost?: number[]) => void
+  resolveInvasion: (troopsLeft: number, defendersLeft: number, buildingsLost?: number[]) => void
   /** Starts picking a patrol for one of the player's fleets on the map (closing what covers the map). */
   startPatrolPick: (fleetId: FleetId) => void
   /** A system clicked while picking a patrol: the first end, or the second (which gives the order). */
@@ -719,11 +719,11 @@ export const useGameStore = create<GameStore>()((set, get) => ({
     }
   },
 
-  resolveInvasion: (troopsLeft, defendersLeft, batteriesLost = []) => {
+  resolveInvasion: (troopsLeft, defendersLeft, buildingsLost = []) => {
     const { game, me, issue } = get()
     const pending = game?.pendingInvasions[0]
     if (!game || !me || !pending) return
-    issue({ type: 'resolveInvasion', empireId: me, planetId: pending.planetId, troopsLeft, defendersLeft, batteriesLost })
+    issue({ type: 'resolveInvasion', empireId: me, planetId: pending.planetId, troopsLeft, defendersLeft, buildingsLost })
   },
 
   startPatrolPick: (fleetId) =>

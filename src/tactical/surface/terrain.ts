@@ -28,6 +28,8 @@ export interface Battlefield {
   tiles: readonly { terrain: Terrain; building: BuildingType | null }[]
   /** Tiles whose building is drawn every frame instead (a ground battle's firing Defense Batteries). */
   liveTiles?: readonly number[]
+  /** Tiles whose building has been razed in the fight: rubble instead (the background is drawn again when one falls). */
+  ruins?: readonly number[]
 }
 
 interface Palette {
@@ -412,7 +414,8 @@ function paint(ctx: CanvasRenderingContext2D, field: Battlefield, area: Rect, ow
   const buildingRng = new Rng(seedFromString(`${field.seed}:buildings`))
   const size = Math.min(w, h) * 0.62
   field.tiles.forEach((tile, i) => {
-    if (tile.building && !field.liveTiles?.includes(i)) drawBuilding(ctx, buildingRng, tile.building, (i % field.side) * w + w / 2, Math.floor(i / field.side) * h + h / 2, size, owner.color, owner.species)
+    if (field.ruins?.includes(i)) rubble(ctx, buildingRng, (i % field.side) * w + w / 2, Math.floor(i / field.side) * h + h / 2, size)
+    else if (tile.building && !field.liveTiles?.includes(i)) drawBuilding(ctx, buildingRng, tile.building, (i % field.side) * w + w / 2, Math.floor(i / field.side) * h + h / 2, size, owner.color, owner.species)
   })
 }
 
@@ -422,8 +425,30 @@ const cache = new WeakMap<object, { key: string; canvas: HTMLCanvasElement }>()
  * The still battlefield for a view of `width` × `height` (CSS px) at `resolution` canvas pixels per CSS px: drawn once,
  * then reused until the view's size changes. Copy it at (0, 0) with the identity transform scaled by 1 / resolution.
  */
+/** A razed building: a scorched patch strewn with broken walls. */
+function rubble(ctx: CanvasRenderingContext2D, rng: Rng, x: number, y: number, size: number): void {
+  const r = size / 2
+  const g = ctx.createRadialGradient(x, y, 0, x, y, r * 1.1)
+  g.addColorStop(0, 'rgba(12, 10, 8, 0.75)')
+  g.addColorStop(1, 'rgba(12, 10, 8, 0)')
+  ctx.fillStyle = g
+  ctx.beginPath()
+  ctx.arc(x, y, r * 1.1, 0, Math.PI * 2)
+  ctx.fill()
+  for (let i = 0; i < 9; i++) {
+    const a = rng.range(0, Math.PI * 2)
+    const d = rng.range(0, r * 0.8)
+    ctx.save()
+    ctx.translate(x + Math.cos(a) * d, y + Math.sin(a) * d)
+    ctx.rotate(rng.range(0, Math.PI))
+    ctx.fillStyle = rng.pick(['#3a3632', '#55504a', '#2a2724', '#6b6258'])
+    ctx.fillRect(-r * 0.12, -r * 0.05, r * rng.range(0.15, 0.3), r * rng.range(0.06, 0.12))
+    ctx.restore()
+  }
+}
+
 export function battlefieldBackground(field: Battlefield, view: View, width: number, height: number, resolution: number, owner: Owner): HTMLCanvasElement {
-  const key = `${width}x${height}@${resolution}:${owner.color}:${owner.species ?? ''}`
+  const key = `${width}x${height}@${resolution}:${owner.color}:${owner.species ?? ''}:${field.ruins?.length ?? 0}`
   const cached = cache.get(field)
   if (cached?.key === key) return cached.canvas
   const canvas = document.createElement('canvas')

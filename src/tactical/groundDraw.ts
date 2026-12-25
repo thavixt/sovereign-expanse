@@ -51,9 +51,9 @@ export function drawGroundBattle(
   for (const u of battle.units) {
     if (!selected.has(u.id) || !u.order) continue
     const order = u.order
-    const target = order.kind === 'attack' ? battle.units.find((t) => t.id === order.target) : order
+    const target = order.kind === 'attack' ? battle.units.find((t) => t.id === order.target) : order.kind === 'raze' ? battle.structures.find((st) => st.tile === order.tile) : order
     if (!target) continue
-    ctx.strokeStyle = order.kind === 'attack' ? 'rgba(248, 113, 113, 0.7)' : 'rgba(125, 211, 252, 0.6)'
+    ctx.strokeStyle = order.kind === 'move' || order.kind === 'hold' ? 'rgba(125, 211, 252, 0.6)' : order.kind === 'raze' ? 'rgba(251, 146, 60, 0.75)' : 'rgba(248, 113, 113, 0.7)'
     ctx.beginPath()
     ctx.moveTo(u.x, u.y)
     ctx.lineTo(target.x, target.y)
@@ -70,6 +70,17 @@ export function drawGroundBattle(
     ctx.moveTo(shot.x1, shot.y1)
     ctx.lineTo(shot.x2, shot.y2)
     ctx.stroke()
+  }
+
+  // Damaged buildings: a hit bar over each (they are drawn in the still background).
+  for (const st of battle.structures) {
+    if (st.hp >= st.maxHp) continue
+    const barWidth = 30
+    const share = Math.max(0, st.hp / st.maxHp)
+    ctx.fillStyle = 'rgba(15, 23, 42, 0.85)'
+    ctx.fillRect(st.x - barWidth / 2, st.y - 34, barWidth, 3)
+    ctx.fillStyle = share > 0.5 ? '#fb923c' : '#f87171'
+    ctx.fillRect(st.x - barWidth / 2, st.y - 34, barWidth * share, 3)
   }
 
   // Defense Batteries: the building itself, its barrel turned to its target (the still background leaves them out).

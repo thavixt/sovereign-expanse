@@ -118,6 +118,10 @@ Then each battery got four manned turrets sharing its hit points and firepower: 
 (damage spread over every turret, all firing to the end), or a turret picked off alone from close range (half a tile
 from the building), under fire from the rest. Units on their own shoot the building, and the nearest turret once close.
 
+Then raids: the invader can raze any other building (right-click it; hit points below a battery's, never shot at
+automatically), gone from the colony for good, Shipyards included, and retreating costs a rearguard of 10–35% of the
+troops standing, rolled for each invasion and shown on the button. A landing can wreck a colony and get out.
+
 10. **A staffed Defense Battery shoots at invaders in range,** from its tile, for as long as the battle lasts (it can't
     be destroyed, but stops when no defender is left). This makes batteries matter in an invasion, not only in orbit.
     - **The simulated rule must match:** a simulated invasion (`invade` in `combat.ts`) gets an equivalent (for

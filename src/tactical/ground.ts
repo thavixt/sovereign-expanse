@@ -45,6 +45,22 @@ export const TURRETS = 4
 const TURRET_RANGE = 0.5
 /** Where the turrets stand on the building: a share of its drawn half-size, out from the centre on both axes. */
 const TURRET_OFFSET = 0.5
+/**
+ * Every other building can be razed: hit points below a Defense Battery's, so an invader can land, wreck a few and
+ * get out. Nobody fires at one on their own: only the player's raze order (a right-click on it). A razed building is
+ * gone from the colony, and stops blocking.
+ */
+export const BUILDING_HP: Record<BuildingType, number> = {
+  habitatDome: 80,
+  mine: 60,
+  tradeHub: 60,
+  researchLab: 70,
+  shipyard: 100,
+  // An unmanned battery (no worker for it) doesn't fire: just a building.
+  defenseBattery: 90,
+}
+/** Retreating costs the invader a share of the troops still standing (the rearguard): rolled for each invasion. */
+export const RETREAT_LOSS = { min: 0.1, max: 0.35 } as const
 /** How near (battle units) a click must be to a turret to target it rather than the building. */
 const TURRET_HIT = 9
 
@@ -66,7 +82,12 @@ export const GROUND_UNITS: Record<GroundKind, { range: number; speed: number; re
 export const BATTERY_STATS = { toughness: 3, firepower: 0.05 } as const
 
 /** An attack order's target: a unit, or one turret of a Defense Battery (only hit from close range, see TURRET_RANGE). */
-export type GroundOrder = { kind: 'move'; x: number; y: number } | { kind: 'hold'; x: number; y: number } | { kind: 'attack'; target: string; turret?: number }
+export type GroundOrder =
+  | { kind: 'move'; x: number; y: number }
+  | { kind: 'hold'; x: number; y: number }
+  | { kind: 'attack'; target: string; turret?: number }
+  /** Raze the building on a tile (the invader's choice only). */
+  | { kind: 'raze'; tile: number }
 
 export interface GroundUnit {
   id: string
@@ -114,6 +135,16 @@ export interface GroundObstacle {
   r: number
 }
 
+/** A building that can be razed (every one but a manned battery, which is a unit): where it is, and its hit points. */
+export interface GroundStructure {
+  tile: number
+  building: BuildingType
+  x: number
+  y: number
+  hp: number
+  maxHp: number
+}
+
 export interface GroundBattle {
   planetId: PlanetId
   /** The world, for the battlefield's art (docs/GROUND.md): its type, and a seed for the details (the planet's id). */
@@ -139,6 +170,11 @@ export interface GroundBattle {
   batteryTroops: number
   /** The buildings standing (see OBSTACLE_SHARE). */
   obstacles: GroundObstacle[]
+  /** The buildings that can be razed, those standing; and the tiles razed so far. */
+  structures: GroundStructure[]
+  ruins: number[]
+  /** The share of its troops the invader loses if it retreats now (RETREAT_LOSS, rolled when it lands). */
+  retreatLoss: number
   /** Everyone fights, nobody holds back: once the garrison is alerted, or after "Auto-resolve". */
   allOut: boolean
   ended: BattleEnd | null
@@ -233,7 +269,9 @@ export function createGroundBattle(state: GameState, fleetId: string, planetId: 
   const playerSide: GroundSide = fleet.owner === me ? 'invaders' : 'defenders'
   const r = (Math.min(w, h) * OBSTACLE_SHARE) / 2
   const obstacles = built.map((tile) => ({ tile, ...tileCentre({ side }, tile), r }))
-  return { planetId, planetType: planet.type, seed: planet.id, defender, star: state.systems[planet.systemId].star, playerSide, playerId: me, tiles, side, units, destroyed: [], shots: [], blasts: [], time: 0, liveTiles: batteries, batteryTroops: perBattery, obstacles, allOut: false, ended: null }
+  const structures = built.filter((tile) => !batteries.includes(tile)).map((tile) => ({ tile, building: tiles[tile].building!, ...tileCentre({ side }, tile), hp: BUILDING_HP[tiles[tile].building!], maxHp: BUILDING_HP[tiles[tile].building!] }))
+  const retreatLoss = rng.range(RETREAT_LOSS.min, RETREAT_LOSS.max)
+  return { planetId, planetType: planet.type, seed: planet.id, defender, star: state.systems[planet.systemId].star, playerSide, playerId: me, tiles, side, units, destroyed: [], shots: [], blasts: [], time: 0, liveTiles: batteries, batteryTroops: perBattery, obstacles, structures, ruins: [], retreatLoss, allOut: false, ended: null }
 }
 
 /** Whether `unit` can hit `target`: within its range, or for a Defense Battery within BATTERY_REACH tiles of its own. */
@@ -251,6 +289,11 @@ const bodyOf = (unit: GroundUnit) => GROUND_UNITS[unit.kind].size * 0.6
 function lineClear(battle: GroundBattle, a: GroundUnit, b: GroundUnit): boolean {
   // Batteries are tall: they fire over everything, and can be fired at over everything.
   if (a.kind === 'battery' || b.kind === 'battery') return true
+  return clearBetween(battle, a, b)
+}
+
+/** Whether no building stands between two points (one containing either end doesn't count). */
+function clearBetween(battle: GroundBattle, a: { x: number; y: number }, b: { x: number; y: number }): boolean {
   const dx = b.x - a.x
   const dy = b.y - a.y
   const length2 = dx * dx + dy * dy
@@ -332,6 +375,14 @@ export function dealDamage(battle: GroundBattle, attacker: GroundUnit, target: G
   }
   for (const t of target.turrets) if (t.hp < 1e-9) t.hp = 0
   target.hp = target.turrets.reduce((sum, t) => sum + t.hp, 0)
+}
+
+/** A building falls: gone, no longer in the way, and its tile a ruin. */
+function raze(battle: GroundBattle, structure: GroundStructure): void {
+  battle.structures = battle.structures.filter((st) => st !== structure)
+  battle.obstacles = battle.obstacles.filter((o) => o.tile !== structure.tile)
+  battle.ruins.push(structure.tile)
+  battle.blasts.push({ x: structure.x, y: structure.y, size: 18, age: 0 })
 }
 
 /** The nearest enemy it can fire at now (within reach, a clear line), if any. */
@@ -439,6 +490,12 @@ export function updateGroundBattle(battle: GroundBattle, dt: number): void {
       })
       if (target) unit.heading = Math.atan2(target.y - unit.y, target.x - unit.x)
       continue
+    } else if (order?.kind === 'raze') {
+      // To the building, until in range with a clear line; then it fires at nothing else until the building falls.
+      const structure = battle.structures.find((st) => st.tile === order.tile)
+      if (!structure) unit.order = null
+      else if (dist(unit, structure) > stats.range * 0.85 || !clearBetween(battle, unit, structure)) drive(battle, unit, structure.x, structure.y, dt)
+      else unit.heading = Math.atan2(structure.y - unit.y, structure.x - unit.x)
     } else if (order?.kind === 'move') {
       drive(battle, unit, order.x, order.y, dt)
       if (arrived(battle, unit, order.x, order.y)) unit.order = { kind: 'hold', x: order.x, y: order.y }
@@ -455,6 +512,15 @@ export function updateGroundBattle(battle: GroundBattle, dt: number): void {
     }
 
     unit.cooldown -= dt
+    const razing = order?.kind === 'raze' ? battle.structures.find((st) => st.tile === order.tile) : undefined
+    if (unit.cooldown <= 0 && razing && dist(unit, razing) <= stats.range && clearBetween(battle, unit, razing)) {
+      battle.shots.push({ x1: unit.x, y1: unit.y, x2: razing.x, y2: razing.y, kind: unit.kind, owner: unit.owner, age: 0 })
+      if (unit.kind !== 'militia') battle.blasts.push({ x: razing.x, y: razing.y, size: 5, age: 0.4 })
+      unit.cooldown = stats.reload
+      razing.hp -= unit.damage
+      if (razing.hp <= 0) raze(battle, razing)
+      continue
+    }
     if (unit.cooldown <= 0) {
       const inRange = target && canHit(battle, unit, target) ? target : nearestInSight(battle, unit)
       if (inRange) {
@@ -532,6 +598,18 @@ export function orderGroundMove(battle: GroundBattle, ids: readonly string[], x:
   })
 }
 
+/** Player orders: raze the building on a tile (the invader only). */
+export function orderGroundRaze(battle: GroundBattle, ids: readonly string[], tile: number): void {
+  if (battle.playerSide !== 'invaders' || !battle.structures.some((st) => st.tile === tile)) return
+  for (const u of battle.units) if (ids.includes(u.id) && u.side === 'invaders') u.order = { kind: 'raze', tile }
+}
+
+/** The building that can be razed under a battlefield point, if any (its tile). */
+export function groundStructureAt(battle: GroundBattle, x: number, y: number): number | null {
+  const at = battle.obstacles.find((o) => Math.hypot(o.x - x, o.y - y) <= o.r)
+  return at && battle.structures.some((st) => st.tile === at.tile) ? at.tile : null
+}
+
 export function orderGroundAttack(battle: GroundBattle, ids: readonly string[], target: string, turret?: number): void {
   for (const u of battle.units) {
     if (ids.includes(u.id) && u.side === battle.playerSide && u.kind !== 'battery') u.order = turret === undefined ? { kind: 'attack', target } : { kind: 'attack', target, turret }
@@ -550,12 +628,18 @@ export function autoResolveGround(battle: GroundBattle, maxSeconds = 900): void 
  * What the game needs to settle the invasion: the troops left on each side (a battery still standing counts in full),
  * and the Defense Batteries destroyed (their tiles).
  */
-export function groundResult(battle: GroundBattle): { troopsLeft: number; defendersLeft: number; batteriesLost: number[] } {
+export function groundResult(battle: GroundBattle): { troopsLeft: number; defendersLeft: number; buildingsLost: number[] } {
   const left = (side: GroundSide) =>
     battle.units.filter((u) => u.side === side && u.kind !== 'battery').reduce((sum, u) => sum + Math.max(0, u.hp), 0) / HP_PER_TROOP
   const standing = battle.units.filter((u) => u.kind === 'battery').length
   const batteriesLost = battle.destroyed.flatMap((u) => (u.kind === 'battery' && u.tile !== undefined ? [u.tile] : []))
-  return { troopsLeft: left('invaders'), defendersLeft: left('defenders') + standing * battle.batteryTroops, batteriesLost }
+  return { troopsLeft: left('invaders'), defendersLeft: left('defenders') + standing * battle.batteryTroops, buildingsLost: [...batteriesLost, ...battle.ruins] }
+}
+
+/** The result of retreating now: the same, less the rearguard (`retreatLoss` of the troops standing). */
+export function retreatResult(battle: GroundBattle): ReturnType<typeof groundResult> {
+  const result = groundResult(battle)
+  return { ...result, troopsLeft: result.troopsLeft * (1 - battle.retreatLoss) }
 }
 
 /** What an attack order at a battlefield point would target: a battery's manned turret under it, else the unit there. */

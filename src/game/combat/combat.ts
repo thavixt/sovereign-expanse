@@ -707,27 +707,30 @@ export function startGroundBattle(state: GameState, fleetId: FleetId, planetId: 
   return logEvent(s, planet.colony!.owner, { key: 'log.invadersLanding', params: { planet: planetId } }, planet.systemId)
 }
 
-/** The 2D ground battle's result: the troops and defenders left standing (batteries in troops), and the batteries destroyed. */
-export function resolveInvasion(state: GameState, planetId: PlanetId, troopsLeft: number, defendersLeft: number, batteriesLost: readonly number[] = []): GameState {
+/**
+ * The 2D ground battle's result: the troops and defenders left standing (batteries in troops), and the buildings
+ * destroyed (batteries, and any the invader set out to raze).
+ */
+export function resolveInvasion(state: GameState, planetId: PlanetId, troopsLeft: number, defendersLeft: number, buildingsLost: readonly number[] = []): GameState {
   const pending = state.pendingInvasions.find((p) => p.planetId === planetId)!
   const s = { ...state, pendingInvasions: state.pendingInvasions.filter((p) => p !== pending) }
-  return settleInvasion(s, pending.fleetId, planetId, troopsLeft, defendersLeft, batteriesLost)
+  return settleInvasion(s, pending.fleetId, planetId, troopsLeft, defendersLeft, buildingsLost)
 }
 
 /**
  * The outcome of a ground battle, however it was fought. The invaders win if no defenders
  * are left and some troops are. Surviving troops board transports again (whole crews only,
- * the healthiest ships first); the rest of the transports are used up. The Defense Batteries destroyed are gone
- * from the colony, whoever holds it after. If the invaders lose or retreat, the colony loses the population that
+ * the healthiest ships first); the rest of the transports are used up. The buildings destroyed (batteries, and in 2D
+ * any the invader razed) are gone from the colony, whoever holds it after; both sides are told how many. If the invaders lose or retreat, the colony loses the population that
  * fell defending it (the defenders left, less the batteries still standing).
  */
-function settleInvasion(state: GameState, fleetId: FleetId, planetId: PlanetId, troopsLeft: number, defendersLeft: number, batteriesLost: readonly number[]): GameState {
+function settleInvasion(state: GameState, fleetId: FleetId, planetId: PlanetId, troopsLeft: number, defendersLeft: number, buildingsLost: readonly number[]): GameState {
   const fleet = state.fleets[fleetId]
   const before = state.planets[planetId]
   const defenders = defendingTroops(state, before)
-  const standing = groundBatteries(state, before).filter((i) => !batteriesLost.includes(i)).length * batteryTroops(state, before)
-  const lost = new Set(batteriesLost)
-  const planet: Planet = lost.size === 0 ? before : { ...before, surface: before.surface.map((t, i) => (lost.has(i) && t.building === 'defenseBattery' ? { ...t, building: null } : t)) }
+  const standing = groundBatteries(state, before).filter((i) => !buildingsLost.includes(i)).length * batteryTroops(state, before)
+  const lost = new Set(buildingsLost.filter((i) => before.surface[i]?.building))
+  const planet: Planet = lost.size === 0 ? before : { ...before, surface: before.surface.map((t, i) => (lost.has(i) ? { ...t, building: null } : t)) }
   const colony = planet.colony!
   const attacker = fleet.owner
   const defender = colony.owner
@@ -739,7 +742,10 @@ function settleInvasion(state: GameState, fleetId: FleetId, planetId: PlanetId, 
   const back = new Set(transports.slice(0, crews).map((sh) => sh.id))
   const ships = fleet.ships.filter((sh) => sh.type !== 'troopTransport' || back.has(sh.id))
   let s = ships.length > 0 ? withFleet(state, { ...fleet, ships }) : withoutFleet(state, fleet.id)
-  if (planet !== before) s = withPlanet(s, planet)
+  if (planet !== before) {
+    s = withPlanet(s, planet)
+    for (const empireId of [attacker, defender]) s = logEvent(s, empireId, { key: 'log.buildingsDestroyed', params: { planet: planetId, count: lost.size } }, planet.systemId)
+  }
   const params = { planet: planetId, troops, defenders: Math.floor(defenders), survivors, transports: crews }
 
   if (won) {

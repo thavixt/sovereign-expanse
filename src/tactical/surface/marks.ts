@@ -29,6 +29,8 @@ interface Marks {
   /** Shots and losses already stamped. */
   seen: WeakSet<object>
   destroyed: number
+  /** Razed buildings already stamped. */
+  razed: number
   /** Where each tank last left a track mark. */
   tracks: Map<string, { x: number; y: number }>
   /** Buildings already hit (by tile). */
@@ -47,7 +49,7 @@ function marksOf(battle: GroundBattle): Marks {
     canvas.height = Math.round(ARENA.height * SCALE)
     const ctx = canvas.getContext('2d')!
     ctx.scale(SCALE, SCALE)
-    marks = { canvas, ctx, seen: new WeakSet(), destroyed: 0, tracks: new Map(), hit: new Set(), smoke: [], rng: new Rng(7741) }
+    marks = { canvas, ctx, seen: new WeakSet(), destroyed: 0, razed: 0, tracks: new Map(), hit: new Set(), smoke: [], rng: new Rng(7741) }
     layers.set(battle, marks)
   }
   return marks
@@ -135,6 +137,15 @@ export function updateMarks(battle: GroundBattle): void {
     hitBuilding(battle, marks, unit.x, unit.y)
   }
   marks.destroyed = battle.destroyed.length
+  // Razed buildings: scorched, and smoking for a while.
+  for (let i = marks.razed; i < battle.ruins.length; i++) {
+    const tile = battle.ruins[i]
+    const x = ((tile % battle.side) + 0.5) * (ARENA.width / battle.side)
+    const y = (Math.floor(tile / battle.side) + 0.5) * (ARENA.height / battle.side)
+    scorch(ctx, x, y, Math.min(ARENA.width, ARENA.height) / battle.side * 0.4, 0.55)
+    addSmoke(marks, x, y, battle.time, 1.6)
+  }
+  marks.razed = battle.ruins.length
   // Tracks: a faint pair of marks behind each tank, every few units it moves.
   for (const unit of battle.units) {
     if (unit.kind !== 'tank') continue

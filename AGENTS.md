@@ -482,9 +482,17 @@ default, so 2D is the default):
     on); a hit on one turret drains it alone, but only from close range (`TURRET_RANGE`, half a tile from the
     building's edge), and an emptied one falls silent (drawn dark). The building falls with the last. Right-click (or
     tap) a turret to order it picked off (`groundTargetAt`, the order's `turret`): the units drive up close first,
-    shooting the building on the way. On their own, units shoot the building, and once close the nearest manned turret. Same controls as ship battles (A auto-resolves too); the invader can also Retreat (or W).
+    shooting the building on the way. On their own, units shoot the building, and once close the nearest manned turret.
+    **Razing:** every other building (an unmanned battery too) is a `GroundStructure` with `BUILDING_HP` (60–100, all below
+    a battery's), never fired at by units on their own: only the invading player's raze order (right-click or tap it,
+    `groundStructureAt`, `orderGroundRaze`): the units close in until in range with a clear line, and fire at nothing
+    else until it falls. A razed building becomes rubble (`ruins`; the still background is drawn again), smokes, stops
+    blocking, and is gone from the colony: the result's `buildingsLost` (batteries destroyed and buildings razed),
+    validated as the colony's own buildings, each once; `log.buildingsDestroyed` tells both sides. **Retreat** (or W)
+    costs the rearguard: `retreatLoss` of the troops standing, rolled per invasion in `RETREAT_LOSS` (10–35%) and shown
+    on the button (`retreatResult`). Same controls as ship battles (A auto-resolves too); the invader can also Retreat (or W).
   - **Result:** sent back as `resolveInvasion` with the troops and defenders left (which
-    can only go down; a battery still standing counts in full) and the batteries destroyed, settled by `settleInvasion` like a simulated invasion: a win
+    can only go down; a battery still standing counts in full) and the buildings destroyed, settled by `settleInvasion` like a simulated invasion: a win
     captures the colony, survivors reboard, and on a loss or retreat the colony loses the
     population that fell. A retreat logs `invasionRetreated`.
 

@@ -8,7 +8,7 @@ import { deserializeGame, serializeGame } from '../../game/save'
 import { edit, homeworld, newGame, run, stepMany } from '../../game/__tests__/helpers'
 import { stepMany as realStepMany } from '../../game/step'
 import type { FleetId, GameState, PlanetId, ShipId, ShipType } from '../../game/types'
-import { autoResolveGround, createGroundBattle, dealDamage, groundResult, groundTargetAt, orderGroundMove, TURRETS, turretPoint, updateGroundBattle } from '../ground'
+import { autoResolveGround, createGroundBattle, dealDamage, groundResult, groundTargetAt, orderGroundMove, orderGroundRaze, RETREAT_LOSS, retreatResult, TURRETS, turretPoint, updateGroundBattle } from '../ground'
 
 /**
  * The player's fleet above the rival's homeworld, its defense down and its population set
@@ -115,7 +115,7 @@ describe('the ground battle engine', () => {
     expect(battle.star).toBe(s.systems[s.planets[planetId].systemId].star)
     expect(battle.units.filter((u) => u.kind === 'tank')).toHaveLength(3)
     expect(battle.units.filter((u) => u.kind === 'militia')).toHaveLength(7)
-    expect(groundResult(battle)).toEqual({ troopsLeft: 15, defendersLeft: expect.closeTo(6.5, 6), batteriesLost: [] })
+    expect(groundResult(battle)).toEqual({ troopsLeft: 15, defendersLeft: expect.closeTo(6.5, 6), buildingsLost: [] })
   })
 
   it('lets the bigger force win, with losses', () => {
@@ -216,7 +216,7 @@ describe('Defense Batteries in invasions', () => {
     autoResolveGround(battle)
     expect(battle.ended).toBe('victory')
     const result = groundResult(battle)
-    expect(result.batteriesLost.sort()).toEqual([...tiles].sort())
+    expect(result.buildingsLost.sort()).toEqual([...tiles].sort())
     const after = run(state, { type: 'resolveInvasion', empireId: s.playerId, planetId, ...result })
     expect(after.planets[planetId].colony!.owner).toBe(s.playerId)
     expect(after.planets[planetId].surface.some((t) => t.building === 'defenseBattery')).toBe(false)
@@ -232,15 +232,16 @@ describe('Defense Batteries in invasions', () => {
     }
   })
 
-  it('reject results that make batteries up', () => {
+  it('reject results that make buildings up', () => {
     const { s, planetId, fleetId, tiles } = fortified(4, 6, 2)
     const state = invadeIn2D(s, fleetId, planetId)
-    const key = (defendersLeft: number, batteriesLost: number[]) =>
-      validateCommand(state, { type: 'resolveInvasion', empireId: s.playerId, planetId, troopsLeft: 5, defendersLeft, batteriesLost })?.key
+    const key = (defendersLeft: number, buildingsLost: number[]) =>
+      validateCommand(state, { type: 'resolveInvasion', empireId: s.playerId, planetId, troopsLeft: 5, defendersLeft, buildingsLost })?.key
     expect(key(2 * BATTERY_TROOPS, [])).toBeUndefined()
     expect(key(0, tiles)).toBeUndefined()
-    // A tile without a battery, one twice, or no defenders left with a battery still standing.
-    expect(key(0, [...tiles, 1])).toBe('error.invalidBattleResult')
+    // A tile without a building, one twice, or no defenders left with a battery still standing.
+    const empty = state.planets[planetId].surface.findIndex((t) => !t.building)
+    expect(key(0, [...tiles, empty])).toBe('error.invalidBattleResult')
     expect(key(0, [tiles[0], tiles[0]])).toBe('error.invalidBattleResult')
     expect(key(0, [tiles[0]])).toBe('error.invalidBattleResult')
   })
@@ -352,5 +353,55 @@ describe('Defense Battery turrets', () => {
     }
     expect(shots.length).toBeGreaterThan(0)
     for (const sh of shots) expect([sh.x1, sh.y1]).toEqual([at.x, at.y])
+  })
+})
+
+describe('razing buildings and retreating', () => {
+  it('give every building but a manned battery hit points below the battery’s, and nobody shoots them on their own', () => {
+    const { s, planetId, fleetId } = fortified(5, 6, 1)
+    const state = invadeIn2D(s, fleetId, planetId)
+    const battle = createGroundBattle(state, fleetId, planetId, s.playerId)
+    const battery = battle.units.find((u) => u.kind === 'battery')!
+    expect(battle.structures.map((st) => st.tile).sort()).toEqual(battle.obstacles.map((o) => o.tile).filter((tile) => tile !== battery.tile).sort())
+    for (const st of battle.structures) expect(st.maxHp).toBeLessThan(battery.maxHp)
+    autoResolveGround(battle)
+    expect(battle.ruins).toEqual([])
+    for (const st of battle.structures) expect(st.hp).toBe(st.maxHp)
+  })
+
+  it('raze a building on the invader’s order: gone from the battle and the colony, both sides told', () => {
+    const { s, rival, planetId, fleetId } = landing(4, 4)
+    const state = invadeIn2D(s, fleetId, planetId)
+    const battle = createGroundBattle(state, fleetId, planetId, s.playerId)
+    const target = battle.structures.find((st) => st.building === 'shipyard')!
+    // Defenders kept out of it, so only the order matters.
+    for (const u of battle.units) if (u.side === 'defenders') Object.assign(u, { x: 1190, y: 710, hp: 1e9, damage: 0, order: { kind: 'hold', x: 1190, y: 710 } })
+    const tanks = battle.units.filter((u) => u.kind === 'tank').map((u) => u.id)
+    orderGroundRaze(battle, tanks, target.tile)
+    for (let i = 0; i < 1200 && !battle.ruins.includes(target.tile); i++) updateGroundBattle(battle, 0.05)
+    expect(battle.ruins).toEqual([target.tile])
+    expect(battle.obstacles.some((o) => o.tile === target.tile)).toBe(false)
+    // The defenders as they were (they only had to keep out of it).
+    for (const u of battle.units) if (u.side === 'defenders') u.hp = u.maxHp
+    const result = retreatResult(battle)
+    expect(result.buildingsLost).toEqual([target.tile])
+    const after = run(state, { type: 'resolveInvasion', empireId: s.playerId, planetId, ...result })
+    expect(after.planets[planetId].surface[target.tile].building).toBeNull()
+    expect(after.planets[planetId].colony!.owner).toBe(rival)
+    const told = after.log.filter((e) => e.message.key === 'log.buildingsDestroyed').map((e) => e.empireId)
+    expect(told.sort()).toEqual([s.playerId, rival].sort())
+  })
+
+  it('cost the rearguard when retreating: a share rolled for each invasion', () => {
+    const { s, planetId, fleetId } = landing(4, 4)
+    const state = invadeIn2D(s, fleetId, planetId)
+    const battle = createGroundBattle(state, fleetId, planetId, s.playerId)
+    expect(battle.retreatLoss).toBeGreaterThanOrEqual(RETREAT_LOSS.min)
+    expect(battle.retreatLoss).toBeLessThanOrEqual(RETREAT_LOSS.max)
+    expect(retreatResult(battle).troopsLeft).toBeCloseTo(groundResult(battle).troopsLeft * (1 - battle.retreatLoss))
+    // A defender can't raze its own colony.
+    const defending = { ...battle, playerSide: 'defenders' as const, units: battle.units.map((u) => ({ ...u })) }
+    orderGroundRaze(defending, defending.units.map((u) => u.id), battle.structures[0].tile)
+    expect(defending.units.some((u) => u.order?.kind === 'raze')).toBe(false)
   })
 })
