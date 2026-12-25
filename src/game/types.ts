@@ -463,11 +463,10 @@ export interface GameState {
   /** Finished battles, newest last, capped at BATTLE_REPORT_LIMIT. */
   battleReports: BattleReport[]
   /** Set when the game ends; from then on the state no longer changes. */
-  /** `allied`: won with every rival left an ally (see alliances.ts). */
   /** `winner`: in a game with several humans (victory.ts), the last empire standing, or null when the last humans
    *  fell with AI empires left (a defeat for every human). `result` is then the host's (`playerId`'s); each device
    *  reads its own from `winner` (`resultFor`). */
-  outcome: { result: GameResult; tick: number; allied?: true; winner?: EmpireId | null } | null
+  outcome: { result: GameResult; tick: number; winner?: EmpireId | null } | null
   /** A campaign mission being played (campaign/); absent in a skirmish game. */
   campaign?: CampaignState
   /** Memory of each computer-controlled empire. */
@@ -557,6 +556,10 @@ export interface Relation {
   alliance?: boolean
   /** The last alliance ended: by whom, when (it sours the other side for a while); absent: never. */
   allianceEnded?: { by: EmpireId; tick: number } | null
+  /** When one of them, the last rivals left being allies, gave notice of ending it (diplomacy/endgame.ts); absent: never. */
+  endgameSince?: number | null
+  /** When that notice is due (scheduled once only allies were left: endgame.ts); absent: none. */
+  endgameNoticeAt?: number | null
 }
 
 export const PROPOSAL_KINDS = ['peace', 'trade', 'alliance', 'joinWar'] as const

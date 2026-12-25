@@ -10,6 +10,7 @@ import { dailyEconomy } from './economy/economy'
 import { dailyEvents } from './events/events'
 import { expireProposals } from './diplomacy/diplomacy'
 import { dailyWarWarnings } from './diplomacy/warnings'
+import { dailyEndgame } from './diplomacy/endgame'
 import { dailyEspionage } from './espionage/espionage'
 import { expireOffers } from './events/merchants'
 import { syncMegaprojects } from './megaprojects/megaprojects'
@@ -50,7 +51,7 @@ export function step(
   s = engageOnLanes(state, moveFleets(patrolFleets(s)))
   if (s.tick % TICKS_PER_DAY === 0) {
     s = dailyCombat(s, tacticalEmpire)
-    s = dailyAutoBuild(restoreOrders(dailyUnrest(dailyEvents(dailyWarWarnings(expireProposals(expireOffers(dailyEconomy(s))))))))
+    s = dailyAutoBuild(restoreOrders(dailyUnrest(dailyEvents(dailyWarWarnings(dailyEndgame(expireProposals(expireOffers(dailyEconomy(s)))))))))
     // (The AI's commands keep megaprojects in line themselves.)
     s = checkCampaign(checkVictory(updateVisibility(syncMegaprojects(state, dailyEspionage(s)))))
     s = dailyGuards(dailyPirates(runAi(s, aiControls, groundEmpire)), groundEmpire)

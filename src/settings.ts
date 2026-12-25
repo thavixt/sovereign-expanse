@@ -22,7 +22,7 @@ export const AUTO_PAUSE_EVENTS: Record<AutoPauseOption, readonly string[]> = {
   techResearched: ['log.techResearched'],
   randomEvent: RANDOM_EVENTS.map((event) => `log.event.${event}`),
   warDeclared: ['log.warDeclared'],
-  consideringWar: ['log.consideringWar'],
+  consideringWar: ['log.consideringWar', 'log.allianceEnding'],
   proposal: ['log.peaceProposed', 'log.tradeProposed', 'log.allianceProposed', 'log.callToArms'],
   agentsStruck: [...AGENTS_STRUCK.map((outcome) => `log.agentsStruck.${outcome}`), 'log.spiesCaught'],
   megaproject: ['log.megaproject.started', 'log.megaproject.nearlyDone', 'log.megaproject.finished'],

@@ -7,8 +7,8 @@ import Button from './ui/Button'
 import { cn } from './ui/cn'
 
 /**
- * A rival is considering war on the player (it paused the game; see warnings.ts): who, its
- * attitude with the reasons, and the way to the Diplomacy panel to do something about it.
+ * A rival is considering war on the player (it paused the game; see warnings.ts), or (the last rivals left being
+ * allies) ending its alliance (endgame.ts): who, its attitude with the reasons, and the way to the Diplomacy panel.
  */
 export default function WarWarningDialog({ entryId }: { entryId: number }) {
   const { t } = useTranslation()
@@ -17,6 +17,8 @@ export default function WarWarningDialog({ entryId }: { entryId: number }) {
   const { closeWarWarning, setDiplomacyOpen } = useGameStore.getState()
   const entry = game?.log.find((e) => e.id === entryId)
   const rivalId = entry?.message.params?.empire as EmpireId | undefined
+  // Which message: a warning of war, or the end of an alliance (the same dialog, its own words).
+  const texts = entry?.message.key === 'log.allianceEnding' ? 'allianceEnding' : 'warWarning'
   if (!game || !rivalId || !game.empires[rivalId]) return null
   const rival = game.empires[rivalId]
   const { attitude, factors } = attitudeOf(game, rivalId, me)
@@ -36,7 +38,7 @@ export default function WarWarningDialog({ entryId }: { entryId: number }) {
             ⚠️
           </span>
           <h2 id="war-warning-title" className="flex-1 text-lg font-semibold text-amber-200">
-            {t('warWarning.title')}
+            {t(`${texts}.title`)}
           </h2>
           <Button onClick={() => closeWarWarning(false)} aria-label={t('warWarning.close')} variant="ghost">
             ✕
@@ -46,7 +48,7 @@ export default function WarWarningDialog({ entryId }: { entryId: number }) {
           <span className="font-semibold" style={{ color: cssColor(rival.color) }}>
             {empireName(t, rival)}
           </span>{' '}
-          {t('warWarning.body')}
+          {t(`${texts}.body`, { days: entry?.message.params?.days })}
         </p>
         <p className="mt-3 text-sm text-red-300">{t('warWarning.attitude', { word: t(`attitude.${attitudeWord(attitude)}`), value: attitude > 0 ? `+${attitude}` : attitude })}</p>
         <ul className="mt-1 space-y-0.5 rounded-md bg-slate-800/50 px-2 py-1 text-xs">
@@ -57,7 +59,7 @@ export default function WarWarningDialog({ entryId }: { entryId: number }) {
             </li>
           ))}
         </ul>
-        <p className="mt-3 text-xs text-slate-400">{t('warWarning.advice')}</p>
+        <p className="mt-3 text-xs text-slate-400">{t(`${texts}.advice`)}</p>
         <div className="mt-4 flex flex-wrap justify-end gap-2">
           <Button onClick={() => closeWarWarning(true)} shortcut="Space" variant="outline">
             {t('warWarning.continue')}

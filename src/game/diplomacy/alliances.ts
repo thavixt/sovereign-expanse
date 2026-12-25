@@ -1,6 +1,6 @@
 // Alliances (stage 4 of docs/DIPLOMACY.md): a pact between two empires that trade. Allies share
 // sight (visibility.ts), are called to arms when someone declares war on one of them, can't declare
-// war on each other, and win together (victory.ts). A computer ally joins a war at once; a human is
+// war on each other. There is no allied victory: when only allies are left, they part (endgame.ts). A computer ally joins a war at once; a human is
 // always asked. Locked in campaign missions. Who is allied with whom is a pure lookup in
 // relations.ts (`allied`, `alliesOf`).
 import { ALLIANCE } from '../data/diplomacy'
@@ -26,6 +26,8 @@ export function validateProposeAlliance(state: GameState, empireId: EmpireId, ta
   const relation = relationOf(state, empireId, target)!
   if (relation.status !== 'peace') return err('notAtPeace')
   if (relation.alliance) return err('alreadyAllied')
+  // The end of the game (endgame.ts): never again.
+  if (relation.endgameSince != null) return err('onlyOneCanRule')
   if (!relation.trade) return err('needsTrade')
   if (state.proposals.some((p) => p.from === empireId && p.to === target && p.kind === 'alliance')) return err('proposalPending')
   return null
@@ -43,7 +45,7 @@ export function validateEndAlliance(state: GameState, empireId: EmpireId, target
  */
 export function acceptsAlliance(state: GameState, ai: EmpireId, proposer: EmpireId): boolean {
   const relation = relationOf(state, ai, proposer)
-  if (relation?.status !== 'peace' || !relation.trade || relation.alliance || alliancesLocked(state)) return false
+  if (relation?.status !== 'peace' || !relation.trade || relation.alliance || relation.endgameSince != null || alliancesLocked(state)) return false
   if (alliesOf(state, ai).some((ally) => relationOf(state, ally, proposer)?.status === 'war')) return false
   return attitudeOf(state, ai, proposer).attitude >= ALLIANCE.accept
 }

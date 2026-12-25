@@ -54,10 +54,10 @@ export default function EndScreen() {
             {won ? '👑' : '🕯️'}
           </p>
           <h2 id="end-title" className={cn('mt-2 text-3xl font-bold tracking-wide', won ? 'text-amber-300' : 'text-red-300')}>
-            {mission ? t(won ? 'campaign.end.won' : 'campaign.end.lost') : won ? t(game.outcome.allied ? 'end.alliedVictoryTitle' : 'end.victoryTitle') : t('end.defeatTitle')}
+            {mission ? t(won ? 'campaign.end.won' : 'campaign.end.lost') : won ? t('end.victoryTitle') : t('end.defeatTitle')}
           </h2>
           <p className="mt-1 text-slate-300">
-            {mission ? t(won ? `\"${missionName}\"` : 'campaign.end.lostText', { mission: missionName }) : won ? t(game.outcome.allied ? 'end.alliedVictoryText' : 'end.victoryText') : t('end.defeatText')}
+            {mission ? t(won ? `\"${missionName}\"` : 'campaign.end.lostText', { mission: missionName }) : won ? t('end.victoryText') : t('end.defeatText')}
           </p>
           <p className="mt-2 flex items-center justify-center gap-2 text-sm text-slate-400">
             <span className="size-2.5 rounded-full" style={{ backgroundColor: cssColor(player.color) }} />

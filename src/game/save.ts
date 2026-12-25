@@ -266,7 +266,7 @@ export function isGameState(s: unknown): s is GameState {
     Object.values(empires).every((e) => (s.empireOrder as unknown[]).includes(e.id) !== (e.pirate === true || e.sentinel === true)) &&
     isEmpireId(s.playerId) &&
     isArrayOf(s.log, validLogEntry) &&
-    (s.outcome === null || (isObject(s.outcome) && (s.outcome.result === 'victory' || s.outcome.result === 'defeat') && isCount(s.outcome.tick) && (s.outcome.allied === undefined || s.outcome.allied === true) && (s.outcome.winner === undefined || s.outcome.winner === null || isEmpireId(s.outcome.winner)))) &&
+    (s.outcome === null || (isObject(s.outcome) && (s.outcome.result === 'victory' || s.outcome.result === 'defeat') && isCount(s.outcome.tick) && (s.outcome.winner === undefined || s.outcome.winner === null || isEmpireId(s.outcome.winner)))) &&
     isArrayOf(s.pendingBattles, isSystemId) &&
     isArrayOf(
       s.pendingInvasions,
@@ -326,7 +326,9 @@ export function isGameState(s: unknown): s is GameState {
         isArrayOf(r.incidents, (x) => isObject(x) && (x.by === a || x.by === b) && isCount(x.tick)) &&
         (r.hostile === undefined || isArrayOf(r.hostile, (x) => x === a || x === b)) &&
         (r.alliance === undefined || typeof r.alliance === 'boolean') &&
-        (r.allianceEnded === undefined || r.allianceEnded === null || (isObject(r.allianceEnded) && (r.allianceEnded.by === a || r.allianceEnded.by === b) && isCount(r.allianceEnded.tick)))
+        (r.allianceEnded === undefined || r.allianceEnded === null || (isObject(r.allianceEnded) && (r.allianceEnded.by === a || r.allianceEnded.by === b) && isCount(r.allianceEnded.tick))) &&
+        (r.endgameSince === undefined || r.endgameSince === null || isCount(r.endgameSince)) &&
+        (r.endgameNoticeAt === undefined || r.endgameNoticeAt === null || isCount(r.endgameNoticeAt))
       )
     }) &&
     isArrayOf(

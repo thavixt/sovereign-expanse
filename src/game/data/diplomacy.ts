@@ -83,6 +83,12 @@ export const TRADE_CANCELLED = { points: -10, days: 200 } as const
  * trade agreement), and ends it below `leave`. An ally's attitude gains `bonus`; ending one costs `ended`
  * points with the other side (fading over `endedDays`) and is followed by a truce of `truceDays`.
  */
+/**
+ * The end of the game: when every rival left is the player's ally, each gives notice on a day of its own, `delayDays`
+ * ahead (at least `spacingDays` from another's), ends the alliance `noticeDays` after it, and from the notice holds
+ * `grudge` attitude against the player for good (see diplomacy/endgame.ts).
+ */
+export const ENDGAME = { delayDays: { min: 30, max: 60 }, spacingDays: 5, noticeDays: 50, grudge: -40 } as const
 export const ALLIANCE = { offer: 50, accept: 40, leave: 0, bonus: 20, ended: -15, endedDays: 300, truceDays: 60 } as const
 /** Spies of theirs it caught: points each, down to `min`, fading over `days`. */
 export const ESPIONAGE_ATTITUDE = { points: -15, min: -45, days: 200 } as const

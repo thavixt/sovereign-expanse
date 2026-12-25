@@ -527,6 +527,7 @@
     "colonyDeveloped": "{{planet}} is developed to level {{level}}.",
     "empireRenamed": "Our empire is now known as {{name}}.",
     "consideringWar": "{{empire}} is considering war against us. Gifts, or a stronger fleet, might change its mind.",
+    "allianceEnding": "{{empire}} has begun to ask who rules the galaxy once the rest are gone. Our alliance ends in {{days}} days.",
     "warEased": "{{empire}} no longer seems to be considering war against us."
   },
   "error": {
@@ -626,6 +627,7 @@
     "noTradeSpecies": "No trade agreement is possible: the Thorn Brood trade with nobody.",
     "needsTrade": "An alliance needs a trade agreement first.",
     "alreadyAllied": "We are already allied.",
+    "onlyOneCanRule": "They will never ally with us again: only one can rule.",
     "notAllied": "We are not allied.",
     "allied": "They are our ally: end the alliance first.",
     "otherSpecies": "Only another species can research that.",
@@ -704,8 +706,6 @@
   "end": {
     "victoryTitle": "Victory",
     "victoryText": "Every rival empire has fallen. The expanse is yours.",
-    "alliedVictoryTitle": "Allied victory",
-    "alliedVictoryText": "Every empire still standing is your ally. The expanse is yours together.",
     "defeatTitle": "Defeat",
     "defeatText": "Your last colony has fallen. Your empire is no more.",
     "when": "Day {{day}}",
@@ -826,7 +826,7 @@
       "rivalsTitle": "What rivals do",
       "rivals": "A rival declares war on an empire it dislikes enough (an attitude of {{aggressive}} or lower for an aggressive one, {{balanced}} for a balanced one, {{peaceful}} for a peaceful one) once its fleets are strong enough to attack that empire's weakest known colony, and rarely fights two wars of its own at once. After {{minWar}} days of war, if it is losing colonies, outmatched, or nothing has been fought for a long while, it offers peace, and so it does once it has taken colonies and the war has lasted {{content}} days, or after {{exhausted}} days of war whatever happened; a rich rival is also bolder about starting wars; its offer to you waits {{offerDays}} days for your answer. It accepts your offers by the same rule, unless it truly loathes you.",
       "allianceTitle": "Alliances",
-      "alliance": "With a trade agreement in force, offer an alliance. Allies see what each other's colonies and fleets see, and when someone declares war on one of them, the other is called to arms: a rival ally joins at once (unless it has a truce with the attacker), and you are always asked, refusing ending the alliance. Starting a war yourself calls nobody. An ally can't be attacked: end the alliance first, after which a truce of {{truce}} days follows and they hold it against you for a while. A rival agrees once its attitude is at least {{accept}}, offers one from {{offer}}, and leaves below {{leave}}. When every empire left in the game is your ally, you win together. There are no alliances in story missions.",
+      "alliance": "With a trade agreement in force, offer an alliance. Allies see what each other's colonies and fleets see, and when someone declares war on one of them, the other is called to arms: a rival ally joins at once (unless it has a truce with the attacker), and you are always asked, refusing ending the alliance. Starting a war yourself calls nobody. An ally can't be attacked: end the alliance first, after which a truce of {{truce}} days follows and they hold it against you for a while. A rival agrees once its attitude is at least {{accept}}, offers one from {{offer}}, and leaves below {{leave}}. There is no allied victory: only one empire can rule. When every empire left in the game is your ally, each in its own time (within two months) gives notice and ends the alliance {{notice}} days later, and from then on holds it against you for good (they will never ally with you again, and turn on you once they feel strong enough). There are no alliances in story missions.",
       "tradeTitle": "Trade and gifts",
       "trade": "At peace, offer a trade agreement: each side earns {{base}} credits a day plus {{perColony}} for every colony of its partner, for as long as it lasts. A rival agrees once its attitude is at least {{accept}}, and offers one itself from {{offer}}. War ends it, and ending it yourself sours the other side for a while. You can also give credits to any empire you have met: every {{perPoint}} credits warm its attitude by a point (up to {{max}}), fading over {{days}} days.",
       "espionageTitle": "Espionage",
@@ -1073,7 +1073,7 @@
       "proposal": "A rival offers peace, trade or an alliance, or calls you to arms (and show the offer)",
       "agentsStruck": "Foreign agents strike, or are caught",
       "megaproject": "A megaproject is started, nearly done or finished",
-      "consideringWar": "A rival is considering war on you (and show it)"
+      "consideringWar": "A rival is considering war on you, or ending your alliance (and show it)"
     },
     "simulatedGroundBattlesHint": "On: invasions are decided at once by troop numbers. Off: when you invade, or a rival invades one of your colonies, the game pauses and you command the battle on the planet's surface in 2D: tanks against militia.",
     "sound": "Sound",
@@ -1145,7 +1145,7 @@
     "callsToArms_one": "{{enemy}} declared war on them: they call you to arms ({{count}} more day to answer; no answer ends the alliance).",
     "callsToArms_other": "{{enemy}} declared war on them: they call you to arms ({{count}} more days to answer; no answer ends the alliance).",
     "proposeAlliance": "Offer an alliance",
-    "allianceHint": "Allies share what they see, are called to each other's defence, and win together.",
+    "allianceHint": "Allies share what they see and are called to each other's defence.",
     "allianceNeedsTrade": "An alliance needs a trade agreement first.",
     "endAlliance": "End alliance",
     "confirmEndAlliance": "Click again to end the alliance",
@@ -1166,6 +1166,7 @@
     "none": "Nothing in particular"
   },
   "attitudeReason": {
+    "endgame": "Only one can rule",
     "temperament": "Their temperament",
     "border": "Our colonies are close to theirs",
     "landHunger": "They have no room left to settle",
@@ -1204,7 +1205,7 @@
     "trade": "offers a trade agreement: both sides earn credits every day while it lasts, and war ends it.",
     "acceptTrade": "Agree",
     "allianceTitle": "An Offer of Alliance",
-    "alliance": "offers an alliance: you would share what you see, be called to each other's defence, and win together.",
+    "alliance": "offers an alliance: you would share what you see and be called to each other's defence.",
     "acceptAlliance": "Ally with them",
     "joinWarTitle": "A Call to Arms",
     "joinWar": "is your ally, and {{enemy}} has declared war on them. Will you join the war? Refusing ends the alliance.",
@@ -1501,6 +1502,11 @@
     "reserve": "Colonies that build on their own leave you at least {{credits}} credits and {{alloys}} alloys, and never build Shipyards.",
     "tag": "Builds: {{mode}}",
     "close": "Close (Manual)"
+  },
+  "allianceEnding": {
+    "title": "An alliance is ending",
+    "body": "has begun to ask who rules the galaxy once the rest are gone. Our alliance ends in {{days}} days.",
+    "advice": "No allied victory: only one empire can rule. Its truce follows the alliance; after that it will turn on us when it feels strong enough, and it will never ally with us again."
   },
   "warWarning": {
     "title": "A rival is considering war",

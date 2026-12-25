@@ -564,7 +564,17 @@ screen; absent means off, as in older saves and in rule tests, `OPTIONS` in
     without the missions listing it): no buttons, `error.locked`, and the AI never forms one.
   - **UI:** the Diplomacy card's Allied status, Offer an alliance (disabled without trade), End alliance
     (two clicks, in place of Declare war), offers and calls to arms; `ProposalDialog` for both;
-    `RelationBadge` shows Ally. Allied victory: see Victory and defeat.
+    `RelationBadge` shows Ally.
+  - **No allied victory** (`endgame.ts`, `ENDGAME` in `data/diplomacy.ts`; `dailyEndgame`, daily before the war warnings):
+    when every rival still in the game is the player's ally (not in missions, not with several humans), each is given a
+    day of notice of its own (`Relation.endgameNoticeAt`, optional): `delayDays` (30–60) ahead, at least `spacingDays`
+    (5) from another's, drawn from the seed and the ally (`${seed}:endgame:${id}`), so the notices come one by one. On
+    it, still an ally, it gives notice (`Relation.endgameSince`, optional; `log.allianceEnding` to both: "…has begun to ask who rules the galaxy once
+    the rest are gone. Our alliance ends in 50 days.") and ends the alliance `noticeDays` (50) later (`endAlliance` by
+    it, with its truce). From the notice on, the `endgame` attitude factor (`grudge`, −40, for good: "Only one can rule")
+    turns its own war logic on the player, and no alliance between them can form again (`error.onlyOneCanRule`); one the
+    player broke with before its day gives no notice but gets the grudge. The
+    notice pauses the game with the war warning's option and dialog (`WarWarningDialog`, its own words).
 - **War-weariness** (`warWeariness`, after `MIN_WAR_DAYS` (90) at war): exhausted after
   `EXHAUSTED_WAR_DAYS` (400), losing (lost more colonies to them than it took), content
   (took colonies, after `CONTENT_WAR_DAYS` (240)), quiet (nothing fought for
@@ -1241,9 +1251,8 @@ online tab (`OnlineRules`). Still to do: testing on separate devices and network
   `log.empireEliminated` entry, its remaining fleets disband (so they can't besiege or
   block anyone), and it can't give orders any more.
 - The game ends with `outcome: { result, tick }`: defeat when the player is eliminated
-  (this wins over rivals falling at the same moment), victory when every rival is, or an **allied
-  victory** (`outcome.allied`) when every rival still in the game is the player's ally (not in missions,
-  which are won by their goals). The end screen says "Allied victory".
+  (this wins over rivals falling at the same moment), victory when every rival is. There is no allied victory:
+  the last allies part (see Diplomacy → Alliances).
 - From then on `step` returns the state unchanged and every command is rejected
   (`error.gameOver`).
 - The store pauses, drops the save and opens the end screen. The end screen shows days
@@ -1371,8 +1380,8 @@ the defaults. Defaults are the same on every device.
   (`AUTO_PAUSE_OPTIONS`, and the log entries behind each in `AUTO_PAUSE_EVENTS`): an enemy
   fleet reaches a colony (`log.enemyFleetArrived`), a battle starts (`log.battleStarted`,
   `log.laneBattleStarted`), a colony is besieged or bombarded, a colony is lost, research is complete,
-  a rival declares war (`log.warDeclared`), a rival is considering war (`log.consideringWar`, which also
-  opens its dialog), foreign agents strike or are caught (`log.agentsStruck.*`,
+  a rival declares war (`log.warDeclared`), a rival is considering war or ending your alliance (`log.consideringWar`,
+  `log.allianceEnding`, which also open its dialog), foreign agents strike or are caught (`log.agentsStruck.*`,
   `log.spiesCaught`), a rival offers peace, trade or an alliance, or calls you to arms (`log.peaceProposed`,
   `log.tradeProposed`, `log.allianceProposed`, `log.callToArms`, which also open its dialog), a random event happens (`log.event.*`, which also opens its dialog: see Random events).
   The store's `shouldAutoPause` pauses when the player gets one of them.

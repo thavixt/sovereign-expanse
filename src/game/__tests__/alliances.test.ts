@@ -1,10 +1,11 @@
 import { describe, expect, it } from 'vitest'
 import { validateCommand } from '../commands'
-import { ALLIANCE, PROPOSAL_DAYS } from '../data/diplomacy'
+import { ALLIANCE, ENDGAME, PROPOSAL_DAYS } from '../data/diplomacy'
 import { TICKS_PER_DAY } from '../data/time'
 import { attitudeOf } from '../diplomacy/attitude'
 import { acceptsAlliance } from '../diplomacy/alliances'
 import { expireProposals } from '../diplomacy/diplomacy'
+import { dailyEndgame } from '../diplomacy/endgame'
 import { allied, pairKey, relationOf } from '../diplomacy/relations'
 import { visibleSystems } from '../galaxy/visibility'
 import { deserializeGame, serializeGame } from '../save'
@@ -167,18 +168,63 @@ describe('allies', () => {
     expect(attitudeOf(ended, a, s.playerId).factors).toContainEqual({ reason: 'allianceEnded', points: ALLIANCE.ended })
   })
 
-  it('win together: allied victory when every rival left is an ally', () => {
+  it('never win together: the last allies give notice on days of their own, part after it, and hold a grudge for good', () => {
+    const s0 = diplomatic()
+    const [, a, b, c] = s0.empireOrder
+    let s = relate(relate(s0, s0.playerId, a, { trade: true, alliance: true }), s0.playerId, b, { trade: true, alliance: true })
+    // Every rival but the two allies is out: no allied victory.
+    s = checkVictory(edit(s, (d) => {
+      for (const p of Object.values(d.planets)) if (p.colony?.owner === c) p.colony = null
+    }))
+    expect(s.outcome).toBeNull()
+    // Each ally gets its day: 30–60 days ahead, at least 5 apart; nothing said yet.
+    const scheduled = dailyEndgame(s)
+    const due = [a, b].map((id) => relationOf(scheduled, s.playerId, id)!.endgameNoticeAt!)
+    for (const at of due) {
+      expect(at).toBeGreaterThanOrEqual(s.tick + ENDGAME.delayDays.min * DAY)
+      expect(at).toBeLessThanOrEqual(s.tick + (ENDGAME.delayDays.max + ENDGAME.spacingDays) * DAY)
+    }
+    expect(Math.abs(due[0] - due[1])).toBeGreaterThanOrEqual(ENDGAME.spacingDays * DAY)
+    expect(scheduled.log.some((e) => e.message.key === 'log.allianceEnding')).toBe(false)
+    expect(dailyEndgame(scheduled)).toBe(scheduled)
+    // The first notice: logged to both, the grudge at once, no new alliance ever; the other ally still quiet.
+    const [first, second] = due[0] <= due[1] ? [a, b] : [b, a]
+    const at = (state: GameState, tick: number) => ({ ...state, tick })
+    const noticed = dailyEndgame(at(scheduled, Math.min(...due)))
+    expect(relationOf(noticed, s.playerId, first)!.endgameSince).toBe(Math.min(...due))
+    expect(relationOf(noticed, s.playerId, second)!.endgameSince ?? null).toBeNull()
+    expect(noticed.log.filter((e) => e.message.key === 'log.allianceEnding').map((e) => e.empireId).sort()).toEqual([s.playerId, first].sort())
+    expect(attitudeOf(noticed, first, s.playerId).factors).toContainEqual({ reason: 'endgame', points: ENDGAME.grudge })
+    // The alliance holds until its notice runs out, then ends (by them), with its truce.
+    const ends = Math.min(...due) + ENDGAME.noticeDays * DAY
+    expect(allied(dailyEndgame(at(noticed, ends - DAY)), s.playerId, first)).toBe(true)
+    const parted = dailyEndgame(at(noticed, ends))
+    expect(allied(parted, s.playerId, first)).toBe(false)
+    expect(relationOf(parted, s.playerId, first)!.allianceEnded?.by).toBe(first)
+    expect(validateCommand(parted, propose(s.playerId, first))?.key).toBe('error.onlyOneCanRule')
+    expect(acceptsAlliance(parted, first, s.playerId)).toBe(false)
+    expect(deserializeGame(serializeGame(parted))).toEqual(parted)
+  })
+
+  it('give no notice from an ally the player broke with meanwhile, which holds the grudge all the same', () => {
     const s0 = diplomatic()
     const [, a, b, c] = s0.empireOrder
     let s = relate(s0, s0.playerId, a, { trade: true, alliance: true })
-    // Every other rival is out.
-    s = edit(s, (d) => {
-      for (const id of [b, c]) {
-        for (const p of Object.values(d.planets)) if (p.colony?.owner === id) p.colony = null
-      }
-    })
-    expect(checkVictory(s).outcome).toMatchObject({ result: 'victory', allied: true })
-    expect(checkVictory(relate(s, s.playerId, a, { trade: true })).outcome).toBeNull()
+    s = checkVictory(edit(s, (d) => {
+      for (const p of Object.values(d.planets)) if (p.colony?.owner === b || p.colony?.owner === c) p.colony = null
+    }))
+    const scheduled = dailyEndgame(s)
+    const broken = run(scheduled, { type: 'endAlliance', empireId: s.playerId, target: a })
+    const due = dailyEndgame({ ...broken, tick: relationOf(scheduled, s.playerId, a)!.endgameNoticeAt! })
+    expect(due.log.some((e) => e.message.key === 'log.allianceEnding')).toBe(false)
+    expect(attitudeOf(due, a, s.playerId).factors).toContainEqual({ reason: 'endgame', points: ENDGAME.grudge })
+  })
+
+  it('no notice while a rival that isn’t an ally is still in the game', () => {
+    const s0 = diplomatic()
+    const [, a] = s0.empireOrder
+    const s = relate(s0, s0.playerId, a, { trade: true, alliance: true })
+    expect(dailyEndgame(s)).toBe(s)
   })
 
   it('survives a save round trip, a call to arms included', () => {

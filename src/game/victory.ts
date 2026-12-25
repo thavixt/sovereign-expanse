@@ -2,7 +2,6 @@
 // game, and its fleets disband. The player wins when every rival is out (or every one left is an ally) and loses
 // when they are out; with several humans, the last empire standing wins (severalHumansOutcome). The game then
 // ends and its state no longer changes.
-import { allied } from './diplomacy/relations'
 import { severalHumans } from './players'
 import { logEvent } from './state'
 import type { EmpireId, GameState } from './types'
@@ -30,15 +29,14 @@ export function checkVictory(state: GameState): GameState {
   // A campaign mission is won by its goals (campaign/), not by taking every rival's last colony.
   if (s.campaign) return s
   if (rivals.length === 0) return { ...s, outcome: { result: 'victory', tick: s.tick } }
-  // Allied victory: every rival still in the game is the player's ally.
-  if (rivals.every((id) => allied(s, s.playerId, id))) return { ...s, outcome: { result: 'victory', tick: s.tick, allied: true } }
+  // No allied victory: when only allies are left, they give notice (diplomacy/endgame.ts).
   return s
 }
 
 /**
  * Several humans: a human who falls is out (their device shows the defeat), and the game goes on for the
  * others. It ends when one empire is left (`winner`), or when no human is left (`winner: null`, a defeat for
- * every human). No allied victory yet.
+ * every human).
  */
 function severalHumansOutcome(s: GameState): GameState {
   const alive = s.empireOrder.filter((id) => s.empires[id].eliminatedAt === null)

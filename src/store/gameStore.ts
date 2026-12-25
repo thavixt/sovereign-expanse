@@ -530,7 +530,7 @@ export const useGameStore = create<GameStore>()((set, get) => ({
     // (An option) a random event pauses the game and opens its dialog.
     const randomEvent = settings.autoPause.randomEvent ? newRandomEvent(game, next, me) : null
     // (An option) a rival's warning of war pauses the game and opens its dialog.
-    const warWarning = settings.autoPause.consideringWar ? newPlayerEntry(game, next, 'log.consideringWar', me) : null
+    const warWarning = settings.autoPause.consideringWar ? (newPlayerEntry(game, next, 'log.consideringWar', me) ?? newPlayerEntry(game, next, 'log.allianceEnding', me)) : null
     // (An option) a rival's offer pauses the game and opens its dialog.
     const proposal = settings.autoPause.proposal ? next.proposals.find((p) => p.to === me && !game.proposals.some((q) => q.id === p.id)) : undefined
     // Selected fleets can disappear (colony ship used up, destroyed in battle).
@@ -799,7 +799,7 @@ export const useGameStore = create<GameStore>()((set, get) => ({
     })
     const bombsArrived = next.empires[me].atomicBombs > game.empires[me].atomicBombs
     const randomEvent = settings.autoPause.randomEvent ? newRandomEvent(game, next, me) : null
-    const warWarning = settings.autoPause.consideringWar ? newPlayerEntry(game, next, 'log.consideringWar', me) : null
+    const warWarning = settings.autoPause.consideringWar ? (newPlayerEntry(game, next, 'log.consideringWar', me) ?? newPlayerEntry(game, next, 'log.allianceEnding', me)) : null
     const proposal = settings.autoPause.proposal ? next.proposals.find((p) => p.to === me && !game.proposals.some((q) => q.id === p.id)) : undefined
     set({
       game: next,

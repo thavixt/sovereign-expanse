@@ -298,9 +298,9 @@ ends an alliance when its attitude falls below `ALLIANCE.leave` (0).
 
 **Attitude:** `allied` (+20) toward an ally; `allianceEnded` toward the one who ended it.
 
-**Allied victory:** the player wins when every rival still in the game is their ally
-(`outcome.allied`; the end screen says "Allied victory"). Online, allied humans will win together
-(`docs/MULTIPLAYER.md`).
+**No allied victory** (changed later): only one empire can rule. When every rival still in the game is the player's
+ally, each gives notice on a day of its own (30–60 days on), ends the alliance 50 days later and holds a grudge for good (`diplomacy/endgame.ts`), so a
+game always ends with one empire left.
 
 **Story missions:** alliances are locked in every mission (the `alliances` campaign lock, on for all
 missions without listing it): the buttons are hidden, the commands refused (`error.locked`), and the

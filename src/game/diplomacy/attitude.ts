@@ -3,7 +3,7 @@
 // data/diplomacy.ts (ATTITUDE).
 import { fleetsStrength } from '../ai/strength'
 import { AI_BOLD_CREDITS } from '../data/ai'
-import { ALLIANCE, ATTITUDE, ATTITUDE_WORDS, ESPIONAGE_ATTITUDE, GIFTS, TRADE_ATTITUDE_BONUS, TRADE_CANCELLED, WAR_ATTITUDE, WAR_WEALTH_BOLDNESS } from '../data/diplomacy'
+import { ALLIANCE, ENDGAME, ATTITUDE, ATTITUDE_WORDS, ESPIONAGE_ATTITUDE, GIFTS, TRADE_ATTITUDE_BONUS, TRADE_CANCELLED, WAR_ATTITUDE, WAR_WEALTH_BOLDNESS } from '../data/diplomacy'
 import { funds } from '../economy/money'
 import { MEGAPROJECT_ATTITUDE } from '../data/megaprojects'
 import { COLONISABLE } from '../data/planets'
@@ -36,6 +36,7 @@ export type AttitudeReason =
   | 'embassy'
   | 'allied'
   | 'allianceEnded'
+  | 'endgame'
 
 export interface AttitudeFactor {
   reason: AttitudeReason
@@ -115,6 +116,8 @@ export function attitudeOf(state: GameState, ai: EmpireId, other: EmpireId): { a
   // An alliance, and one they ended.
   if (relation?.alliance) add('allied', ALLIANCE.bonus)
   if (relation?.allianceEnded?.by === other) add('allianceEnded', ALLIANCE.ended * fade(state.tick - relation.allianceEnded.tick, ALLIANCE.endedDays))
+  // The end of the game: only one can rule (diplomacy/endgame.ts).
+  if (relation?.endgameSince != null) add('endgame', ENDGAME.grudge)
 
   // Trade and gifts.
   if (relation?.trade) add('trade', TRADE_ATTITUDE_BONUS)
