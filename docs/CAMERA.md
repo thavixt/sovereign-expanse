@@ -74,8 +74,11 @@ selection rings, movement lines and routes stay on the plane too.
 - **The hologram grid:** faint lines every 120 map units over the galaxy and a margin round it (`drawGrid` in the
   renderer, under the lanes, redrawn with them); tilted, they converge towards the far side, the strongest cue that the
   galaxy is a hologram seen at an angle.
-- **The minimap** draws what the camera sees: the screen's corners found on the plane (`unprojectFromScreen`, the
-  reverse of the projection, tested to round-trip) and then on the galaxy, a turned trapezoid (`viewOutline`).
+- **The minimap** shows exactly what the camera sees: the screen's corners found on the plane (`unprojectFromScreen`, the
+  reverse of the projection, tested to round-trip) and then on the galaxy (`viewOutline`), a turned trapezoid lit like a
+  beam from the camera's side (faint white, brightest at its near edge, fading towards the far one). A first version cast
+  it from the point under the viewer's eye, far behind the screen's near edge: it lit ground that isn't on screen and grew
+  with the tilt, so it was dropped. A test checks that a galaxy point is inside the outline exactly when it is on screen.
 - **Effects** (`effectLayer.ts`) stay on the plane: blasts and lasers read well lying on it.
 - **Not done:** a soft edge where the galaxy ends and a glow along charted space (the sensor glow and the dimmed
   uncharted starfield already do much of it), and measuring the cost on a tablet: the plane draws 2–3× the screen's

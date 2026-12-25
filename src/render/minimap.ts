@@ -214,17 +214,24 @@ export function drawMinimap(ctx: CanvasRenderingContext2D, width: number, height
     ctx.strokeRect(x - 0.5, y - 0.5, FLEET_MARK + 1, FLEET_MARK + 1)
   }
 
-  // What the main view shows: the screen's corners, found on the tilted, turned plane, then on the galaxy.
-  const outline = viewOutline(scene).map((p) => at(p.x, p.y))
+  // What the main view shows, exactly: the screen's corners found on the tilted, turned plane, then on the galaxy (a turned
+  // trapezoid, wider on the far side). Lit like a beam from the camera's side: brightest at its near edge, fading
+  // towards the far one.
+  const [farLeft, farRight, nearRight, nearLeft] = viewOutline(scene).map((p) => at(p.x, p.y))
   ctx.save()
   ctx.beginPath()
   ctx.rect(0.5, 0.5, width - 1, height - 1)
   ctx.clip()
-  ctx.strokeStyle = 'rgba(125, 211, 252, 0.85)'
   ctx.beginPath()
-  outline.forEach((p, i) => (i === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y)))
+    ;[farLeft, farRight, nearRight, nearLeft].forEach((p, i) => (i === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y)))
   ctx.closePath()
-  ctx.stroke()
+  const near = { x: (nearLeft.x + nearRight.x) / 2, y: (nearLeft.y + nearRight.y) / 2 }
+  const far = { x: (farLeft.x + farRight.x) / 2, y: (farLeft.y + farRight.y) / 2 }
+  const light = ctx.createLinearGradient(near.x, near.y, far.x, far.y)
+  light.addColorStop(0, 'rgba(255, 255, 255, 0.05)')
+  light.addColorStop(1, 'rgba(255, 255, 255, 0.01)')
+  ctx.fillStyle = light
+  ctx.fill()
   ctx.restore()
 }
 

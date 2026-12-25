@@ -1875,8 +1875,9 @@ inline in logic.
   options (`settings.cameraTilt` / `cameraRotation`). Names and fleet icons stand upright on flat layers above the plane
   (`render/billboards.ts`, placed by `projectToScreen`, which repeats the CSS maths; a little smaller farther away; the
   renderer hands over `names()` and `fleetBillboards`). A faint hologram grid lies on the plane (`drawGrid`), the far side
-  is shaded a little darker (`depthShade`), and the minimap outlines what the tilted camera sees (`viewOutline`,
-  `unprojectFromScreen`). Docked fleets sit above their star (`viewRotation`), WASD pans along the screen, and pointers are read in the canvas's own
+  is shaded a little darker (`depthShade`), and the minimap shows exactly what the tilted camera sees (`viewOutline`: the screen's
+  corners found on the plane with `unprojectFromScreen`, then on the galaxy), lit like a beam: faint white, brightest at
+  its near edge, fading towards the far one. Docked fleets sit above their star (`viewRotation`), WASD pans along the screen, and pointers are read in the canvas's own
   coordinates (`offsetX` / `offsetY`). Systems show their owner by the colour of their name (no ring around them). Lanes, fleets
   (each drawn as a formation of the kinds of ship it holds: `render/fleetIcon.ts`, every ship type once, however many,
   with its 2D battle silhouette, in a triangle of rows of 1, 2, 3 and 4 (`triangleRows`; 10 slots, one per type) filled
