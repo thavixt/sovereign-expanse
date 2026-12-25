@@ -7,6 +7,7 @@ import {
   HOMEWORLD_POPULATION,
   MAX_RIVALS_BY_SIZE,
   MIN_RIVALS,
+  RICH_START,
   START_ALLOYS,
   START_CREDITS,
   START_SHIPS,
@@ -17,6 +18,8 @@ import { generateName } from './names'
 import { hopDistances } from './graph'
 import { Rng, seedFromString } from '../rng'
 import { NEW_WORLD_ODDS } from '../data/planets'
+import { TECHS } from '../data/techs'
+import { ATOMIC_BOMBS } from '../data/ships'
 import { TEMPERAMENTS } from '../data/diplomacy'
 import { SPECIES, SPECIES_IDS, type SpeciesId } from '../data/species'
 import { emptyMemory } from '../ai/memory'
@@ -161,6 +164,15 @@ function mixInNewWorlds(planets: Record<string, Planet>, seed: string): void {
   }
 }
 
+/**
+ * With `allResearch` (a dev switch): the empire has every tech it could research (the whole tree, and its own species'
+ * pair, not another's), and the atomic bombs that finishing the Atomic Bomb research would give.
+ */
+function withAllResearch(empire: Empire): Empire {
+  const techs = (Object.keys(TECHS) as (keyof typeof TECHS)[]).filter((id) => !TECHS[id].species || TECHS[id].species === empire.species)
+  return { ...empire, techs, researching: null, researchQueue: [], atomicBombs: ATOMIC_BOMBS }
+}
+
 export function createGame(rawOptions: GameOptions): GameState {
   const options = normalizeOptions(rawOptions)
   const rng = new Rng(seedFromString(options.seed))
@@ -234,6 +246,9 @@ export function createGame(rawOptions: GameOptions): GameState {
     planets[pid] = homeworld
   })
   if (options.newWorlds) mixInNewWorlds(planets, options.seed)
+  if (options.allResearch) for (const id of empireOrder) if (empires[id].isPlayer) empires[id] = withAllResearch(empires[id])
+  // (A dev switch) rich from the start.
+  if (options.richStart) for (const id of empireOrder) if (empires[id].isPlayer) empires[id] = { ...empires[id], ...RICH_START }
 
   let state: GameState = {
     options,

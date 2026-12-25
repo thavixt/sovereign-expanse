@@ -33,6 +33,8 @@ export const PLANET_NAME_MAX = 24
 
 export const START_CREDITS = 200
 export const START_ALLOYS = 100
+/** With `GameOptions.richStart` (a dev switch), what each human empire starts with instead. */
+export const RICH_START = { credits: 10_000, alloys: 10_000 } as const
 
 export const HOMEWORLD_POPULATION = 4
 /** Pre-built on every homeworld. The Mine goes on an ore tile. */

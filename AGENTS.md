@@ -275,11 +275,13 @@ still end a long game with tens of thousands in hand.
 - **Free flight** (`GameOptions.freeFlight`, a switch in the new game dialog and the lobby, on by default; never in
   missions; `FREE_FLIGHT` in `data/galaxy.ts`; `movement.ts`): a fleet may also fly straight to a charted system with no
   lane to it, up to `range` (2) median lane lengths away (`canJump`, both ends charted by its empire). Such a hop is
-  one step of the route like a lane, but takes `slowdown` (3) × its length in median lanes as long (`hopLength`; a lane
+  one step of the route like a lane, but takes `slowdown` (2) × its length in median lanes as long (`hopLength`; a lane
   is 1). `findRoute` (Dijkstra over lanes and such hops, by time) gives every route through `routeTo`, so the player,
   the AI, patrols, guards and rally points all use it; `routeDays` gives ETAs. Everything else treats the hop as a lane:
   battles where fleets meet on it, sight from both ends, interception at systems. Sensor and other ranges are still
   counted in lanes. Without the option, movement and routes are exactly as before (the same loop, `findPath`).
+  On the map: a route's legs of free flight are drawn in longer, brighter dashes, and the player's one selected fleet
+  shows faint dotted lines to every system it could fly straight to from where it stands, or its next stop (`drawJumps`).
 - **New ships** join the last of their empire's fleets stopped above the planet (the
   last in the system panel's list), or form a new fleet if there is none (ships sent to a
   rally point don't). For the
@@ -1476,7 +1478,10 @@ audio files). The one exception is the story's narration, recorded ahead of time
   unusable). "-dev" marks the dev server and local builds with uncommitted changes; CI
   builds (`CI` / `VERCEL` set) never get it. "dev" without git. The build time is in its
   tooltip.
-- **Dev tools:** with `VITE_REVEAL_MAP` set (e.g. `VITE_REVEAL_MAP=1` in `.env.local`, git-ignored), a
+- **Dev tools:** in dev builds the new game dialog has an "All research done (dev)" switch (`GameOptions.allResearch`, not
+  remembered with the start options; `withAllResearch` in `setup.ts`): every human empire starts with every tech it
+  could research (the tree and its own species' pair) and its atomic bombs. Beside it, "Start with 10k resources (dev)"
+  (`GameOptions.richStart`, likewise): every human empire starts with `RICH_START` (10,000 credits and alloys). With `VITE_REVEAL_MAP` set (e.g. `VITE_REVEAL_MAP=1` in `.env.local`, git-ignored), a
   "Reveal map" toggle in the top bar ignores fog of war; in dev builds
   the store is on `window.__sovereignStore`. Debug mode (dev builds, or `?debug=1` in the
   address once, `?debug=0` to turn it off; see `debug.ts`) logs to the console. With `VITE_SHOW_FPS`
@@ -1517,7 +1522,7 @@ Same base as the sibling project `../birdhouse`, plus PixiJS for the map:
 | `npm run lint`         | oxlint                                                                                      |
 | `npm run preview`      | Serve the production build (HTTPS)                                                          |
 | `npm run test`         | vitest: every `__tests__/*.test.ts` under `src/`                                            |
-| `npm run dev:pages`    | Only the dev gallery: docs, campaign, cinematics, effects, ships, species, research, sounds |
+| `npm run dev:pages`    | Only the dev gallery: docs, campaign, cinematics, effects, ships, fleets, species, research, sounds |
 | `npm run simulate`     | Plays AI-vs-AI games and prints balance statistics                                          |
 | `npm run narration`    | Records the story's narration with Kokoro (changed paragraphs)                              |
 | `npm run online:proof` | Two headless browsers play online over the real network (dev server)                        |
@@ -1526,8 +1531,8 @@ Same base as the sibling project `../birdhouse`, plus PixiJS for the map:
 Requires Node.js v26.
 
 The dev gallery (`scripts/dev-pages.mjs`, one page with a tab each for the docs, the campaign, its
-cinematics, effects, ships, species, the research tree and sounds, kept in the address as `#docs` / `#campaign` /
-`#cinematics` / `#effects` / `#ships` / `#species` / `#research` / `#sounds`; served by `dev-page.mjs`) runs a small Vite dev server of its
+cinematics, effects, ships, fleets (their map icons), species, the research tree and sounds, kept in the address as `#docs` / `#campaign` /
+`#cinematics` / `#effects` / `#ships` / `#fleets` / `#species` / `#research` / `#sounds`; served by `dev-page.mjs`) runs a small Vite dev server of its
 own (from port 5180, with a cache of its own, `node_modules/.vite-dev-pages`) and prints its address;
 it reloads by itself when a file it uses changes. `npm run dev` starts it beside the game's server.
 With `--file` (`npm run dev:pages -- --file`) it writes a standalone HTML file instead
@@ -1800,7 +1805,12 @@ inline in logic.
   held keys by physical position, the renderer moves the camera each frame), zoom (wheel /
   pinch). Systems are coloured by owner: a colonised system's ring is split into one arc per
   planet, each in the colour of the empire holding it, faint if nobody does. Lanes, fleets
-  with movement lines (fleets of empires not at war with the player are faded,
+  (each drawn as a formation of the kinds of ship it holds: `render/fleetIcon.ts`, every ship type once, however many,
+  with its 2D battle silhouette, in a triangle of rows of 1, 2, 3 and 4 (`triangleRows`; 10 slots, one per type) filled
+  from the tip, lightest first (two ships side by side, as the second row), so heavier ships ride at the back, rows tucked close, each ship with a black outline (`drawShip`'s `outline`, none in
+  battles); pointing where it heads, docked ones up in a row
+  above the star, spaced by their icons' widths; one cached picture per set of types, colour and species; the dev
+  gallery's Fleets tab draws examples) with movement lines (fleets of empires not at war with the player are faded,
   `NEUTRAL_FLEET_ALPHA`), and fog of war: uncharted systems are never drawn and can't be clicked or
   selected; a lane into uncharted space is drawn dashed only part of the way (`STUB_SHARE`, 40%) with a dot at
   its tip (`laneStubs` in `render/frontier.ts`, also on the minimap), and a right-click, long press or F on the

@@ -3,7 +3,7 @@
 // frame needs rendering at all: nothing is drawn while nothing changes.
 import { Application, Container, Graphics, Rectangle, Sprite, Text, TextStyle, Texture, TilingSprite } from 'pixi.js'
 import { STAR_COLORS } from '../game/data/galaxy'
-import { fleetSpeed, hopLength } from '../game/fleets/movement'
+import { canJump, fleetSpeed, hopLength } from '../game/fleets/movement'
 import { atWar } from '../game/diplomacy/relations'
 import { TICKS_PER_DAY } from '../game/data/time'
 import { Rng } from '../game/rng'
@@ -21,11 +21,14 @@ import { laneStubs, type LaneStub } from './frontier'
 import { drawPlanet, PLANET_TEXTURE_SIZE } from './planetSprites'
 import { freighterPositions, shipyardsAtWork, trafficRoutes, type TrafficRoute } from './traffic'
 import { systemName } from '../i18n/message'
+import { compositionKey, fleetComposition, fleetIconCanvas, fleetIconLayout, type FleetPart } from './fleetIcon'
 
 const LANE_COLOR = 0x64748b
 /** The tips of lanes into uncharted space: right-click one to send a fleet to the system it leads to. */
 const STUB_TIP_COLOR = 0xa5b4c8
 const SELECTION_COLOR = 0x7dd3fc
+/** Free flight: the dotted lines to the systems the selected fleet could fly straight to. */
+const JUMP_COLOR = 0x7dd3fc
 const BATTLE_COLOR = 0xf87171
 /** Rings marking the ends of a patrol (being picked, or of the selected fleet). */
 const PATROL_COLOR = 0xfbbf24
@@ -33,6 +36,8 @@ const LABEL_VISIBLE = 0xe2e8f0
 const LABEL_EXPLORED = 0x94a3b8
 /** A system's planet circles its star at this distance; its radius by size (map units at zoom 1, scaled like the stars). */
 const PLANET_ORBIT = 23
+/** How far below its star a system's name sits (map units at zoom 1, scaled like the stars): clear of the orbit and its planet. */
+const LABEL_OFFSET = PLANET_ORBIT + 8
 const PLANET_RADIUS = { small: 4.5, medium: 5.5, large: 7 } as const
 /** Orbital speeds (radians per second of game time at 1×), each system's somewhere in between, all anticlockwise. */
 const ORBIT_SPEED = { min: 0.05, max: 0.14 } as const
@@ -54,8 +59,15 @@ const TOUCH_HIT_SCALE = 1.5
 const FLEET_SIZE = 15
 /** Opacity of the markers of fleets whose empire is not at war with the player. */
 const NEUTRAL_FLEET_ALPHA = 0.4
-/** Clicks within this many screen px of a fleet marker select it (fleets win over stars). */
+/** Clicks within this many screen px of a fleet marker select it (fleets win over stars); a big fleet's icon reaches further. */
 const FLEET_HIT_RADIUS = FLEET_SIZE * 1.4
+/** Map units per icon unit of a fleet's icon (fleetIcon.ts) at zoom 1, scaled like the stars; and pixels per icon unit in its picture (sharp when zoomed in). */
+const FLEET_ICON_SCALE = 1.6
+const FLEET_ICON_TEXTURE_SCALE = 4
+/** Fleet icon pictures kept (by composition, colour and species) before the cache is emptied of those not shown. */
+const FLEET_ICON_CACHE = 200
+/** Space between docked fleets in their row above the star (map units at zoom 1). */
+const DOCKED_GAP = 10
 /** Zoom when a game starts, centred on the homeworld. */
 const START_ZOOM = 0.8
 /**
@@ -84,7 +96,7 @@ interface SystemView {
 
 const labelStyle = new TextStyle({
   fontFamily: 'system-ui, "Segoe UI", sans-serif',
-  fontSize: 12,
+  fontSize: 14,
   fontWeight: '500',
   fill: 0xffffff,
   dropShadow: { color: 0x000000, alpha: 0.9, blur: 3, distance: 0 },
@@ -109,6 +121,10 @@ export class GalaxyRenderer {
   private readonly selection = new Graphics()
   private readonly fleetPaths = new Graphics()
   private readonly fleetLayer = new Graphics()
+  /** Fleet icons (fleetIcon.ts): one sprite per fleet shown, under the selection rings drawn in fleetLayer. */
+  private readonly fleetIconLayer = new Container()
+  private readonly fleetSprites: Sprite[] = []
+  private readonly fleetIconTextures = new Map<string, Texture>()
   /** Freighters and shipyard craft (traffic.ts), over the lanes and under the fleets. */
   private readonly trafficLayer = new Graphics()
   /** Planet pictures, by type and ruin. */
@@ -121,7 +137,7 @@ export class GalaxyRenderer {
   private lastTick = -1
   private sinceTick = Infinity
   /** Screen positions of the fleets drawn last frame, for hit testing. */
-  private fleetMarkers: { id: FleetId; x: number; y: number }[] = []
+  private fleetMarkers: { id: FleetId; x: number; y: number; r: number }[] = []
   /** Where each fleet drawn was last drawn, in map units (for the effect layer's lasers). */
   private fleetPoints = new Map<FleetId, { x: number; y: number }>()
   private views = new Map<SystemId, SystemView>()
@@ -168,7 +184,7 @@ export class GalaxyRenderer {
     this.app = app
     this.starfield = new TilingSprite({ texture: this.makeStarfieldTexture(), width: 1, height: 1 })
     app.stage.addChild(this.starfield, this.fog.sprite, this.world)
-    this.world.addChild(this.lanes, this.trafficLayer, this.fleetPaths, this.selection, this.systemLayer, this.fleetLayer)
+    this.world.addChild(this.lanes, this.trafficLayer, this.fleetPaths, this.selection, this.systemLayer, this.fleetIconLayer, this.fleetLayer)
   }
 
   /** Called every frame. Returns true if the frame changed and must be rendered. */
@@ -394,10 +410,11 @@ export class GalaxyRenderer {
   /** The fleet marker under a screen point, if any. */
   fleetAt(sx: number, sy: number, touch = false): FleetId | null {
     let best: FleetId | null = null
-    let bestDist = FLEET_HIT_RADIUS * (touch ? TOUCH_HIT_SCALE : 1)
+    // The nearest marker whose reach (its icon's, at least FLEET_HIT_RADIUS) covers the point.
+    let bestDist = Infinity
     for (const m of this.fleetMarkers) {
       const d = Math.hypot(m.x - sx, m.y - sy)
-      if (d < bestDist) [best, bestDist] = [m.id, d]
+      if (d < m.r * (touch ? TOUCH_HIT_SCALE : 1) && d < bestDist) [best, bestDist] = [m.id, d]
     }
     return best
   }
@@ -415,7 +432,7 @@ export class GalaxyRenderer {
   }
 
   /**
-   * Fleet markers (chevrons in the owner's colour) and the routes of the player's moving
+   * Fleet markers (each a formation of its ships, fleetIcon.ts) and the routes of the player's moving
    * fleets. Redrawn every frame: fleets move, and positions are interpolated between ticks.
    */
   private drawFleets(game: GameState, selected: ReadonlySet<FleetId>, fraction: number): void {
@@ -423,14 +440,26 @@ export class GalaxyRenderer {
     const g = this.fleetLayer.clear()
     const scale = this.bodyScale
     const zoom = this.camera.zoom
-    const markers: { id: FleetId; x: number; y: number }[] = []
+    const markers: { id: FleetId; x: number; y: number; r: number }[] = []
     const points = new Map<FleetId, { x: number; y: number }>()
-    const dockedCount = new Map<SystemId, number>()
-    const dockedIndex = new Map<SystemId, number>()
     const fleets = Object.values(game.fleets).filter((f) => this.fleetVisible(f))
     // Fleets fighting on a lane stand still (no interpolation).
     const engaged = new Set(game.laneBattles.flatMap((b) => b.lane.fleetIds))
-    for (const f of fleets) if (f.path.length === 0) dockedCount.set(f.systemId, (dockedCount.get(f.systemId) ?? 0) + 1)
+    // Each fleet's icon (fleetIcon.ts): its ships, and its extent on the map.
+    const iconScale = scale * FLEET_ICON_SCALE
+    const icons = new Map(fleets.map((f) => {
+      const parts = fleetComposition(f.ships)
+      const { length, width } = fleetIconLayout(parts)
+      return [f.id, { parts, length: length * iconScale, width: width * iconScale }]
+    }))
+    // Docked fleets sit in a row above their star (pointing up, so each takes its icon's width), the row as high as its tallest.
+    const dockedRow = new Map<SystemId, { width: number; height: number; placed: number }>()
+    for (const f of fleets) {
+      if (f.path.length > 0) continue
+      const row = dockedRow.get(f.systemId) ?? { width: -DOCKED_GAP * scale, height: 0, placed: 0 }
+      const icon = icons.get(f.id)!
+      dockedRow.set(f.systemId, { width: row.width + icon.width + DOCKED_GAP * scale, height: Math.max(row.height, icon.length), placed: 0 })
+    }
     // Fleets fighting each other face off: each side drawn back from a meeting point and a little to
     // one side of the line (more of a side's fleets further out), facing it, so the sides face each
     // other at a slight angle, and the markers and the lasers between them (effectLayer.ts) show.
@@ -463,18 +492,20 @@ export class GalaxyRenderer {
       if (new Set(docked.map((id) => game.fleets[id].owner)).size > 1) faceOff(system.x, system.y - (17 + FLEET_SIZE * 1.4) * scale, 0, docked)
     }
 
+    let spriteIndex = 0
     for (const fleet of fleets) {
       const from = game.systems[fleet.systemId]
       let x: number
       let y: number
       let angle = -Math.PI / 2 // docked: pointing up
+      const icon = icons.get(fleet.id)!
+      const owner = game.empires[fleet.owner]
       if (fleet.path.length === 0) {
-        // Docked fleets sit in a row above their star.
-        const n = dockedCount.get(fleet.systemId)!
-        const i = dockedIndex.get(fleet.systemId) ?? 0
-        dockedIndex.set(fleet.systemId, i + 1)
-        x = from.x + (i - (n - 1) / 2) * FLEET_SIZE * 1.9 * scale
-        y = from.y - (17 + FLEET_SIZE * 1.4) * scale
+        // Docked fleets sit in a row above their star, side by side.
+        const row = dockedRow.get(fleet.systemId)!
+        x = from.x - row.width / 2 + row.placed + icon.width / 2
+        row.placed += icon.width + DOCKED_GAP * scale
+        y = from.y - 19 * scale - row.height / 2
         // In a battle: facing the enemy instead.
         const spot = battleSpots.get(fleet.id)
         if (spot) ({ x, y, angle } = spot)
@@ -493,34 +524,90 @@ export class GalaxyRenderer {
           angle = spot.angle
         }
         if (fleet.owner === this.me) {
-          // The route ahead: dashes along each remaining lane.
+          // The route ahead: dashes along each remaining lane; a leg of free flight (no lane) in longer, brighter dashes.
           let [px, py] = [x, y]
+          let at = fleet.systemId
           for (const id of fleet.path) {
             const s = game.systems[id]
-            this.dashedLine(paths, px, py, s.x, s.y, selected.has(fleet.id) ? 0.85 : 0.35, game.empires[fleet.owner].color)
-              ;[px, py] = [s.x, s.y]
+            const alpha = selected.has(fleet.id) ? 0.85 : 0.35
+            if (game.systems[at].neighbours.includes(id)) this.dashedLine(paths, px, py, s.x, s.y, alpha, owner.color)
+            else this.dashedLine(paths, px, py, s.x, s.y, Math.min(1, alpha + 0.15), owner.color, 14, 6, 2.2)
+            ;[px, py] = [s.x, s.y]
+            at = id
           }
         }
       }
-      const color = game.empires[fleet.owner].color
-      const size = FLEET_SIZE * scale
       // Fleets of empires the player is not at war with are no threat: drawn faded.
       const neutral = fleet.owner !== this.me && !atWar(game, fleet.owner, this.me)
-      const alpha = neutral ? NEUTRAL_FLEET_ALPHA : 1
-      const point = (a: number, r: number) => [x + Math.cos(angle + a) * r, y + Math.sin(angle + a) * r]
-      g.poly([...point(0, size), ...point(2.5, size * 0.85), ...point(Math.PI, size * 0.25), ...point(-2.5, size * 0.85)])
-        .fill({ color, alpha })
-        .stroke({ width: 1.2 / zoom, color: 0x020617, alpha: 0.9 * alpha })
+      // The icon: a formation of its ships, pointing where it heads.
+      const sprite = this.fleetSprite(spriteIndex++)
+      sprite.texture = this.fleetIconTexture(icon.parts, owner.color, owner.species)
+      sprite.position.set(x, y)
+      sprite.rotation = angle
+      sprite.scale.set(iconScale / FLEET_ICON_TEXTURE_SCALE)
+      sprite.alpha = neutral ? NEUTRAL_FLEET_ALPHA : 1
+      sprite.visible = true
+      const radius = Math.max(FLEET_SIZE * scale, Math.hypot(icon.length, icon.width) / 2)
       if (selected.has(fleet.id)) {
         const pulse = 0.7 + 0.3 * Math.sin(this.time / 250)
-        g.circle(x, y, size * 1.7).stroke({ width: 1.6 / zoom, color: 0xffffff, alpha: pulse })
+        g.circle(x, y, radius * 1.25).stroke({ width: 1.6 / zoom, color: 0xffffff, alpha: pulse })
       }
       const screen = this.camera.worldToScreen(x, y)
-      markers.push({ id: fleet.id, x: screen.x, y: screen.y })
+      markers.push({ id: fleet.id, x: screen.x, y: screen.y, r: Math.max(FLEET_HIT_RADIUS, radius * zoom) })
       points.set(fleet.id, { x, y })
     }
+    for (let i = spriteIndex; i < this.fleetSprites.length; i++) this.fleetSprites[i].visible = false
+    this.drawJumps(game, paths, selected)
     this.fleetMarkers = markers
     this.fleetPoints = points
+  }
+
+  /**
+   * Free flight: for the player's one selected fleet, faint dotted lines to every system it could fly straight to
+   * (canJump) from where it stands, or from its next stop while moving, so the shortcuts on offer show before an order.
+   */
+  private drawJumps(game: GameState, g: Graphics, selected: ReadonlySet<FleetId>): void {
+    if (!game.options.freeFlight || selected.size !== 1) return
+    const fleet = game.fleets[[...selected][0]]
+    if (!fleet || fleet.owner !== this.me) return
+    const from = fleet.path.length > 0 ? fleet.path[0] : fleet.systemId
+    const empire = game.empires[this.me]
+    const a = game.systems[from]
+    for (const id of Object.keys(game.systems) as SystemId[]) {
+      if (!canJump(game, empire, from, id)) continue
+      const b = game.systems[id]
+      this.dashedLine(g, a.x, a.y, b.x, b.y, 0.4, JUMP_COLOR, 2, 6, 1.4)
+    }
+  }
+
+  /** The `i`th fleet icon sprite (made when first needed; the unused ones are hidden). */
+  private fleetSprite(i: number): Sprite {
+    while (this.fleetSprites.length <= i) {
+      const sprite = new Sprite({ anchor: 0.5 })
+      this.fleetIconLayer.addChild(sprite)
+      this.fleetSprites.push(sprite)
+    }
+    return this.fleetSprites[i]
+  }
+
+  /** A fleet icon's picture, drawn once per composition, colour and species (the cache is emptied when it grows large). */
+  private fleetIconTexture(parts: FleetPart[], color: number, species: Empire['species']): Texture {
+    const key = `${species ?? ''}|${color}|${compositionKey(parts)}`
+    let texture = this.fleetIconTextures.get(key)
+    if (!texture) {
+      if (this.fleetIconTextures.size >= FLEET_ICON_CACHE) {
+        // Only textures not shown this frame can go; the rest are drawn again when needed.
+        const shown = new Set(this.fleetSprites.filter((s) => s.visible).map((s) => s.texture))
+        for (const [k, t] of this.fleetIconTextures) {
+          if (shown.has(t)) continue
+          t.destroy(true)
+          this.fleetIconTextures.delete(k)
+        }
+      }
+      texture = Texture.from(fleetIconCanvas(parts, color, species, FLEET_ICON_TEXTURE_SCALE))
+      this.fleetIconTextures.set(key, texture)
+    }
+    return texture
   }
 
   /** Where a fleet's marker is on the map (map units), or undefined if it isn't drawn (out of sight). */
@@ -533,23 +620,25 @@ export class GalaxyRenderer {
     return FLEET_SIZE * this.bodyScale * this.camera.zoom
   }
 
-  private dashedLine(g: Graphics, x1: number, y1: number, x2: number, y2: number, alpha: number, color: number): void {
+  /** A dashed line; `dash` and `gap` in screen px (longer dashes mark a leg of free flight, short dots the jumps on offer). */
+  private dashedLine(g: Graphics, x1: number, y1: number, x2: number, y2: number, alpha: number, color: number, dashPx = 6, gapPx = 5, widthPx = 1.6): void {
     const zoom = this.camera.zoom
     const length = Math.hypot(x2 - x1, y2 - y1)
-    const dash = 6 / zoom
-    const gap = 5 / zoom
+    const dash = dashPx / zoom
+    const gap = gapPx / zoom
     for (let d = 0; d < length; d += dash + gap) {
       const a = d / length
       const b = Math.min(1, (d + dash) / length)
       g.moveTo(x1 + (x2 - x1) * a, y1 + (y2 - y1) * a).lineTo(x1 + (x2 - x1) * b, y1 + (y2 - y1) * b)
     }
-    g.stroke({ width: 1.6 / zoom, color, alpha })
+    g.stroke({ width: widthPx / zoom, color, alpha })
   }
 
   destroy(): void {
     this.starfield.texture.destroy(true)
     this.fog.destroy()
     for (const texture of this.planetTextures.values()) texture.destroy(true)
+    for (const texture of this.fleetIconTextures.values()) texture.destroy(true)
   }
 
   private knowledge(id: SystemId): SystemKnowledge {
@@ -664,7 +753,8 @@ export class GalaxyRenderer {
         view.body.scale.set(scale)
         this.placePlanet(view, first, scale)
         view.label.scale.set(1 / this.camera.zoom)
-        view.label.position.set(0, 15 * scale)
+        // Below the planet's orbit, so a planet passing never covers the name.
+        view.label.position.set(0, LABEL_OFFSET * scale)
       }
     }
   }

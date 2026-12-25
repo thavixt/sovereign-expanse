@@ -26,7 +26,7 @@ Fleets fly anywhere, in straight lines, at real distances.
   about 3× faster on a lane. Ranges become distances, while lanes stay worth holding as trade and
   invasion routes. Most of the feel for perhaps a third of the work.
 - Either way, a new-game option first, so the campaign keeps working on lanes.
-- **Built: the prototype** of the middle ground (Free flight, see AGENTS.md: jumps up to about 2 lanes, 3× slower than
+- **Built: the prototype** of the middle ground (Free flight, see AGENTS.md: jumps up to about 2 lanes, 2× slower than
   lanes). Still lane-based: sensor, guard, raid and AI threat ranges, mutiny distance, the "shared border" attitude
   factor, secession targets, the AI's own planning (it gets jumps only through its routes), and the campaign. To
   check: `npm run simulate -- --free-flight` against without.

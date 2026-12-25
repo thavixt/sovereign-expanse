@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { DEFAULT_RIVALS_BY_SIZE, MAX_RIVALS, MAX_RIVALS_BY_SIZE, MIN_RIVALS } from '../../game/data/empires'
+import { DEFAULT_RIVALS_BY_SIZE, MAX_RIVALS, MAX_RIVALS_BY_SIZE, MIN_RIVALS, RICH_START } from '../../game/data/empires'
 import { DIFFICULTIES } from '../../game/types'
 import { loadStartOptions, saveStartOptions, type StartOptions } from '../../persistence'
 import { useGameStore } from '../../store/gameStore'
@@ -8,6 +8,8 @@ import { isLetter, isTyping } from '../keys'
 import Button from '../ui/Button'
 import CloseButton from '../ui/CloseButton'
 import SegmentedControl from '../ui/SegmentedControl'
+import Toggle from '../ui/Toggle'
+import { formatAmount } from '../../i18n/message'
 import EmpireFields from './EmpireFields'
 import { FIELD_LABEL, randomSeed } from './fields'
 import GalaxyFields from './GalaxyFields'
@@ -39,7 +41,17 @@ export default function NewGameDialog({ onClose }: { onClose: () => void }) {
     saveStartOptions(next)
   }
   const [seed, setSeed] = useState(randomSeed)
-  const begin = () => newGame({ ...options, seed: seed.trim() || randomSeed(), newWorlds: true })
+  // Dev builds only: start with every tech done (not remembered, so it isn't left on by accident).
+  const [allResearch, setAllResearch] = useState(false)
+  const [richStart, setRichStart] = useState(false)
+  const begin = () =>
+    newGame({
+      ...options,
+      seed: seed.trim() || randomSeed(),
+      newWorlds: true,
+      ...(import.meta.env.DEV && allResearch ? { allResearch: true } : {}),
+      ...(import.meta.env.DEV && richStart ? { richStart: true } : {}),
+    })
 
   // N starts the game, Space closes the dialog: not while typing, nor under the menu (Esc opens it over this).
   useEffect(() => {
@@ -105,6 +117,23 @@ export default function NewGameDialog({ onClose }: { onClose: () => void }) {
                     <span className={FIELD_LABEL}>{t('start.difficulty')}</span>
                     <SegmentedControl value={difficulty} options={DIFFICULTIES.map((d) => ({ value: d, label: t(`difficulty.${d}`) }))} onChange={(d) => change({ difficulty: d })} />
                   </div>
+                  {import.meta.env.DEV && (
+                    // Dev builds only: shortcuts for testing.
+                    <div className="space-y-2 rounded-lg border border-dashed border-amber-600/60 px-3 py-2">
+                      {[
+                        { key: 'allResearch', checked: allResearch, set: setAllResearch, params: {} },
+                        { key: 'richStart', checked: richStart, set: setRichStart, params: { credits: formatAmount(RICH_START.credits), alloys: formatAmount(RICH_START.alloys) } },
+                      ].map((dev) => (
+                        <div key={dev.key} className="flex items-center justify-between gap-3">
+                          <span>
+                            <span className="block text-sm text-amber-200">{t(`start.${dev.key}`, dev.params)}</span>
+                            <span className="block text-xs text-slate-400">{t(`start.${dev.key}Hint`, dev.params)}</span>
+                          </span>
+                          <Toggle checked={dev.checked} onChange={dev.set} label={t(`start.${dev.key}`, dev.params)} />
+                        </div>
+                      ))}
+                    </div>
+                  )}
                 </>
               }
             />

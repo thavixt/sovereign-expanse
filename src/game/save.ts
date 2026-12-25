@@ -92,6 +92,8 @@ export function isGameState(s: unknown): s is GameState {
     (options.megaprojects === undefined || typeof options.megaprojects === 'boolean') &&
     (options.newWorlds === undefined || typeof options.newWorlds === 'boolean') &&
     (options.freeFlight === undefined || typeof options.freeFlight === 'boolean') &&
+    (options.allResearch === undefined || typeof options.allResearch === 'boolean') &&
+    (options.richStart === undefined || typeof options.richStart === 'boolean') &&
     (options.species === undefined || isOneOf(SPECIES_IDS)(options.species))
 
   const validSystem = (sys: Obj) =>

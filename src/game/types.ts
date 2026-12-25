@@ -331,6 +331,10 @@ export interface GameOptions {
   newWorlds?: boolean
   /** Free flight (movement.ts, FREE_FLIGHT): fleets may fly straight to a charted system nearby with no lane to it, slowly; absent: lanes only. */
   freeFlight?: boolean
+  /** Dev builds only (the new game dialog's dev switch): every human empire starts with every tech it can have researched. */
+  allResearch?: boolean
+  /** Dev builds only (the new game dialog's dev switch): every human empire starts with RICH_START credits and alloys. */
+  richStart?: boolean
   /**
    * The humans of a game with several (online play), in seat order: the first is `playerId` and gives
    * `empireName`, `empireColor` and `species`. Absent: one human, as before. `rivals` counts the AI empires.

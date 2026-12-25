@@ -55,9 +55,10 @@ function path(ctx: CanvasRenderingContext2D, points: readonly Point[], size: num
 /**
  * Draws a ship at the origin, nose towards +x, in its empire's colour. Armed ships are solid;
  * unarmed ones (scouts, colony ships, transports, superweapon carriers) are outlined. Its species
- * picks the silhouette and the engine glow (the default species' without one).
+ * picks the silhouette and the engine glow (the default species' without one). `outline`: a black edge this wide
+ * around the whole silhouette (the map's fleet icons, so they stand out at a glance); none in battles.
  */
-export function drawShip(ctx: CanvasRenderingContext2D, type: ShipType, size: number, color: number, armed: boolean, species: SpeciesId = DEFAULT_SPECIES) {
+export function drawShip(ctx: CanvasRenderingContext2D, type: ShipType, size: number, color: number, armed: boolean, species: SpeciesId = DEFAULT_SPECIES, outline = 0) {
   const shape = SHAPES[species][type]
   const [core, halo] = GLOW[species]
   const line = Math.max(1, size * 0.07)
@@ -74,6 +75,16 @@ export function drawShip(ctx: CanvasRenderingContext2D, type: ShipType, size: nu
     ctx.beginPath()
     ctx.arc(x * size, y * size, r * size * 2.2, 0, Math.PI * 2)
     ctx.fill()
+  }
+
+  // The outline: every part stroked wide in black first, so the hull drawn over it leaves a black rim around it.
+  if (outline > 0) {
+    ctx.strokeStyle = '#000000'
+    ctx.lineWidth = line + outline * 2
+    for (const part of [...(shape.parts ?? []), shape.hull]) {
+      path(ctx, part, size)
+      ctx.stroke()
+    }
   }
 
   const fill = armed ? css(color) : css(color, 0.25)

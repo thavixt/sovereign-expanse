@@ -43,4 +43,4 @@ export const STAR_COLORS: Record<StarType, number> = {
  * `range` median lane lengths away, `slowdown` times slower than along a lane of the same length. Lanes stay the
  * fast routes.
  */
-export const FREE_FLIGHT = { range: 2, slowdown: 3 } as const
+export const FREE_FLIGHT = { range: 2, slowdown: 2 } as const
