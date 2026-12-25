@@ -1,6 +1,7 @@
 // Map input: drag to pan, wheel or pinch to zoom, click to select, right-click (or a long press
 // on a touch screen) to order the selected fleets, Shift to select several, WASD (held) to move the camera, and the
-// arrow keys (held) to tilt (↑ / ↓) and turn (← / →) the view, Home to set it back (render/view.ts).
+// arrow keys (held) or a Ctrl-drag (up / down tilts, sideways turns) to tilt and turn the view, Home to set it back
+// (render/view.ts).
 import type { FleetId, SystemId } from '../game/types'
 import type { GalaxyRenderer, PanDirection, ViewDirection } from './galaxyRenderer'
 
@@ -38,8 +39,10 @@ export interface MapInputHandlers {
   canPan: () => boolean
   /** Home: the view back to its default angle. */
   onResetView: () => void
-  /** The view keys were all let go (the angle can be kept now). */
+  /** The view keys were all let go, or a Ctrl-drag ended (the angle can be kept now). */
   onViewSettled: () => void
+  /** A Ctrl-drag moved by (dx, dy) screen px: sideways turns the view, up and down tilts it. */
+  onViewDrag: (dx: number, dy: number) => void
 }
 
 /** Attaches the listeners; returns a function that removes them. */
@@ -53,10 +56,12 @@ export function attachMapInput(canvas: HTMLCanvasElement, renderer: GalaxyRender
   let longPress: ReturnType<typeof setTimeout> | undefined
   /** The long press already gave its order: the release does nothing. */
   let ordered = false
+  /** Ctrl held when the mouse button went down: the drag turns and tilts the view; from where (client px, as the plane moves under it). */
+  let viewDrag: { x: number; y: number } | null = null
   const cancelLongPress = () => clearTimeout(longPress)
 
-  // The pointer in the canvas's own coordinates: offsetX / offsetY, which hold even when the map is tilted (the dev
-  // prototype, render/tilt.ts); from the client position if the event came from elsewhere.
+  // The pointer in the canvas's own coordinates: offsetX / offsetY, which hold even when the map is tilted and turned
+  // (render/view.ts); from the client position if the event came from elsewhere.
   const local = (e: PointerEvent | WheelEvent) => {
     if (e.target === canvas) return { x: e.offsetX, y: e.offsetY }
     const rect = canvas.getBoundingClientRect()
@@ -76,6 +81,13 @@ export function attachMapInput(canvas: HTMLCanvasElement, renderer: GalaxyRender
 
   const onPointerDown = (e: PointerEvent) => {
     canvas.setPointerCapture(e.pointerId)
+    // Ctrl and the left button: a drag that turns and tilts the view, not the map.
+    if (pointers.size === 0 && e.pointerType === 'mouse' && e.button === 0 && e.ctrlKey && handlers.canPan()) {
+      viewDrag = { x: e.clientX, y: e.clientY }
+      pointers.set(e.pointerId, local(e))
+      canvas.style.cursor = 'move'
+      return
+    }
     const p = local(e)
     pointers.set(e.pointerId, p)
     if (pointers.size === 1) {
@@ -100,6 +112,11 @@ export function attachMapInput(canvas: HTMLCanvasElement, renderer: GalaxyRender
   }
 
   const onPointerMove = (e: PointerEvent) => {
+    if (viewDrag) {
+      handlers.onViewDrag(e.clientX - viewDrag.x, e.clientY - viewDrag.y)
+      viewDrag = { x: e.clientX, y: e.clientY }
+      return
+    }
     const p = local(e)
     const prev = pointers.get(e.pointerId)
     if (!prev) {
@@ -132,6 +149,12 @@ export function attachMapInput(canvas: HTMLCanvasElement, renderer: GalaxyRender
 
   const onPointerUp = (e: PointerEvent) => {
     if (!pointers.delete(e.pointerId)) return
+    if (viewDrag) {
+      viewDrag = null
+      canvas.style.cursor = 'default'
+      handlers.onViewSettled()
+      return
+    }
     if (pointers.size > 0) return
     cancelLongPress()
     canvas.style.cursor = 'default'

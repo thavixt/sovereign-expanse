@@ -5,7 +5,8 @@
 // dragging and zooming work on the turned plane as on a flat one. The renderer keeps names and docked fleets upright
 // on screen (GalaxyRenderer.viewRotation), and WASD pans along the screen whatever the rotation.
 //
-// ↑ / ↓ (held) tilt the map more or less, ← / → turn it, Home sets the view back (input.ts); the angle and rotation are
+// ↑ / ↓ (held) tilt the map more or less, ← / → turn it, a Ctrl-drag does both (up / down, sideways), Home sets the
+// view back (input.ts); the angle and rotation are
 // kept with the player's options (settings.cameraTilt / cameraRotation).
 
 /** The viewer's distance from the plane (CSS perspective), in px. */
@@ -25,6 +26,8 @@ export const DEFAULT_VIEW: ViewAngle = { tilt: 35, rotation: 0 }
 export const TILT_RANGE = { min: 0, max: 50 } as const
 /** How fast held keys change the view (degrees per second). */
 export const VIEW_SPEED = { tilt: 30, rotation: 60 } as const
+/** How much a Ctrl-drag changes the view (degrees per screen px). */
+export const VIEW_DRAG = { tilt: 0.25, rotation: 0.35 } as const
 
 /** A view within its limits: the tilt clamped, the rotation in [0, 360). */
 export function clampView(view: ViewAngle): ViewAngle {
@@ -47,9 +50,12 @@ export function planeSize(width: number, height: number, view: ViewAngle): { wid
   return { width: round((width * c + height * s) * grow), height: round((width * s + height * c) * grow) }
 }
 
-/** Lays the plane out for a view: sized (see planeSize), centred on the host, tilted and turned about its middle. */
-export function applyView(host: HTMLElement, plane: HTMLElement, view: ViewAngle): void {
-  const { width, height } = planeSize(host.clientWidth, host.clientHeight, view)
+/**
+ * Lays the plane out for a view: sized (planeSize, or `size` if given: at least that big while the view is being
+ * changed, so the map's canvas isn't resized every frame), centred on the host, tilted and turned about its middle.
+ */
+export function applyView(host: HTMLElement, plane: HTMLElement, view: ViewAngle, size = planeSize(host.clientWidth, host.clientHeight, view)): void {
+  const { width, height } = size
   host.style.perspective = view.tilt > 0 ? `${PERSPECTIVE}px` : ''
   host.style.perspectiveOrigin = '50% 50%'
   plane.style.inset = 'auto'

@@ -7,7 +7,7 @@
 
 import type { Camera } from './camera'
 import type { FleetBillboard, GalaxyRenderer } from './galaxyRenderer'
-import { planeSize, projectToScreen, type ViewAngle } from './view'
+import { projectToScreen, type ViewAngle } from './view'
 
 /** The names' font size (CSS px at the middle of the screen), and how much it may grow or shrink with depth. */
 const FONT_SIZE = 14
@@ -47,7 +47,8 @@ export class BillboardLayer {
   /** Called every frame; draws only what changed. */
   update(renderer: GalaxyRenderer, camera: Camera, view: ViewAngle, host: { width: number; height: number }, resolution: number): void {
     const frame = [camera.x, camera.y, camera.zoom, camera.width, camera.height, view.tilt, view.rotation, host.width, host.height, resolution]
-    const plane = planeSize(host.width, host.height, view)
+    // The plane as it is (the map canvas's size: it may be bigger than planeSize while the view is being changed).
+    const plane = { width: camera.width, height: camera.height }
     const names = [renderer.namesVersion, ...frame]
     if (!names.every((value, i) => value === this.lastNames[i])) {
       this.lastNames = names

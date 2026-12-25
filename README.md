@@ -72,7 +72,7 @@ It installs as an app, works offline (online play aside), and runs on desktop, t
 | Action | Mouse and keyboard | Touch |
 | --- | --- | --- |
 | Move / zoom the map | Drag or W A S D / wheel | Drag / pinch |
-| Tilt / turn the map, or set it back | ↑ ↓ / ← → (held), Home | |
+| Tilt / turn the map, or set it back | ↑ ↓ / ← → (held), or Ctrl-drag; Home | |
 | Select a system or fleet | Click | Tap |
 | Select several fleets | Shift-click, or Shift-drag a box | Tick them in the fleet list |
 | Next / previous colony or fleet | Page Down / Page Up | — |
