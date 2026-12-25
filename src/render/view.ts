@@ -87,3 +87,25 @@ export function projectToScreen(px: number, py: number, view: ViewAngle, plane: 
   const scale = view.tilt > 0 ? PERSPECTIVE / (PERSPECTIVE - z2) : 1
   return { x: host.width / 2 + x1 * scale, y: host.height / 2 + y2 * scale, scale }
 }
+
+/**
+ * The reverse of projectToScreen: the point of the plane (map canvas coordinates) that appears at a point of the host,
+ * or null where the host shows no plane there (beyond its horizon, which the tilt range never reaches on screen).
+ */
+export function unprojectFromScreen(sx: number, sy: number, view: ViewAngle, plane: { width: number; height: number }, host: { width: number; height: number }): { x: number; y: number } | null {
+  const r = (view.rotation * Math.PI) / 180
+  const t = (view.tilt * Math.PI) / 180
+  const u = sx - host.width / 2
+  const v = sy - host.height / 2
+  // Undo the perspective: v = y1·cos t · d / (d − y1·sin t), so y1 = v·d / (d·cos t + v·sin t).
+  const d = PERSPECTIVE
+  const denominator = view.tilt > 0 ? d * Math.cos(t) + v * Math.sin(t) : 1
+  if (denominator <= 0) return null
+  const y1 = view.tilt > 0 ? (v * d) / denominator : v
+  const scale = view.tilt > 0 ? d / (d - y1 * Math.sin(t)) : 1
+  const x1 = u / scale
+  // Undo the turn.
+  const x = x1 * Math.cos(r) + y1 * Math.sin(r)
+  const y = -x1 * Math.sin(r) + y1 * Math.cos(r)
+  return { x: x + plane.width / 2, y: y + plane.height / 2 }
+}

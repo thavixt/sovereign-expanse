@@ -49,6 +49,11 @@ const FREIGHTER_COLOR = 0xe2e8f0
 const TRADE_FREIGHTER_COLOR = 0xfcd34d
 /** Traffic moves for this long (ms) after the last tick: while time runs (online too, where the session steps it). */
 const TRAFFIC_RUNNING_MS = 400
+/** The hologram grid (drawGrid): map units between its lines, how far past the galaxy it reaches, its colour and opacity. */
+const GRID_STEP = 120
+const GRID_MARGIN = 600
+const GRID_COLOR = 0x38bdf8
+const GRID_ALPHA = 0.07
 /** Clicks within this many screen px of a star select it. */
 const HIT_RADIUS = 20
 /** Hit areas grow by this much for taps: a finger is less precise than a mouse. */
@@ -122,6 +127,8 @@ export class GalaxyRenderer {
   /** Sensor coverage: a glow where the player sees, a darker sky where nothing is charted. */
   private readonly fog = new SensorFog()
   private readonly lanes = new Graphics()
+  /** A faint grid on the galaxy's plane, the hologram it is seen as (docs/CAMERA.md stage 3): its lines converge with the tilt. */
+  private readonly grid = new Graphics()
   private readonly systemLayer = new Container()
   private readonly selection = new Graphics()
   private readonly fleetPaths = new Graphics()
@@ -205,7 +212,7 @@ export class GalaxyRenderer {
     this.app = app
     this.starfield = new TilingSprite({ texture: this.makeStarfieldTexture(), width: 1, height: 1 })
     app.stage.addChild(this.starfield, this.fog.sprite, this.world)
-    this.world.addChild(this.lanes, this.trafficLayer, this.fleetPaths, this.selection, this.systemLayer, this.fleetLayer)
+    this.world.addChild(this.grid, this.lanes, this.trafficLayer, this.fleetPaths, this.selection, this.systemLayer, this.fleetLayer)
   }
 
   /** Called every frame. Returns true if the frame changed and must be rendered. */
@@ -699,7 +706,21 @@ export class GalaxyRenderer {
     this.camera.target = null
   }
 
+  /** The hologram grid: lines every GRID_STEP map units over the galaxy and a margin round it, as fine as the lanes. */
+  private drawGrid(): void {
+    const g = this.grid.clear()
+    const b = this.camera.bounds
+    if (!b) return
+    const snap = (v: number, down: boolean) => (down ? Math.floor(v / GRID_STEP) : Math.ceil(v / GRID_STEP)) * GRID_STEP
+    const [x0, x1] = [snap(b.minX - GRID_MARGIN, true), snap(b.maxX + GRID_MARGIN, false)]
+    const [y0, y1] = [snap(b.minY - GRID_MARGIN, true), snap(b.maxY + GRID_MARGIN, false)]
+    for (let x = x0; x <= x1; x += GRID_STEP) g.moveTo(x, y0).lineTo(x, y1)
+    for (let y = y0; y <= y1; y += GRID_STEP) g.moveTo(x0, y).lineTo(x1, y)
+    g.stroke({ width: 1 / this.camera.zoom, color: GRID_COLOR, alpha: GRID_ALPHA })
+  }
+
   private drawLanes(game: GameState): void {
+    this.drawGrid()
     const g = this.lanes.clear()
     const width = 1.5 / this.camera.zoom
     for (const [a, b] of game.lanes) {

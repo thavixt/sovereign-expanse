@@ -14,11 +14,17 @@ import { isWaiting } from '../game/step'
  * Hosts the Pixi galaxy map. The Application is created once; every frame the renderer
  * reads the store with getState() (no React subscription), so the map never re-renders React.
  */
+/** The depth shade for a tilt: from the top of the screen (the far side) down to the middle, stronger the steeper. */
+const depthShade = (tilt: number) =>
+  tilt > 0 ? `linear-gradient(to bottom, rgba(2, 6, 23, ${(0.6 * Math.sin((tilt * Math.PI) / 180)).toFixed(3)}) 0%, rgba(2, 6, 23, 0) 55%)` : 'none'
+
 export default function GalaxyCanvas() {
   const hostRef = useRef<HTMLDivElement>(null)
   // The plane the map's canvases sit on, tilted and turned for the view (render/view.ts, docs/CAMERA.md).
   const planeRef = useRef<HTMLDivElement>(null)
   const boxRef = useRef<HTMLDivElement>(null)
+  // Depth: the far side of the tilted map a little darker (docs/CAMERA.md stage 3), over the plane, under names and fleets.
+  const depthRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
     const host = planeRef.current!
@@ -34,7 +40,9 @@ export default function GalaxyCanvas() {
     /** Lays the plane out for the view; the map's canvas follows when the plane's size changed (Pixi resizes only on a window resize). */
     const layOut = () => {
       applyView(hostRef.current!, host, view)
+      if (depthRef.current) depthRef.current.style.background = depthShade(view.tilt)
       mapView.view = view
+      mapView.host = { width: hostRef.current!.clientWidth, height: hostRef.current!.clientHeight }
       const size = { width: host.clientWidth, height: host.clientHeight }
       if (ready && !disposed && (size.width !== laidOut.width || size.height !== laidOut.height)) app.resize()
       laidOut = size
@@ -138,6 +146,7 @@ export default function GalaxyCanvas() {
           app.ticker.remove(onTick)
           if (mapView.camera === renderer.camera) mapView.camera = null
           mapView.view = null
+          mapView.host = null
           detach()
           renderer.destroy()
           effects.destroy()
@@ -160,6 +169,7 @@ export default function GalaxyCanvas() {
           {/* The box selecting fleets (Shift and drag), on the plane with the map. */}
           <div ref={boxRef} hidden className="pointer-events-none absolute z-10 border border-sky-300/80 bg-sky-400/10" />
         </div>
+        <div ref={depthRef} className="pointer-events-none absolute inset-0" />
       </div>
     </>
   )

@@ -51,7 +51,8 @@ export default function Minimap() {
       const width = canvas.clientWidth
       const height = canvas.clientHeight
       const resolution = renderResolution()
-      const inputs = [store.game, store.me, store.revealMap, store.selectedSystemId, camera.x, camera.y, camera.zoom, camera.width, camera.height, width, height, resolution]
+      const host = mapView.host
+      const inputs = [store.game, store.me, store.revealMap, store.selectedSystemId, camera.x, camera.y, camera.zoom, camera.width, camera.height, width, height, resolution, view?.tilt, view?.rotation, host?.width, host?.height]
       if (inputs.every((value, i) => value === last[i])) return
       last = inputs
       if (canvas.width !== Math.round(width * resolution) || canvas.height !== Math.round(height * resolution)) {
@@ -59,7 +60,7 @@ export default function Minimap() {
         canvas.height = Math.round(height * resolution)
       }
       ctx.setTransform(resolution, 0, 0, resolution, 0, 0)
-      drawMinimap(ctx, width, height, { game: store.game, me: store.me, revealMap: store.revealMap, selectedSystemId: store.selectedSystemId, camera })
+      drawMinimap(ctx, width, height, { game: store.game, me: store.me, revealMap: store.revealMap, selectedSystemId: store.selectedSystemId, camera, view: view && host ? { angle: view, host } : null })
     }
     frame = requestAnimationFrame(draw)
     return () => cancelAnimationFrame(frame)

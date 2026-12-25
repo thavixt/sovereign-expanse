@@ -67,15 +67,19 @@ facing the viewer, pointing where it heads as the screen shows it (the projectio
 with depth, farther ones first. Picking stays on the plane (a click there finds the fleet whose point it is near), and
 selection rings, movement lines and routes stay on the plane too.
 
-## Stage 3: depth and the hologram look
+## Stage 3: depth and the hologram look (built)
 
-- **Depth:** space dims slightly with distance; the starfield behind the plane stays flat.
-- **The hologram touches**, tried one by one and kept only if they help: a faint grid on the plane, a soft edge where the
-  galaxy ends, a gentle glow along charted space.
-- **Effects** (`effectLayer.ts`): whether blasts should stand upright too, or lie on the plane as now.
-- **The minimap:** the view drawn on it becomes the shape the tilted, turned camera sees.
-- **Cost:** the plane draws 2–3× the screen's pixels at 35°; measure on a tablet (`VITE_SHOW_FPS`), and if needed draw it
-  at a lower resolution where it is farthest.
+- **Depth:** a shade over the plane (under names and fleets, so they stay crisp) darkens the screen's top, the far side,
+  down to its middle, stronger the steeper the tilt (`depthShade` in `GalaxyCanvas`). The starfield stays on the plane.
+- **The hologram grid:** faint lines every 120 map units over the galaxy and a margin round it (`drawGrid` in the
+  renderer, under the lanes, redrawn with them); tilted, they converge towards the far side, the strongest cue that the
+  galaxy is a hologram seen at an angle.
+- **The minimap** draws what the camera sees: the screen's corners found on the plane (`unprojectFromScreen`, the
+  reverse of the projection, tested to round-trip) and then on the galaxy, a turned trapezoid (`viewOutline`).
+- **Effects** (`effectLayer.ts`) stay on the plane: blasts and lasers read well lying on it.
+- **Not done:** a soft edge where the galaxy ends and a glow along charted space (the sensor glow and the dimmed
+  uncharted starfield already do much of it), and measuring the cost on a tablet: the plane draws 2–3× the screen's
+  pixels at 35°; if `VITE_SHOW_FPS` shows it too slow, draw the plane at a lower resolution (Sharp graphics off does).
 
 ## Checking
 

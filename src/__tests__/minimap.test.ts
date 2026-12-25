@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { createGame } from '../game/galaxy/setup'
 import { Camera } from '../render/camera'
-import { minimapToWorld, minimapTransform } from '../render/minimap'
+import { minimapToWorld, minimapTransform, territoryGrid } from '../render/minimap'
 import { DEFAULT_SETTINGS, parseSettings } from '../settings'
 
 const game = createGame({ seed: 'minimap', galaxySize: 'medium', rivals: 2, difficulty: 'normal', empireName: 'Mappers', empireColor: 0x38bdf8 })
@@ -37,5 +37,23 @@ describe('minimap', () => {
     expect(DEFAULT_SETTINGS.minimap).toBe(true)
     expect(parseSettings(JSON.stringify({ minimap: false })).minimap).toBe(false)
     expect(parseSettings(JSON.stringify({ minimap: 'no' })).minimap).toBe(true)
+  })
+
+  it('colours the territory round colonised systems in sight, each point the nearest one’s, within reach', () => {
+    const me = game.playerId
+    const t = minimapTransform(game, 224, 160)
+    const home = game.systems[game.empires[me].homeSystemId]
+    const cellAt = (x: number, y: number, cell: number, cols: number) => Math.floor(y / cell) * cols + Math.floor(x / cell)
+    // Only what the player sees: its own homeworld.
+    const mine = territoryGrid(game, me, false, 224, 160)
+    expect(mine.seeds.map((seed) => seed.owner)).toEqual([me])
+    const hx = (home.x - t.originX) * t.scale + t.offsetX
+    const hy = (home.y - t.originY) * t.scale + t.offsetY
+    expect(mine.owner[cellAt(hx, hy, mine.cell, mine.cols)]).toBe(0)
+    // Far from it (the opposite corner of the minimap), no one's.
+    expect(mine.owner[cellAt(224 - hx, 160 - hy, mine.cell, mine.cols)]).toBe(-1)
+    // With the whole map revealed, every empire's homeworld has its own territory.
+    const all = territoryGrid(game, me, true, 224, 160)
+    expect(new Set(all.seeds.map((seed) => seed.owner)).size).toBe(game.empireOrder.length)
   })
 })

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { clampView, DEFAULT_VIEW, planeSize, projectToScreen, TILT_RANGE } from '../render/view'
+import { clampView, DEFAULT_VIEW, planeSize, projectToScreen, TILT_RANGE, unprojectFromScreen } from '../render/view'
 import { DEFAULT_SETTINGS, parseSettings } from '../settings'
 
 describe('the map view', () => {
@@ -51,5 +51,18 @@ describe('the map view', () => {
     const right = projectToScreen(q.width / 2 + 100, q.height / 2, quarter, q, host)
     expect(right.x).toBeCloseTo(640)
     expect(right.y).toBeCloseTo(452)
+  })
+
+  it('finds the point of the plane under a point of the screen (the reverse of the projection)', () => {
+    const host = { width: 1280, height: 704 }
+    for (const view of [{ tilt: 0, rotation: 0 }, { tilt: 35, rotation: 0 }, { tilt: 50, rotation: 123 }, { tilt: 20, rotation: 300 }]) {
+      const plane = planeSize(host.width, host.height, view)
+      for (const [px, py] of [[plane.width / 2, plane.height / 2], [plane.width * 0.3, plane.height * 0.4], [plane.width * 0.6, plane.height * 0.7]]) {
+        const at = projectToScreen(px, py, view, plane, host)
+        const back = unprojectFromScreen(at.x, at.y, view, plane, host)!
+        expect(back.x).toBeCloseTo(px, 6)
+        expect(back.y).toBeCloseTo(py, 6)
+      }
+    }
   })
 })

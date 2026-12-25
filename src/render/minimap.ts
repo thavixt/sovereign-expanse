@@ -2,14 +2,21 @@
 // fog of war (charted systems, owners and fleets only where the player sees them).
 
 import { knowledgeOf, type SystemKnowledge } from '../game/galaxy/visibility'
+import { unprojectFromScreen, type ViewAngle } from './view'
 import type { EmpireId, GameState, SystemId } from '../game/types'
 import type { Camera } from './camera'
 import { laneStubs } from './frontier'
+import { medianLaneLength } from '../game/fleets/movement'
 
 /** Map units of empty space kept around the outermost stars. */
 const PADDING = 60
 /** A fleet's mark on the minimap, CSS pixels across. */
 const FLEET_MARK = 4.5
+/**
+ * Territory (see territoryLayer): how far a colonised system's colour reaches (in median lane lengths), the size of the
+ * grid it is worked out on (minimap px per cell), and how strong its fill and its border are.
+ */
+const TERRITORY = { reach: 0.9, cell: 2, fill: 0.26, border: 0.6 } as const
 
 /** How minimap pixels relate to map units: minimap = (world − origin) × scale + offset. */
 export interface MinimapTransform {
@@ -38,6 +45,82 @@ export function minimapToWorld(t: MinimapTransform, mx: number, my: number): { x
   return { x: (mx - t.offsetX) / t.scale + t.originX, y: (my - t.offsetY) / t.scale + t.originY }
 }
 
+/** The territory layer last made, and what it was made for (it changes only with colonies, knowledge and size). */
+let territoryCache: { inputs: unknown[]; canvas: HTMLCanvasElement } | null = null
+
+/**
+ * The empires' territory as the player knows it: every point of the minimap within reach of a colonised system in sight
+ * takes the colour of the nearest one, so neighbouring empires meet at a clean border, drawn a little stronger. Worked
+ * out on a coarse grid (TERRITORY.cell px) and drawn scaled up, smoothed. Null when there is none (or no canvas, in tests).
+ */
+function territoryLayer(game: GameState, me: EmpireId, revealMap: boolean, width: number, height: number): HTMLCanvasElement | null {
+  const inputs = [game.planets, game.empires[me].knowledge, revealMap, width, height]
+  if (territoryCache && inputs.every((value, i) => value === territoryCache!.inputs[i])) return territoryCache.canvas
+  if (typeof document === 'undefined') return null
+  const { cols, rows, owner, seeds } = territoryGrid(game, me, revealMap, width, height)
+  const canvas = document.createElement('canvas')
+  canvas.width = cols
+  canvas.height = rows
+  const ctx = canvas.getContext('2d')
+  if (!ctx) return null
+  const image = ctx.createImageData(cols, rows)
+  for (let i = 0; i < owner.length; i++) {
+    const seed = owner[i]
+    if (seed < 0) continue
+    const col = i % cols
+    const row = Math.floor(i / cols)
+    // A border cell: next to one of another empire, or to no one's.
+    const other = (c: number, r: number) => c < 0 || r < 0 || c >= cols || r >= rows || owner[r * cols + c] < 0 || seeds[owner[r * cols + c]].owner !== seeds[seed].owner
+    const border = other(col - 1, row) || other(col + 1, row) || other(col, row - 1) || other(col, row + 1)
+    const color = seeds[seed].color
+    image.data[i * 4] = (color >> 16) & 255
+    image.data[i * 4 + 1] = (color >> 8) & 255
+    image.data[i * 4 + 2] = color & 255
+    image.data[i * 4 + 3] = Math.round(255 * (border ? TERRITORY.border : TERRITORY.fill))
+  }
+  ctx.putImageData(image, 0, 0)
+  territoryCache = { inputs, canvas }
+  return canvas
+}
+
+/**
+ * The territory grid (minimap px in cells of TERRITORY.cell): for each cell, the index of the nearest colonised system in
+ * sight within reach (-1: none), and those systems on the minimap with their owner and colour.
+ */
+export function territoryGrid(game: GameState, me: EmpireId, revealMap: boolean, width: number, height: number) {
+  const player = game.empires[me]
+  const t = minimapTransform(game, width, height)
+  const knowledge = (id: SystemId): SystemKnowledge => (revealMap ? 'visible' : knowledgeOf(player, id))
+  // Colonised systems in sight, on the minimap, with their owner's colour.
+  const seeds: { x: number; y: number; color: number; owner: EmpireId }[] = []
+  const seeded = new Set<SystemId>()
+  for (const planet of Object.values(game.planets)) {
+    if (!planet.colony || knowledge(planet.systemId) !== 'visible' || seeded.has(planet.systemId)) continue
+    seeded.add(planet.systemId)
+    const s = game.systems[planet.systemId]
+    seeds.push({ x: (s.x - t.originX) * t.scale + t.offsetX, y: (s.y - t.originY) * t.scale + t.offsetY, color: game.empires[planet.colony.owner].color, owner: planet.colony.owner })
+  }
+  const cols = Math.max(1, Math.ceil(width / TERRITORY.cell))
+  const rows = Math.max(1, Math.ceil(height / TERRITORY.cell))
+  const reach = medianLaneLength(game.systems) * TERRITORY.reach * t.scale
+  // Each cell's nearest seed within reach (-1: none).
+  const owner = new Int32Array(cols * rows).fill(-1)
+  for (let row = 0; row < rows; row++) {
+    for (let col = 0; col < cols; col++) {
+      const x = (col + 0.5) * TERRITORY.cell
+      const y = (row + 0.5) * TERRITORY.cell
+      let best = -1
+      let bestDistance = reach * reach
+      seeds.forEach((seed, i) => {
+        const d = (seed.x - x) ** 2 + (seed.y - y) ** 2
+        if (d < bestDistance) [best, bestDistance] = [i, d]
+      })
+      owner[row * cols + col] = best
+    }
+  }
+  return { cols, rows, owner, seeds, cell: TERRITORY.cell }
+}
+
 const css = (color: number, alpha = 1) => `rgba(${(color >> 16) & 255}, ${(color >> 8) & 255}, ${color & 255}, ${alpha})`
 
 export interface MinimapScene {
@@ -46,17 +129,28 @@ export interface MinimapScene {
   revealMap: boolean
   selectedSystemId: SystemId | null
   camera: Camera
+  /** The map's view and the screen it is shown on (render/view.ts): the outline then follows what the tilted, turned camera sees. */
+  view?: { angle: ViewAngle; host: { width: number; height: number } } | null
 }
 
 /** Draws the minimap onto `ctx` (in CSS pixels: the caller scales for the pixel density). */
 export function drawMinimap(ctx: CanvasRenderingContext2D, width: number, height: number, scene: MinimapScene): void {
-  const { game, me, revealMap, selectedSystemId, camera } = scene
+  const { game, me, revealMap, selectedSystemId } = scene
   const t = minimapTransform(game, width, height)
   const player = game.empires[me]
   const knowledge = (id: SystemId): SystemKnowledge => (revealMap ? 'visible' : knowledgeOf(player, id))
   const at = (x: number, y: number) => ({ x: (x - t.originX) * t.scale + t.offsetX, y: (y - t.originY) * t.scale + t.offsetY })
 
   ctx.clearRect(0, 0, width, height)
+
+  // Territory first, under everything (smoothed as it is scaled up).
+  const territory = territoryLayer(game, me, revealMap, width, height)
+  if (territory) {
+    ctx.save()
+    ctx.imageSmoothingEnabled = true
+    ctx.drawImage(territory, 0, 0, territory.width * TERRITORY.cell, territory.height * TERRITORY.cell)
+    ctx.restore()
+  }
 
   // Lanes between charted systems, and stubs part of the way into uncharted space (as on the map: the
   // uncharted systems themselves stay hidden).
@@ -120,17 +214,33 @@ export function drawMinimap(ctx: CanvasRenderingContext2D, width: number, height
     ctx.strokeRect(x - 0.5, y - 0.5, FLEET_MARK + 1, FLEET_MARK + 1)
   }
 
-  // What the main view shows.
-  const tl = camera.screenToWorld(0, 0)
-  const br = camera.screenToWorld(camera.width, camera.height)
-  const a = at(tl.x, tl.y)
-  const b = at(br.x, br.y)
-  const x1 = Math.max(0.5, a.x)
-  const y1 = Math.max(0.5, a.y)
-  const x2 = Math.min(width - 0.5, b.x)
-  const y2 = Math.min(height - 0.5, b.y)
-  if (x2 > x1 && y2 > y1) {
-    ctx.strokeStyle = 'rgba(125, 211, 252, 0.85)'
-    ctx.strokeRect(x1, y1, x2 - x1, y2 - y1)
-  }
+  // What the main view shows: the screen's corners, found on the tilted, turned plane, then on the galaxy.
+  const outline = viewOutline(scene).map((p) => at(p.x, p.y))
+  ctx.save()
+  ctx.beginPath()
+  ctx.rect(0.5, 0.5, width - 1, height - 1)
+  ctx.clip()
+  ctx.strokeStyle = 'rgba(125, 211, 252, 0.85)'
+  ctx.beginPath()
+  outline.forEach((p, i) => (i === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y)))
+  ctx.closePath()
+  ctx.stroke()
+  ctx.restore()
+}
+
+/** The galaxy points (map units) at the screen's four corners: a trapezoid, turned, when the map is tilted and turned. */
+export function viewOutline(scene: Pick<MinimapScene, 'camera' | 'view'>): { x: number; y: number }[] {
+  const { camera, view } = scene
+  if (!view) return [camera.screenToWorld(0, 0), camera.screenToWorld(camera.width, 0), camera.screenToWorld(camera.width, camera.height), camera.screenToWorld(0, camera.height)]
+  const plane = { width: camera.width, height: camera.height }
+  const { width, height } = view.host
+  return [
+    [0, 0],
+    [width, 0],
+    [width, height],
+    [0, height],
+  ].map(([sx, sy]) => {
+    const p = unprojectFromScreen(sx, sy, view.angle, plane, view.host) ?? { x: plane.width / 2, y: 0 }
+    return camera.screenToWorld(p.x, p.y)
+  })
 }
