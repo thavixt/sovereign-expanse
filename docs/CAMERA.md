@@ -9,7 +9,8 @@ rather than a sheet of paper, while staying as readable and as easy to command a
 
 **Ground rules:**
 
-- **The player's view:** 35° by default; held ↑ / ↓ tilt it (0–50°), ← / → turn it, Home sets it back, and the angle
+- **The player's view:** 35° by default; held ↑ / ↓ tilt it (0–50°), ← / → turn it (a Ctrl-drag or, on touch, two fingers
+  do both), Home sets it back, and the angle
   and rotation are kept with the options (`settings.cameraTilt` / `cameraRotation`).
 - **Readable first:** names, fleet icons and selection stay upright and legible; nothing important is hidden behind
   something nearer.

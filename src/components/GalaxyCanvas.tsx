@@ -6,7 +6,7 @@ import { GalaxyRenderer } from '../render/galaxyRenderer'
 import { attachMapInput } from '../render/input'
 import { mapView } from '../render/mapView'
 import { renderResolution } from '../render/resolution'
-import { applyView, clampView, DEFAULT_VIEW, planeSize, VIEW_DRAG, VIEW_SPEED, type ViewAngle } from '../render/view'
+import { applyView, clampView, DEFAULT_VIEW, planeSize, VIEW_SPEED, type ViewAngle } from '../render/view'
 import { useGameStore } from '../store/gameStore'
 import { isWaiting } from '../game/step'
 
@@ -42,8 +42,8 @@ export default function GalaxyCanvas() {
     let laidOut = { width: 0, height: 0 }
     /** The view is being changed (keys held or a Ctrl-drag): the plane then only grows, and is fitted once it ends. */
     let adjusting = false
-    /** A Ctrl-drag's movement since the last frame (applied once a frame, however many pointer events came). */
-    let dragged = { dx: 0, dy: 0 }
+    /** The view change a Ctrl-drag or two fingers asked for since the last frame, in degrees (applied once a frame). */
+    let dragged = { tilt: 0, rotation: 0 }
     /**
      * Lays the plane out for the view; the map's canvas follows when the plane's size changed (Pixi resizes only on a
      * window resize, and a resize redraws the whole map: while adjusting, the plane only grows, so that is rare).
@@ -102,9 +102,9 @@ export default function GalaxyCanvas() {
             layOut()
             keepView()
           },
-          // Dragging up leans the map further away (as ↑ does), sideways turns it.
-          onViewDrag: (dx, dy) => {
-            dragged = { dx: dragged.dx + dx, dy: dragged.dy + dy }
+          // A Ctrl-drag or two fingers (input.ts: already in degrees).
+          onViewBy: (tilt, rotation) => {
+            dragged = { tilt: dragged.tilt + tilt, rotation: dragged.rotation + rotation }
           },
           // A 2D battle uses W and A itself (withdraw, auto-resolve).
           canPan: () => {
@@ -145,15 +145,15 @@ export default function GalaxyCanvas() {
           onHover: (systemId) => useGameStore.getState().setHoveredSystem(systemId),
         })
         const onTick = () => {
-          // Held arrow keys and a Ctrl-drag tilt and turn the view, once a frame.
-          if (renderer.heldView.size > 0 || dragged.dx !== 0 || dragged.dy !== 0) {
+          // Held arrow keys, a Ctrl-drag and two fingers tilt and turn the view, once a frame.
+          if (renderer.heldView.size > 0 || dragged.tilt !== 0 || dragged.rotation !== 0) {
             const held = (d: Parameters<typeof renderer.heldView.has>[0]) => (renderer.heldView.has(d) ? 1 : 0)
             const seconds = Math.min(app.ticker.deltaMS, 100) / 1000
             view = clampView({
-              tilt: view.tilt + (held('tiltMore') - held('tiltLess')) * VIEW_SPEED.tilt * seconds - dragged.dy * VIEW_DRAG.tilt,
-              rotation: view.rotation + (held('turnRight') - held('turnLeft')) * VIEW_SPEED.rotation * seconds + dragged.dx * VIEW_DRAG.rotation,
+              tilt: view.tilt + (held('tiltMore') - held('tiltLess')) * VIEW_SPEED.tilt * seconds + dragged.tilt,
+              rotation: view.rotation + (held('turnRight') - held('turnLeft')) * VIEW_SPEED.rotation * seconds + dragged.rotation,
             })
-            dragged = { dx: 0, dy: 0 }
+            dragged = { tilt: 0, rotation: 0 }
             adjusting = true
             layOut()
             renderer.viewRotation = (view.rotation * Math.PI) / 180

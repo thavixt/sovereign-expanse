@@ -1,9 +1,10 @@
 // Map input: drag to pan, wheel or pinch to zoom, click to select, right-click (or a long press
 // on a touch screen) to order the selected fleets, Shift to select several, WASD (held) to move the camera, and the
-// arrow keys (held) or a Ctrl-drag (up / down tilts, sideways turns) to tilt and turn the view, Home to set it back
-// (render/view.ts).
+// arrow keys (held), a Ctrl-drag (up / down tilts, sideways turns) or two fingers (twist turns, both up or down tilts,
+// pinch zooms) to tilt and turn the view, Home to set it back (render/view.ts).
 import type { FleetId, SystemId } from '../game/types'
 import type { GalaxyRenderer, PanDirection, ViewDirection } from './galaxyRenderer'
+import { VIEW_DRAG } from './view'
 
 /** Camera keys, by physical position (KeyboardEvent.code), so non-QWERTY layouts get the same block. */
 const PAN_KEYS: Record<string, PanDirection> = { KeyW: 'up', KeyA: 'left', KeyS: 'down', KeyD: 'right' }
@@ -41,8 +42,8 @@ export interface MapInputHandlers {
   onResetView: () => void
   /** The view keys were all let go, or a Ctrl-drag ended (the angle can be kept now). */
   onViewSettled: () => void
-  /** A Ctrl-drag moved by (dx, dy) screen px: sideways turns the view, up and down tilts it. */
-  onViewDrag: (dx: number, dy: number) => void
+  /** A Ctrl-drag or a two-finger gesture changed the view: by this many degrees of tilt and of rotation. */
+  onViewBy: (tilt: number, rotation: number) => void
 }
 
 /** Attaches the listeners; returns a function that removes them. */
@@ -51,6 +52,9 @@ export function attachMapInput(canvas: HTMLCanvasElement, renderer: GalaxyRender
   let dragged = false
   let pressStart = { x: 0, y: 0 }
   let pinchDistance = 0
+  /** Fingers on screen in client px (the plane moves under them while the view turns), and whether two of them changed the view. */
+  const fingers = new Map<number, { x: number; y: number }>()
+  let twisted = false
   /** Dragging a selection box (Shift held when the mouse button went down) rather than the map. */
   let boxing = false
   let longPress: ReturnType<typeof setTimeout> | undefined
@@ -80,16 +84,23 @@ export function attachMapInput(canvas: HTMLCanvasElement, renderer: GalaxyRender
   })
 
   const onPointerDown = (e: PointerEvent) => {
-    canvas.setPointerCapture(e.pointerId)
+    // Keep getting its moves off the canvas (a pointer the browser no longer knows can't be captured: carry on without).
+    try {
+      canvas.setPointerCapture(e.pointerId)
+    } catch {
+      // Nothing to capture.
+    }
     // Ctrl and the left button: a drag that turns and tilts the view, not the map.
     if (pointers.size === 0 && e.pointerType === 'mouse' && e.button === 0 && e.ctrlKey && handlers.canPan()) {
       viewDrag = { x: e.clientX, y: e.clientY }
       pointers.set(e.pointerId, local(e))
+      fingers.set(e.pointerId, { x: e.clientX, y: e.clientY })
       canvas.style.cursor = 'move'
       return
     }
     const p = local(e)
     pointers.set(e.pointerId, p)
+    fingers.set(e.pointerId, { x: e.clientX, y: e.clientY })
     if (pointers.size === 1) {
       dragged = false
       ordered = false
@@ -113,7 +124,8 @@ export function attachMapInput(canvas: HTMLCanvasElement, renderer: GalaxyRender
 
   const onPointerMove = (e: PointerEvent) => {
     if (viewDrag) {
-      handlers.onViewDrag(e.clientX - viewDrag.x, e.clientY - viewDrag.y)
+      // Sideways turns, up leans the map further away (as ↑ does).
+      handlers.onViewBy(-(e.clientY - viewDrag.y) * VIEW_DRAG.tilt, (e.clientX - viewDrag.x) * VIEW_DRAG.rotation)
       viewDrag = { x: e.clientX, y: e.clientY }
       return
     }
@@ -128,11 +140,28 @@ export function attachMapInput(canvas: HTMLCanvasElement, renderer: GalaxyRender
       return
     }
     pointers.set(e.pointerId, p)
+    const before = new Map(fingers)
+    fingers.set(e.pointerId, { x: e.clientX, y: e.clientY })
     if (pointers.size === 2) {
+      // Two fingers: pinch zooms, a twist turns the view, both moving up or down tilt it.
       const { distance, mid } = pinch()
       if (pinchDistance > 0) renderer.camera.zoomAt(mid.x, mid.y, distance / pinchDistance)
       pinchDistance = distance
-      renderer.camera.panBy((p.x - prev.x) / 2, (p.y - prev.y) / 2)
+      const ids = [...fingers.keys()]
+      const [a0, b0] = ids.map((id) => before.get(id) ?? fingers.get(id)!)
+      const [a1, b1] = ids.map((id) => fingers.get(id)!)
+      let turn = Math.atan2(b1.y - a1.y, b1.x - a1.x) - Math.atan2(b0.y - a0.y, b0.x - a0.x)
+      if (turn > Math.PI) turn -= 2 * Math.PI
+      if (turn < -Math.PI) turn += 2 * Math.PI
+      // Tilt by how far the point between them moves up or down (each event moves one finger), but not in a pinch: only
+      // while the fingers' distance changes much less than that point moves.
+      const midMove = (a1.y + b1.y - a0.y - b0.y) / 2
+      const spread = Math.hypot(b1.x - a1.x, b1.y - a1.y) - Math.hypot(b0.x - a0.x, b0.y - a0.y)
+      const together = Math.abs(spread) < Math.abs(midMove) * 0.5 ? midMove : 0
+      if (turn !== 0 || together !== 0) {
+        twisted = true
+        handlers.onViewBy(-together * VIEW_DRAG.tilt, (turn * 180) / Math.PI)
+      }
       return
     }
     if (!dragged && Math.hypot(p.x - pressStart.x, p.y - pressStart.y) > CLICK_SLOP) {
@@ -149,6 +178,12 @@ export function attachMapInput(canvas: HTMLCanvasElement, renderer: GalaxyRender
 
   const onPointerUp = (e: PointerEvent) => {
     if (!pointers.delete(e.pointerId)) return
+    fingers.delete(e.pointerId)
+    // A two-finger gesture that turned or tilted the view is over: keep the angle.
+    if (twisted && pointers.size < 2) {
+      twisted = false
+      handlers.onViewSettled()
+    }
     if (viewDrag) {
       viewDrag = null
       canvas.style.cursor = 'default'
