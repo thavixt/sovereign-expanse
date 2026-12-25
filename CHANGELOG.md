@@ -42,6 +42,7 @@ What changed in Sovereign Expanse, day by day, newest first. Made from the commi
 - New feature: Delete the hosted online game, or forget the rejoin room, from the start screen
 - New feature: Delete a saved game from its start-screen card
 - New feature: A minimap, bottom right (G)
+- Improvement: Version display, changelog
 - Improvement: Minimap
 - Improvement: Size the tilted plane exactly to what the screen shows
 - Improvement: Battle speed
