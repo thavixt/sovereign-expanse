@@ -8,7 +8,7 @@ machines that change the rules of the game. You win by taking every rival's last
 
 The game is playable from start to finish, and still under active development.
 
-![The galaxy map: four empires, their fleets, and the megaprojects they are racing to finish](screenshots/galaxy-map.png)
+![The galaxy map: four empires, their sensor ranges glowing, fleets as formations of their ships, planets circling their stars](screenshots/galaxy-map.png)
 
 | | |
 | --- | --- |
