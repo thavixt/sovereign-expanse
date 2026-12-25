@@ -1,4 +1,5 @@
 import { useEffect } from 'react'
+import { useMediaQuery, WIDE_PANELS } from './useMediaQuery'
 import { startGameLoop } from '../loop'
 import { saveWhenLeaving } from '../persistence'
 import { keepScreenOn } from '../wakeLock'
@@ -59,6 +60,8 @@ export default function GameScreen() {
   const researchOpen = useGameStore((s) => s.researchOpen)
   const overviewOpen = useGameStore((s) => s.overviewOpen)
   const diplomacyOpen = useGameStore((s) => s.diplomacyOpen)
+  // Wide screens: Diplomacy is a card on the left (where the fleet list goes), not a dialog.
+  const widePanels = useMediaQuery(WIDE_PANELS)
   const optionsOpen = useGameStore((s) => s.optionsOpen)
   const bombTargetingOpen = useGameStore((s) => s.bombTargetingOpen)
   const randomEventId = useGameStore((s) => s.randomEventId)
@@ -168,7 +171,9 @@ export default function GameScreen() {
               room. (A mission's goal opens from the top bar's chip.) */}
           <div className="absolute top-3 bottom-3 left-3 flex flex-col items-start gap-3 sm:top-4 sm:bottom-4 sm:left-4">
             <MegaprojectList />
+            {/* The fleet list, or on wide screens Diplomacy: one of them, in the same place. */}
             {fleetListOpen && <FleetList />}
+            {diplomacyOpen && widePanels && <DiplomacyPanel card />}
             <div className="mt-auto shrink-0">
               <EventLog />
             </div>
@@ -180,7 +185,7 @@ export default function GameScreen() {
       {selectedPlanetId && <PlanetView key={selectedPlanetId} planetId={selectedPlanetId} />}
       {openReportId !== null && <BattleReportView key={openReportId} reportId={openReportId} />}
       {researchOpen && <ResearchPanel />}
-      {diplomacyOpen && <DiplomacyPanel />}
+      {diplomacyOpen && !widePanels && <DiplomacyPanel />}
       {optionsOpen && <OptionsDialog />}
       {bombTargetingOpen && <AtomicBombDialog />}
       {randomEventId !== null && <RandomEventDialog key={randomEventId} entryId={randomEventId} />}

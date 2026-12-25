@@ -23,12 +23,13 @@ import { cn } from './ui/cn'
 /**
  * Relations with every empire the player has met: war, peace or truce, since when, its
  * attitude toward the player (with the reasons), any offer it made, and buttons to declare
- * war (two clicks) or offer peace.
+ * war (two clicks) or offer peace. On wide screens (`card`) a card on the left, in the fleet list's place (only one of
+ * the two is open); otherwise a dialog over the map.
  */
 /** Each kind of offer's Accept label. */
 const ACCEPT = { peace: 'proposal.accept', trade: 'proposal.acceptTrade', alliance: 'proposal.acceptAlliance', joinWar: 'proposal.acceptCall' } as const
 
-export default function DiplomacyPanel() {
+export default function DiplomacyPanel({ card = false }: { card?: boolean }) {
   const { t } = useTranslation()
   const game = useGameStore((s) => s.game)
   const me = useMe()
@@ -52,18 +53,11 @@ export default function DiplomacyPanel() {
   const met = metEmpires(game, playerId)
   const days = (ticks: number) => Math.max(0, Math.ceil(ticks / TICKS_PER_DAY))
 
-  return (
-    <div className="pointer-events-auto fixed inset-x-0 bottom-0 top-(--top-bar-h) z-20 flex items-center justify-center bg-slate-950/70 pad-safe-0 sm:pad-safe-4" onClick={close}>
-      <div
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="diplomacy-title"
-        onClick={(e) => e.stopPropagation()}
-        className="flex h-full w-full flex-col overflow-hidden border-slate-700 bg-slate-900 text-slate-200 shadow-2xl sm:h-auto sm:max-h-[90dvh] sm:max-w-2xl sm:rounded-2xl sm:border"
-      >
-        <header className="flex items-start gap-3 border-b border-slate-700/70 px-5 py-4">
+  const content = (
+    <>
+        <header className={cn('flex items-start gap-3 border-b border-slate-700/70', card ? 'px-4 py-3' : 'px-5 py-4')}>
           <div className="flex-1">
-            <h2 id="diplomacy-title" className="text-xl font-semibold">
+            <h2 id="diplomacy-title" className={cn('font-semibold', card ? 'text-lg' : 'text-xl')}>
               <span aria-hidden="true">🤝</span> {t('diplomacy.title')}
             </h2>
             <p className="text-sm text-slate-400">{t('diplomacy.subtitle')}</p>
@@ -82,7 +76,7 @@ export default function DiplomacyPanel() {
           <CloseButton onClick={close} label={t('system.close')} />
         </header>
 
-        <ul className="space-y-3 overflow-y-auto px-5 py-4">
+        <ul className={cn('min-h-0 space-y-3 overflow-y-auto', card ? 'px-3 py-3' : 'px-5 py-4')}>
           {met.length === 0 && <li className="text-sm text-slate-400">{t('diplomacy.noneMet')}</li>}
           {met.map((id) => {
             const empire = game.empires[id]
@@ -244,7 +238,31 @@ export default function DiplomacyPanel() {
             )
           })}
         </ul>
+    </>
+  )
+
+  // Wide screens: a card on the left, the map still in reach.
+  if (card) {
+    return (
+      <section
+        aria-labelledby="diplomacy-title"
+        className="pointer-events-auto flex max-h-full min-h-0 w-[28rem] max-w-[calc(100vw-2rem)] flex-col rounded-xl border border-slate-700/70 bg-slate-900/90 text-slate-200 shadow-xl"
+      >
+        {content}
+      </section>
+    )
+  }
+  return (
+    <div className="pointer-events-auto fixed inset-x-0 bottom-0 top-(--top-bar-h) z-20 flex items-center justify-center bg-slate-950/70 pad-safe-0 sm:pad-safe-4" onClick={close}>
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="diplomacy-title"
+        onClick={(e) => e.stopPropagation()}
+        className="flex h-full w-full flex-col overflow-hidden border-slate-700 bg-slate-900 text-slate-200 shadow-2xl sm:h-auto sm:max-h-[90dvh] sm:max-w-2xl sm:rounded-2xl sm:border"
+      >
+        {content}
       </div>
-    </div >
+    </div>
   )
 }

@@ -676,12 +676,13 @@ export const useGameStore = create<GameStore>()((set, get) => ({
   setEndScreenOpen: (open) => set({ endScreenOpen: open }),
 
   setResearchOpen: (open) => set({ researchOpen: open }),
+  // Diplomacy and the fleet list share a place on wide screens: one of them at a time (everywhere, for one behaviour).
   setDiplomacyOpen: (open) => {
-    set({ diplomacyOpen: open })
+    set(open ? { diplomacyOpen: true, fleetListOpen: false } : { diplomacyOpen: false })
     if (open) signal('diplomacyOpened')
   },
 
-  setFleetListOpen: (open) => set({ fleetListOpen: open }),
+  setFleetListOpen: (open) => set(open ? { fleetListOpen: true, diplomacyOpen: false } : { fleetListOpen: false }),
   setOptionsOpen: (open) => set({ optionsOpen: open }),
   // (Never in a campaign mission: its empire has the story's name.)
   setRenameOpen: (open) => set({ renameOpen: open && !get().game?.campaign }),

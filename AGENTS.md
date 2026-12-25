@@ -615,7 +615,8 @@ screen; absent means off, as in older saves and in rule tests, `OPTIONS` in
   rival's attitude with its reasons, Open Diplomacy, Continue (or Space, which resumes) and ✕
   (stays paused).
 - **UI:** the Diplomacy panel (`DiplomacyPanel`, a top-bar button and the T key, since D
-  pans the map): each empire met, its status (War / Peace / Truce N days), for how long, its
+  pans the map; from the `lg` width a card on the left in the fleet list's place, else a dialog: `useMediaQuery`,
+  `WIDE_PANELS`; it and the fleet list are never open together): each empire met, its status (War / Peace / Truce N days), for how long, its
   colonies known, temperament, its attitude toward the player with the reasons, any offer it
   made (Accept / Refuse), its trade agreement and what it earns, and Offer peace or Declare
   war (two clicks), Offer trade or End trade, and gifts. A rival's offer (peace or
@@ -1725,7 +1726,9 @@ inline in logic.
 - Surface tiles: `plain` (buildable), `ore` (buildable, mines +50%), `rough` (not buildable).
 - Star and system names are generated from original syllable tables.
 - Empires start on a medium terran homeworld, spread as far apart as possible, with a
-  pre-built Habitat Dome, Mine, Trade Hub and Shipyard and population 4.
+  pre-built Habitat Dome, Mine, Trade Hub and Shipyard and population 4. Rivals get the colours most
+  unlike those already taken (`distinctColors` in `setup.ts`: each in turn the free colour whose nearest taken one is
+  farthest, by `colorDistance`; the shuffle breaks ties), so no two get near shades (orange and tan) while others are free.
 - **Fog of war:** systems are `unknown` → `explored` (seen once: layout and planets) →
   `visible` (in sensor range of your colonies or fleets: you see fleets there now; see
   Sensors). The map shows it (`render/sensorFog.ts`, under the lanes and stars): a faint sky-blue glow around
@@ -1951,7 +1954,8 @@ inline in logic.
   planet view over the table (Space closes that first, `closeTopPanel`), ⌖ centres the map on it.
   Ticked colonies get a build mode at once (ordinary `setBuildMode` orders). Below `lg` (phones,
   upright tablets) each colony is a card instead, with a Sort by list and a direction button.
-- **Fleet list** (`FleetList`; L, or Fleets in the top bar; `fleetListOpen` in the store):
+- **Fleet list** (`FleetList`; L, or Fleets in the top bar; `fleetListOpen` in the store; opening it closes Diplomacy,
+  which on wide screens is a card in the same place):
   the player's fleets in creation order, top left above the event log: each one's name,
   where it is and what it does (stopped, in battle, en route with days left, patrolling),
   its ships by type as icons with counts (the name on hover), and its hull when damaged.
