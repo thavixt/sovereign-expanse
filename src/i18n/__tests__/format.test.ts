@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
-import { formatAmount, planetName, systemName } from '../message'
+import { formatAmount, formatMessage, planetName, systemName } from '../message'
 import { createGame } from '../../game/galaxy/setup'
-import type { PlanetId } from '../../game/types'
+import type { PlanetId, SystemId } from '../../game/types'
 
 describe('formatAmount', () => {
   it('shows amounts below a thousand as they are, rounded down', () => {
@@ -50,5 +50,21 @@ describe('place names', () => {
     const named = { ...game, planets: { ...game.planets, [home.id]: renamed } }
     expect(planetName(named, renamed)).toBe('New Hope')
     expect(systemName(named, system.id)).toBe('New Hope')
+  })
+})
+
+describe('formatMessage', () => {
+  it('names every empire, system and planet a message mentions, whatever its param is called', async () => {
+    const { default: i18n } = await import('../index')
+    const game = createGame({ seed: 'names', galaxySize: 'small', rivals: 1, difficulty: 'normal', empireName: 'Test Dominion', empireColor: 0x38bdf8 })
+    const [me, rival] = game.empireOrder
+    const war = formatMessage(i18n.t, { key: 'log.warDeclared', params: { empire: rival, target: me } }, game)
+    expect(war).toContain('Test Dominion')
+    expect(war).not.toContain(me)
+    const [a, b] = Object.keys(game.systems) as SystemId[]
+    const lane = formatMessage(i18n.t, { key: 'log.laneBattleStarted', params: { system: a, other: b } }, game)
+    expect(lane).toContain(systemName(game, b))
+    // Other values pass through as they are.
+    expect(formatMessage(i18n.t, { key: 'log.giftSent', params: { empire: rival, amount: 100 } }, game)).toContain('100')
   })
 })

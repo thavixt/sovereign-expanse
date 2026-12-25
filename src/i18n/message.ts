@@ -3,8 +3,8 @@ import type { Empire, EmpireId, Fleet, GameMessage, GameState, Planet, PlanetId,
 
 /**
  * Translates a simulation message. Params are translated by name: `building`, `ship`, `tech`
- * and megaproject (`project`) ids become their display names, `planet`, `system` and `empire` ids their names; the rest
- * pass through.
+ * and megaproject (`project`) ids become their display names, `planet`, `system` and `empire` ids their names. Any other
+ * param holding an empire, system or planet id (`target`, `ally`, `other`, …) is shown by name too; the rest pass through.
  */
 /** The parts of the state that names come from (they rarely change, unlike the whole state). */
 export type NameSource = Pick<GameState, 'planets' | 'systems' | 'empires'>
@@ -17,9 +17,18 @@ export function formatMessage(t: TFunction, msg: GameMessage, game: NameSource):
     else if (name === 'planet') params.planet = game.planets[value as PlanetId] ? planetName(game, game.planets[value as PlanetId]) : value
     else if (name === 'system') params.system = game.systems[value as SystemId] ? systemName(game, value as SystemId) : value
     else if (name === 'empire') params.empire = game.empires[value as EmpireId] ? empireName(t, game.empires[value as EmpireId]) : value
-    else params[name] = value
+    else params[name] = nameOf(t, value, game)
   }
   return t(msg.key, params)
+}
+
+/** A param's value as shown: an empire's, system's or planet's name if it is the id of one, else the value itself. */
+function nameOf(t: TFunction, value: string | number, game: NameSource): string | number {
+  if (typeof value !== 'string') return value
+  if (game.empires[value as EmpireId]) return empireName(t, game.empires[value as EmpireId])
+  if (game.systems[value as SystemId]) return systemName(game, value as SystemId)
+  if (game.planets[value as PlanetId]) return planetName(game, game.planets[value as PlanetId])
+  return value
 }
 
 /** Display name of an empire: the typed name, or "<name> <title>" (the pirates and sentinels have their own). */
