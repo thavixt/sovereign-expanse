@@ -13,7 +13,7 @@ import {
 } from '../data/empires'
 import { deserializeGame, serializeGame } from '../save'
 import { hopDistances, systemsInRange } from '../galaxy/graph'
-import { createGame } from '../galaxy/setup'
+import { colorDistance, createGame } from '../galaxy/setup'
 import { knowledgeOf } from '../galaxy/visibility'
 import { GALAXY_SIZES, type SystemId } from '../types'
 import { newGame, OPTIONS, SEEDS, step, stepMany } from './helpers'
@@ -147,6 +147,21 @@ describe('rival presets', () => {
     for (const size of GALAXY_SIZES) {
       expect(DEFAULT_RIVALS_BY_SIZE[size]).toBeGreaterThanOrEqual(MIN_RIVALS)
       expect(DEFAULT_RIVALS_BY_SIZE[size]).toBeLessThanOrEqual(MAX_RIVALS_BY_SIZE[size])
+    }
+  })
+})
+
+describe('empire colours', () => {
+  it('give rivals the most distinct colours still free, never two near shades while others are left', () => {
+    // Orange and tan: the near pair this is about.
+    const nearPair = colorDistance(0xfb923c, 0xd4a373)
+    for (const empireColor of EMPIRE_COLORS) {
+      for (const seed of ['a', 'b', 'c']) {
+        const game = createGame({ ...OPTIONS, seed, galaxySize: 'medium', rivals: 4, empireColor })
+        const colors = game.empireOrder.map((id) => game.empires[id].color)
+        expect(new Set(colors).size).toBe(colors.length)
+        for (let i = 0; i < colors.length; i++) for (let j = i + 1; j < colors.length; j++) expect(colorDistance(colors[i], colors[j])).toBeGreaterThan(nearPair)
+      }
     }
   })
 })

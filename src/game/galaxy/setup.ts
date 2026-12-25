@@ -93,6 +93,38 @@ export function homeworldSurface(rng: Rng, type: Exclude<PlanetType, 'gas'> = 't
   return tiles
 }
 
+/** How unlike two colours look (the "redmean" weighting of RGB distance: cheap, and close to how eyes judge it). */
+export function colorDistance(a: number, b: number): number {
+  const [r1, g1, b1] = [(a >> 16) & 255, (a >> 8) & 255, a & 255]
+  const [r2, g2, b2] = [(b >> 16) & 255, (b >> 8) & 255, b & 255]
+  const mean = (r1 + r2) / 2
+  const [dr, dg, db] = [r1 - r2, g1 - g2, b1 - b2]
+  return Math.sqrt((2 + mean / 256) * dr * dr + 4 * dg * dg + (2 + (255 - mean) / 256) * db * db)
+}
+
+/**
+ * `count` colours from `candidates` (in their order), each in turn the one whose nearest colour among those taken so
+ * far (`taken` and the ones already picked) is farthest from it: so rivals never get two similar shades (orange and
+ * tan) while more distinct ones are free. Ties go to the earlier candidate.
+ */
+export function distinctColors(candidates: readonly number[], taken: readonly number[], count: number): number[] {
+  const free = [...candidates]
+  const used = [...taken]
+  const picked: number[] = []
+  while (picked.length < count && free.length > 0) {
+    let best = 0
+    let bestGap = -1
+    free.forEach((color, i) => {
+      const gap = used.length === 0 ? Infinity : Math.min(...used.map((other) => colorDistance(color, other)))
+      if (gap > bestGap) [best, bestGap] = [i, gap]
+    })
+    const [color] = free.splice(best, 1)
+    picked.push(color)
+    used.push(color)
+  }
+  return picked
+}
+
 const isColor = (color: number) => (EMPIRE_COLORS as readonly number[]).includes(color)
 const isSpecies = (species: SpeciesId | undefined): species is SpeciesId => !!species && (SPECIES_IDS as readonly string[]).includes(species)
 
@@ -186,7 +218,8 @@ export function createGame(rawOptions: GameOptions): GameState {
   const planets = { ...galaxy.planets }
   const usedNames = new Set(Object.values(galaxy.systems).map((s) => s.name))
   const titles = rng.shuffle(EMPIRE_TITLES)
-  const rivalColors = rng.shuffle(EMPIRE_COLORS.filter((c) => !seats.some((seat) => seat.color === c)))
+  // Rivals' colours: each the free one most unlike every colour taken so far (the shuffle only breaks ties).
+  const rivalColors = distinctColors(rng.shuffle(EMPIRE_COLORS.filter((c) => !seats.some((seat) => seat.color === c))), seats.map((seat) => seat.color), options.rivals)
   // Rivals' temperaments from a stream of their own, so the rest of the galaxy is as before.
   const temperaments = new Rng(seedFromString(`${options.seed}:temperament`))
   const empires: Record<EmpireId, Empire> = {}
