@@ -57,7 +57,8 @@ repeats the CSS transform's maths. So the stages below replace the old ones.
   pointer events pass through). Each system's name is drawn at its star's projected point, below the orbit as the tilt
   shows it, facing the viewer, 0.8–1.2× its size with depth, with a dark outline (cheap to redraw while panning).
   Redrawn only when the camera, the view, the names (`GalaxyRenderer.namesVersion`, `names()`) or the screen change.
-  The renderer no longer draws names itself.
+  The renderer no longer draws names itself. A name can be clicked, right-clicked or long-pressed like its star
+  (`BillboardLayer.nameAt`, from the boxes the names were drawn in).
 
 ## Stage 2: fleets upright (built)
 

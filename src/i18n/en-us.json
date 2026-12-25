@@ -859,7 +859,7 @@
       "minimap": "Minimap",
       "minimapHow": "G shows or hides it (or Options), bottom right; its ✕ hides it, and the 🗺️ button left in its place opens it again. Click or drag on it to move the map there",
       "select": "Select a system or fleet",
-      "selectHow": "Click or tap it",
+      "selectHow": "Click or tap it (a system's name too)",
       "move": "Send the selected fleets",
       "moveHow": "Right-click the destination, or point at it and press F. Uncharted systems are hidden: right-click the dotted tip of a lane into uncharted space to explore where it leads. On a touch screen, long-press it, or tap it and press “Send … here” in its panel",
       "planet": "Open a planet",

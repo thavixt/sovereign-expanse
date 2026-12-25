@@ -95,6 +95,10 @@ export default function GalaxyCanvas() {
         let lastZoom = keptZoom
         const keepView = () => useGameStore.getState().updateSettings({ cameraTilt: view.tilt, cameraRotation: view.rotation })
         const detach = attachMapInput(app.canvas, renderer, {
+          nameAt: (clientX, clientY) => {
+            const rect = hostRef.current!.getBoundingClientRect()
+            return billboards.nameAt(clientX - rect.left, clientY - rect.top)
+          },
           onResetView: () => {
             view = { ...DEFAULT_VIEW }
             layOut()

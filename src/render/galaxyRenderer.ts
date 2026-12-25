@@ -674,14 +674,14 @@ export class GalaxyRenderer {
    * The systems' names to show, for the billboard layer: text, colour, the star's point on the map canvas, and how far
    * below it (canvas px) the planet's orbit reaches, so the name goes under it.
    */
-  *names(): Generator<{ text: string; color: number; x: number; y: number; orbit: number; gap: number }> {
+  *names(): Generator<{ id: SystemId; text: string; color: number; x: number; y: number; orbit: number; gap: number }> {
     if (!this.systems) return
     const scale = this.bodyScale * this.camera.zoom
     for (const [id, view] of this.views) {
       if (!view.name.shown) continue
       const s = this.systems[id]
       const at = this.camera.worldToScreen(s.x, s.y)
-      yield { text: view.name.text, color: view.name.color, x: at.x, y: at.y, orbit: PLANET_ORBIT * scale, gap: (LABEL_OFFSET - PLANET_ORBIT) * scale }
+      yield { id, text: view.name.text, color: view.name.color, x: at.x, y: at.y, orbit: PLANET_ORBIT * scale, gap: (LABEL_OFFSET - PLANET_ORBIT) * scale }
     }
   }
 

@@ -1877,7 +1877,7 @@ inline in logic.
   options (`settings.cameraTilt` / `cameraRotation`), as is the zoom (`settings.cameraZoom`, kept once it has held still
   600 ms; new and loaded games start at it, `GalaxyRenderer.startZoom`). Names and fleet icons stand upright on flat layers above the plane
   (`render/billboards.ts`, placed by `projectToScreen`, which repeats the CSS maths; a little smaller farther away; the
-  renderer hands over `names()` and `fleetBillboards`). A faint hologram grid lies on the plane (`drawGrid`), the far side
+  renderer hands over `names()` and `fleetBillboards`; a name can be clicked like its star, `nameAt`). A faint hologram grid lies on the plane (`drawGrid`), the far side
   is shaded a little darker (`depthShade`), and the minimap shows exactly what the tilted camera sees (`viewOutline`: the screen's
   corners found on the plane with `unprojectFromScreen`, then on the galaxy), lit like a beam: faint white, brightest at
   its near edge, fading towards the far one. Docked fleets sit above their star (`viewRotation`), WASD pans along the screen, and pointers are read in the canvas's own

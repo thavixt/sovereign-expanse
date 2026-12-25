@@ -7,6 +7,7 @@
 
 import type { Camera } from './camera'
 import type { FleetBillboard, GalaxyRenderer } from './galaxyRenderer'
+import type { SystemId } from '../game/types'
 import { depthOf, projectToScreen, type ViewAngle } from './view'
 
 /** The names' font size (CSS px at the middle of the screen). */
@@ -35,6 +36,8 @@ export class BillboardLayer {
   private readonly names: { canvas: HTMLCanvasElement; ctx: CanvasRenderingContext2D }
   private readonly fleets: { canvas: HTMLCanvasElement; ctx: CanvasRenderingContext2D }
   private lastNames: unknown[] = []
+  /** Where each name was last drawn (host px), so a click on a name can pick its system (nameAt). */
+  private nameBoxes: { id: SystemId; left: number; top: number; right: number; bottom: number }[] = []
   private lastFleets: unknown[] = []
 
   constructor(host: HTMLElement) {
@@ -63,6 +66,7 @@ export class BillboardLayer {
   private drawNames(renderer: GalaxyRenderer, view: ViewAngle, plane: { width: number; height: number }, host: { width: number; height: number }, resolution: number): void {
     const { canvas, ctx } = this.names
     prepare(canvas, ctx, host, resolution)
+    const boxes: typeof this.nameBoxes = []
     const lean = Math.cos((view.tilt * Math.PI) / 180)
     ctx.textAlign = 'center'
     ctx.textBaseline = 'top'
@@ -81,7 +85,21 @@ export class BillboardLayer {
       ctx.strokeText(name.text, at.x, y)
       ctx.fillStyle = css(name.color)
       ctx.fillText(name.text, at.x, y)
+      const size = FONT_SIZE * depthOf(at.scale)
+      const half = ctx.measureText(name.text).width / 2
+      boxes.push({ id: name.id, left: at.x - half - 3, top: y - 2, right: at.x + half + 3, bottom: y + size + 3 })
     }
+    this.nameBoxes = boxes
+  }
+
+  /** The system whose name is drawn at a point of the host (CSS px), if any: names can be clicked like their stars. */
+  nameAt(x: number, y: number): SystemId | null {
+    // The last drawn on top.
+    for (let i = this.nameBoxes.length - 1; i >= 0; i--) {
+      const box = this.nameBoxes[i]
+      if (x >= box.left && x <= box.right && y >= box.top && y <= box.bottom) return box.id
+    }
+    return null
   }
 
   private drawFleets(fleets: readonly FleetBillboard[], view: ViewAngle, plane: { width: number; height: number }, host: { width: number; height: number }, resolution: number): void {
