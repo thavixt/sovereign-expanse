@@ -44,9 +44,12 @@ import { isTyping } from './keys'
 /** Number keys (top row or numpad) that set the game speed. */
 const SPEED_KEYS: Record<string, GameSpeed> = { '0': 0, '1': 1, '2': 2, '3': 4 }
 
-/** A panel or dialog over the map and planet view (Page Up / Down then scroll it as usual). */
+/**
+ * A panel or dialog over the map and planet view (Page Up / Down then scroll it as usual). Diplomacy counts only as the
+ * dialog it is on narrow screens: on wide ones it is a card beside the map, and Page Up / Down still step through it.
+ */
 const overPlanetView = (s: GameStore) =>
-  s.researchOpen || s.diplomacyOpen || s.optionsOpen || s.bombTargetingOpen || s.openReportId !== null ||
+  s.researchOpen || (s.diplomacyOpen && !(typeof window.matchMedia === 'function' && window.matchMedia(WIDE_PANELS).matches)) || s.optionsOpen || s.bombTargetingOpen || s.openReportId !== null ||
   s.randomEventId !== null || s.proposalId !== null || s.warWarningId !== null || s.buildModeQueue.length > 0
 
 /** The main screen: the galaxy map with the HTML panels over it. */

@@ -1921,7 +1921,7 @@ inline in logic.
   unmutes, N renames the empire, Page Down / Page Up step to the next or previous of the player's colonies, or fleets with
   one selected (`cycleSelection`, `store/cycle.ts`: colonies homeworld first, fleets in the fleet
   list's order; an open planet view moves to the next colony; centred on the map; not under the
-  research, diplomacy and other panels). Esc opens and closes the menu (Options) on every screen, the start screen and 2D
+  research, diplomacy (as a dialog: beside its card on wide screens they work) and other panels). Esc opens and closes the menu (Options) on every screen, the start screen and 2D
   battles included (`App`); a 2D battle stands still while it is open. Side panels (system,
   fleet, fleet list) close with their ✕. Keys are ignored while typing or with Ctrl / Alt / Cmd held,
   and speed keys do nothing once the game is over.
