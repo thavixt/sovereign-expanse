@@ -387,7 +387,7 @@ still end a long game with tens of thousands in hand.
   `params.report`, and clicking it in the event log opens the report.
 - **Invasion** (`invade` command): every Troop Transport in the fleet lands 5 troops.
   Troops win only with _more_ than the defenders (`defendingTroops`): population × 1, plus
-  `BATTERY_TROOPS` (3, ×1.5 with Resonant Lattice) for each staffed Defense Battery (`groundBatteries`). A
+  `BATTERY_TROOPS` (4, ×1.5 with Resonant Lattice) for each staffed Defense Battery (`groundBatteries`). A
   captured colony keeps its buildings and half its population, loses its queues (kept for its old owner in case
   they retake it), and starts at 0 defense.
   - **Batteries destroyed** are gone from the colony, whoever holds it after (`settleInvasion`): a won simulated
@@ -464,10 +464,10 @@ default, so 2D is the default):
     an invader comes near any of them, then the whole garrison turns out. Rough ground
     halves speed. Each staffed Defense Battery (stage 5 of `docs/GROUND.md`) is a turret on its own tile
     (drawn every frame, its barrel on its target; `liveTiles` keeps it out of the still background): it never
-    moves, fires at the nearest invader within `BATTERY_REACH` (1.5) tiles of its tile's centre (its tile and the
-    eight around it, `batteryCover`), and fights until destroyed, so placing batteries decides what ground they
-    hold. Its hit points and damage are those of militia of its troops × `BATTERY_STATS` (×1.5 and ×0.1, tuned so
-    2D results stay close to the simulated rule: 40 of 42 cases in a sweep agree). Same controls as ship battles (A auto-resolves too); the invader can also Retreat (or W).
+    moves, fires at the nearest invader within `BATTERY_REACH` (2) tiles of its tile's centre (its tile, the eight
+    around it and two tiles straight out, `batteryCover`), and fights until destroyed, so placing batteries decides what ground they
+    hold. Its hit points and damage are those of militia of its troops × `BATTERY_STATS` (×3 and ×0.05, tuned so
+    2D results stay close to the simulated rule: 38 of 42 cases in a sweep agree). Same controls as ship battles (A auto-resolves too); the invader can also Retreat (or W).
   - **Result:** sent back as `resolveInvasion` with the troops and defenders left (which
     can only go down; a battery still standing counts in full) and the batteries destroyed, settled by `settleInvasion` like a simulated invasion: a win
     captures the colony, survivors reboard, and on a loss or retreat the colony loses the
@@ -957,7 +957,7 @@ No Shots Fired, The Envoys, The Gathering Storm and the finale, The Quieting). R
   world is the dormant Warden's homeworld (`controlWorld`), charted for the player, full of people (at
   its cap, 21, so it doesn't grow), with Defense Batteries placed apart (no adjacency) and Frigates in
   orbit, which its Shipyard repairs (`CAGE_WARDEN`: 2 / 3 / 4 Frigates, 1 / 2 / 2 batteries); goals:
-  have `CAGE_TRANSPORTS` (4) Troop Transports (32 Brood troops against 21 people and up to 2 batteries), besiege the control world, take it
+  have `CAGE_TRANSPORTS` (4) Troop Transports (32 Brood troops against 21 people and up to 2 batteries, 29 defenders), besiege the control world, take it
   (the landing in 2D unless Simulated ground battles is on). On hard the six Frigates need help.
 - **Over the Wall:** the Brood's last mission; a small galaxy, the Tidebound (the Saltwater Compact)
   dormant; 450 credits, 400 alloys; on a path out (`overTheWallSystems`, which avoids only homeworld
@@ -1773,7 +1773,7 @@ inline in logic.
 - **Planetary defense** = 10 base + Defense Batteries. Once it is 0, the planet is
   **besieged**: production stops and Troop Transports can invade.
 - **Invasion:** each Troop Transport lands 5 troops; the planet defends with
-  population × 1, plus 3 for each staffed Defense Battery, which fight on the ground too (from their own tile, in
+  population × 1, plus 4 for each staffed Defense Battery, which fight on the ground too (from their own tile, in
   2D) and are destroyed for good when beaten. If troops win, the colony (with its buildings) changes owner and loses
   half its population. Defense regenerates 5 per day when no enemy fleet is present.
 - Every battle produces a `BattleReport` (participants, losses, outcome) shown in the log.

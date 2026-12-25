@@ -43,7 +43,7 @@ export const GROUND_UNITS: Record<GroundKind, { range: number; speed: number; re
  * A Defense Battery against militia of the troops it counts as (BATTERY_TROOPS): hit points and damage as multiples of
  * theirs. Tuned so that 2D battles end close to the simulated rule (see the ground tests).
  */
-export const BATTERY_STATS = { toughness: 1.5, firepower: 0.1 } as const
+export const BATTERY_STATS = { toughness: 3, firepower: 0.05 } as const
 
 export type GroundOrder = { kind: 'move'; x: number; y: number } | { kind: 'hold'; x: number; y: number } | { kind: 'attack'; target: string }
 

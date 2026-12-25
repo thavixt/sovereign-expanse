@@ -172,10 +172,10 @@ function fortified(transports: number, population: number, batteries: number) {
 }
 
 describe('Defense Batteries in invasions', () => {
-  it('cover their tile and the eight around it', () => {
-    expect(batteryCover(5, 12)).toEqual([6, 7, 8, 11, 12, 13, 16, 17, 18])
-    expect(batteryCover(5, 0)).toEqual([0, 1, 5, 6])
-    expect(batteryCover(4, 7)).toEqual([2, 3, 6, 7, 10, 11])
+  it('cover their tile, the eight around it and two tiles straight out', () => {
+    expect(batteryCover(5, 12)).toEqual([2, 6, 7, 8, 10, 11, 12, 13, 14, 16, 17, 18, 22])
+    expect(batteryCover(5, 0)).toEqual([0, 1, 2, 5, 6, 10])
+    expect(batteryCover(4, 7)).toEqual([2, 3, 5, 6, 7, 10, 11, 15])
   })
 
   it('count as defenders while staffed', () => {
@@ -195,7 +195,7 @@ describe('Defense Batteries in invasions', () => {
     let after = run(won.s, { type: 'invade', empireId: won.s.playerId, fleetId: won.fleetId, planetId: won.planetId })
     expect(after.planets[won.planetId].colony!.owner).toBe(won.s.playerId)
     expect(after.planets[won.planetId].surface.some((t) => t.building === 'defenseBattery')).toBe(false)
-    // 10 troops against 12 defenders: they break 10 of the 12, so one battery of two falls.
+    // 10 troops against 14 defenders: they break 10 of the 14, so one battery of two falls.
     const failed = fortified(2, 6, 2)
     after = run(failed.s, { type: 'invade', empireId: failed.s.playerId, fleetId: failed.fleetId, planetId: failed.planetId })
     expect(after.planets[failed.planetId].colony!.owner).toBe(failed.rival)
@@ -223,7 +223,7 @@ describe('Defense Batteries in invasions', () => {
   })
 
   it('end 2D battles close to the simulated rule', () => {
-    // 12 defenders (6 people, 2 batteries): 10 troops fail, 20 win.
+    // 14 defenders (6 people, 2 batteries): 10 troops fail, 20 win.
     for (const [transports, outcome] of [[2, 'defeat'], [4, 'victory']] as const) {
       const { s, planetId, fleetId } = fortified(transports, 6, 2)
       const battle = createGroundBattle(invadeIn2D(s, fleetId, planetId), fleetId, planetId, s.playerId)
