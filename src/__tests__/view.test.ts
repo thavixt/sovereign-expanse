@@ -74,4 +74,22 @@ describe('the map view', () => {
     expect(parseSettings(JSON.stringify({ cameraZoom: 0 })).cameraZoom).toBe(MIN_ZOOM)
     expect(parseSettings(JSON.stringify({ cameraZoom: 'far' })).cameraZoom).toBe(DEFAULT_ZOOM)
   })
+
+  it('sizes the plane just big enough to cover the screen, at any tilt and turn', () => {
+    const host = { width: 1280, height: 704 }
+    for (const view of [{ tilt: 35, rotation: 0 }, { tilt: 50, rotation: 45 }, { tilt: 10, rotation: 200 }, { tilt: 0, rotation: 30 }]) {
+      const plane = planeSize(host.width, host.height, view)
+      // Every point of the screen (its corners and edges) lies on the plane.
+      for (const [sx, sy] of [[0, 0], [host.width, 0], [host.width, host.height], [0, host.height], [host.width / 2, 0], [0, host.height / 2]]) {
+        const p = unprojectFromScreen(sx, sy, view, plane, host)!
+        expect(p.x).toBeGreaterThanOrEqual(-1e-6)
+        expect(p.y).toBeGreaterThanOrEqual(-1e-6)
+        expect(p.x).toBeLessThanOrEqual(plane.width + 1e-6)
+        expect(p.y).toBeLessThanOrEqual(plane.height + 1e-6)
+      }
+    }
+    // Tilted 35°, about one and a half screens of pixels (it was over three).
+    const tilted = planeSize(host.width, host.height, { tilt: 35, rotation: 0 })
+    expect((tilted.width * tilted.height) / (host.width * host.height)).toBeLessThan(2)
+  })
 })

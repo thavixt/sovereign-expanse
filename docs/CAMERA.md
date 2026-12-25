@@ -81,8 +81,10 @@ selection rings, movement lines and routes stay on the plane too.
   with the tilt, so it was dropped. A test checks that a galaxy point is inside the outline exactly when it is on screen.
 - **Effects** (`effectLayer.ts`) stay on the plane: blasts and lasers read well lying on it.
 - **Not done:** a soft edge where the galaxy ends and a glow along charted space (the sensor glow and the dimmed
-  uncharted starfield already do much of it), and measuring the cost on a tablet: the plane draws 2–3× the screen's
-  pixels at 35°; if `VITE_SHOW_FPS` shows it too slow, draw the plane at a lower resolution (Sharp graphics off does).
+  uncharted starfield already do much of it).
+- **Cost:** the plane is sized exactly to what the screen shows (`planeSize`: the screen's corners found on the plane):
+  about 1.5 screens of pixels at 35° (it was over 3, and over 7 turned 45°). Still to measure on a tablet with
+  `VITE_SHOW_FPS`; if too slow there, Sharp graphics off draws it at a quarter of the pixels.
 
 ## Checking
 

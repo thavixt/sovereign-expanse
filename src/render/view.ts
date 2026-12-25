@@ -39,16 +39,23 @@ export function clampView(view: ViewAngle): ViewAngle {
 }
 
 /**
- * The plane's size (CSS px) for a view on a host of `width` × `height`: the screen turned back by the rotation (its
- * bounding box), enlarged for the tilt (the far side, narrowed by the tilt, needs more of the plane).
+ * The plane's size (CSS px) for a view on a host of `width` × `height`: just big enough to cover the screen, centred on
+ * its middle. The screen's corners are found on the plane (unprojectFromScreen), and the plane reaches as far as the
+ * farthest of them on each axis (rounded up to SIZE_STEP). Tilted 35°, that is about 1.5 screens of pixels to draw.
  */
 export function planeSize(width: number, height: number, view: ViewAngle): { width: number; height: number } {
-  const r = (view.rotation * Math.PI) / 180
-  const c = Math.abs(Math.cos(r))
-  const s = Math.abs(Math.sin(r))
-  const grow = 1 + 1.4 * Math.sin((view.tilt * Math.PI) / 180)
-  const round = (v: number) => Math.ceil(v / SIZE_STEP) * SIZE_STEP
-  return { width: round((width * c + height * s) * grow), height: round((width * s + height * c) * grow) }
+  const host = { width, height }
+  // The corners relative to the plane's middle (a plane of size 0 puts its middle at the origin).
+  let x = 0
+  let y = 0
+  for (const [sx, sy] of [[0, 0], [width, 0], [width, height], [0, height]]) {
+    const p = unprojectFromScreen(sx, sy, view, { width: 0, height: 0 }, host)
+    if (!p) continue
+    x = Math.max(x, Math.abs(p.x))
+    y = Math.max(y, Math.abs(p.y))
+  }
+  const round = (v: number) => Math.ceil(v / SIZE_STEP - 1e-9) * SIZE_STEP
+  return { width: round(2 * x), height: round(2 * y) }
 }
 
 /**
