@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { clampView, DEFAULT_VIEW, planeSize, TILT_RANGE } from '../render/view'
+import { clampView, DEFAULT_VIEW, planeSize, projectToScreen, TILT_RANGE } from '../render/view'
 import { DEFAULT_SETTINGS, parseSettings } from '../settings'
 
 describe('the map view', () => {
@@ -23,5 +23,33 @@ describe('the map view', () => {
     const tilted = planeSize(1280, 704, { tilt: 35, rotation: 0 })
     expect(tilted.width).toBeGreaterThan(1280)
     expect(tilted.height).toBeGreaterThan(704)
+  })
+
+  it('projects a point of the plane where the CSS shows it', () => {
+    const host = { width: 1280, height: 704 }
+    const flat = { tilt: 0, rotation: 0 }
+    // Flat and unturned: the plane is the screen.
+    expect(projectToScreen(100, 200, flat, host, host)).toEqual({ x: 100, y: 200, scale: 1 })
+    // The plane's middle is always the screen's middle, at depth 1.
+    const view = { tilt: 35, rotation: 30 }
+    const plane = planeSize(host.width, host.height, view)
+    const middle = projectToScreen(plane.width / 2, plane.height / 2, view, plane, host)
+    expect(middle.x).toBeCloseTo(640)
+    expect(middle.y).toBeCloseTo(352)
+    expect(middle.scale).toBeCloseTo(1)
+    // Tilted: the far side (up the plane) is smaller and squashed, the near side bigger.
+    const tilted = { tilt: 35, rotation: 0 }
+    const p = planeSize(host.width, host.height, tilted)
+    const far = projectToScreen(p.width / 2, p.height / 2 - 200, tilted, p, host)
+    const near = projectToScreen(p.width / 2, p.height / 2 + 200, tilted, p, host)
+    expect(far.scale).toBeLessThan(1)
+    expect(near.scale).toBeGreaterThan(1)
+    expect(352 - far.y).toBeLessThan(200)
+    // Turned a quarter, clockwise: a point to the right of the middle appears below it.
+    const quarter = { tilt: 0, rotation: 90 }
+    const q = planeSize(host.width, host.height, quarter)
+    const right = projectToScreen(q.width / 2 + 100, q.height / 2, quarter, q, host)
+    expect(right.x).toBeCloseTo(640)
+    expect(right.y).toBeCloseTo(452)
   })
 })

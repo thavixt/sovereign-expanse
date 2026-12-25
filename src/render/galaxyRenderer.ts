@@ -1,7 +1,7 @@
 // Draws the galaxy map with PixiJS. `update` runs every frame with the current store state,
 // redraws only the layers whose inputs changed (compared by reference) and says whether the
 // frame needs rendering at all: nothing is drawn while nothing changes.
-import { Application, Container, Graphics, Rectangle, Sprite, Text, TextStyle, Texture, TilingSprite } from 'pixi.js'
+import { Application, Container, Graphics, Rectangle, Sprite, Texture, TilingSprite } from 'pixi.js'
 import { STAR_COLORS } from '../game/data/galaxy'
 import { fleetSpeed, freeFlightShortcuts, hopLength } from '../game/fleets/movement'
 import { atWar } from '../game/diplomacy/relations'
@@ -89,20 +89,13 @@ const turn = (x: number, y: number, angle: number) => ({ x: x * Math.cos(angle) 
 interface SystemView {
   container: Container
   body: Graphics
-  label: Text
+  /** Its name, drawn upright above the tilted map by the billboard layer (billboards.ts): text, colour, shown. */
+  name: { text: string; color: number; shown: boolean }
   /** Its planet, a shaded sphere beside the star (charted systems only). */
   planet: Sprite
-  /** What the body, planet and label were last drawn for. */
+  /** What the body, planet and name were last drawn for. */
   drawn: { knowledge: SystemKnowledge; owner: number | null; ring: string; planet: string } | null
 }
-
-const labelStyle = new TextStyle({
-  fontFamily: 'system-ui, "Segoe UI", sans-serif',
-  fontSize: 14,
-  fontWeight: '500',
-  fill: 0xffffff,
-  dropShadow: { color: 0x000000, alpha: 0.9, blur: 3, distance: 0 },
-})
 
 /** Owner of each system (its label colour): the empire of its first colony. */
 function systemOwners(planets: Record<PlanetId, Planet>): Map<SystemId, EmpireId> {
@@ -156,6 +149,8 @@ export class GalaxyRenderer {
    * fleets are turned back by it, so they stay upright, and WASD pans along the screen.
    */
   viewRotation = 0
+  /** Bumped whenever a system's name, colour or visibility changes (the billboard layer redraws then). */
+  namesVersion = 0
   /** The rotation names and docked fleets were last laid out for. */
   private laidOutRotation = 0
 
@@ -665,6 +660,21 @@ export class GalaxyRenderer {
     return this.reveal ? 'visible' : this.player ? knowledgeOf(this.player, id) : 'unknown'
   }
 
+  /**
+   * The systems' names to show, for the billboard layer: text, colour, the star's point on the map canvas, and how far
+   * below it (canvas px) the planet's orbit reaches, so the name goes under it.
+   */
+  *names(): Generator<{ text: string; color: number; x: number; y: number; orbit: number; gap: number }> {
+    if (!this.systems) return
+    const scale = this.bodyScale * this.camera.zoom
+    for (const [id, view] of this.views) {
+      if (!view.name.shown) continue
+      const s = this.systems[id]
+      const at = this.camera.worldToScreen(s.x, s.y)
+      yield { text: view.name.text, color: view.name.color, x: at.x, y: at.y, orbit: PLANET_ORBIT * scale, gap: (LABEL_OFFSET - PLANET_ORBIT) * scale }
+    }
+  }
+
   /** Star and label size multiplier: stars shrink less than the map when zooming out. */
   private get bodyScale(): number {
     return 1 / Math.sqrt(this.camera.zoom)
@@ -680,11 +690,10 @@ export class GalaxyRenderer {
       const container = new Container()
       container.position.set(s.x, s.y)
       const body = new Graphics()
-      const label = new Text({ text: s.name, style: labelStyle, anchor: { x: 0.5, y: 0 } })
       const planet = new Sprite({ anchor: 0.5, visible: false })
-      container.addChild(body, planet, label)
+      container.addChild(body, planet)
       this.systemLayer.addChild(container)
-      this.views.set(s.id, { container, body, label, planet, drawn: null })
+      this.views.set(s.id, { container, body, name: { text: s.name, color: LABEL_EXPLORED, shown: false }, planet, drawn: null })
     }
     const xs = Object.values(game.systems).map((s) => s.x)
     const ys = Object.values(game.systems).map((s) => s.y)
@@ -728,7 +737,10 @@ export class GalaxyRenderer {
       const ring = ringColors.join(',')
       // Its name (a world renamed by its owner gives its system the name: see systemName).
       const name = systemName(game, s.id)
-      if (view.label.text !== name) view.label.text = name
+      if (view.name.text !== name) {
+        view.name.text = name
+        this.namesVersion++
+      }
       // Its planet, once charted (a ruin looks like one).
       const first = s.planetIds.length > 0 ? game.planets[s.planetIds[0]] : undefined
       const planetLook = first && knowledge !== 'unknown' ? `${first.type}:${first.ruin ?? ''}:${first.size}` : ''
@@ -747,17 +759,13 @@ export class GalaxyRenderer {
           g.circle(0, 0, 10).fill({ color, alpha: 0.16 })
           g.circle(0, 0, 5).fill({ color })
         }
-        view.label.visible = knowledge !== 'unknown'
-        view.label.tint = owner ?? (knowledge === 'visible' ? LABEL_VISIBLE : LABEL_EXPLORED)
+        view.name.shown = knowledge !== 'unknown'
+        view.name.color = owner ?? (knowledge === 'visible' ? LABEL_VISIBLE : LABEL_EXPLORED)
+        this.namesVersion++
       }
       if (zoomChanged || view.drawn === null) {
         view.body.scale.set(scale)
         this.placePlanet(view, first, scale)
-        view.label.scale.set(1 / this.camera.zoom)
-        // Below the planet's orbit on screen (so a planet passing never covers the name), and upright, whatever the rotation.
-        const below = turn(0, LABEL_OFFSET * scale, -this.viewRotation)
-        view.label.position.set(below.x, below.y)
-        view.label.rotation = -this.viewRotation
       }
     }
   }

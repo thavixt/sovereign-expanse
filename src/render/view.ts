@@ -60,3 +60,30 @@ export function applyView(host: HTMLElement, plane: HTMLElement, view: ViewAngle
   plane.style.transformOrigin = '50% 50%'
   plane.style.transform = view.tilt > 0 || view.rotation !== 0 ? `rotateX(${view.tilt}deg) rotateZ(${view.rotation}deg)` : ''
 }
+
+/** A point of the plane as it appears on the host (CSS px from its top left), and how much nearer or farther it is (1: as far as the middle). */
+export interface Projected {
+  x: number
+  y: number
+  scale: number
+}
+
+/**
+ * Where a point of the plane (CSS px from the plane's top left, i.e. the map canvas's own coordinates) appears on the
+ * host, exactly as applyView's CSS puts it there: turned (rotateZ) and tilted (rotateX) about the plane's middle, then
+ * seen in perspective from PERSPECTIVE px in front of the host's middle (where the plane's middle is). Used to stand
+ * things upright on the plane (names: billboards.ts).
+ */
+export function projectToScreen(px: number, py: number, view: ViewAngle, plane: { width: number; height: number }, host: { width: number; height: number }): Projected {
+  const r = (view.rotation * Math.PI) / 180
+  const t = (view.tilt * Math.PI) / 180
+  const x = px - plane.width / 2
+  const y = py - plane.height / 2
+  // rotateZ, then rotateX (CSS applies the right-most transform first): the far side (top) leans away, z < 0.
+  const x1 = x * Math.cos(r) - y * Math.sin(r)
+  const y1 = x * Math.sin(r) + y * Math.cos(r)
+  const y2 = y1 * Math.cos(t)
+  const z2 = y1 * Math.sin(t)
+  const scale = view.tilt > 0 ? PERSPECTIVE / (PERSPECTIVE - z2) : 1
+  return { x: host.width / 2 + x1 * scale, y: host.height / 2 + y2 * scale, scale }
+}

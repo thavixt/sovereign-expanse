@@ -38,66 +38,60 @@ positions mapped back through the inverse of that 3D transform (`DOMMatrix`) so 
 What it shows: whether the angle feels right, and which angle. What it gets wrong (and why it isn't kept): everything
 tilts with the map, so names and fleet icons are squashed and a little blurred.
 
-## Stage 1: the projection
+## The approach, revised after stage 0
 
-- **One way from the map to the screen.** `Camera` gets a fixed tilt and a perspective projection: `project(x, y)` (a
-  map point to the screen, with a depth scale) and `unproject(sx, sy)` (a screen point back onto the map plane), in
-  place of `worldToScreen` / `screenToWorld`. Every layer and every input goes through them.
-- **Picking:** stars, fleets and lane tips are hit-tested in screen space against their projected positions (so a
-  far, smaller star is as easy to tap as before, `TOUCH_HIT_SCALE` included).
-- **Panning:** dragging keeps the map point under the pointer under the pointer (unproject before and after). WASD pans
-  along the plane: up moves away from the viewer.
-- **Zoom:** towards the pointer, as now; the tilt stays the same at every zoom.
-- **Limits:** the camera can't be dragged so far that the galaxy leaves the screen (the far side of a tilted plane
-  covers more map per pixel, so the limits are worked out on the projected bounds).
+The first plan had the renderer project the whole map itself (every star, lane and ring placed through a projection).
+Stage 0 showed a cheaper way that keeps everything working: the **surface stays on the CSS plane**, where lanes, the
+sensor glow, orbits and rings get their perspective (and ellipses) for free and picking already works (`offsetX` /
+`offsetY`), and only what must **stand upright** moves to a flat layer above the plane, placed by a projection that
+repeats the CSS transform's maths. So the stages below replace the old ones.
 
-## Stage 2: stars, lanes, names and fleets
+## Stage 1: the projection, and names upright (built)
 
-- **Billboards:** stars, planets, names and fleet icons stay facing the viewer, placed at their projected point and
-  scaled by depth, a little smaller towards the far edge (clamped, so far names stay readable).
-- **Lanes and routes** stay straight lines (a tilted plane keeps straight lines straight): drawn between projected
-  points, their width scaled by depth. Stubs into uncharted space, free-flight dotted lines and movement lines alike.
-- **Order:** nearer things are drawn over farther ones (sorted by depth), so a near fleet covers a far star, not the
-  other way round.
-- **Cost:** with one flat transform, the map's containers only moved; now each star, name and fleet is placed every
-  time the camera moves. With at most 100 systems that's cheap; lanes already redraw when the zoom settles.
+- **`projectToScreen`** (`view.ts`): a point of the plane (the map canvas's own coordinates) to where the CSS shows it
+  on the screen, with its depth scale: turned (rotateZ) and tilted (rotateX) about the plane's middle, then perspective
+  from the host's middle. Tested: flat it is the identity, the middle stays the middle, far is smaller, a quarter turn
+  moves right to below.
+- **The billboard layer** (`billboards.ts`, `BillboardLayer`): a flat Canvas 2D over the plane (made by `GalaxyCanvas`,
+  pointer events pass through). Each system's name is drawn at its star's projected point, below the orbit as the tilt
+  shows it, facing the viewer, 0.8–1.2× its size with depth, with a dark outline (cheap to redraw while panning).
+  Redrawn only when the camera, the view, the names (`GalaxyRenderer.namesVersion`, `names()`) or the screen change.
+  The renderer no longer draws names itself.
 
-## Stage 3: circles become ellipses
+## Stage 2: fleets upright
 
-Everything round that lies on the plane is drawn as a flattened ellipse at its depth: planets' orbits, the sensor glow
-(`sensorFog.ts`: its discs become ellipses on its small canvas, which then needs no change of scale), selection and
-hover rings, battle rings, patrol and guard rings, megaproject beacons and their progress rings. Planets circling their
-stars follow the ellipse.
+Fleet icons (and their selection rings) on the billboard layer, facing the viewer at their projected points, nearer ones
+over farther ones (sorted by depth); picking stays on the plane (a click there finds the fleet whose point it is near).
+Movement lines and routes stay on the plane.
 
-## Stage 4: effects, depth and the hologram look
+## Stage 3: depth and the hologram look
 
-- **The effects layer** (`effectLayer.ts`: blasts, cracked planets, lasers, lance beams) places each effect at its
-  projected point and scales it by depth.
-- **Depth:** space dims slightly with distance, and the starfield behind the plane stays flat (it is the background,
-  not on the plane).
-- **The hologram touches**, tried one by one and kept only if they help: a faint grid on the plane, a soft edge where
-  the galaxy ends, a gentle glow along charted space.
-- **The minimap stays flat**; the view drawn on it becomes the trapezoid the tilted camera sees.
+- **Depth:** space dims slightly with distance; the starfield behind the plane stays flat.
+- **The hologram touches**, tried one by one and kept only if they help: a faint grid on the plane, a soft edge where the
+  galaxy ends, a gentle glow along charted space.
+- **Effects** (`effectLayer.ts`): whether blasts should stand upright too, or lie on the plane as now.
+- **The minimap:** the view drawn on it becomes the shape the tilted, turned camera sees.
+- **Cost:** the plane draws 2–3× the screen's pixels at 35°; measure on a tablet (`VITE_SHOW_FPS`), and if needed draw it
+  at a lower resolution where it is farthest.
 
 ## Checking
 
-- **Tests:** `project` and `unproject` round-trip (a map point projected and back is the same point, at several zooms
-  and screen sizes); picking finds the star under a projected point; panning keeps the point under the pointer.
+- **Tests:** `projectToScreen` against the CSS transform's geometry, the view's limits and saved values
+  (`src/__tests__/view.test.ts`).
 - **By eye:** `npm run shots` (the map at desktop, tablet and phone sizes), and the playtester on touch: tapping small
-  far stars, long-press orders, pinch zoom.
-- **Speed:** the FPS counter (`VITE_SHOW_FPS`) on a large galaxy with many fleets in flight, against the flat map.
+  far stars, long-press orders, pinch zoom, at several tilts and rotations.
+- **Speed:** the FPS counter (`VITE_SHOW_FPS`) on a large galaxy with many fleets in flight, against a flat view.
 
 ## Open questions
 
-- The angle: about 35° is a guess; the prototype decides it.
-- How strong the perspective is (how much smaller the far edge): a gentle one reads best on small screens.
-- Whether names should stay one size everywhere (easier to read) or shrink with depth (more depth).
-- Later: letting the player tilt or turn the view.
+- How strong the perspective is (`PERSPECTIVE`, how much smaller the far edge): a gentle one reads best on small screens.
+- Whether names should shrink with depth (more depth, as now within 0.8–1.2×) or stay one size (easier to read).
 
 ## Files
 
-- `src/render/camera.ts`: the tilt, `project` / `unproject`, limits.
-- `src/render/galaxyRenderer.ts`: placing and sorting by depth, ellipses, lanes.
-- `src/render/input.ts`: picking, panning, long press, box selection through `unproject`.
-- `src/render/sensorFog.ts`, `effectLayer.ts`, `superweaponFx.ts`, `combatFx.ts`, `minimap.ts`, `mapView.ts`.
-- `scripts/screenshots.mjs`: no change expected; it reaches scenes through the store.
+- `src/render/view.ts`: the view (tilt, rotation, limits), the plane's size and CSS, `projectToScreen`.
+- `src/render/billboards.ts`: the flat layer of upright things (names; fleets in stage 2).
+- `src/components/GalaxyCanvas.tsx`: the plane, the view keys' effect each frame, the layers.
+- `src/render/input.ts`: the view keys; pointers in the canvas's own coordinates.
+- `src/render/galaxyRenderer.ts`: `viewRotation` (docked fleets upright, WASD along the screen), `names()`.
+- `src/components/Minimap.tsx`: the tilt and rotation beside it.

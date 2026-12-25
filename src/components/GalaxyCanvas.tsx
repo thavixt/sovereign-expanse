@@ -1,5 +1,6 @@
 import { Application } from 'pixi.js'
 import { useEffect, useRef } from 'react'
+import { BillboardLayer } from '../render/billboards'
 import { EffectLayer } from '../render/effectLayer'
 import { GalaxyRenderer } from '../render/galaxyRenderer'
 import { attachMapInput } from '../render/input'
@@ -56,6 +57,8 @@ export default function GalaxyCanvas() {
         mapView.camera = renderer.camera
         // Superweapon blasts, drawn over the map.
         const effects = new EffectLayer(host)
+        // Systems' names, upright above the tilted plane (render/billboards.ts).
+        const billboards = new BillboardLayer(hostRef.current!)
         // Pixi renders every frame by default; here a frame is rendered only when the map changed.
         app.ticker.remove(app.render, app)
         renderer.viewRotation = (view.rotation * Math.PI) / 180
@@ -127,6 +130,8 @@ export default function GalaxyCanvas() {
           const store = useGameStore.getState()
           if (renderer.update(store, app.ticker.deltaMS)) app.render()
           effects.update(store.game, store.me, renderer.camera, renderer, performance.now(), resolution)
+          const outer = hostRef.current!
+          billboards.update(renderer, renderer.camera, view, { width: outer.clientWidth, height: outer.clientHeight }, resolution)
         }
         app.ticker.add(onTick)
         cleanup = () => {
@@ -136,6 +141,7 @@ export default function GalaxyCanvas() {
           detach()
           renderer.destroy()
           effects.destroy()
+          billboards.destroy()
           app.destroy({ removeView: true }, { children: true })
         }
       })
