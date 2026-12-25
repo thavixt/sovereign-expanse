@@ -2,10 +2,14 @@
 // rivals too) now and then. Rules in events.ts.
 import type { RandomEvent, ShipType } from '../types'
 
-/** Chance per empire per day that an event happens (about one every 50 days). */
+/** Chance per empire per day that an event happens, once EVENT_GAP_DAYS have passed since its last. */
 export const EVENT_CHANCE = 0.02
 /** No events before this day, so every empire gets going first. */
-export const EVENT_GRACE_DAYS = 30
+export const EVENT_GRACE_DAYS = 100
+/** At least this many days between two random events of one empire (Empire.lastEventAt). */
+export const EVENT_GAP_DAYS = 60
+/** Days between an empire's random events on average: the gap, then one in EVENT_CHANCE a day (about 110). */
+export const EVENT_AVERAGE_DAYS = Math.round(EVENT_GAP_DAYS + 1 / EVENT_CHANCE)
 
 /** How likely each event is, among those that can happen to the empire right now. */
 export const EVENT_WEIGHTS: Record<RandomEvent, number> = {

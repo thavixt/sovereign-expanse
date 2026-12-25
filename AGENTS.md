@@ -178,7 +178,8 @@ still end a long game with tens of thousands in hand.
   defense, not tax) is multiplied by `moraleOutput`: 1 + (morale − 50) × 0.005, so ×0.75
   to ×1.25. `ColonyReport.morale` / `moraleFactors`; the planet view lists the reasons.
 - **Random events** (`events.ts`, numbers in `data/events.ts`): after the economy each
-  day, from day 30 on, each empire still in the game has a 2% chance of one event, picked
+  day, from day `EVENT_GRACE_DAYS` (100) on, each empire still in the game has a 2% chance of one event, but never within
+  `EVENT_GAP_DAYS` (60) of its last (`Empire.lastEventAt`, optional; about one every 110 days, `EVENT_AVERAGE_DAYS`), picked
   by weight among those that can happen to it right now. Amounts follow the empire's size,
   so events still matter late in a game: days of its daily income (tax, building credits,
   trade) or alloy output (`dailyIncome` in `economy.ts`), or a share of a colony's cap, each
@@ -244,8 +245,8 @@ still end a long game with tens of thousands in hand.
     once out of battle (`log.piratesLeft` if the victim sees it).
   - **Bounty:** when a battle ends (`endBattle` → `payBounty`), every pirate ship it cost
     them pays `PIRATE_BOUNTY` (40) credits to each other side (`log.pirateBounty`).
-  - **Tuning:** in 1,500-day AI games, 10–27 raids, about half plundering a colony before
-    being destroyed or leaving. Scaled to the victim's navy, late raids are 14–16 heavier
+  - **Tuning:** in 1,500-day AI games, 3–17 raids (with events at least 60 days apart from day 100; 10–27 before),
+    about half plundering a colony before being destroyed or leaving. Scaled to the victim's navy, late raids are 14–16 heavier
     ships (before day 500, while only Frigates and Destroyers exist, up to ~35 small ones). The AI treats pirate
     fleets like any threat it has seen.
 - **Unrest and secession** (`unrest.ts`, numbers in `data/unrest.ts`; part of random
@@ -258,7 +259,7 @@ still end a long game with tens of thousands in hand.
   system, or else the nearest one by lanes (`secessionTarget`), keeping its population and
   buildings; queues, orders, defense and unrest are reset (`secede`; `log.colonySeceded`,
   a warning that counts as "A colony is lost" for auto-pause, and `log.colonyDefected`).
-  The planet view shows the player's unrest under morale. In AI games it is rare (0–3
+  The planet view shows the player's unrest under morale. In AI games it is rare (0–4
   secessions in 1,500 days; at 20, built-out colonies of mid-sized empires were all in
   unrest, with up to 23 secessions), since the AI answers unrest with a Defense Battery, then a
   Habitat Dome. The plan for more events is in `docs/EVENTS.md`.

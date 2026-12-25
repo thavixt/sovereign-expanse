@@ -9,8 +9,8 @@ screen (`GameOptions.randomEvents`), and rule tests run without it, as now.
 
 ## Where things stand
 
-- `events.ts` runs once a day after the economy. With `EVENT_CHANCE` (2%), each empire
-  still in the game gets one event, picked by `EVENT_WEIGHTS` among those that can happen
+- `events.ts` runs once a day after the economy. From day `EVENT_GRACE_DAYS` (100), with `EVENT_CHANCE` (2%), each empire
+  still in the game gets one event (never within `EVENT_GAP_DAYS`, 60, of its last: `Empire.lastEventAt`), picked by `EVENT_WEIGHTS` among those that can happen
   to it. Every effect is immediate, so events keep no state.
 - Each event logs `log.event.<name>`. For the player, it pauses the game and opens
   `RandomEventDialog`, with a button to what it touched (if the auto-pause option is on).

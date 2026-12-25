@@ -170,6 +170,7 @@ export function isGameState(s: unknown): s is GameState {
     isObject(e.superweaponsBuilt) &&
     Object.entries(e.superweaponsBuilt).every(([ship, n]) => isOneOf(SHIP_TYPES)(ship) && isCount(n)) &&
     isCount(e.atomicBombs) &&
+    (e.lastEventAt === undefined || isCount(e.lastEventAt)) &&
     (e.eliminatedAt === null || isCount(e.eliminatedAt)) &&
     isObject(e.knowledge) &&
     Object.entries(e.knowledge).every(([id, k]) => isSystemId(id) && (k === 'explored' || k === 'visible')) &&

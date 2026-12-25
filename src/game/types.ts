@@ -291,6 +291,8 @@ export interface Empire {
   counterIntel: SpyFunding
   /** Until this tick no mission can be run against it (one was lately), or null. */
   alertUntil: number | null
+  /** The tick of its last random event (events.ts: none for EVENT_GAP_DAYS after one); absent: none yet. */
+  lastEventAt?: number
   /** Finished megaprojects on its planets (kept up to date by syncMegaprojects). */
   machines: MegaprojectId[]
   /** Its labs work on its megaproject site, if it has one, rather than on techs. */

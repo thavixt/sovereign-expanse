@@ -12,6 +12,7 @@ import {
   EPIDEMIC_LOSS,
   EPIDEMIC_MIN_POPULATION,
   EVENT_CHANCE,
+  EVENT_GAP_DAYS,
   EVENT_GRACE_DAYS,
   EVENT_WEIGHTS,
   SETTLERS,
@@ -246,13 +247,17 @@ export function dailyEvents(state: GameState): GameState {
   const rng = new Rng(state.rng)
   let s = state
   for (const empireId of state.empireOrder) {
-    if (s.empires[empireId].eliminatedAt !== null || !rng.chance(EVENT_CHANCE)) continue
+    const empire = s.empires[empireId]
+    // Not again within EVENT_GAP_DAYS of the last one.
+    const rested = empire.lastEventAt === undefined || s.tick - empire.lastEventAt >= EVENT_GAP_DAYS * TICKS_PER_DAY
+    if (empire.eliminatedAt !== null || !rested || !rng.chance(EVENT_CHANCE)) continue
     const targets = possibleEvents(s, empireId)
     if (targets.size === 0) continue
     // Free Ports bring merchants more often.
-    const merchants = modifiersOf(s.empires[empireId]).merchantChance
+    const merchants = modifiersOf(empire).merchantChance
     const weights = Object.fromEntries([...targets.keys()].map((e) => [e, EVENT_WEIGHTS[e] * (e === 'merchant' ? merchants : 1)])) as Record<RandomEvent, number>
     s = applyEvent(s, empireId, rng.weighted(weights), rng)
+    s = { ...s, empires: { ...s.empires, [empireId]: { ...s.empires[empireId], lastEventAt: s.tick } } }
   }
   return { ...s, rng: rng.state }
 }

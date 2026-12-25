@@ -6,7 +6,8 @@ import {
   EMBEZZLEMENT_MIN_CREDITS,
   EMBEZZLEMENT_SHARE,
   EPIDEMIC_LOSS,
-  EVENT_CHANCE,
+  EVENT_AVERAGE_DAYS,
+  EVENT_GAP_DAYS,
   EVENT_GRACE_DAYS,
   SETTLERS,
   SOLAR_FLARE_DAMAGE,
@@ -38,9 +39,14 @@ describe('random events', () => {
     const days = 1000
     const later = stepMany(on, days * DAY)
     const count = eventEntries(later).length
-    const expected = (days - EVENT_GRACE_DAYS) * EVENT_CHANCE * on.empireOrder.length
+    const expected = ((days - EVENT_GRACE_DAYS) / EVENT_AVERAGE_DAYS) * on.empireOrder.length
     expect(count).toBeGreaterThan(expected * 0.5)
     expect(count).toBeLessThan(expected * 1.5)
+    // Never two of one empire's within EVENT_GAP_DAYS.
+    for (const id of on.empireOrder) {
+      const days = eventEntries(later).filter((e) => e.empireId === id).map((e) => Math.floor(e.tick / DAY))
+      for (let i = 1; i < days.length; i++) expect(days[i] - days[i - 1]).toBeGreaterThanOrEqual(EVENT_GAP_DAYS)
+    }
     // The state stays valid (every id still resolves).
     expect(deserializeGame(serializeGame(later))).toEqual(later)
 
