@@ -15,7 +15,7 @@ import { possibleEvents } from '../events/events'
 import { normalizeOptions } from '../galaxy/setup'
 import { deserializeGame, serializeGame } from '../save'
 import { addFleet, coloniesOf, newShips } from '../state'
-import type { EmpireId, FleetId, GameState, ShipId, ShipType, SystemId, TechId } from '../types'
+import { PLANET_TYPES, type EmpireId, type FleetId, type GameState, type ShipId, type ShipType, type SystemId, type TechId } from '../types'
 import { BUILDINGS } from '../data/buildings'
 import { SPECIES_TECHS, TECHS } from '../data/techs'
 import { addResearch, researchBlocker } from '../economy/research'
@@ -138,7 +138,11 @@ describe('traits', () => {
     const s = newGame()
     const choir = as(s, 'choir')
     const empire = choir.empires[s.playerId]
-    for (const type of ['terran', 'ocean', 'desert', 'ice', 'barren'] as const) expect(habitabilityFor(type, empire)).toBe(0.75)
+    // Livable on every type but gas giants (by its own table, whatever its numbers).
+    for (const type of PLANET_TYPES.filter((type) => type !== 'gas')) {
+      expect(habitabilityFor(type, empire)).toBe(SPECIES.choir.habitability[type])
+      expect(habitabilityFor(type, empire)).toBeGreaterThan(0)
+    }
     expect(habitabilityFor('gas', empire)).toBe(0)
     expect(modifiersOf(empire).growthRate).toBe(0)
     // Growth is a flat number a day.
