@@ -35,4 +35,4 @@ narration-samples
 .env.local
 .env.development
 # npm run shots (scripts/screenshots.mjs)
-screenshots
+screenshots/temp

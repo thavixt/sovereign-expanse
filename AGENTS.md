@@ -1589,7 +1589,7 @@ Same base as the sibling project `../birdhouse`, plus PixiJS for the map:
 | `npm run simulate`     | Plays AI-vs-AI games and prints balance statistics                                                          |
 | `npm run narration`    | Records the story's narration with Kokoro (changed paragraphs)                                              |
 | `npm run online:proof` | Two headless browsers play online over the real network (dev server)                                        |
-| `npm run shots`        | Screenshots of the screens at desktop, tablet and phone sizes                                               |
+| `npm run shots`        | Screenshots of the screens at every size (`screenshots/temp/`); `--readme`: the README's images          |
 
 Requires Node.js v26.
 
@@ -1609,9 +1609,13 @@ of them, or its name in code (`docs/SOUND.md`), opens its tab.
 `npm run shots` (`scripts/screenshots.mjs`) opens the running dev server (`--url`, default
 `https://localhost:8345`) in headless Chromium with a fresh profile per shot (your save and options are
 never touched), reaches each scene through `window.__sovereignStore` (start, map, planet, research,
-diplomacy, fleets, mission, goal, overview; `--scene`) and saves it per size (`--size`) in `screenshots/` (git-ignored),
-listing console errors. **Screenshots are JPEG** (quality 88), for file size: the script's, and the README's images
-(`screenshots/*.jpg`, the only files tracked there); a PNG of a detailed battlefield is over a megabyte. After installing packages, restart the dev server: its prebundled dependencies
+diplomacy, fleets, mission, goal, overview; `--scene`) and saves it per size (`--size`) in `screenshots/temp/`,
+listing console errors. `--readme` makes the README's images instead (`screenshots/*.jpg`, tracked: galaxy-map,
+diplomacy-and-spies, fleet-battle, ground-battle, start-screen; `--scene` picks some) at 1600×900, from a medium galaxy
+the AI has played for 330 days (`README_GAME`, seed `readme-2026`), with staged battles; run it again when the screens
+they show change. **Screenshots are JPEG** (quality 88), for file size: a PNG of a detailed battlefield is over a
+megabyte. **Temporary screenshots** (comparisons while developing, an agent's checks) go in `screenshots/temp/`, which
+is git-ignored; only the README's images live in `screenshots/` itself. After installing packages, restart the dev server: its prebundled dependencies
 go stale and the map's lazily loaded PixiJS chunk fails (a 504). `.mcp.json` adds a Playwright MCP
 server (headless, isolated) for agents such as `playtester` to drive the game in a browser.
 
