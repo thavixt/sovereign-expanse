@@ -31,6 +31,8 @@ import { cn } from '../ui/cn'
 interface Snapshot {
   sides: { side: GroundSide; units: number; batteries: number; troops: number }[]
   ended: BattleEnd | null
+  /** The share of its troops the invader loses by retreating (rolled when it landed). */
+  retreatLoss: number
 }
 
 function snapshotOf(battle: GroundBattle): Snapshot {
@@ -46,6 +48,7 @@ function snapshotOf(battle: GroundBattle): Snapshot {
       },
     ],
     ended: battle.ended,
+    retreatLoss: battle.retreatLoss,
   }
 }
 
@@ -76,7 +79,7 @@ export default function GroundBattleView({ invasion }: { invasion: PendingInvasi
   }
   const pausedRef = useRef(paused)
   const speedRef = useRef(speed)
-  const [snapshot, setSnapshot] = useState<Snapshot>({ sides: [], ended: null })
+  const [snapshot, setSnapshot] = useState<Snapshot>({ sides: [], ended: null, retreatLoss: 0 })
   const { fleetId, planetId } = invasion
 
   useEffect(() => {
@@ -241,7 +244,7 @@ export default function GroundBattleView({ invasion }: { invasion: PendingInvasi
       resolveInvasion(troopsLeft, defendersLeft, buildingsLost)
     }
   }
-  const retreatPercent = Math.round((battleRef.current?.retreatLoss ?? 0) * 100)
+  const retreatPercent = Math.round(snapshot.retreatLoss * 100)
   const outcomeKey = ended && `ground.outcome.${playerSide}.${ended}`
 
   return (
