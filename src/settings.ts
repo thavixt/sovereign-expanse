@@ -1,3 +1,4 @@
+import { clampView, DEFAULT_VIEW } from './render/view'
 // Player options (the in-game Options dialog). Kept in the browser by persistence.ts, not in
 // the saved game: they belong to the player, not to one game.
 import { BUILD_MODES, RANDOM_EVENTS, type BuildMode } from './game/types'
@@ -49,6 +50,9 @@ export interface Settings {
   minimap: boolean
   /** The speed 2D battles (fleet and ground) run at, as last chosen in one (1× or 2×). */
   battleSpeed: 1 | 2
+  /** The galaxy map's view (render/view.ts): degrees it leans away (↑ / ↓) and is turned (← / →). */
+  cameraTilt: number
+  cameraRotation: number
   /** Volumes, 0–100 (in steps of VOLUME_STEP). */
   masterVolume: number
   musicVolume: number
@@ -78,6 +82,8 @@ export const DEFAULT_SETTINGS: Settings = {
   sharpGraphics: true,
   minimap: true,
   battleSpeed: 1,
+  cameraTilt: DEFAULT_VIEW.tilt,
+  cameraRotation: DEFAULT_VIEW.rotation,
   masterVolume: 70,
   musicVolume: 50,
   effectsVolume: 70,
@@ -103,6 +109,11 @@ export function parseSettings(text: string | null): Settings {
     if (typeof stored.sharpGraphics === 'boolean') settings.sharpGraphics = stored.sharpGraphics
     if (typeof stored.minimap === 'boolean') settings.minimap = stored.minimap
     if (stored.battleSpeed === 1 || stored.battleSpeed === 2) settings.battleSpeed = stored.battleSpeed
+    if (typeof stored.cameraTilt === 'number' && typeof stored.cameraRotation === 'number' && Number.isFinite(stored.cameraTilt + stored.cameraRotation)) {
+      const view = clampView({ tilt: stored.cameraTilt, rotation: stored.cameraRotation })
+      settings.cameraTilt = view.tilt
+      settings.cameraRotation = view.rotation
+    }
     if (typeof stored.muted === 'boolean') settings.muted = stored.muted
     if (typeof stored.narration === 'boolean') settings.narration = stored.narration
     if (stored.newColonyBuildMode === 'ask' || (BUILD_MODES as readonly unknown[]).includes(stored.newColonyBuildMode)) {

@@ -1,12 +1,15 @@
 // Map input: drag to pan, wheel or pinch to zoom, click to select, right-click (or a long press
-// on a touch screen) to order the selected fleets, Shift to select several, and WASD (held) to move the camera.
+// on a touch screen) to order the selected fleets, Shift to select several, WASD (held) to move the camera, and the
+// arrow keys (held) to tilt (↑ / ↓) and turn (← / →) the view, Home to set it back (render/view.ts).
 import type { FleetId, SystemId } from '../game/types'
-import type { GalaxyRenderer, PanDirection } from './galaxyRenderer'
+import type { GalaxyRenderer, PanDirection, ViewDirection } from './galaxyRenderer'
 
 /** Camera keys, by physical position (KeyboardEvent.code), so non-QWERTY layouts get the same block. */
 const PAN_KEYS: Record<string, PanDirection> = { KeyW: 'up', KeyA: 'left', KeyS: 'down', KeyD: 'right' }
+/** View keys: the arrows. */
+const VIEW_KEYS: Record<string, ViewDirection> = { ArrowUp: 'tiltMore', ArrowDown: 'tiltLess', ArrowLeft: 'turnLeft', ArrowRight: 'turnRight' }
 
-const isTyping = (e: KeyboardEvent) => e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement
+const isTyping = (e: KeyboardEvent) => e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement || e.target instanceof HTMLSelectElement
 
 /** A press that moves less than this (screen px) is a click, not a drag. */
 const CLICK_SLOP = 5
@@ -33,6 +36,10 @@ export interface MapInputHandlers {
   onHover: (systemId: SystemId | null) => void
   /** Whether held keys may pan the map now (not while a 2D battle, with its own keys, covers it). */
   canPan: () => boolean
+  /** Home: the view back to its default angle. */
+  onResetView: () => void
+  /** The view keys were all let go (the angle can be kept now). */
+  onViewSettled: () => void
 }
 
 /** Attaches the listeners; returns a function that removes them. */
@@ -48,7 +55,10 @@ export function attachMapInput(canvas: HTMLCanvasElement, renderer: GalaxyRender
   let ordered = false
   const cancelLongPress = () => clearTimeout(longPress)
 
+  // The pointer in the canvas's own coordinates: offsetX / offsetY, which hold even when the map is tilted (the dev
+  // prototype, render/tilt.ts); from the client position if the event came from elsewhere.
   const local = (e: PointerEvent | WheelEvent) => {
+    if (e.target === canvas) return { x: e.offsetX, y: e.offsetY }
     const rect = canvas.getBoundingClientRect()
     return { x: e.clientX - rect.left, y: e.clientY - rect.top }
   }
@@ -164,16 +174,31 @@ export function attachMapInput(canvas: HTMLCanvasElement, renderer: GalaxyRender
 
   // Held keys pan the camera every frame (see GalaxyRenderer.panWithKeys).
   const onKeyDown = (e: KeyboardEvent) => {
+    if (isTyping(e) || e.ctrlKey || e.metaKey || e.altKey || !handlers.canPan()) return
     const direction = PAN_KEYS[e.code]
-    if (!direction || isTyping(e) || e.ctrlKey || e.metaKey || e.altKey || !handlers.canPan()) return
-    renderer.heldPan.add(direction)
+    if (direction) renderer.heldPan.add(direction)
+    const view = VIEW_KEYS[e.code]
+    if (view) {
+      // The arrows would scroll a panel otherwise.
+      e.preventDefault()
+      renderer.heldView.add(view)
+    }
+    if (e.code === 'Home' && !e.repeat) handlers.onResetView()
   }
   const onKeyUp = (e: KeyboardEvent) => {
     const direction = PAN_KEYS[e.code]
     if (direction) renderer.heldPan.delete(direction)
+    const view = VIEW_KEYS[e.code]
+    if (view && renderer.heldView.delete(view) && renderer.heldView.size === 0) handlers.onViewSettled()
   }
   // Key-up events are lost when the window loses focus: stop rather than keep scrolling.
-  const releaseAll = () => renderer.heldPan.clear()
+  const releaseAll = () => {
+    renderer.heldPan.clear()
+    if (renderer.heldView.size > 0) {
+      renderer.heldView.clear()
+      handlers.onViewSettled()
+    }
+  }
   window.addEventListener('keydown', onKeyDown)
   window.addEventListener('keyup', onKeyUp)
   window.addEventListener('blur', releaseAll)

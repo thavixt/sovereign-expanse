@@ -1493,7 +1493,8 @@ audio files). The one exception is the story's narration, recorded ahead of time
   and the part the map shows as a rectangle. A click or drag centres the map there (`Camera.centerOn`, through
   `render/mapView.ts`, which holds the map's camera). Redrawn on its own animation frames, only when something it
   shows changed. G, its ✕ (top right) or Options shows or hides it (`settings.minimap`); hidden, it leaves a small 🗺️ button with its
-  keycap in its place, which opens it again.
+  keycap in its place, which opens it again. Beside it, in small letters, the map's tilt and rotation ("tilt 35°" over "turned −24°", live as the
+  arrow keys change them; `mapView.view`).
 - **Phones and small tablets** (below `md`, 768 px): the top bar keeps only money and time: the
   mission chip (icon only below 360 px), credits and alloys (their daily rate only when negative), pause,
   the speed button, and ⋯ (`TopBarMore`): a list of large rows with the day, research and its project, Colonies, Fleets,
@@ -1863,7 +1864,10 @@ inline in logic.
   a second language.)
 - **Galaxy map** (main screen, Pixi): pan (drag, or hold W A S D: `input.ts` tracks the
   held keys by physical position, the renderer moves the camera each frame), zoom (wheel /
-  pinch). Systems show their owner by the colour of their name (no ring around them). Lanes, fleets
+  pinch). **Seen at an angle** (`docs/CAMERA.md`, `render/view.ts`): the map's canvases lie on a plane CSS tilts
+  (35° by default) and turns; hold ↑ / ↓ to tilt it (0–50°), ← / → to turn it, Home to set it back; kept with the
+  options (`settings.cameraTilt` / `cameraRotation`). Names and docked fleets stay upright (`viewRotation`), WASD pans
+  along the screen, and pointers are read in the canvas's own coordinates (`offsetX` / `offsetY`). Systems show their owner by the colour of their name (no ring around them). Lanes, fleets
   (each drawn as a formation of the kinds of ship it holds: `render/fleetIcon.ts`, every ship type once, however many,
   with its 2D battle silhouette, in a triangle of rows of 1, 2, 3 and 4 (`triangleRows`; 10 slots, one per type) filled
   from the tip, lightest first (two ships side by side, as the second row), so heavier ships ride at the back, rows tucked close, each ship with a black outline (`drawShip`'s `outline`, none in

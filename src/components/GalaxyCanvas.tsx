@@ -5,6 +5,7 @@ import { GalaxyRenderer } from '../render/galaxyRenderer'
 import { attachMapInput } from '../render/input'
 import { mapView } from '../render/mapView'
 import { renderResolution } from '../render/resolution'
+import { applyView, clampView, DEFAULT_VIEW, VIEW_SPEED, type ViewAngle } from '../render/view'
 import { useGameStore } from '../store/gameStore'
 import { isWaiting } from '../game/step'
 
@@ -14,14 +15,31 @@ import { isWaiting } from '../game/step'
  */
 export default function GalaxyCanvas() {
   const hostRef = useRef<HTMLDivElement>(null)
+  // The plane the map's canvases sit on, tilted and turned for the view (render/view.ts, docs/CAMERA.md).
+  const planeRef = useRef<HTMLDivElement>(null)
   const boxRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
-    const host = hostRef.current!
+    const host = planeRef.current!
     const app = new Application()
     let disposed = false
     let ready = false
     let cleanup = () => {}
+
+    // The view, as last kept in the options.
+    const { cameraTilt, cameraRotation } = useGameStore.getState().settings
+    let view: ViewAngle = clampView({ tilt: cameraTilt, rotation: cameraRotation })
+    let laidOut = { width: 0, height: 0 }
+    /** Lays the plane out for the view; the map's canvas follows when the plane's size changed (Pixi resizes only on a window resize). */
+    const layOut = () => {
+      applyView(hostRef.current!, host, view)
+      mapView.view = view
+      const size = { width: host.clientWidth, height: host.clientHeight }
+      if (ready && !disposed && (size.width !== laidOut.width || size.height !== laidOut.height)) app.resize()
+      laidOut = size
+    }
+    layOut()
+    window.addEventListener('resize', layOut)
 
     void app
       .init({ resizeTo: host, antialias: true, background: 0x020617, resolution: renderResolution(), autoDensity: true })
@@ -40,7 +58,16 @@ export default function GalaxyCanvas() {
         const effects = new EffectLayer(host)
         // Pixi renders every frame by default; here a frame is rendered only when the map changed.
         app.ticker.remove(app.render, app)
+        renderer.viewRotation = (view.rotation * Math.PI) / 180
+        const keepView = () => useGameStore.getState().updateSettings({ cameraTilt: view.tilt, cameraRotation: view.rotation })
         const detach = attachMapInput(app.canvas, renderer, {
+          onResetView: () => {
+            view = { ...DEFAULT_VIEW }
+            layOut()
+            renderer.viewRotation = 0
+            keepView()
+          },
+          onViewSettled: keepView,
           // A 2D battle uses W and A itself (withdraw, auto-resolve).
           canPan: () => {
             const { game } = useGameStore.getState()
@@ -80,6 +107,17 @@ export default function GalaxyCanvas() {
           onHover: (systemId) => useGameStore.getState().setHoveredSystem(systemId),
         })
         const onTick = () => {
+          // Held arrow keys tilt and turn the view.
+          if (renderer.heldView.size > 0) {
+            const held = (d: Parameters<typeof renderer.heldView.has>[0]) => (renderer.heldView.has(d) ? 1 : 0)
+            const seconds = Math.min(app.ticker.deltaMS, 100) / 1000
+            view = clampView({
+              tilt: view.tilt + (held('tiltMore') - held('tiltLess')) * VIEW_SPEED.tilt * seconds,
+              rotation: view.rotation + (held('turnRight') - held('turnLeft')) * VIEW_SPEED.rotation * seconds,
+            })
+            layOut()
+            renderer.viewRotation = (view.rotation * Math.PI) / 180
+          }
           // The "Sharp graphics" option (or a move to a screen of another density) changed.
           const resolution = renderResolution()
           if (app.renderer.resolution !== resolution) {
@@ -94,6 +132,7 @@ export default function GalaxyCanvas() {
         cleanup = () => {
           app.ticker.remove(onTick)
           if (mapView.camera === renderer.camera) mapView.camera = null
+          mapView.view = null
           detach()
           renderer.destroy()
           effects.destroy()
@@ -103,15 +142,19 @@ export default function GalaxyCanvas() {
 
     return () => {
       disposed = true
+      window.removeEventListener('resize', layOut)
       if (ready) cleanup()
     }
   }, [])
 
   return (
     <>
-      <div ref={hostRef} className="absolute inset-0 overflow-hidden" />
-      {/* The box selecting fleets (Shift and drag). */}
-      <div ref={boxRef} hidden className="pointer-events-none absolute border border-sky-300/80 bg-sky-400/10" />
+      <div ref={hostRef} className="absolute inset-0 overflow-hidden">
+        <div ref={planeRef} className="absolute inset-0">
+          {/* The box selecting fleets (Shift and drag), on the plane with the map. */}
+          <div ref={boxRef} hidden className="pointer-events-none absolute z-10 border border-sky-300/80 bg-sky-400/10" />
+        </div>
+      </div>
     </>
   )
 }

@@ -17,6 +17,9 @@ export default function Minimap() {
   const { t } = useTranslation()
   const shown = useGameStore((s) => s.settings.minimap)
   const canvasRef = useRef<HTMLCanvasElement>(null)
+  // The map's tilt and rotation, beside it (updated as the arrow keys change them).
+  const tiltRef = useRef<HTMLSpanElement>(null)
+  const turnRef = useRef<HTMLSpanElement>(null)
 
   useEffect(() => {
     if (!shown) return
@@ -24,9 +27,24 @@ export default function Minimap() {
     const ctx = canvas.getContext('2d')
     if (!ctx) return
     let last: unknown[] = []
+    let lastTilt = ''
+    let lastTurn = ''
     let frame = 0
     const draw = () => {
       frame = requestAnimationFrame(draw)
+      const view = mapView.view
+      // A turn left reads as negative: −180° to 180°.
+      const turned = Math.round(view ? (view.rotation > 180 ? view.rotation - 360 : view.rotation) : 0)
+      const tilt = view ? t('minimap.tilt', { value: Math.round(view.tilt) }) : ''
+      const turn = view ? t('minimap.turned', { value: turned === 0 ? '0' : turned.toLocaleString('en-US').replace('-', '−') }) : ''
+      if (tilt !== lastTilt && tiltRef.current) {
+        tiltRef.current.textContent = tilt
+        lastTilt = tilt
+      }
+      if (turn !== lastTurn && turnRef.current) {
+        turnRef.current.textContent = turn
+        lastTurn = turn
+      }
       const store = useGameStore.getState()
       const camera = mapView.camera
       if (!store.game || !store.me || !camera) return
@@ -45,7 +63,7 @@ export default function Minimap() {
     }
     frame = requestAnimationFrame(draw)
     return () => cancelAnimationFrame(frame)
-  }, [shown])
+  }, [shown, t])
 
   const setShown = (minimap: boolean) => useGameStore.getState().updateSettings({ minimap })
 
@@ -92,6 +110,11 @@ export default function Minimap() {
         }}
         onContextMenu={(e) => e.preventDefault()}
       />
+      {/* The map's tilt and rotation, in small letters beside it. */}
+      <div className="pointer-events-none absolute right-full bottom-1 mr-2 flex flex-col items-end text-[10px] leading-tight whitespace-nowrap text-slate-500 tabular-nums">
+        <span ref={tiltRef} />
+        <span ref={turnRef} />
+      </div>
       {/* Its ✕ hides it (as G does), leaving the button that opens it again. */}
       <div className="absolute top-1.5 right-2 text-xs leading-none">
         <CloseButton onClick={() => setShown(false)} label={t('minimap.hide')} shortcut="G" />

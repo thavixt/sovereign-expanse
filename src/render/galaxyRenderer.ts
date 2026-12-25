@@ -81,6 +81,10 @@ const ANIMATION_FRAME_MS = 50
 const KEY_PAN_SPEED = 700
 
 export type PanDirection = 'up' | 'down' | 'left' | 'right'
+export type ViewDirection = 'tiltMore' | 'tiltLess' | 'turnLeft' | 'turnRight'
+
+/** A vector turned by `angle` radians (clockwise on screen, where y points down). */
+const turn = (x: number, y: number, angle: number) => ({ x: x * Math.cos(angle) - y * Math.sin(angle), y: x * Math.sin(angle) + y * Math.cos(angle) })
 
 interface SystemView {
   container: Container
@@ -145,6 +149,15 @@ export class GalaxyRenderer {
   hoveredSystemId: SystemId | null = null
   /** Camera directions held down on the keyboard (see input.ts), e.g. "up". */
   readonly heldPan = new Set<PanDirection>()
+  /** View keys held down (input.ts): tilt more or less, turn left or right. */
+  readonly heldView = new Set<ViewDirection>()
+  /**
+   * How far the map is turned on screen (radians, clockwise; render/view.ts turns the canvas with CSS). Names and docked
+   * fleets are turned back by it, so they stay upright, and WASD pans along the screen.
+   */
+  viewRotation = 0
+  /** The rotation names and docked fleets were last laid out for. */
+  private laidOutRotation = 0
 
   // Inputs of the last redraw, compared by reference.
   private systems: Record<SystemId, StarSystem> | null = null
@@ -213,16 +226,18 @@ export class GalaxyRenderer {
 
     const player = game.empires[this.me]
     const zoomChanged = cam.zoom !== this.zoom
+    const rotationChanged = this.viewRotation !== this.laidOutRotation
     this.zoomStill = zoomChanged ? 0 : this.zoomStill + deltaMs
     const knowledgeChanged = player.knowledge !== this.knowledgeRef || store.revealMap !== this.reveal || game.planets !== this.planets
     if (game.planets !== this.planets) this.owners = systemOwners(game.planets)
     this.player = player
-    if (knowledgeChanged || zoomChanged) {
+    if (knowledgeChanged || zoomChanged || rotationChanged) {
       this.knowledgeRef = player.knowledge
       this.reveal = store.revealMap
       this.planets = game.planets
       this.zoom = cam.zoom
-      this.drawSystems(game, zoomChanged)
+      this.laidOutRotation = this.viewRotation
+      this.drawSystems(game, zoomChanged || rotationChanged)
     }
     // Lanes: at once for new knowledge; while zooming only after a big step or once it settles.
     const zoomStep = Math.max(cam.zoom / this.lanesZoom, this.lanesZoom / cam.zoom)
@@ -247,6 +262,7 @@ export class GalaxyRenderer {
     const changed =
       lanesRedrawn ||
       fogRedrawn ||
+      rotationChanged ||
       trafficChanged ||
       d.x !== cam.x ||
       d.y !== cam.y ||
@@ -377,8 +393,10 @@ export class GalaxyRenderer {
     if (dx === 0 && dy === 0) return
     // Same speed diagonally as straight.
     const step = (KEY_PAN_SPEED * Math.min(deltaMs, 100)) / 1000 / Math.hypot(dx, dy)
+    // Along the screen, whatever the map's rotation: the direction turned back into the map's own.
+    const back = turn(dx, dy, -this.viewRotation)
     // panBy takes a drag delta: dragging the map left moves the view right.
-    this.camera.panBy(-dx * step, -dy * step)
+    this.camera.panBy(-back.x * step, -back.y * step)
   }
 
   /**
@@ -487,7 +505,8 @@ export class GalaxyRenderer {
       const system = game.systems[systemId]
       const docked = fleets.filter((f) => f.systemId === systemId && f.path.length === 0).map((f) => f.id)
       // With one empire's fleets alone there (fighting a planet), the row stays as it is.
-      if (new Set(docked.map((id) => game.fleets[id].owner)).size > 1) faceOff(system.x, system.y - (17 + FLEET_SIZE * 1.4) * scale, 0, docked)
+      const above = turn(0, -(17 + FLEET_SIZE * 1.4) * scale, -this.viewRotation)
+      if (new Set(docked.map((id) => game.fleets[id].owner)).size > 1) faceOff(system.x + above.x, system.y + above.y, -this.viewRotation, docked)
     }
 
     let spriteIndex = 0
@@ -501,9 +520,12 @@ export class GalaxyRenderer {
       if (fleet.path.length === 0) {
         // Docked fleets sit in a row above their star, side by side.
         const row = dockedRow.get(fleet.systemId)!
-        x = from.x - row.width / 2 + row.placed + icon.width / 2
+        // Above the star and pointing up on screen, whatever the rotation.
+        const at = turn(-row.width / 2 + row.placed + icon.width / 2, -19 * scale - row.height / 2, -this.viewRotation)
         row.placed += icon.width + DOCKED_GAP * scale
-        y = from.y - 19 * scale - row.height / 2
+        x = from.x + at.x
+        y = from.y + at.y
+        angle = -Math.PI / 2 - this.viewRotation
         // In a battle: facing the enemy instead.
         const spot = battleSpots.get(fleet.id)
         if (spot) ({ x, y, angle } = spot)
@@ -732,8 +754,10 @@ export class GalaxyRenderer {
         view.body.scale.set(scale)
         this.placePlanet(view, first, scale)
         view.label.scale.set(1 / this.camera.zoom)
-        // Below the planet's orbit, so a planet passing never covers the name.
-        view.label.position.set(0, LABEL_OFFSET * scale)
+        // Below the planet's orbit on screen (so a planet passing never covers the name), and upright, whatever the rotation.
+        const below = turn(0, LABEL_OFFSET * scale, -this.viewRotation)
+        view.label.position.set(below.x, below.y)
+        view.label.rotation = -this.viewRotation
       }
     }
   }

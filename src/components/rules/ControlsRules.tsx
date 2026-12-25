@@ -6,7 +6,7 @@ import { useTranslation } from 'react-i18next'
  */
 const SECTIONS = {
   start: ['campaign', 'newGame', 'online'],
-  galaxy: ['pan', 'minimap', 'select', 'selectSeveral', 'cycle', 'move', 'home', 'rename'],
+  galaxy: ['pan', 'view', 'minimap', 'select', 'selectSeveral', 'cycle', 'move', 'home', 'rename'],
   time: ['pause', 'speed'],
   panels: ['planet', 'research', 'diplomacy', 'fleets', 'overview', 'events', 'goal', 'tooltip', 'close', 'menu', 'exitToMenu', 'mute'],
   planets: ['build', 'ships', 'nameColony'],

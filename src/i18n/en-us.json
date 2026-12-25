@@ -854,6 +854,8 @@
       "how": "How",
       "pan": "Move / zoom the map",
       "panHow": "Drag or hold W A S D to move, mouse wheel to zoom (pinch on touch screens)",
+      "view": "Tilt / turn the map",
+      "viewHow": "Hold ↑ / ↓ to tilt it, ← / → to turn it; Home sets the view back",
       "minimap": "Minimap",
       "minimapHow": "G shows or hides it (or Options), bottom right; its ✕ hides it, and the 🗺️ button left in its place opens it again. Click or drag on it to move the map there",
       "select": "Select a system or fleet",
@@ -1098,6 +1100,8 @@
     "name": "Sentinels"
   },
   "minimap": {
+    "tilt": "tilt {{value}}°",
+    "turned": "turned {{value}}°",
     "label": "Minimap: click or drag to move the map there",
     "show": "Show the minimap (G)",
     "hide": "Hide the minimap (G)"
