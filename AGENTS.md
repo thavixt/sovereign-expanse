@@ -439,7 +439,10 @@ default, so 2D is the default):
     `GroundBattleView`): the battlefield is the planet's surface grid, with its buildings, drawn as the world
     (`surface/terrain.ts`, `docs/GROUND.md` stage 1): its ground by planet type with details from a seed (the planet's
     id; `GroundBattle.planetType` / `seed`), rough tiles as rocks or thickets, ore as mineral veins, ocean colonies on
-    platforms, faint grid lines, and the land beyond the grid dimmed, all drawn once per view size into an offscreen
+    platforms, faint grid lines, the land beyond the grid dimmed, and (stage 2) the colony's roads (`surface/roads.ts`:
+    from its Shipyard, else its most central building, the cheapest path to every building over the grid, rough tiles
+    only when there is no way round; cosmetic) in the world's style, with small details on empty plain tiles beside them
+    (fields, solar panels, crates, landing pads, pipes, tanks, vents; `surface/colony.ts`), all drawn once per view size into an offscreen
     canvas (`battlefieldBackground`) that each frame copies; buildings are still emoji on a dark plot.
     One tank lands per transport (5 troops) on the edge away from the buildings; militia
     (up to 40 units, sharing the population's troops) garrison the buildings. A unit's hit

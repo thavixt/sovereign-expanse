@@ -8,6 +8,7 @@ import { Rng, seedFromString } from '../../game/rng'
 import type { BuildingType, PlanetType, Terrain } from '../../game/types'
 import type { View } from '../draw'
 import { ARENA } from '../engine'
+import { drawColony } from './colony'
 
 /** What the background needs from a battle. */
 export interface Battlefield {
@@ -369,6 +370,8 @@ function paint(ctx: CanvasRenderingContext2D, field: Battlefield, area: Rect): v
     const r = { x: (i % field.side) * w, y: Math.floor(i / field.side) * h, w, h }
     terrain(ctx, rng, r, tile.terrain, field.planetType, palette)
   })
+  // The colony's roads and lived-in ground (stage 2; colony.ts), from a stream of their own.
+  drawColony(ctx, new Rng(seedFromString(`${field.seed}:colony`)), field, w, h)
 
   // The land beyond the colony, dimmed: units can't leave the grid.
   ctx.fillStyle = BEYOND

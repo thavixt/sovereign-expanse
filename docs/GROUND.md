@@ -49,7 +49,11 @@ the textured ground.
 3. **Land beyond the grid:** the same ground continues past the colony's edge to the edges of the view, fading into a
    vignette, so the battle is on a planet and not on a board. Units still can't leave the grid.
 
-## Stage 2: roads and a lived-in colony
+## Stage 2: roads and a lived-in colony (built)
+
+The road network in `src/tactical/surface/roads.ts` (`roadNetwork`, `colonyHeart`: pure and tested), drawn with the
+lived-in details by `colony.ts` into the still background, from a random stream of their own (`${seed}:colony`), so
+the ground beneath is unchanged.
 
 4. **Roads (cosmetic only):** a network linking every building, worked out from where they stand: along the tile
    edges, a tree from the colony's heart (the Shipyard, else the most central building) to each building, so every
