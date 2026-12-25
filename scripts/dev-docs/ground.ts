@@ -10,6 +10,8 @@ import { PLANET_TYPES, type BuildingType, type EmpireId, type GameState, type Pl
 import en from '../../src/i18n/en-us.json'
 import { createGroundBattle } from '../../src/tactical/ground'
 import { drawGroundBattle } from '../../src/tactical/groundDraw'
+import { drawBuilding } from '../../src/tactical/surface/buildings'
+import { BUILDING_TYPES } from '../../src/game/types'
 
 const COLORS = [0xf87171, 0x38bdf8, 0x4ade80, 0xfacc15, 0xc084fc, 0xfb923c]
 /** The invaders' colour and species (the defenders' are picked above the cards). */
@@ -88,10 +90,47 @@ function card(type: PlanetType): HTMLElement {
   return el
 }
 
+/** Every building in every species' architecture, enlarged, in the defenders' colour (stage 3 of docs/GROUND.md). */
+function buildingSheet(): HTMLElement {
+  const el = document.createElement('div')
+  el.className = 'card sheet'
+  const title = document.createElement('h3')
+  title.textContent = 'Buildings, by species'
+  el.append(title)
+  const cell = 96
+  const label = 120
+  const width = label + cell * BUILDING_TYPES.length
+  const height = 28 + cell * SPECIES_IDS.length
+  const canvas = document.createElement('canvas')
+  const dpr = window.devicePixelRatio || 1
+  canvas.width = width * dpr
+  canvas.height = height * dpr
+  canvas.style.width = `${width}px`
+  canvas.style.height = `${height}px`
+  const ctx = canvas.getContext('2d')!
+  ctx.scale(dpr, dpr)
+  ctx.fillStyle = '#20262b'
+  ctx.fillRect(0, 0, width, height)
+  ctx.font = '12px system-ui, sans-serif'
+  ctx.fillStyle = '#cbd5e1'
+  ctx.textAlign = 'center'
+  BUILDING_TYPES.forEach((b, i) => ctx.fillText(en.building[b], label + cell * i + cell / 2, 18))
+  SPECIES_IDS.forEach((id, row) => {
+    const y = 28 + row * cell + cell / 2
+    ctx.textAlign = 'left'
+    ctx.fillStyle = '#cbd5e1'
+    ctx.fillText(en.species.name[id], 8, y + 4)
+    BUILDING_TYPES.forEach((b, i) => drawBuilding(ctx, new Rng(seedFromString(`${id}:${b}`)), b, label + cell * i + cell / 2, y, cell * 0.72, color, id))
+  })
+  el.append(canvas)
+  return el
+}
+
 function render() {
   gallery.replaceChildren()
   const grid = document.createElement('div')
   grid.className = 'grid'
+  grid.append(buildingSheet())
   for (const type of LIVABLE) grid.append(card(type))
   gallery.append(grid)
 }

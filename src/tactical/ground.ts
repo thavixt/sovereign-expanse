@@ -75,6 +75,8 @@ export interface GroundBattle {
   /** The world, for the battlefield's art (docs/GROUND.md): its type, and a seed for the details (the planet's id). */
   planetType: PlanetType
   seed: string
+  /** Whose colony it is (its buildings are drawn in their colour and architecture). */
+  defender: EmpireId
   /** The side the player commands. */
   playerSide: GroundSide
   playerId: EmpireId
@@ -165,7 +167,7 @@ export function createGroundBattle(state: GameState, fleetId: string, planetId: 
   }
 
   const playerSide: GroundSide = fleet.owner === me ? 'invaders' : 'defenders'
-  return { planetId, planetType: planet.type, seed: planet.id, playerSide, playerId: me, tiles, side, units, destroyed: [], shots: [], blasts: [], time: 0, allOut: false, ended: null }
+  return { planetId, planetType: planet.type, seed: planet.id, defender, playerSide, playerId: me, tiles, side, units, destroyed: [], shots: [], blasts: [], time: 0, allOut: false, ended: null }
 }
 
 function nearestEnemy(battle: GroundBattle, unit: GroundUnit): GroundUnit | null {

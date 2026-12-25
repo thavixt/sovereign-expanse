@@ -108,6 +108,8 @@ describe('the ground battle engine', () => {
     // The world, for the battlefield's art: its type, and its id as the seed for the details.
     expect(battle.planetType).toBe(s.planets[planetId].type)
     expect(battle.seed).toBe(planetId)
+    // Whose colony it is, for its buildings' colour and architecture.
+    expect(battle.defender).toBe(s.planets[planetId].colony!.owner)
     expect(battle.units.filter((u) => u.kind === 'tank')).toHaveLength(3)
     expect(battle.units.filter((u) => u.kind === 'militia')).toHaveLength(7)
     expect(groundResult(battle)).toEqual({ troopsLeft: 15, defendersLeft: expect.closeTo(6.5, 6) })

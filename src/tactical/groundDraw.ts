@@ -24,7 +24,7 @@ export function drawGroundBattle(
   const resolution = ctx.getTransform().a || 1
   ctx.save()
   ctx.setTransform(1, 0, 0, 1, 0, 0)
-  ctx.drawImage(battlefieldBackground(battle, view, width, height, resolution), 0, 0)
+  ctx.drawImage(battlefieldBackground(battle, view, width, height, resolution, { color: colors.get(battle.defender) ?? 0x94a3b8, species: species.get(battle.defender) }), 0, 0)
   ctx.restore()
 
   ctx.save()

@@ -62,7 +62,12 @@ the ground beneath is unchanged.
 5. **Lived-in empty tiles:** buildable tiles near roads get small details by the world (fields, pipes, cargo, landing
    pads, solar panels), so the colony doesn't look half-finished. Rough and ore tiles stay as terrain.
 
-## Stage 3: drawn buildings
+## Stage 3: drawn buildings (built)
+
+In `src/tactical/surface/buildings.ts` (`drawBuilding`): each species' architecture is a footprint shape and its
+materials (`STYLES`), and each building's form is drawn on it, so every building comes in every style. The Shipyard holds
+a half-built hull in its owner's own ship silhouette. The battle carries its `defender`, whose colour and species the
+background uses. The Ground tab shows a sheet of every building by species.
 
 6. **Every building drawn in code** in place of its emoji, top-down with a soft shadow and the owner's colour as
    accents:

@@ -443,7 +443,10 @@ default, so 2D is the default):
     from its Shipyard, else its most central building, the cheapest path to every building over the grid, rough tiles
     only when there is no way round; cosmetic) in the world's style, with small details on empty plain tiles beside them
     (fields, solar panels, crates, landing pads, pipes, tanks, vents; `surface/colony.ts`), all drawn once per view size into an offscreen
-    canvas (`battlefieldBackground`) that each frame copies; buildings are still emoji on a dark plot.
+    canvas (`battlefieldBackground`) that each frame copies. Buildings (stage 3; `surface/buildings.ts`, `drawBuilding`)
+    are drawn in their owner's architecture (`GroundBattle.defender`: a footprint and materials per species, `STYLES`)
+    with the owner's colour as accents: a glass dome, a pit with a headframe, a landing pad with containers, a dish, a
+    gantry round a half-built hull in the owner's ship shape, a turret.
     One tank lands per transport (5 troops) on the edge away from the buildings; militia
     (up to 40 units, sharing the population's troops) garrison the buildings. A unit's hit
     points and damage scale with its troops. Defenders deal `DEFENDER_FIREPOWER` (8) ×

@@ -39,6 +39,7 @@ await devPage({
   #ground .grid { grid-template-columns: repeat(auto-fill, minmax(540px, 1fr)); gap: 12px; }
   #ground .card { background: #1e293b; border-radius: 8px; padding: 10px; }
   #ground .card h3 { margin: 0 0 6px; color: #e2e8f0; font-size: 14px; }
+  #ground .sheet { grid-column: 1 / -1; }
   #ground canvas { display: block; border-radius: 6px; max-width: 100%; }
   #species .summary { border-collapse: collapse; font-size: 13px; margin-bottom: 8px; }
   #species .summary th, #species .summary td { padding: 4px 10px; border-bottom: 1px solid #334155; text-align: right; white-space: nowrap; }

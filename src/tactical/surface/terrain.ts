@@ -3,12 +3,19 @@
 // once per battle (and view size) into an offscreen canvas, which groundDraw.ts copies each frame. Details come from a
 // seeded generator (the planet's id), so a world always looks the same. Plain canvas code with no game state.
 
-import { BUILDING_ICON } from '../../components/icons'
 import { Rng, seedFromString } from '../../game/rng'
 import type { BuildingType, PlanetType, Terrain } from '../../game/types'
 import type { View } from '../draw'
 import { ARENA } from '../engine'
 import { drawColony } from './colony'
+import { drawBuilding } from './buildings'
+import type { SpeciesId } from '../../game/data/species'
+
+/** Whose colony it is: their colour and species (for the buildings' look). */
+export interface Owner {
+  color: number
+  species?: SpeciesId
+}
 
 /** What the background needs from a battle. */
 export interface Battlefield {
@@ -358,7 +365,7 @@ function terrain(ctx: CanvasRenderingContext2D, rng: Rng, r: Rect, kind: Terrain
 }
 
 /** Draws the still battlefield in arena units: the ground over `area` (the whole visible view), the grid's terrain, lines and buildings. */
-function paint(ctx: CanvasRenderingContext2D, field: Battlefield, area: Rect): void {
+function paint(ctx: CanvasRenderingContext2D, field: Battlefield, area: Rect, owner: Owner): void {
   const palette = PALETTES[field.planetType]
   const rng = new Rng(seedFromString(`${field.seed}:ground`))
   mottle(ctx, rng, area, palette)
@@ -394,24 +401,12 @@ function paint(ctx: CanvasRenderingContext2D, field: Battlefield, area: Rect): v
   ctx.lineWidth = 2
   ctx.strokeRect(0, 0, ARENA.width, ARENA.height)
 
-  // Buildings on a faint dark plot, a little faded so the fighting stays readable (drawn properly in stage 3).
-  ctx.save()
-  ctx.font = `${Math.round(Math.min(w, h) * 0.38)}px sans-serif`
-  ctx.textAlign = 'center'
-  ctx.textBaseline = 'middle'
-  const plot = Math.min(w, h) * 0.56
+  // The buildings, drawn in their owner's architecture and colour (stage 3; buildings.ts), from a stream of their own.
+  const buildingRng = new Rng(seedFromString(`${field.seed}:buildings`))
+  const size = Math.min(w, h) * 0.62
   field.tiles.forEach((tile, i) => {
-    if (!tile.building) return
-    const [cx, cy] = [(i % field.side) * w + w / 2, Math.floor(i / field.side) * h + h / 2]
-    ctx.globalAlpha = 1
-    ctx.fillStyle = 'rgba(2, 6, 23, 0.32)'
-    ctx.beginPath()
-    ctx.roundRect(cx - plot / 2, cy - plot / 2, plot, plot, plot * 0.18)
-    ctx.fill()
-    ctx.globalAlpha = 0.8
-    ctx.fillText(BUILDING_ICON[tile.building], cx, cy)
+    if (tile.building) drawBuilding(ctx, buildingRng, tile.building, (i % field.side) * w + w / 2, Math.floor(i / field.side) * h + h / 2, size, owner.color, owner.species)
   })
-  ctx.restore()
 }
 
 const cache = new WeakMap<object, { key: string; canvas: HTMLCanvasElement }>()
@@ -420,8 +415,8 @@ const cache = new WeakMap<object, { key: string; canvas: HTMLCanvasElement }>()
  * The still battlefield for a view of `width` × `height` (CSS px) at `resolution` canvas pixels per CSS px: drawn once,
  * then reused until the view's size changes. Copy it at (0, 0) with the identity transform scaled by 1 / resolution.
  */
-export function battlefieldBackground(field: Battlefield, view: View, width: number, height: number, resolution: number): HTMLCanvasElement {
-  const key = `${width}x${height}@${resolution}`
+export function battlefieldBackground(field: Battlefield, view: View, width: number, height: number, resolution: number, owner: Owner): HTMLCanvasElement {
+  const key = `${width}x${height}@${resolution}:${owner.color}:${owner.species ?? ''}`
   const cached = cache.get(field)
   if (cached?.key === key) return cached.canvas
   const canvas = document.createElement('canvas')
@@ -434,7 +429,7 @@ export function battlefieldBackground(field: Battlefield, view: View, width: num
   ctx.save()
   ctx.translate(view.offsetX, view.offsetY)
   ctx.scale(view.scale, view.scale)
-  paint(ctx, field, area)
+  paint(ctx, field, area, owner)
   ctx.restore()
   // A vignette towards the view's edges.
   const g = ctx.createRadialGradient(width / 2, height / 2, Math.min(width, height) * 0.45, width / 2, height / 2, Math.hypot(width, height) * 0.6)
