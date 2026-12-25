@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { findPath } from '../game/fleets/movement'
 import { createGame } from '../game/galaxy/setup'
 import type { GameState, Planet, SystemId } from '../game/types'
-import { freighterCount, freighterPositions, pointAlong, shipyardsAtWork, trafficRoutes } from '../render/traffic'
+import { freighterPositions, pointAlong, shipyardsAtWork, trafficRoutes } from '../render/traffic'
 
 const base = createGame({ seed: 'traffic', galaxySize: 'medium', rivals: 2, difficulty: 'normal', empireName: 'Traders', empireColor: 0x38bdf8 })
 const me = base.playerId
@@ -54,19 +54,21 @@ describe('traffic routes', () => {
 describe('freighters', () => {
   const route = { points: [{ x: 0, y: 0 }, { x: 300, y: 0 }, { x: 300, y: 400 }], length: 700, kind: 'home' as const }
 
-  it('fly along the route, turning back at its ends', () => {
+  it('fly along the route: mostly one, now and then more, sometimes none', () => {
     expect(pointAlong(route, 0)).toEqual({ x: 0, y: 0 })
     expect(pointAlong(route, 1)).toEqual({ x: 300, y: 400 })
     expect(pointAlong(route, 3 / 7)).toEqual({ x: 300, y: 0 })
-    expect(freighterCount(route)).toBe(3)
-    for (let time = 0; time < 200; time += 7.3) {
+    const counts = new Map<number, number>()
+    for (let time = 0; time < 4000; time += 7.3) {
       const positions = freighterPositions(route, time)
-      expect(positions).toHaveLength(3)
+      counts.set(positions.length, (counts.get(positions.length) ?? 0) + 1)
       for (const p of positions) {
         // On one of the two legs.
         expect((p.y === 0 && p.x >= 0 && p.x <= 300) || (Math.abs(p.x - 300) < 1e-9 && p.y >= 0 && p.y <= 400)).toBe(true)
       }
     }
+    expect(Math.max(...counts.keys())).toBeGreaterThanOrEqual(2)
+    expect((counts.get(1) ?? 0)).toBeGreaterThan(counts.get(2) ?? 0)
   })
 
   it('stand still when time does', () => {

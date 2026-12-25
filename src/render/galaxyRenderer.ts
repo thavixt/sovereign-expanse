@@ -3,7 +3,7 @@
 // frame needs rendering at all: nothing is drawn while nothing changes.
 import { Application, Container, Graphics, Rectangle, Sprite, Text, TextStyle, Texture, TilingSprite } from 'pixi.js'
 import { STAR_COLORS } from '../game/data/galaxy'
-import { canJump, fleetSpeed, hopLength } from '../game/fleets/movement'
+import { fleetSpeed, freeFlightShortcuts, hopLength } from '../game/fleets/movement'
 import { atWar } from '../game/diplomacy/relations'
 import { TICKS_PER_DAY } from '../game/data/time'
 import { Rng } from '../game/rng'
@@ -565,6 +565,7 @@ export class GalaxyRenderer {
   /**
    * Free flight: for the player's one selected fleet, faint dotted lines to every system it could fly straight to
    * (canJump) from where it stands, or from its next stop while moving, so the shortcuts on offer show before an order.
+   * Only real shortcuts: a straight flight that is faster than the lanes there (in lanes, hopLength against the hops).
    */
   private drawJumps(game: GameState, g: Graphics, selected: ReadonlySet<FleetId>): void {
     if (!game.options.freeFlight || selected.size !== 1) return
@@ -573,8 +574,7 @@ export class GalaxyRenderer {
     const from = fleet.path.length > 0 ? fleet.path[0] : fleet.systemId
     const empire = game.empires[this.me]
     const a = game.systems[from]
-    for (const id of Object.keys(game.systems) as SystemId[]) {
-      if (!canJump(game, empire, from, id)) continue
+    for (const id of freeFlightShortcuts(game, empire, from)) {
       const b = game.systems[id]
       this.dashedLine(g, a.x, a.y, b.x, b.y, 0.4, JUMP_COLOR, 2, 6, 1.4)
     }

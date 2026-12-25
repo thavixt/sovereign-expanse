@@ -5,6 +5,7 @@
 // up to a range, as one hop of the route. Such a hop takes `slowdown` × its length in median lanes as long as a lane
 // would (hopLength); everything else (battles along the way, sight from both ends, interception) treats it like a lane.
 import { shipSpeed } from '../economy/modifiers'
+import { hopDistances } from '../galaxy/graph'
 import { FREE_FLIGHT } from '../data/galaxy'
 import { knowledgeOf } from '../galaxy/visibility'
 import { TICKS_PER_DAY } from '../data/time'
@@ -81,6 +82,13 @@ export function findRoute(state: Pick<GameState, 'systems' | 'options'>, empire:
     }
   }
   return null
+}
+
+/** The systems an empire's fleet at `from` could fly straight to (canJump) faster than along the lanes: real shortcuts. */
+export function freeFlightShortcuts(state: Pick<GameState, 'systems' | 'options'>, empire: Empire, from: SystemId): SystemId[] {
+  if (!state.options.freeFlight) return []
+  const byLane = hopDistances(state.systems, from)
+  return (Object.keys(state.systems) as SystemId[]).filter((id) => canJump(state, empire, from, id) && hopLength(state.systems, from, id) < (byLane.get(id) ?? Infinity))
 }
 
 /** Days a fleet needs to reach the end of its route at its speed (0 when stopped). */

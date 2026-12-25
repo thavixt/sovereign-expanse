@@ -16,11 +16,20 @@ export interface TrafficRoute {
   kind: 'home' | 'trade'
 }
 
-/** Map units a freighter covers per second of game time at 1× (a lane is ~100–200). */
-export const FREIGHTER_SPEED = 30
-/** Map units of route per freighter (each route has at least one, at most MAX_FREIGHTERS). */
-const ROUTE_PER_FREIGHTER = 220
-const MAX_FREIGHTERS = 4
+/** Map units a freighter covers per second of game time at 1× (a lane is ~100–200); each route's are a little faster or slower. */
+export const FREIGHTER_SPEED = 15
+/**
+ * Each route has a few freighter slots, each flying trips end to end, one after another. Every trip happens with its
+ * slot's chance, in a direction of its own, so a route mostly carries one freighter, now and then two or three, either
+ * way, and sometimes none for a while.
+ */
+const SLOT_CHANCES = [0.8, 0.3, 0.12]
+
+/** A number in [0, 1) from a few integers, the same every time. */
+function hash(a: number, b: number, c: number): number {
+  const v = Math.sin(a * 127.1 + b * 311.7 + c * 74.7) * 43758.5453
+  return v - Math.floor(v)
+}
 
 /** The route between two systems over charted space, or null if there is none (or it would cross uncharted space). */
 function route(game: GameState, from: SystemId, to: SystemId, kind: TrafficRoute['kind'], knowledge: (id: SystemId) => SystemKnowledge): TrafficRoute | null {
@@ -73,8 +82,6 @@ export function trafficRoutes(game: GameState, me: EmpireId, knowledge: (id: Sys
   return routes
 }
 
-/** How many freighters fly a route: one per ROUTE_PER_FREIGHTER of it, 1 to MAX_FREIGHTERS. */
-export const freighterCount = (r: TrafficRoute): number => Math.max(1, Math.min(MAX_FREIGHTERS, Math.round(r.length / ROUTE_PER_FREIGHTER)))
 
 /** The point a share (0–1) of the way along a route. */
 export function pointAlong(r: TrafficRoute, share: number): { x: number; y: number } {
@@ -92,18 +99,23 @@ export function pointAlong(r: TrafficRoute, share: number): { x: number; y: numb
 }
 
 /**
- * Where a route's freighters are at `time` (seconds of game time): spread evenly, every other one flying
- * the other way, each turning back at the ends.
+ * Where a route's freighters are at `time` (seconds of game time): each slot (SLOT_CHANCES) on its current trip, if
+ * that trip happens, in its direction. Worked out from the time alone, so nothing is stored and they stand still
+ * while time does.
  */
 export function freighterPositions(r: TrafficRoute, time: number): { x: number; y: number }[] {
-  const n = freighterCount(r)
+  if (r.length <= 0) return []
+  // Each route its own pattern, from where it starts.
+  const salt = Math.round(r.points[0].x * 7 + r.points[0].y * 13 + r.length)
   const positions: { x: number; y: number }[] = []
-  for (let i = 0; i < n; i++) {
-    // Phase along a round trip (0–2): there in 0–1, back in 1–2.
-    const phase = (((time * FREIGHTER_SPEED) / r.length + (2 * i) / n) % 2 + 2) % 2
-    const share = phase <= 1 ? phase : 2 - phase
-    positions.push(pointAlong(r, i % 2 === 0 ? share : 1 - share))
-  }
+  SLOT_CHANCES.forEach((chance, slot) => {
+    const speed = FREIGHTER_SPEED * (0.8 + 0.4 * hash(salt, slot, 1))
+    const trips = (time * speed) / r.length + hash(salt, slot, 2)
+    const trip = Math.floor(trips)
+    if (hash(salt + trip, slot, 3) >= chance) return
+    const share = trips - trip
+    positions.push(pointAlong(r, hash(salt + trip, slot, 4) < 0.5 ? share : 1 - share))
+  })
   return positions
 }
 

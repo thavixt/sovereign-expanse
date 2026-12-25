@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { FREE_FLIGHT } from '../data/galaxy'
 import { TICKS_PER_DAY } from '../data/time'
-import { canJump, findPath, findRoute, fleetSpeed, hopLength, medianLaneLength, routeDays } from '../fleets/movement'
+import { canJump, findPath, findRoute, fleetSpeed, freeFlightShortcuts, hopLength, medianLaneLength, routeDays } from '../fleets/movement'
 import type { GameState, SystemId } from '../types'
 import { edit, newGame, playerFleets, run, SEEDS, stepMany } from './helpers'
 
@@ -93,5 +93,28 @@ describe('free flight', () => {
     const arrived = stepMany(s, ticks).fleets[scout.id]
     expect(arrived.systemId).toBe(to)
     expect(arrived.path).toEqual([])
+  })
+})
+
+describe('free flight shortcuts', () => {
+  it('are the straight flights faster than the lanes, and only those', () => {
+    const s = charted(true)
+    const player = s.empires[s.playerId]
+    let shown = 0
+    let hidden = 0
+    for (const from of Object.keys(s.systems) as SystemId[]) {
+      const shortcuts = new Set(freeFlightShortcuts(s, player, from))
+      for (const to of Object.keys(s.systems) as SystemId[]) {
+        if (!canJump(s, player, from, to)) continue
+        const lanes = findPath(s.systems, from, to)!.length
+        expect(shortcuts.has(to)).toBe(hopLength(s.systems, from, to) < lanes)
+        if (shortcuts.has(to)) shown++
+        else hidden++
+      }
+    }
+    // Some flights are worth it, some aren't.
+    expect(shown).toBeGreaterThan(0)
+    expect(hidden).toBeGreaterThan(0)
+    expect(freeFlightShortcuts(charted(false), player, Object.keys(s.systems)[0] as SystemId)).toEqual([])
   })
 })
