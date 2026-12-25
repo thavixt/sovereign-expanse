@@ -13,7 +13,7 @@ import { knowledgeOf, type SystemKnowledge } from '../game/galaxy/visibility'
 import type { GameStore } from '../store/gameStore'
 import { tickFraction } from '../loop'
 import { selectedIds } from '../store/selection'
-import { Camera } from './camera'
+import { Camera, DEFAULT_ZOOM, MAX_ZOOM, MIN_ZOOM } from './camera'
 import type { ScreenBox } from './input'
 import { LANE_BATTLE_SIDE } from './combatFx'
 import { SensorFog } from './sensorFog'
@@ -72,7 +72,6 @@ const FLEET_ICON_CACHE = 200
 /** Space between docked fleets in their row above the star (map units at zoom 1). */
 const DOCKED_GAP = 10
 /** Zoom when a game starts, centred on the homeworld. */
-const START_ZOOM = 0.8
 /**
  * While zooming, lanes scale with the map instead of being rebuilt every frame: they are
  * redrawn at the right width once the zoom has held still this long (ms), or at once when it
@@ -171,6 +170,8 @@ export class GalaxyRenderer {
    * fleets are turned back by it, so they stay upright, and WASD pans along the screen.
    */
   viewRotation = 0
+  /** The zoom a new galaxy (a new or loaded game) starts at: the one last used (settings.cameraZoom). */
+  startZoom = DEFAULT_ZOOM
   /** Bumped whenever a system's name, colour or visibility changes (the billboard layer redraws then). */
   namesVersion = 0
   /** The rotation names and docked fleets were last laid out for. */
@@ -702,7 +703,7 @@ export class GalaxyRenderer {
     const home = game.systems[game.empires[this.me].homeSystemId]
     this.camera.x = home.x
     this.camera.y = home.y
-    this.camera.zoom = START_ZOOM
+    this.camera.zoom = Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, this.startZoom))
     this.camera.target = null
   }
 

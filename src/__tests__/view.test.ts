@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { clampView, DEFAULT_VIEW, planeSize, projectToScreen, TILT_RANGE, unprojectFromScreen } from '../render/view'
 import { DEFAULT_SETTINGS, parseSettings } from '../settings'
+import { DEFAULT_ZOOM, MAX_ZOOM, MIN_ZOOM } from '../render/camera'
 
 describe('the map view', () => {
   it('starts at a 35° tilt, unturned, and is kept with the options', () => {
@@ -64,5 +65,13 @@ describe('the map view', () => {
         expect(back.y).toBeCloseTo(py, 6)
       }
     }
+  })
+
+  it('keeps the zoom with the options, within its limits', () => {
+    expect(DEFAULT_SETTINGS.cameraZoom).toBe(DEFAULT_ZOOM)
+    expect(parseSettings(JSON.stringify({ cameraZoom: 1.7 })).cameraZoom).toBe(1.7)
+    expect(parseSettings(JSON.stringify({ cameraZoom: 99 })).cameraZoom).toBe(MAX_ZOOM)
+    expect(parseSettings(JSON.stringify({ cameraZoom: 0 })).cameraZoom).toBe(MIN_ZOOM)
+    expect(parseSettings(JSON.stringify({ cameraZoom: 'far' })).cameraZoom).toBe(DEFAULT_ZOOM)
   })
 })

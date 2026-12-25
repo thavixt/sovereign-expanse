@@ -3,6 +3,8 @@
 
 export const MIN_ZOOM = 0.3
 export const MAX_ZOOM = 2.5
+/** The zoom a first game starts at (afterwards, the one last used: settings.cameraZoom). */
+export const DEFAULT_ZOOM = 0.8
 /** How far beyond the outermost stars the camera centre may go (map units). */
 const BOUNDS_MARGIN = 150
 

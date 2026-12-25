@@ -1,3 +1,4 @@
+import { DEFAULT_ZOOM, MAX_ZOOM, MIN_ZOOM } from './render/camera'
 import { clampView, DEFAULT_VIEW } from './render/view'
 // Player options (the in-game Options dialog). Kept in the browser by persistence.ts, not in
 // the saved game: they belong to the player, not to one game.
@@ -53,6 +54,8 @@ export interface Settings {
   /** The galaxy map's view (render/view.ts): degrees it leans away (↑ / ↓) and is turned (← / →). */
   cameraTilt: number
   cameraRotation: number
+  /** The galaxy map's zoom as last left: new and loaded games start at it. */
+  cameraZoom: number
   /** Volumes, 0–100 (in steps of VOLUME_STEP). */
   masterVolume: number
   musicVolume: number
@@ -84,6 +87,7 @@ export const DEFAULT_SETTINGS: Settings = {
   battleSpeed: 1,
   cameraTilt: DEFAULT_VIEW.tilt,
   cameraRotation: DEFAULT_VIEW.rotation,
+  cameraZoom: DEFAULT_ZOOM,
   masterVolume: 70,
   musicVolume: 50,
   effectsVolume: 70,
@@ -109,6 +113,7 @@ export function parseSettings(text: string | null): Settings {
     if (typeof stored.sharpGraphics === 'boolean') settings.sharpGraphics = stored.sharpGraphics
     if (typeof stored.minimap === 'boolean') settings.minimap = stored.minimap
     if (stored.battleSpeed === 1 || stored.battleSpeed === 2) settings.battleSpeed = stored.battleSpeed
+    if (typeof stored.cameraZoom === 'number' && Number.isFinite(stored.cameraZoom)) settings.cameraZoom = Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, stored.cameraZoom))
     if (typeof stored.cameraTilt === 'number' && typeof stored.cameraRotation === 'number' && Number.isFinite(stored.cameraTilt + stored.cameraRotation)) {
       const view = clampView({ tilt: stored.cameraTilt, rotation: stored.cameraRotation })
       settings.cameraTilt = view.tilt

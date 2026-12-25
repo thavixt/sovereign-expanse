@@ -18,6 +18,9 @@ import { isWaiting } from '../game/step'
 const depthShade = (tilt: number) =>
   tilt > 0 ? `linear-gradient(to bottom, rgba(2, 6, 23, ${(0.6 * Math.sin((tilt * Math.PI) / 180)).toFixed(3)}) 0%, rgba(2, 6, 23, 0) 55%)` : 'none'
 
+/** The zoom is kept with the options once it has held still this long (ms). */
+const ZOOM_KEEP_MS = 600
+
 export default function GalaxyCanvas() {
   const hostRef = useRef<HTMLDivElement>(null)
   // The plane the map's canvases sit on, tilted and turned for the view (render/view.ts, docs/CAMERA.md).
@@ -80,6 +83,11 @@ export default function GalaxyCanvas() {
         // Pixi renders every frame by default; here a frame is rendered only when the map changed.
         app.ticker.remove(app.render, app)
         renderer.viewRotation = (view.rotation * Math.PI) / 180
+        // New and loaded games start at the zoom last used; it is kept once it has held still a moment.
+        renderer.startZoom = useGameStore.getState().settings.cameraZoom
+        let keptZoom = renderer.startZoom
+        let zoomSince = performance.now()
+        let lastZoom = keptZoom
         const keepView = () => useGameStore.getState().updateSettings({ cameraTilt: view.tilt, cameraRotation: view.rotation })
         const detach = attachMapInput(app.canvas, renderer, {
           onResetView: () => {
@@ -158,6 +166,14 @@ export default function GalaxyCanvas() {
           }
           const store = useGameStore.getState()
           if (renderer.update(store, app.ticker.deltaMS)) app.render()
+          // The zoom: kept with the options once it has held still (not on every wheel step).
+          const zoom = renderer.camera.zoom
+          if (zoom !== lastZoom) [lastZoom, zoomSince] = [zoom, performance.now()]
+          else if (zoom !== keptZoom && performance.now() - zoomSince > ZOOM_KEEP_MS) {
+            keptZoom = zoom
+            renderer.startZoom = zoom
+            store.updateSettings({ cameraZoom: zoom })
+          }
           effects.update(store.game, store.me, renderer.camera, renderer, performance.now(), resolution)
           const outer = hostRef.current!
           billboards.update(renderer, renderer.camera, view, { width: outer.clientWidth, height: outer.clientHeight }, resolution)

@@ -1872,7 +1872,8 @@ inline in logic.
   pinch). **Seen at an angle** (`docs/CAMERA.md`, `render/view.ts`): the map's canvases lie on a plane CSS tilts
   (35° by default) and turns; hold ↑ / ↓ to tilt it (0–50°), ← / → to turn it, or Ctrl-drag (up / down tilts, sideways
   turns, `VIEW_DRAG`), Home to set it back; kept with the
-  options (`settings.cameraTilt` / `cameraRotation`). Names and fleet icons stand upright on flat layers above the plane
+  options (`settings.cameraTilt` / `cameraRotation`), as is the zoom (`settings.cameraZoom`, kept once it has held still
+  600 ms; new and loaded games start at it, `GalaxyRenderer.startZoom`). Names and fleet icons stand upright on flat layers above the plane
   (`render/billboards.ts`, placed by `projectToScreen`, which repeats the CSS maths; a little smaller farther away; the
   renderer hands over `names()` and `fleetBillboards`). A faint hologram grid lies on the plane (`drawGrid`), the far side
   is shaded a little darker (`depthShade`), and the minimap shows exactly what the tilted camera sees (`viewOutline`: the screen's
