@@ -103,12 +103,20 @@ tab's Fight switch fights every battle out live.
 
 ## Stage 5: Defense Batteries that fire (a rule change; built)
 
-Built with the player's choices: a battery is the building itself, a turret on its tile with a reach of 2 tiles (its
-tile, the eight around it and two tiles straight out), and tanks can destroy it, for good: a battery destroyed in an invasion is gone from the
+Built with the player's choices: a battery is the building itself, a turret on its tile with a reach of 1.5 tiles (its
+tile and the eight around it), and tanks can destroy it, for good: a battery destroyed in an invasion is gone from the
 colony. The simulated rule counts each staffed battery as `BATTERY_TROOPS` (4) defenders (a win destroys them all, a
 loss a share); the 2D numbers (`BATTERY_STATS`) were swept until 38 of 42 invasions agreed with it. The planet view
 shades the batteries' reach while one is being placed. In 8 AI games of 1,500 days captures stayed about the same (1.30 per
 100 days against 1.09 before batteries fought). The Cage now asks for 4 transports.
+
+Then, at the player's request, buildings became solid: invaders steer round them (no path search yet), defenders
+garrison them, and they block shots, except a battery's (tall: it fires over everything, and the reach went back to
+1.5 tiles to make up for it). A destroyed battery is gone and stops blocking. Balance is left for playtesting.
+
+Then each battery got four manned turrets sharing its hit points and firepower: the building can be shot from afar
+(damage spread over every turret, all firing to the end), or a turret picked off alone from close range (half a tile
+from the building), under fire from the rest. Units on their own shoot the building, and the nearest turret once close.
 
 10. **A staffed Defense Battery shoots at invaders in range,** from its tile, for as long as the battle lasts (it can't
     be destroyed, but stops when no defender is left). This makes batteries matter in an invasion, not only in orbit.

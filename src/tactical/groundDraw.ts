@@ -76,7 +76,8 @@ export function drawGroundBattle(
   const tileSize = Math.min(ARENA.width, ARENA.height) / battle.side
   for (const u of battle.units) {
     if (u.kind !== 'battery') continue
-    drawBuilding(ctx, BATTERY_RNG, 'defenseBattery', u.x, u.y, tileSize * 0.62, colors.get(u.owner) ?? 0xffffff, species.get(u.owner), u.heading)
+    const turrets = (u.turrets ?? []).map((t) => ({ aim: t.aim, manned: t.hp > 0 }))
+    drawBuilding(ctx, BATTERY_RNG, 'defenseBattery', u.x, u.y, tileSize * 0.62, colors.get(u.owner) ?? 0xffffff, species.get(u.owner), turrets)
   }
 
   for (const u of battle.units) {

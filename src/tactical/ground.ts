@@ -27,6 +27,26 @@ const ALERT_DISTANCE = 260
 const ROUGH_SLOWDOWN = 0.5
 /** Units closer than this push each other apart. */
 const SPACING = 22
+/**
+ * Buildings are solid: a circle in the middle of each building's tile, this share of the tile's shorter side across
+ * (the drawn building is 0.62). Invaders go round them; defenders garrison them and pass freely. They block shots too,
+ * except a Defense Battery's and those at one (tall buildings). A battery destroyed is gone and stops blocking.
+ */
+const OBSTACLE_SHARE = 0.56
+/** How far ahead (battle units) an invader looks for a building in its way. */
+const LOOK_AHEAD = 60
+/**
+ * A Defense Battery's manned turrets, one at each corner of the building. They share its hit points (each holds a
+ * share: its crew) and its firepower. Hitting the building spreads the damage over every turret still manned; a single
+ * turret can be hit only from close range (this many tiles from the building's edge), and once its share is gone it
+ * falls silent. The building falls with the last of them.
+ */
+export const TURRETS = 4
+const TURRET_RANGE = 0.5
+/** Where the turrets stand on the building: a share of its drawn half-size, out from the centre on both axes. */
+const TURRET_OFFSET = 0.5
+/** How near (battle units) a click must be to a turret to target it rather than the building. */
+const TURRET_HIT = 9
 
 export type GroundKind = 'tank' | 'militia' | 'battery'
 export type GroundSide = 'invaders' | 'defenders'
@@ -45,7 +65,8 @@ export const GROUND_UNITS: Record<GroundKind, { range: number; speed: number; re
  */
 export const BATTERY_STATS = { toughness: 3, firepower: 0.05 } as const
 
-export type GroundOrder = { kind: 'move'; x: number; y: number } | { kind: 'hold'; x: number; y: number } | { kind: 'attack'; target: string }
+/** An attack order's target: a unit, or one turret of a Defense Battery (only hit from close range, see TURRET_RANGE). */
+export type GroundOrder = { kind: 'move'; x: number; y: number } | { kind: 'hold'; x: number; y: number } | { kind: 'attack'; target: string; turret?: number }
 
 export interface GroundUnit {
   id: string
@@ -64,6 +85,10 @@ export interface GroundUnit {
   order: GroundOrder | null
   /** A Defense Battery's tile. */
   tile?: number
+  /** A Defense Battery's turrets: each one's share of its hit points (0: silenced), reload and aim. */
+  turrets?: { hp: number; cooldown: number; aim: number }[]
+  /** The building an invader is going round, and on which side (kept, so it doesn't waver head-on). */
+  avoid?: { tile: number; side: number }
 }
 
 export interface GroundShot {
@@ -79,6 +104,14 @@ export interface GroundShot {
 export interface GroundTile {
   terrain: Terrain
   building: BuildingType | null
+}
+
+/** A building standing in the way: its tile, centre and radius. */
+export interface GroundObstacle {
+  tile: number
+  x: number
+  y: number
+  r: number
 }
 
 export interface GroundBattle {
@@ -104,6 +137,8 @@ export interface GroundBattle {
   /** The colony's staffed Defense Batteries (their tiles: drawn every frame, as they turn and fall), and the troops each counts as. */
   liveTiles: number[]
   batteryTroops: number
+  /** The buildings standing (see OBSTACLE_SHARE). */
+  obstacles: GroundObstacle[]
   /** Everyone fights, nobody holds back: once the garrison is alerted, or after "Auto-resolve". */
   allOut: boolean
   ended: BattleEnd | null
@@ -175,6 +210,7 @@ export function createGroundBattle(state: GameState, fleetId: string, planetId: 
     battery.damage *= BATTERY_STATS.firepower
     battery.heading = Math.atan2(-0.5, 0.62)
     battery.tile = tile
+    battery.turrets = Array.from({ length: TURRETS }, () => ({ hp: battery.maxHp / TURRETS, cooldown: battery.cooldown * rng.range(0.5, 1.5), aim: battery.heading }))
     units.push(battery)
   }
 
@@ -195,7 +231,9 @@ export function createGroundBattle(state: GameState, fleetId: string, planetId: 
   }
 
   const playerSide: GroundSide = fleet.owner === me ? 'invaders' : 'defenders'
-  return { planetId, planetType: planet.type, seed: planet.id, defender, star: state.systems[planet.systemId].star, playerSide, playerId: me, tiles, side, units, destroyed: [], shots: [], blasts: [], time: 0, liveTiles: batteries, batteryTroops: perBattery, allOut: false, ended: null }
+  const r = (Math.min(w, h) * OBSTACLE_SHARE) / 2
+  const obstacles = built.map((tile) => ({ tile, ...tileCentre({ side }, tile), r }))
+  return { planetId, planetType: planet.type, seed: planet.id, defender, star: state.systems[planet.systemId].star, playerSide, playerId: me, tiles, side, units, destroyed: [], shots: [], blasts: [], time: 0, liveTiles: batteries, batteryTroops: perBattery, obstacles, allOut: false, ended: null }
 }
 
 /** Whether `unit` can hit `target`: within its range, or for a Defense Battery within BATTERY_REACH tiles of its own. */
@@ -205,6 +243,27 @@ function inReach(battle: GroundBattle, unit: GroundUnit, target: GroundUnit): bo
   const h = ARENA.height / battle.side
   return Math.hypot((target.x - unit.x) / w, (target.y - unit.y) / h) <= BATTERY_REACH
 }
+
+/** A unit's own radius when it runs into a building. */
+const bodyOf = (unit: GroundUnit) => GROUND_UNITS[unit.kind].size * 0.6
+
+/** Whether no building stands between two units (one containing either end doesn't count: the garrison fires out). */
+function lineClear(battle: GroundBattle, a: GroundUnit, b: GroundUnit): boolean {
+  // Batteries are tall: they fire over everything, and can be fired at over everything.
+  if (a.kind === 'battery' || b.kind === 'battery') return true
+  const dx = b.x - a.x
+  const dy = b.y - a.y
+  const length2 = dx * dx + dy * dy
+  for (const o of battle.obstacles) {
+    if (dist(a, o) < o.r || dist(b, o) < o.r) continue
+    const t = length2 > 0 ? Math.max(0, Math.min(1, ((o.x - a.x) * dx + (o.y - a.y) * dy) / length2)) : 0
+    if (Math.hypot(a.x + dx * t - o.x, a.y + dy * t - o.y) < o.r) return false
+  }
+  return true
+}
+
+/** Whether `unit` can fire at `target` now: within reach, with a clear line. */
+const canHit = (battle: GroundBattle, unit: GroundUnit, target: GroundUnit) => inReach(battle, unit, target) && lineClear(battle, unit, target)
 
 /** The nearest enemy (for a Defense Battery, the nearest within its reach). */
 function nearestEnemy(battle: GroundBattle, unit: GroundUnit): GroundUnit | null {
@@ -219,15 +278,131 @@ function nearestEnemy(battle: GroundBattle, unit: GroundUnit): GroundUnit | null
   return best
 }
 
+/** Where turret `i` of a battery stands (it is drawn there too). */
+export function turretPoint(battle: Pick<GroundBattle, 'side'>, battery: { x: number; y: number }, i: number): { x: number; y: number } {
+  const half = ((Math.min(ARENA.width, ARENA.height) / battle.side) * 0.62) / 2
+  const k = half * TURRET_OFFSET
+  return { x: battery.x + (i % 2 ? k : -k), y: battery.y + (i < 2 ? -k : k) }
+}
+
+/** Whether a unit is close enough to a battery to pick off its turrets one by one. */
+function closeTo(battle: GroundBattle, unit: GroundUnit, battery: GroundUnit): boolean {
+  const r = (Math.min(ARENA.width / battle.side, ARENA.height / battle.side) * OBSTACLE_SHARE) / 2
+  return dist(unit, battery) <= r + TURRET_RANGE * Math.min(ARENA.width / battle.side, ARENA.height / battle.side)
+}
+
+/** The battery's manned turret nearest a unit, if any. */
+function nearestTurret(battle: GroundBattle, unit: GroundUnit, battery: GroundUnit): number | undefined {
+  let best: number | undefined
+  let bestDist = Infinity
+  battery.turrets?.forEach((t, i) => {
+    if (t.hp <= 0) return
+    const d = dist(unit, turretPoint(battle, battery, i))
+    if (d < bestDist) [best, bestDist] = [i, d]
+  })
+  return best
+}
+
+/**
+ * Deals damage to a unit. A battery's turret takes it alone (from close range); the building spreads it over every
+ * turret still manned. A battery's hit points are its turrets' together.
+ */
+export function dealDamage(battle: GroundBattle, attacker: GroundUnit, target: GroundUnit, amount: number, turret?: number): void {
+  if (!target.turrets) {
+    target.hp -= amount
+    return
+  }
+  const manned = target.turrets.filter((t) => t.hp > 0)
+  if (turret !== undefined && target.turrets[turret]?.hp > 0 && closeTo(battle, attacker, target)) {
+    target.turrets[turret].hp -= amount
+  } else {
+    // Spread evenly; what a turret can't take passes on to the others.
+    let left = amount
+    let open = manned
+    while (left > 1e-9 && open.length > 0) {
+      const each = left / open.length
+      left = 0
+      for (const t of open) {
+        const taken = Math.min(t.hp, each)
+        t.hp -= taken
+        left += each - taken
+      }
+      open = open.filter((t) => t.hp > 1e-9)
+    }
+  }
+  for (const t of target.turrets) if (t.hp < 1e-9) t.hp = 0
+  target.hp = target.turrets.reduce((sum, t) => sum + t.hp, 0)
+}
+
+/** The nearest enemy it can fire at now (within reach, a clear line), if any. */
+function nearestInSight(battle: GroundBattle, unit: GroundUnit): GroundUnit | null {
+  let best: GroundUnit | null = null
+  let bestDist = Infinity
+  for (const other of battle.units) {
+    if (other.side === unit.side || !canHit(battle, unit, other)) continue
+    const d = dist(unit, other)
+    if (d < bestDist) [best, bestDist] = [other, d]
+  }
+  return best
+}
+
 /** Moves a unit towards a point, slower on rough ground, turning to face where it goes. */
 function drive(battle: GroundBattle, unit: GroundUnit, x: number, y: number, dt: number): void {
   const d = Math.hypot(x - unit.x, y - unit.y)
   if (d < 1e-6) return
   const rough = tileAt(battle, unit.x, unit.y)?.terrain === 'rough'
   const step = Math.min(GROUND_UNITS[unit.kind].speed * dt * (rough ? ROUGH_SLOWDOWN : 1), d)
-  unit.heading = Math.atan2(y - unit.y, x - unit.x)
-  unit.x += ((x - unit.x) / d) * step
-  unit.y += ((y - unit.y) / d) * step
+  let dirX = (x - unit.x) / d
+  let dirY = (y - unit.y) / d
+  // Invaders steer round the nearest building in their way: along its edge, on the side they were heading for.
+  if (unit.side === 'invaders') {
+    const body = bodyOf(unit)
+    let blocker: GroundObstacle | null = null
+    let blockerAt = Infinity
+    for (const o of battle.obstacles) {
+      const along = (o.x - unit.x) * dirX + (o.y - unit.y) * dirY
+      if (along <= 0 || along > Math.min(d, LOOK_AHEAD) + o.r) continue
+      const off = Math.abs((o.x - unit.x) * dirY - (o.y - unit.y) * dirX)
+      // Not if the destination is inside it (it then stops at its edge).
+      if (off < o.r + body && along < blockerAt && Math.hypot(x - o.x, y - o.y) > o.r) [blocker, blockerAt] = [o, along]
+    }
+    if (blocker) {
+      const toX = blocker.x - unit.x
+      const toY = blocker.y - unit.y
+      if (unit.avoid?.tile !== blocker.tile) unit.avoid = { tile: blocker.tile, side: toX * dirY - toY * dirX >= 0 ? 1 : -1 }
+      const side = unit.avoid.side
+      const length = Math.hypot(toX, toY) || 1
+      dirX = (side * toY) / length
+      dirY = (-side * toX) / length
+    } else unit.avoid = undefined
+  }
+  unit.heading = Math.atan2(dirY, dirX)
+  unit.x += dirX * step
+  unit.y += dirY * step
+}
+
+/** Keeps an invader out of the buildings: pushed back to the edge of any it overlaps. */
+function keepOut(battle: GroundBattle, unit: GroundUnit): void {
+  if (unit.side !== 'invaders') return
+  const body = bodyOf(unit)
+  for (const o of battle.obstacles) {
+    const d = dist(unit, o)
+    const min = o.r + body
+    if (d >= min) continue
+    if (d < 1e-6) {
+      unit.x = o.x + min
+      continue
+    }
+    unit.x = o.x + ((unit.x - o.x) / d) * min
+    unit.y = o.y + ((unit.y - o.y) / d) * min
+  }
+}
+
+/** Whether a unit has got as far as it can towards a point: there, or at the edge of the building it lies in. */
+function arrived(battle: GroundBattle, unit: GroundUnit, x: number, y: number): boolean {
+  if (Math.hypot(unit.x - x, unit.y - y) < 4) return true
+  if (unit.side !== 'invaders') return false
+  return battle.obstacles.some((o) => Math.hypot(x - o.x, y - o.y) <= o.r && dist(unit, o) <= o.r + bodyOf(unit) + 4)
 }
 
 /** Advances the battle by `dt` seconds. */
@@ -248,26 +423,52 @@ export function updateGroundBattle(battle: GroundBattle, dt: number): void {
     target ??= nearestEnemy(battle, unit)
 
     if (unit.kind === 'battery') {
-      // A turret: turns to its target, never moves.
+      // Its turrets: each manned one turns to the nearest invader in reach and fires its share.
+      const share = unit.damage / TURRETS
+      unit.turrets?.forEach((turret, i) => {
+        if (turret.hp <= 0) return
+        const from = turretPoint(battle, unit, i)
+        const aimAt = nearestEnemy(battle, unit)
+        if (aimAt) turret.aim = Math.atan2(aimAt.y - from.y, aimAt.x - from.x)
+        turret.cooldown -= dt
+        if (turret.cooldown > 0 || !aimAt) return
+        dealDamage(battle, unit, aimAt, share)
+        battle.shots.push({ x1: from.x, y1: from.y, x2: aimAt.x, y2: aimAt.y, kind: unit.kind, owner: unit.owner, age: 0 })
+        battle.blasts.push({ x: aimAt.x, y: aimAt.y, size: 5, age: 0.4 })
+        turret.cooldown = stats.reload
+      })
       if (target) unit.heading = Math.atan2(target.y - unit.y, target.x - unit.x)
+      continue
     } else if (order?.kind === 'move') {
       drive(battle, unit, order.x, order.y, dt)
-      if (dist(unit, order) < 4) unit.order = { kind: 'hold', x: order.x, y: order.y }
+      if (arrived(battle, unit, order.x, order.y)) unit.order = { kind: 'hold', x: order.x, y: order.y }
     } else if (order?.kind === 'hold') {
       // Stays put and fires at whatever comes in range.
     } else if (target) {
       // Defenders hold their posts until the enemy comes close to the garrison.
       const waiting = unit.side === 'defenders' && !battle.allOut && order === null
-      if (!waiting && dist(unit, target) > stats.range * 0.85) drive(battle, unit, target.x, target.y, dt)
+      // Closer while out of range, or without a clear line (it goes round what is in the way), or right up to a
+      // battery whose turret it was told to pick off.
+      const closeIn = order?.kind === 'attack' && order.turret !== undefined && target.turrets && !closeTo(battle, unit, target)
+      if (!waiting && (closeIn || dist(unit, target) > stats.range * 0.85 || !lineClear(battle, unit, target))) drive(battle, unit, target.x, target.y, dt)
       else if (!waiting) unit.heading = Math.atan2(target.y - unit.y, target.x - unit.x)
     }
 
     unit.cooldown -= dt
     if (unit.cooldown <= 0) {
-      const nearest = nearestEnemy(battle, unit)
-      const inRange = target && inReach(battle, unit, target) ? target : nearest && inReach(battle, unit, nearest) ? nearest : null
+      const inRange = target && canHit(battle, unit, target) ? target : nearestInSight(battle, unit)
       if (inRange) {
-        inRange.hp -= unit.damage
+        // At a battery: the turret it was told to hit, else from close range the nearest manned one, else the building.
+        const ordered = order?.kind === 'attack' && order.target === inRange.id ? order.turret : undefined
+        const turret = inRange.turrets ? (ordered !== undefined && inRange.turrets[ordered]?.hp > 0 ? ordered : closeTo(battle, unit, inRange) ? nearestTurret(battle, unit, inRange) : undefined) : undefined
+        dealDamage(battle, unit, inRange, unit.damage, turret)
+        if (turret !== undefined && closeTo(battle, unit, inRange)) {
+          const at = turretPoint(battle, inRange, turret)
+          battle.shots.push({ x1: unit.x, y1: unit.y, x2: at.x, y2: at.y, kind: unit.kind, owner: unit.owner, age: 0 })
+          if (unit.kind !== 'militia') battle.blasts.push({ x: at.x, y: at.y, size: 5, age: 0.4 })
+          unit.cooldown = stats.reload
+          continue
+        }
         battle.shots.push({ x1: unit.x, y1: unit.y, x2: inRange.x, y2: inRange.y, kind: unit.kind, owner: unit.owner, age: 0 })
         if (unit.kind !== 'militia') battle.blasts.push({ x: inRange.x, y: inRange.y, size: 5, age: 0.4 })
         unit.cooldown = stats.reload
@@ -291,12 +492,15 @@ export function updateGroundBattle(battle: GroundBattle, dt: number): void {
     }
     a.x = Math.max(12, Math.min(ARENA.width - 12, a.x))
     a.y = Math.max(12, Math.min(ARENA.height - 12, a.y))
+    keepOut(battle, a)
   }
 
   for (const unit of battle.units) {
     if (unit.hp <= 0) {
       battle.blasts.push({ x: unit.x, y: unit.y, size: GROUND_UNITS[unit.kind].size, age: 0 })
       battle.destroyed.push({ ...unit, hp: 0 })
+      // A destroyed battery is gone: nothing stands in the way there any more.
+      if (unit.kind === 'battery') battle.obstacles = battle.obstacles.filter((o) => o.tile !== unit.tile)
     }
   }
   battle.units = battle.units.filter((u) => u.hp > 0)
@@ -328,8 +532,10 @@ export function orderGroundMove(battle: GroundBattle, ids: readonly string[], x:
   })
 }
 
-export function orderGroundAttack(battle: GroundBattle, ids: readonly string[], target: string): void {
-  for (const u of battle.units) if (ids.includes(u.id) && u.side === battle.playerSide && u.kind !== 'battery') u.order = { kind: 'attack', target }
+export function orderGroundAttack(battle: GroundBattle, ids: readonly string[], target: string, turret?: number): void {
+  for (const u of battle.units) {
+    if (ids.includes(u.id) && u.side === battle.playerSide && u.kind !== 'battery') u.order = turret === undefined ? { kind: 'attack', target } : { kind: 'attack', target, turret }
+  }
 }
 
 /** Fights the rest of the battle out, everyone on their own and nobody holding back. */
@@ -350,6 +556,16 @@ export function groundResult(battle: GroundBattle): { troopsLeft: number; defend
   const standing = battle.units.filter((u) => u.kind === 'battery').length
   const batteriesLost = battle.destroyed.flatMap((u) => (u.kind === 'battery' && u.tile !== undefined ? [u.tile] : []))
   return { troopsLeft: left('invaders'), defendersLeft: left('defenders') + standing * battle.batteryTroops, batteriesLost }
+}
+
+/** What an attack order at a battlefield point would target: a battery's manned turret under it, else the unit there. */
+export function groundTargetAt(battle: GroundBattle, x: number, y: number): { unit: GroundUnit; turret?: number } | null {
+  for (const u of battle.units) {
+    const turret = u.turrets?.findIndex((t, i) => t.hp > 0 && Math.hypot(turretPoint(battle, u, i).x - x, turretPoint(battle, u, i).y - y) <= TURRET_HIT)
+    if (turret !== undefined && turret >= 0) return { unit: u, turret }
+  }
+  const unit = groundUnitAt(battle, x, y)
+  return unit ? { unit } : null
 }
 
 /** The unit under a battlefield point, if any. */

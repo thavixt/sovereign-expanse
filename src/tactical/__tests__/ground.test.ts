@@ -8,7 +8,7 @@ import { deserializeGame, serializeGame } from '../../game/save'
 import { edit, homeworld, newGame, run, stepMany } from '../../game/__tests__/helpers'
 import { stepMany as realStepMany } from '../../game/step'
 import type { FleetId, GameState, PlanetId, ShipId, ShipType } from '../../game/types'
-import { autoResolveGround, createGroundBattle, groundResult, orderGroundMove, updateGroundBattle } from '../ground'
+import { autoResolveGround, createGroundBattle, dealDamage, groundResult, groundTargetAt, orderGroundMove, TURRETS, turretPoint, updateGroundBattle } from '../ground'
 
 /**
  * The player's fleet above the rival's homeworld, its defense down and its population set
@@ -172,10 +172,10 @@ function fortified(transports: number, population: number, batteries: number) {
 }
 
 describe('Defense Batteries in invasions', () => {
-  it('cover their tile, the eight around it and two tiles straight out', () => {
-    expect(batteryCover(5, 12)).toEqual([2, 6, 7, 8, 10, 11, 12, 13, 14, 16, 17, 18, 22])
-    expect(batteryCover(5, 0)).toEqual([0, 1, 2, 5, 6, 10])
-    expect(batteryCover(4, 7)).toEqual([2, 3, 5, 6, 7, 10, 11, 15])
+  it('cover their tile and the eight around it', () => {
+    expect(batteryCover(5, 12)).toEqual([6, 7, 8, 11, 12, 13, 16, 17, 18])
+    expect(batteryCover(5, 0)).toEqual([0, 1, 5, 6])
+    expect(batteryCover(4, 7)).toEqual([2, 3, 6, 7, 10, 11])
   })
 
   it('count as defenders while staffed', () => {
@@ -243,5 +243,114 @@ describe('Defense Batteries in invasions', () => {
     expect(key(0, [...tiles, 1])).toBe('error.invalidBattleResult')
     expect(key(0, [tiles[0], tiles[0]])).toBe('error.invalidBattleResult')
     expect(key(0, [tiles[0]])).toBe('error.invalidBattleResult')
+  })
+})
+
+describe('buildings on the battlefield', () => {
+  it('stand in the invaders’ way, who go round them; defenders garrison them', () => {
+    const { s, planetId, fleetId } = landing(4, 6)
+    const state = invadeIn2D(s, fleetId, planetId)
+    const battle = createGroundBattle(state, fleetId, planetId, s.playerId)
+    expect(battle.obstacles.length).toBe(state.planets[planetId].surface.filter((t) => t.building).length)
+    // Every tank sent to the far side of a building ends up there without ever driving through one.
+    const tank = battle.units.find((u) => u.kind === 'tank')!
+    const wall = battle.obstacles[0]
+    const goal = { x: wall.x + (wall.x - tank.x) * 0.6, y: wall.y + (wall.y - tank.y) * 0.6 }
+    // Only the tank, and a harmless defender far off (the battle would be over without one).
+    const dummy = battle.units.find((u) => u.side === 'defenders')!
+    Object.assign(dummy, { x: 1190, y: 710, hp: 1e9, damage: 0, order: { kind: 'hold', x: 1190, y: 710 } })
+    battle.units = [tank, dummy]
+    orderGroundMove(battle, [tank.id], goal.x, goal.y)
+    for (let i = 0; i < 600 && tank.order?.kind === 'move'; i++) {
+      updateGroundBattle(battle, 0.05)
+      for (const o of battle.obstacles) expect(Math.hypot(tank.x - o.x, tank.y - o.y)).toBeGreaterThan(o.r)
+    }
+    expect(tank.order?.kind).toBe('hold')
+    // Militia start at (and inside) their buildings.
+    const fresh = createGroundBattle(state, fleetId, planetId, s.playerId)
+    expect(fresh.units.some((u) => u.kind === 'militia' && fresh.obstacles.some((o) => Math.hypot(u.x - o.x, u.y - o.y) < o.r))).toBe(true)
+  })
+
+  it('block shots, except a battery’s; a destroyed battery stops blocking', () => {
+    const { s, planetId, fleetId } = fortified(4, 6, 1)
+    const state = invadeIn2D(s, fleetId, planetId)
+    const battle = createGroundBattle(state, fleetId, planetId, s.playerId)
+    const wall = battle.obstacles.find((o) => !battle.liveTiles.includes(o.tile))!
+    const tank = battle.units.find((u) => u.kind === 'tank')!
+    const militia = battle.units.find((u) => u.kind === 'militia')!
+    // A tank and a militia unit on opposite sides of a building, in range of each other: neither fires.
+    battle.units = [tank, militia]
+    battle.allOut = true
+    Object.assign(tank, { x: wall.x - wall.r - 30, y: wall.y, order: { kind: 'hold', x: wall.x - wall.r - 30, y: wall.y } })
+    Object.assign(militia, { x: wall.x + wall.r + 30, y: wall.y, order: { kind: 'hold', x: wall.x + wall.r + 30, y: wall.y } })
+    for (let i = 0; i < 40; i++) updateGroundBattle(battle, 0.05)
+    expect(battle.shots).toHaveLength(0)
+    expect(tank.hp).toBe(tank.maxHp)
+    // A battery is destroyed: its building no longer stands in the way.
+    const fight = createGroundBattle(state, fleetId, planetId, s.playerId)
+    const battery = fight.units.find((u) => u.kind === 'battery')!
+    battery.hp = 0
+    updateGroundBattle(fight, 0.05)
+    expect(fight.obstacles.some((o) => o.tile === battery.tile)).toBe(false)
+  })
+})
+
+describe('Defense Battery turrets', () => {
+  const setup = () => {
+    const { s, planetId, fleetId } = fortified(4, 6, 1)
+    const state = invadeIn2D(s, fleetId, planetId)
+    const battle = createGroundBattle(state, fleetId, planetId, s.playerId)
+    const battery = battle.units.find((u) => u.kind === 'battery')!
+    const tank = battle.units.find((u) => u.kind === 'tank')!
+    return { battle, battery, tank }
+  }
+
+  it('are four, sharing the building’s hit points', () => {
+    const { battery } = setup()
+    expect(battery.turrets).toHaveLength(TURRETS)
+    expect(battery.turrets!.reduce((sum, t) => sum + t.hp, 0)).toBeCloseTo(battery.hp)
+  })
+
+  it('take a hit on the building together, and one aimed at a turret only from close range', () => {
+    const { battle, battery, tank } = setup()
+    const share = battery.maxHp / TURRETS
+    // From afar: aimed at a turret or not, the building spreads it.
+    Object.assign(tank, { x: battery.x - 200, y: battery.y })
+    dealDamage(battle, tank, battery, 8, 0)
+    expect(battery.turrets!.map((t) => t.hp)).toEqual(Array(TURRETS).fill(share - 2))
+    // Close up: that turret alone; emptied, it is silenced, and the building is the rest.
+    const corner = turretPoint(battle, battery, 0)
+    Object.assign(tank, { x: battery.x - 50, y: corner.y })
+    dealDamage(battle, tank, battery, 1e6, 0)
+    expect(battery.turrets!.map((t) => t.hp)).toEqual([0, share - 2, share - 2, share - 2])
+    expect(battery.hp).toBeCloseTo(3 * (share - 2))
+    // Spread damage passes over what a silenced turret can't take; the last of it brings the building down.
+    dealDamage(battle, tank, battery, 1e6)
+    expect(battery.hp).toBe(0)
+    updateGroundBattle(battle, 0.05)
+    expect(battle.units).not.toContain(battery)
+  })
+
+  it('fire only while manned, and can be picked out at the pointer', () => {
+    const { battle, battery } = setup()
+    for (const [i, t] of battery.turrets!.entries()) if (i > 0) t.hp = 0
+    battery.hp = battery.turrets![0].hp
+    const at = turretPoint(battle, battery, 0)
+    expect(groundTargetAt(battle, at.x, at.y)).toEqual({ unit: battery, turret: 0 })
+    // A silenced turret is no target: the building is.
+    const dead = turretPoint(battle, battery, 3)
+    expect(groundTargetAt(battle, dead.x, dead.y)?.turret).toBeUndefined()
+    // Only the manned turret shoots.
+    battle.allOut = true
+    const invader = battle.units.find((u) => u.kind === 'tank')!
+    Object.assign(invader, { x: battery.x + 60, y: battery.y + 60, order: { kind: 'hold', x: battery.x + 60, y: battery.y + 60 }, hp: 1e9 })
+    battle.units = [battery, invader]
+    const shots: { x1: number; y1: number }[] = []
+    for (let i = 0; i < 60; i++) {
+      updateGroundBattle(battle, 0.05)
+      shots.push(...battle.shots.filter((sh) => sh.kind === 'battery' && sh.age < 0.06))
+    }
+    expect(shots.length).toBeGreaterThan(0)
+    for (const sh of shots) expect([sh.x1, sh.y1]).toEqual([at.x, at.y])
   })
 })

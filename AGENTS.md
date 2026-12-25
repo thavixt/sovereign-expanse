@@ -464,10 +464,24 @@ default, so 2D is the default):
     an invader comes near any of them, then the whole garrison turns out. Rough ground
     halves speed. Each staffed Defense Battery (stage 5 of `docs/GROUND.md`) is a turret on its own tile
     (drawn every frame, its barrel on its target; `liveTiles` keeps it out of the still background): it never
-    moves, fires at the nearest invader within `BATTERY_REACH` (2) tiles of its tile's centre (its tile, the eight
-    around it and two tiles straight out, `batteryCover`), and fights until destroyed, so placing batteries decides what ground they
+    moves, fires at the nearest invader within `BATTERY_REACH` (1.5) tiles of its tile's centre (its tile and the
+    eight around it, `batteryCover`), and fights until destroyed, so placing batteries decides what ground they
     hold. Its hit points and damage are those of militia of its troops × `BATTERY_STATS` (×3 and ×0.05, tuned so
-    2D results stay close to the simulated rule: 38 of 42 cases in a sweep agree). Same controls as ship battles (A auto-resolves too); the invader can also Retreat (or W).
+    2D results stay close to the simulated rule: 38 of 42 cases in a sweep agree, before buildings were solid).
+    **Buildings are solid** (`GroundBattle.obstacles`: a circle at each building's tile centre, `OBSTACLE_SHARE`
+    (0.56) of the tile's shorter side across): invaders steer round them (along the edge of the nearest one in their
+    way, keeping the side they chose, `avoid`) and are pushed out of them (`keepOut`); a move order into one ends at
+    its edge. Defenders garrison them and pass freely. They block shots too (`lineClear`: a building holding either
+    end doesn't count), except shots from or at a Defense Battery (tall), and a unit without a clear line moves on
+    until it has one; each shot goes to its target or else the nearest enemy in sight (`nearestInSight`). A destroyed
+    battery is gone and stops blocking. Not yet balanced against the simulated rule (left for playtesting).
+    **Turrets:** each battery has `TURRETS` (4) manned turrets at its corners (`GroundUnit.turrets`, `turretPoint`),
+    each holding a share of its hit points (its crew) and firing a share of its damage, every one on its own reload
+    and aim. A hit on the building spreads over the turrets still manned (`dealDamage`; what one can't take passes
+    on); a hit on one turret drains it alone, but only from close range (`TURRET_RANGE`, half a tile from the
+    building's edge), and an emptied one falls silent (drawn dark). The building falls with the last. Right-click (or
+    tap) a turret to order it picked off (`groundTargetAt`, the order's `turret`): the units drive up close first,
+    shooting the building on the way. On their own, units shoot the building, and once close the nearest manned turret. Same controls as ship battles (A auto-resolves too); the invader can also Retreat (or W).
   - **Result:** sent back as `resolveInvasion` with the troops and defenders left (which
     can only go down; a battery still standing counts in full) and the batteries destroyed, settled by `settleInvasion` like a simulated invasion: a win
     captures the colony, survivors reboard, and on a loss or retreat the colony loses the

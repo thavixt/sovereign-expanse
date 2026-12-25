@@ -84,6 +84,7 @@ It installs as an app, works offline (online play aside), and runs on desktop, t
 | Name a colony | ✎ next to its name in the planet view (Enter keeps it, Esc cancels) | ✎ |
 | In a 2D battle: select | Click, or drag a box | Tap, or drag a box |
 | In a 2D battle: move or attack | Right-click | Tap the ground or an enemy |
+| In an invasion: pick off a battery's turret (close up) | Right-click the turret | Tap the turret |
 | In a 2D battle: pause / auto-resolve / withdraw | Space / A / W | Buttons at the top |
 | Read what a button does | Point at it | Hold a finger on it |
 | Close a panel | Space | ✕ |

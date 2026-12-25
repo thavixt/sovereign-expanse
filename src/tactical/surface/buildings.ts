@@ -115,14 +115,20 @@ function windows(ctx: CanvasRenderingContext2D, rng: Rng, style: Style, x: numbe
   }
 }
 
-/** Where a Defense Battery's barrel points when it isn't aiming (up and to the right). */
+/** Where a Defense Battery's barrels point when they aren't aiming (up and to the right). */
 const BARREL_AIM = Math.atan2(-0.5, 0.62)
+
+/** A Defense Battery's turrets, as a ground battle sees them: where each aims, and whether it is still manned. */
+export type TurretLook = { aim: number; manned: boolean }
+/** Its four turrets at rest (also where they stand: corners, TURRET_OFFSET of its half-size out, as in ground.ts). */
+const AT_REST: TurretLook[] = Array.from({ length: 4 }, () => ({ aim: BARREL_AIM, manned: true }))
 
 /**
  * Draws a building centred at (x, y), `size` across, in `species`' architecture (the default species' without one), with
- * `color` (its owner's) as accents. A Defense Battery's barrel points at `aim` (radians; in a ground battle, its target).
+ * `color` (its owner's) as accents. A Defense Battery's four turrets aim as `turrets` says (in a ground battle, at
+ * their targets; a silenced one is dark).
  */
-export function drawBuilding(ctx: CanvasRenderingContext2D, rng: Rng, building: BuildingType, x: number, y: number, size: number, color: number, species: SpeciesId = DEFAULT_SPECIES, aim = BARREL_AIM): void {
+export function drawBuilding(ctx: CanvasRenderingContext2D, rng: Rng, building: BuildingType, x: number, y: number, size: number, color: number, species: SpeciesId = DEFAULT_SPECIES, turrets: readonly TurretLook[] = AT_REST): void {
   const style = STYLES[species]
   const r = size / 2
   const accent = css(color)
@@ -265,25 +271,49 @@ export function drawBuilding(ctx: CanvasRenderingContext2D, rng: Rng, building: 
     }
     case 'defenseBattery': {
       base(ctx, style, x, y, r * 0.9, style.roof)
-      // The turret and its barrel, in the owner's colour.
+      // A bunker in the middle, and a manned turret at each corner with its barrel in the owner's colour.
       ctx.fillStyle = style.wall
       ctx.beginPath()
-      ctx.arc(x, y, r * 0.42, 0, Math.PI * 2)
+      ctx.arc(x, y, r * 0.22, 0, Math.PI * 2)
       ctx.fill()
-      ctx.strokeStyle = style.trim
-      ctx.lineWidth = Math.max(1, r * 0.08)
-      ctx.stroke()
-      ctx.strokeStyle = accent
-      ctx.lineWidth = Math.max(2, r * 0.16)
-      ctx.lineCap = 'round'
-      ctx.beginPath()
-      ctx.moveTo(x, y)
-      ctx.lineTo(x + Math.cos(aim) * r * 0.8, y + Math.sin(aim) * r * 0.8)
-      ctx.stroke()
       ctx.fillStyle = style.light
       ctx.beginPath()
-      ctx.arc(x, y, r * 0.12, 0, Math.PI * 2)
+      ctx.arc(x, y, r * 0.08, 0, Math.PI * 2)
       ctx.fill()
+      const k = r * 0.5
+      turrets.forEach((turret, i) => {
+        const tx = x + (i % 2 ? k : -k)
+        const ty = y + (i < 2 ? -k : k)
+        ctx.fillStyle = turret.manned ? style.wall : 'rgba(20, 18, 16, 0.9)'
+        ctx.beginPath()
+        ctx.arc(tx, ty, r * 0.28, 0, Math.PI * 2)
+        ctx.fill()
+        // A dark outline, so each turret stands out on the roof.
+        ctx.strokeStyle = 'rgba(0, 0, 0, 0.75)'
+        ctx.lineWidth = Math.max(1.5, r * 0.1)
+        ctx.stroke()
+        ctx.strokeStyle = turret.manned ? style.trim : 'rgba(60, 50, 40, 0.9)'
+        ctx.lineWidth = Math.max(1, r * 0.05)
+        ctx.stroke()
+        // The barrel: a dark edge under the owner's colour.
+        const length = turret.manned ? r * 0.5 : r * 0.3
+        const endX = tx + Math.cos(turret.aim) * length
+        const endY = ty + Math.sin(turret.aim) * length
+        ctx.lineCap = 'round'
+        ctx.strokeStyle = 'rgba(0, 0, 0, 0.75)'
+        ctx.lineWidth = Math.max(3.5, r * 0.24)
+        ctx.beginPath()
+        ctx.moveTo(tx, ty)
+        ctx.lineTo(endX, endY)
+        ctx.stroke()
+        ctx.strokeStyle = turret.manned ? accent : 'rgba(70, 60, 50, 0.9)'
+        ctx.lineWidth = Math.max(2.5, r * 0.16)
+        ctx.beginPath()
+        ctx.moveTo(tx, ty)
+        // A silenced turret's barrel is short and dark, where it stopped.
+        ctx.lineTo(endX, endY)
+        ctx.stroke()
+      })
       break
     }
   }

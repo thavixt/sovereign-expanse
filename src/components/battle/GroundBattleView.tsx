@@ -12,6 +12,7 @@ import {
   createGroundBattle,
   groundResult,
   GROUND_UNITS,
+  groundTargetAt,
   groundUnitAt,
   orderGroundAttack,
   orderGroundMove,
@@ -144,8 +145,9 @@ export default function GroundBattleView({ invasion }: { invasion: PendingInvasi
       if (e.button === 2) {
         const p = toArena(view, local(e).x, local(e).y)
         const ids = [...selectedRef.current]
-        const target = groundUnitAt(battle, p.x, p.y)
-        if (target && target.side !== battle.playerSide) orderGroundAttack(battle, ids, target.id)
+        // A battery's turret under the pointer is the target, else the unit (or the battery's building).
+        const target = groundTargetAt(battle, p.x, p.y)
+        if (target && target.unit.side !== battle.playerSide) orderGroundAttack(battle, ids, target.unit.id, target.turret)
         else orderGroundMove(battle, ids, p.x, p.y)
         return
       }
@@ -169,7 +171,8 @@ export default function GroundBattleView({ invasion }: { invasion: PendingInvasi
         } else if (hit && hit.side === battle.playerSide) selectedRef.current = new Set([...(keep ? selectedRef.current : []), hit.id])
         // Touch has no right-click: with units selected, a tap orders them.
         else if (e.pointerType !== 'mouse' && ids.length > 0) {
-          if (hit) orderGroundAttack(battle, ids, hit.id)
+          const target = groundTargetAt(battle, p.x, p.y)
+          if (target && target.unit.side !== battle.playerSide) orderGroundAttack(battle, ids, target.unit.id, target.turret)
           else orderGroundMove(battle, ids, p.x, p.y)
         } else if (!keep) selectedRef.current = new Set()
       }
