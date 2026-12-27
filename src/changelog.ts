@@ -1,4 +1,4 @@
-// The changelog (CHANGELOG.md, written by `npm run changelog` from the commit history), read for the start screen's
+// The changelog (CHANGELOG.md, written from the commit history by scripts/changelog.mjs in CI), read for the start screen's
 // Changelog dialog: its days, newest first, each with its entries.
 
 export type ChangeKind = 'feature' | 'improvement' | 'fix'

@@ -1,8 +1,10 @@
-// npm run changelog: writes CHANGELOG.md from the git history, every commit back to the first, grouped by day
-// (newest first). Commits follow Conventional Commits: `feat: …` becomes "New feature: …", `perf`, `refactor` and `tune`
-// "Improvement: …", and `fix: …` "Fix: …"; the rest (docs, chore, tests) and reverts are left out. Run it again to bring
-// the file up to date: if it changed, it is committed on its own as "docs: changelog" (a docs commit, so it never adds
-// an entry itself); if not, nothing happens. The start screen's Changelog dialog reads the file (src/changelog.ts).
+// Writes CHANGELOG.md from the git history, every commit back to the first, grouped by day (newest first). Commits
+// follow Conventional Commits: `feat: …` becomes "New feature: …", `perf`, `refactor` and `tune` "Improvement: …", and
+// `fix: …` "Fix: …"; the rest (docs, chore, tests) and reverts are left out. If the file changed, it is committed on its
+// own as "docs: changelog" (a docs commit, so it never adds an entry itself); if not, nothing happens.
+//
+// Run by GitHub Actions after each push to master (.github/workflows/changelog.yml), not by hand: it is on purpose no
+// npm script, so a local changelog commit never clashes with CI's. The start screen's Changelog dialog reads the file (src/changelog.ts).
 
 import { execFileSync } from 'node:child_process'
 import { writeFileSync } from 'node:fs'
@@ -38,8 +40,8 @@ const sections = [...days].map(([day, entries]) => {
 
 const header = `# Changelog
 
-What changed in Sovereign Expanse, day by day, newest first. Made from the commit history by \`npm run changelog\`
-(\`scripts/changelog.mjs\`): new features, improvements and fixes.
+What changed in Sovereign Expanse, day by day, newest first. Made from the commit history after each push to master
+(\`scripts/changelog.mjs\`, run by \`.github/workflows/changelog.yml\`): new features, improvements and fixes.
 `
 const file = join(process.cwd(), 'CHANGELOG.md')
 writeFileSync(file, [header, ...sections].join('\n'))

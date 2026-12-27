@@ -1590,7 +1590,6 @@ Same base as the sibling project `../birdhouse`, plus PixiJS for the map:
 | `npm run narration`    | Records the story's narration with Kokoro (changed paragraphs)                                              |
 | `npm run online:proof` | Two headless browsers play online over the real network (dev server)                                        |
 | `npm run shots`        | Screenshots of the screens at every size (`screenshots/temp/`); `--readme`: the README's images             |
-| `npm run changelog`    | Writes CHANGELOG.md from the commit history and commits it (`docs: changelog`) if it changed                |
 
 Requires Node.js v26.
 
@@ -1620,7 +1619,9 @@ is git-ignored; only the README's images live in `screenshots/` itself. After in
 go stale and the map's lazily loaded PixiJS chunk fails (a 504). `.mcp.json` adds a Playwright MCP
 server (headless, isolated) for agents such as `playtester` to drive the game in a browser.
 
-CI (`.github/workflows/test.yml`) runs `npm test` on every push to any branch.
+CI (`.github/workflows/test.yml`) runs `npm test` on every push to any branch. `.github/workflows/changelog.yml`
+runs `scripts/changelog.mjs` (on purpose no npm script, so it isn't run by hand) a minute after each push to master and pushes its `docs: changelog` commit, if any (pushes
+close together share one run), so pull before pushing again.
 
 > Scripts: Python should not be used in this project. Write throwaway scripts (bulk edits, data checks)
 > in Node.js (`node script.mjs`, or `node -e`), as the project's own scripts are.
@@ -2176,7 +2177,7 @@ scripts/                   // dev-pages.mjs (npm run dev:pages: the dev gallery'
                            // simulate.mjs (npm run simulate: batches of AI-vs-AI games),
                            // narration.mjs (npm run narration: the story's narration, recorded with Kokoro),
                            // screenshots.mjs (npm run shots: the screens at every size, with Playwright),
-                           // changelog.mjs (npm run changelog: CHANGELOG.md from the commit history),
+                           // changelog.mjs (CHANGELOG.md from the commit history, run by GitHub Actions),
                            // online-proof.mjs (npm run online:proof: two browsers play online, with Playwright)
 public/                    // icon.svg: app icon source (PWA icons are generated from it)
 ```

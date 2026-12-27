@@ -1,0 +1,47 @@
+# Keeps CHANGELOG.md up to date: a minute after each push to master, runs scripts/changelog.mjs, which commits the file
+# as "docs: changelog" if it changed, and pushes that commit. Pushes made with the workflow's own token start no
+# workflows, so its commit doesn't run it again (and a docs commit adds no entry anyway).
+name: Changelog
+
+on:
+  push:
+    branches: [master]
+
+# Pushes close together: only the newest run goes on (the one-minute wait gives later pushes time to cancel it).
+concurrency:
+  group: changelog
+  cancel-in-progress: true
+
+permissions:
+  contents: write
+
+jobs:
+  changelog:
+    runs-on: ubuntu-latest
+    # Not for its own commit.
+    if: github.event.head_commit.message != 'docs: changelog'
+    steps:
+      - run: sleep 60
+      - uses: actions/checkout@v4
+        with:
+          ref: master
+          # The whole history: the changelog goes back to the first commit.
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 26
+      - name: Write and commit the changelog
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          node scripts/changelog.mjs
+      - name: Push it
+        run: |
+          # Nothing committed: nothing to push.
+          if [ "$(git rev-list --count origin/master..HEAD)" = "0" ]; then exit 0; fi
+          # Someone may have pushed meanwhile: put the commit on top of theirs and try again.
+          for attempt in 1 2 3; do
+            git push origin HEAD:master && exit 0
+            git pull --rebase origin master
+          done
+          exit 1

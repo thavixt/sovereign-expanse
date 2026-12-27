@@ -1,7 +1,7 @@
 # Changelog
 
-What changed in Sovereign Expanse, day by day, newest first. Made from the commit history by `npm run changelog`
-(`scripts/changelog.mjs`): new features, improvements and fixes.
+What changed in Sovereign Expanse, day by day, newest first. Made from the commit history after each push to master
+(`scripts/changelog.mjs`, run by `.github/workflows/changelog.yml`): new features, improvements and fixes.
 
 ## 2026-12-25
 
