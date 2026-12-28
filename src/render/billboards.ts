@@ -7,11 +7,15 @@
 
 import type { Camera } from './camera'
 import type { FleetBillboard, GalaxyRenderer } from './galaxyRenderer'
+import i18n from 'i18next'
 import type { SystemId } from '../game/types'
 import { depthOf, projectToScreen, type ViewAngle } from './view'
 
 /** The names' font size (CSS px at the middle of the screen). */
 const FONT_SIZE = 14
+
+/** How soon an enemy fleet reaches a colony, under its name. */
+const THREAT_TEXT = '#f87171'
 
 const css = (color: number) => `#${color.toString(16).padStart(6, '0')}`
 
@@ -82,14 +86,31 @@ export class BillboardLayer {
       // A dark outline in place of the old shadow: as readable, and cheap enough to redraw while panning.
       ctx.strokeStyle = 'rgba(0, 0, 0, 0.85)'
       ctx.lineWidth = 3
+      // Colonies of empires at peace with the player: faded.
+      ctx.globalAlpha = name.alpha
       ctx.strokeText(name.text, at.x, y)
       ctx.fillStyle = css(name.color)
       ctx.fillText(name.text, at.x, y)
+      ctx.globalAlpha = 1
       const size = FONT_SIZE * depthOf(at.scale)
       const half = ctx.measureText(name.text).width / 2
       boxes.push({ id: name.id, left: at.x - half - 3, top: y - 2, right: at.x + half + 3, bottom: y + size + 3 })
     }
     this.nameBoxes = boxes
+    // Enemy fleets on their way: how soon the first arrives, under the colony's name.
+    for (const threat of renderer.threatLabels()) {
+      const at = projectToScreen(threat.x, threat.y, view, plane, host)
+      if (at.x < -100 || at.y < -40 || at.x > host.width + 100 || at.y > host.height + 60) continue
+      const depth = depthOf(at.scale)
+      const y = at.y + (threat.orbit * lean + threat.gap) * at.scale + FONT_SIZE * depth + 2
+      ctx.font = `700 ${Math.round(FONT_SIZE * 0.85 * depth * 10) / 10}px system-ui, "Segoe UI", sans-serif`
+      const text = i18n.t('map.incoming', { count: threat.days })
+      ctx.strokeStyle = 'rgba(0, 0, 0, 0.85)'
+      ctx.lineWidth = 3
+      ctx.strokeText(text, at.x, y)
+      ctx.fillStyle = THREAT_TEXT
+      ctx.fillText(text, at.x, y)
+    }
   }
 
   /** The system whose name is drawn at a point of the host (CSS px), if any: names can be clicked like their stars. */

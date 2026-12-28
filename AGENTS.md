@@ -1931,7 +1931,11 @@ inline in logic.
   battles); pointing where it heads, docked ones up in a row
   above the star, spaced by their icons' widths; one cached picture per set of types, colour and species; the dev
   gallery's Fleets tab draws examples) with movement lines (fleets of empires not at war with the player are faded,
-  `NEUTRAL_FLEET_ALPHA`), and fog of war: uncharted systems are never drawn and can't be clicked or
+  `NEUTRAL_FLEET_ALPHA`, and so are the names of their colonies, `NEUTRAL_NAME_ALPHA`, redrawn when relations change;
+  an armed enemy fleet whose route passes one of the player's colonies shows that much of it in red dashes, and the colony's
+  name gets "⚠ enemy in N days" under it, the soonest arrival, `threats` / `threatLabels`; a siege the player is part of,
+  in sight, gets a slowly turning broken ring, red round its own colony, amber round one its fleets besiege, `siegeMarks`;
+  How to play → Diplomacy explains them), and fog of war: uncharted systems are never drawn and can't be clicked or
   selected; a lane into uncharted space is drawn dashed only part of the way (`STUB_SHARE`, 40%) with a dot at
   its tip (`laneStubs` in `render/frontier.ts`, also on the minimap), and a right-click, long press or F on the
   tip sends the selected fleets to the system it leads to (`systemAt(…, orders)`), its hover ring on the tip.

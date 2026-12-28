@@ -9,6 +9,7 @@ export default function DiplomacyRules() {
     <div className="space-y-6">
       <RulesSection title={t('rules.diplomacy.relationsTitle')}>
         <p>{t('rules.diplomacy.relations', { truce: TRUCE_DAYS })}</p>
+        <p>{t('rules.diplomacy.map')}</p>
       </RulesSection>
       <RulesSection title={t('rules.diplomacy.attitudeTitle')}>
         <p>

@@ -864,7 +864,8 @@
       "trade": "At peace, offer a trade agreement: each side earns {{base}} credits a day plus {{perColony}} for every colony of its partner, for as long as it lasts. A rival agrees once its attitude is at least {{accept}}, and offers one itself from {{offer}}. War ends it, and ending it yourself sours the other side for a while. You can also give credits to any empire you have met: every {{perPoint}} credits warm its attitude by a point (up to {{max}}), fading over {{days}} days.",
       "espionageTitle": "Espionage",
       "espionage": "Fund a spy network on any empire you have met, on the Diplomacy screen. Low funding costs {{base}} credits a day plus {{perColony}} for each of that empire's colonies, and builds a network of up to {{lowMax}} strength; high funding costs three times as much, and works twice as fast, up to 100. From {{finances}} strength you know its finances and research, from {{colonies}} you see its colonies, and from {{fleets}} its fleets. An unpaid network withers, and spies go unpaid when your treasury is empty.",
-      "missions": "A strong network can also run missions, each for credits and some of its strength, whether or not it works: steal research (from {{steal}} strength), sabotage a colony (from {{sabotage}}), or incite unrest on one (from {{incite}}). Agents may be caught: the network is weakened and that empire holds it against you, but it isn't an act of war. After a mission, its victim is on alert and can't be struck again by anyone for {{alert}} days. Others may do the same to you: counter-intelligence slows their networks, foils their missions and catches their spies."
+      "missions": "A strong network can also run missions, each for credits and some of its strength, whether or not it works: steal research (from {{steal}} strength), sabotage a colony (from {{sabotage}}), or incite unrest on one (from {{incite}}). Agents may be caught: the network is weakened and that empire holds it against you, but it isn't an act of war. After a mission, its victim is on alert and can't be struck again by anyone for {{alert}} days. Others may do the same to you: counter-intelligence slows their networks, foils their missions and catches their spies.",
+      "map": "On the galaxy map, the colonies and fleets of empires at peace with you are faded, so your enemies stand out. An armed enemy fleet on its way to one of your colonies shows its route in red, with how many days it needs to get there under the colony's name. Sieges you are part of show as a slowly turning broken ring: red around your colony under siege, amber around one you besiege."
     },
     "combat": {
       "battlesTitle": "Battles",
@@ -2301,5 +2302,9 @@
     "joinedSummary": "Online game · room {{code}}",
     "onlineSaveTitle": "🌐 Online game",
     "retry": "Try again"
+  },
+  "map": {
+    "incoming_one": "⚠ enemy in {{count}} day",
+    "incoming_other": "⚠ enemy in {{count}} days"
   }
 }

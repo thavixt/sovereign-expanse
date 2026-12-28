@@ -5,6 +5,8 @@ import { Application, Container, Graphics, Rectangle, Sprite, Texture, TilingSpr
 import { depthOf } from './view'
 import { STAR_COLORS } from '../game/data/galaxy'
 import { fleetSpeed, freeFlightShortcuts, hopLength } from '../game/fleets/movement'
+import { SHIPS } from '../game/data/ships'
+import { isBesieged } from '../game/state'
 import { atWar } from '../game/diplomacy/relations'
 import { TICKS_PER_DAY } from '../game/data/time'
 import { Rng } from '../game/rng'
@@ -31,6 +33,13 @@ const SELECTION_COLOR = 0x7dd3fc
 /** Free flight: the dotted lines to the systems the selected fleet could fly straight to. */
 const JUMP_COLOR = 0x7dd3fc
 const BATTLE_COLOR = 0xf87171
+/** Names of colonies held by empires the player is at peace with: faded, like their fleets. */
+const NEUTRAL_NAME_ALPHA = 0.45
+/** A siege the player is part of: its own colony besieged (red), or a colony it besieges (amber). */
+const SIEGED_COLOR = 0xf87171
+const SIEGING_COLOR = 0xfbbf24
+/** An armed enemy fleet on its way to one of the player's colonies: its route in this colour. */
+const THREAT_COLOR = 0xef4444
 /** Rings marking the ends of a patrol (being picked, or of the selected fleet). */
 const PATROL_COLOR = 0xfbbf24
 const LABEL_VISIBLE = 0xe2e8f0
@@ -107,11 +116,11 @@ interface SystemView {
   container: Container
   body: Graphics
   /** Its name, drawn upright above the tilted map by the billboard layer (billboards.ts): text, colour, shown. */
-  name: { text: string; color: number; shown: boolean }
+  name: { text: string; color: number; shown: boolean; alpha: number }
   /** Its planet, a shaded sphere beside the star (charted systems only). */
   planet: Sprite
   /** What the body, planet and name were last drawn for. */
-  drawn: { knowledge: SystemKnowledge; owner: number | null; ring: string; planet: string } | null
+  drawn: { knowledge: SystemKnowledge; owner: number | null; ring: string; planet: string; peaceful: boolean } | null
 }
 
 /** Owner of each system (its label colour): the empire of its first colony. */
@@ -193,6 +202,13 @@ export class GalaxyRenderer {
   private me = '' as EmpireId
   private player: Empire | null = null
   private knowledgeRef: Empire['knowledge'] | null = null
+  /** The relations the names were last faded for (a war declared or peace made fades them again). */
+  private relationsRef: GameState['relations'] | null = null
+  /** Armed enemy fleets on their way to the player's colonies: each target system and the days until the first arrives. */
+  threats: { id: SystemId; days: number }[] = []
+  private threatsKey = ''
+  /** Sieges the player is part of, worked out once per game state. */
+  private sieges: { game: GameState | null; marks: { systemId: SystemId; color: number }[] } = { game: null, marks: [] }
   private reveal = false
   private zoom = 0
   private owners = new Map<SystemId, EmpireId>()
@@ -258,7 +274,9 @@ export class GalaxyRenderer {
     const knowledgeChanged = player.knowledge !== this.knowledgeRef || store.revealMap !== this.reveal || game.planets !== this.planets
     if (game.planets !== this.planets) this.owners = systemOwners(game.planets)
     this.player = player
-    if (knowledgeChanged || zoomChanged || rotationChanged) {
+    const relationsChanged = game.relations !== this.relationsRef
+    if (knowledgeChanged || zoomChanged || rotationChanged || relationsChanged) {
+      this.relationsRef = game.relations
       this.knowledgeRef = player.knowledge
       this.reveal = store.revealMap
       this.planets = game.planets
@@ -305,7 +323,13 @@ export class GalaxyRenderer {
       d.patrolPick !== store.patrolPick
     // While time runs, planets circle their stars and traffic moves: every frame.
     const gliding = (store.speed > 0 && Object.values(game.fleets).some((f) => f.path.length > 0)) || running
-    const pulsing = store.selectedSystemId !== null || store.selectedFleetId !== null || Object.keys(game.battles).length > 0 || game.laneBattles.length > 0 || game.megaprojects.some((m) => m.finishedAt === null)
+    const pulsing =
+      store.selectedSystemId !== null ||
+      store.selectedFleetId !== null ||
+      Object.keys(game.battles).length > 0 ||
+      game.laneBattles.length > 0 ||
+      game.megaprojects.some((m) => m.finishedAt === null) ||
+      this.siegeMarks(game).length > 0
     if (!changed && !gliding && !(pulsing && this.sinceDrawn >= ANIMATION_FRAME_MS)) return false
 
     this.drawn = {
@@ -538,6 +562,10 @@ export class GalaxyRenderer {
     }
 
     const billboards: FleetBillboard[] = []
+    // Armed enemy fleets heading for the player's colonies: their route there in red, and how soon the first arrives.
+    const myColonies = new Set<SystemId>()
+    for (const [id, owner] of this.owners) if (owner === this.me) myColonies.add(id)
+    const threats = new Map<SystemId, number>()
     for (const fleet of fleets) {
       const from = game.systems[fleet.systemId]
       let x: number
@@ -583,6 +611,21 @@ export class GalaxyRenderer {
             ;[px, py] = [s.x, s.y]
             at = id
           }
+        } else if (atWar(game, fleet.owner, this.me) && fleet.ships.some((ship) => SHIPS[ship.type].attack > 0)) {
+          const target = fleet.path.findIndex((id) => myColonies.has(id))
+          if (target >= 0) {
+            let [px, py] = [x, y]
+            let lanes = (1 - fleet.progress) * hopLength(game.systems, fleet.systemId, fleet.path[0])
+            for (let i = 0; i <= target; i++) {
+              const s = game.systems[fleet.path[i]]
+              if (i > 0) lanes += hopLength(game.systems, fleet.path[i - 1], fleet.path[i])
+              this.dashedLine(paths, px, py, s.x, s.y, 0.8, THREAT_COLOR, 8, 5, 2)
+              ;[px, py] = [s.x, s.y]
+            }
+            const days = Math.max(1, Math.ceil(lanes / fleetSpeed(fleet, owner)))
+            const id = fleet.path[target]
+            threats.set(id, Math.min(days, threats.get(id) ?? Infinity))
+          }
         }
       }
       // Fleets of empires the player is not at war with are no threat: drawn faded.
@@ -601,6 +644,13 @@ export class GalaxyRenderer {
     }
     this.fleetBillboards = billboards
     this.fleetsVersion++
+    // The labels are drawn with the names: redraw them only when what they say changes.
+    const threatsKey = [...threats].map(([id, days]) => id + ':' + days).join('|')
+    if (threatsKey !== this.threatsKey) {
+      this.threatsKey = threatsKey
+      this.threats = [...threats].map(([id, days]) => ({ id, days }))
+      this.namesVersion++
+    }
     this.drawJumps(game, paths, selected)
     this.fleetMarkers = markers
     this.fleetPoints = points
@@ -676,15 +726,47 @@ export class GalaxyRenderer {
    * The systems' names to show, for the billboard layer: text, colour, the star's point on the map canvas, and how far
    * below it (canvas px) the planet's orbit reaches, so the name goes under it.
    */
-  *names(): Generator<{ id: SystemId; text: string; color: number; x: number; y: number; orbit: number; gap: number }> {
+  *names(): Generator<{ id: SystemId; text: string; color: number; alpha: number; x: number; y: number; orbit: number; gap: number }> {
     if (!this.systems) return
     const scale = this.bodyScale * this.camera.zoom
     for (const [id, view] of this.views) {
       if (!view.name.shown) continue
       const s = this.systems[id]
       const at = this.camera.worldToScreen(s.x, s.y)
-      yield { id, text: view.name.text, color: view.name.color, x: at.x, y: at.y, orbit: PLANET_ORBIT * scale, gap: (LABEL_OFFSET - PLANET_ORBIT) * scale }
+      yield { id, text: view.name.text, color: view.name.color, alpha: view.name.alpha, x: at.x, y: at.y, orbit: PLANET_ORBIT * scale, gap: (LABEL_OFFSET - PLANET_ORBIT) * scale }
     }
+  }
+
+  /** Where to show how soon enemies reach the player's colonies: under each threatened system's name. */
+  *threatLabels(): Generator<{ id: SystemId; days: number; x: number; y: number; orbit: number; gap: number }> {
+    if (!this.systems) return
+    const scale = this.bodyScale * this.camera.zoom
+    for (const { id, days } of this.threats) {
+      const s = this.systems[id]
+      const at = this.camera.worldToScreen(s.x, s.y)
+      yield { id, days, x: at.x, y: at.y, orbit: PLANET_ORBIT * scale, gap: (LABEL_OFFSET - PLANET_ORBIT) * scale }
+    }
+  }
+
+  /**
+   * Sieges the player is part of, in systems it sees: its own colonies besieged, and colonies besieged by its fleets
+   * (stopped in their system, at war with the owner).
+   */
+  private siegeMarks(game: GameState): { systemId: SystemId; color: number }[] {
+    if (this.sieges.game === game) return this.sieges.marks
+    const marks: { systemId: SystemId; color: number }[] = []
+    for (const planet of Object.values(game.planets)) {
+      const colony = planet.colony
+      if (!colony || colony.defense > 0 || this.knowledge(planet.systemId) !== 'visible' || !isBesieged(game, planet)) continue
+      if (colony.owner === this.me) marks.push({ systemId: planet.systemId, color: SIEGED_COLOR })
+      else if (
+        atWar(game, colony.owner, this.me) &&
+        Object.values(game.fleets).some((f) => f.owner === this.me && f.systemId === planet.systemId && f.path.length === 0)
+      )
+        marks.push({ systemId: planet.systemId, color: SIEGING_COLOR })
+    }
+    this.sieges = { game, marks }
+    return marks
   }
 
   /** Star and label size multiplier: stars shrink less than the map when zooming out. */
@@ -705,7 +787,7 @@ export class GalaxyRenderer {
       const planet = new Sprite({ anchor: 0.5, visible: false })
       container.addChild(body, planet)
       this.systemLayer.addChild(container)
-      this.views.set(s.id, { container, body, name: { text: s.name, color: LABEL_EXPLORED, shown: false }, planet, drawn: null })
+      this.views.set(s.id, { container, body, name: { text: s.name, color: LABEL_EXPLORED, shown: false, alpha: 1 }, planet, drawn: null })
     }
     const xs = Object.values(game.systems).map((s) => s.x)
     const ys = Object.values(game.systems).map((s) => s.y)
@@ -775,6 +857,8 @@ export class GalaxyRenderer {
       const knowledge = this.knowledge(s.id)
       const ownerId = knowledge === 'visible' ? this.owners.get(s.id) : undefined
       const owner = ownerId ? game.empires[ownerId].color : null
+      // Held by an empire the player is at peace with: no threat, so its name is faded (as its fleets are).
+      const peaceful = ownerId !== undefined && ownerId !== this.me && !atWar(game, ownerId, this.me)
       // Who holds each planet (in orbit order): the label shows the owner by its colour, so no ring is drawn.
       const holders = knowledge === 'visible' ? s.planetIds.map((pid) => game.planets[pid].colony?.owner ?? null) : []
       const ringColors = holders.map((id) => (id ? game.empires[id].color : null))
@@ -788,8 +872,8 @@ export class GalaxyRenderer {
       // Its planet, once charted (a ruin looks like one).
       const first = s.planetIds.length > 0 ? game.planets[s.planetIds[0]] : undefined
       const planetLook = first && knowledge !== 'unknown' ? `${first.type}:${first.ruin ?? ''}:${first.size}` : ''
-      if (view.drawn?.knowledge !== knowledge || view.drawn.owner !== owner || view.drawn.ring !== ring || view.drawn.planet !== planetLook) {
-        view.drawn = { knowledge, owner, ring, planet: planetLook }
+      if (view.drawn?.knowledge !== knowledge || view.drawn.owner !== owner || view.drawn.ring !== ring || view.drawn.planet !== planetLook || view.drawn.peaceful !== peaceful) {
+        view.drawn = { knowledge, owner, ring, planet: planetLook, peaceful }
         view.planet.visible = planetLook !== ''
         if (first && planetLook) view.planet.texture = this.planetTexture(first.type, first.ruin)
         this.placePlanet(view, first, scale)
@@ -805,6 +889,7 @@ export class GalaxyRenderer {
         }
         view.name.shown = knowledge !== 'unknown'
         view.name.color = owner ?? (knowledge === 'visible' ? LABEL_VISIBLE : LABEL_EXPLORED)
+        view.name.alpha = peaceful ? NEUTRAL_NAME_ALPHA : 1
         this.namesVersion++
       }
       if (zoomChanged || view.drawn === null) {
@@ -861,6 +946,19 @@ export class GalaxyRenderer {
       const y = a.y + (b.y - a.y) * battle.lane.at
       const pulse = 0.55 + 0.45 * Math.sin(this.time / 180)
       g.circle(x, y, 15 * scale).stroke({ width: width * 1.6, color: BATTLE_COLOR, alpha: pulse })
+    }
+    // Sieges: a broken ring turning slowly round the colony, red for the player's own, amber for one it besieges.
+    for (const { systemId, color } of this.siegeMarks(game)) {
+      const c = game.systems[systemId]
+      const r = 28 * scale
+      const pulse = 0.55 + 0.4 * Math.sin(this.time / 260)
+      const turnBy = this.time / 2400
+      const segments = 8
+      for (let i = 0; i < segments; i++) {
+        const a = turnBy + (i * Math.PI * 2) / segments
+        g.moveTo(c.x + Math.cos(a) * r, c.y + Math.sin(a) * r).arc(c.x, c.y, r, a, a + (Math.PI * 2) / segments / 2)
+      }
+      g.stroke({ width: width * 2, color, alpha: pulse })
     }
     if (this.hoveredSystemId && this.hoveredSystemId !== selected) {
       // An uncharted one (pointed at by a lane's tip): ring its tips, not the hidden system.
