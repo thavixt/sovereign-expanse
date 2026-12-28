@@ -157,6 +157,8 @@ export default function PlanetView({ planetId }: { planetId: PlanetId }) {
                   onTileClick={mine ? (tile) => applyTool(activeTool, tile) : undefined}
                   canDrop={mine ? canDrop : undefined}
                   placingBattery={mine && (activeTool === 'defenseBattery' || dragging === 'defenseBattery')}
+                  owner={owner ? { color: owner.color, species: owner.species } : undefined}
+                  star={game.systems[planet.systemId].star}
                 />
                 {colony && (
                   <div className="grid gap-4 sm:grid-cols-2">

@@ -1,11 +1,14 @@
 import { useDndContext } from '@dnd-kit/core'
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ADJACENCY } from '../game/data/buildings'
 import { PLANET_SIZE_SIDE } from '../game/data/planets'
 import { hasAdjacencyBonus } from '../game/economy/economy'
 import { batteryCover } from '../game/combat/combat'
-import type { Planet } from '../game/types'
+import type { Planet, StarType } from '../game/types'
+import { colonySurface, type Owner } from '../tactical/surface/terrain'
+import { renderResolution } from '../render/resolution'
+import { useGameStore } from '../store/gameStore'
 import type { SurfaceTool } from './BuildPalette'
 import SurfaceTile from './SurfaceTile'
 import { cn } from './ui/cn'
@@ -20,17 +23,50 @@ interface Props {
   canDrop?: (tool: Exclude<SurfaceTool, null>, tile: number) => boolean
   /** A Defense Battery is being placed (picked or dragged): the grid shades the ground batteries cover. */
   placingBattery?: boolean
+  /** Whose colony it is (its buildings' architecture and colour); none for an empty world. */
+  owner?: Owner
+  /** The system's star, whose light tints the ground. */
+  star?: StarType
 }
 
+/** Ground for a world nobody holds (no buildings to colour). */
+const NO_OWNER: Owner = { color: 0x94a3b8 }
+
 /**
- * The planet's surface grid: terrain, buildings, and queued construction. Its tiles take
- * clicks and tools dragged from the build palette. Under it, a line describes the tile last
- * tapped or hovered (touch screens have no tooltips).
+ * The planet's surface: drawn as the ground battle draws it (tactical/surface: the ground by planet type, terrain, roads,
+ * and buildings in the owner's architecture and colour, queued ones faint), with a grid of transparent tiles over it that
+ * take clicks and tools dragged from the build palette and show what the drawing can't (drop targets, a battery's reach,
+ * ✦, unstaffed buildings, the construction under way). Under it, a line describes the tile last tapped or hovered
+ * (touch screens have no tooltips).
  */
-export default function SurfaceGrid({ planet, working, onTileClick, canDrop, placingBattery = false }: Props) {
+export default function SurfaceGrid({ planet, working, onTileClick, canDrop, placingBattery = false, owner = NO_OWNER, star }: Props) {
   const { t } = useTranslation()
   const side = PLANET_SIZE_SIDE[planet.size]
   const queue = planet.colony?.construction ?? []
+  const sharp = useGameStore((s) => s.settings.sharpGraphics)
+  // The drawing: as wide as the grid (it is square), drawn again when the surface, the queue, the owner or the size changes.
+  const boxRef = useRef<HTMLDivElement>(null)
+  const canvasRef = useRef<HTMLCanvasElement>(null)
+  const [size, setSize] = useState(0)
+  useEffect(() => {
+    const box = boxRef.current
+    if (!box) return
+    const observer = new ResizeObserver(() => setSize(box.clientWidth))
+    observer.observe(box)
+    setSize(box.clientWidth)
+    return () => observer.disconnect()
+  }, [])
+  const { color: ownerColor, species: ownerSpecies } = owner
+  const plannedKey = queue.map((o) => `${o.tile}:${o.building}`).join(',')
+  useEffect(() => {
+    const canvas = canvasRef.current
+    if (!canvas || size <= 0) return
+    const planned = plannedKey ? plannedKey.split(',').map((entry) => {
+      const [tile, building] = entry.split(':')
+      return { tile: Number(tile), building: building as NonNullable<Planet['surface'][number]['building']> }
+    }) : []
+    colonySurface(canvas, { planetType: planet.type, star, seed: planet.id, side, tiles: planet.surface, planned }, size, renderResolution(), { color: ownerColor, species: ownerSpecies })
+  }, [planet.surface, planet.type, planet.id, plannedKey, side, size, star, ownerColor, ownerSpecies, sharp])
   const [described, setDescribed] = useState<number | null>(null)
   // The tile under the mouse (or a dragged tool), for the reach a battery placed there would have.
   const [hovered, setHovered] = useState<number | null>(null)
@@ -64,13 +100,14 @@ export default function SurfaceGrid({ planet, working, onTileClick, canDrop, pla
 
   return (
     <div>
-      <div className="grid gap-1.5" style={{ gridTemplateColumns: `repeat(${side}, minmax(0, 1fr))` }} onPointerLeave={() => setHovered(null)}>
+      <div ref={boxRef} className="relative overflow-hidden rounded-lg border border-slate-700/70 bg-slate-950">
+        <canvas ref={canvasRef} className="pointer-events-none absolute inset-0 block size-full" aria-hidden="true" />
+        <div className="relative grid" style={{ gridTemplateColumns: `repeat(${side}, minmax(0, 1fr))` }} onPointerLeave={() => setHovered(null)}>
         {planet.surface.map((tile, i) => {
           const queuedAt = queue.findIndex((o) => o.tile === i)
           return (
             <SurfaceTile
               key={i}
-              tile={tile}
               index={i}
               description={describe(i)}
               idle={Boolean(tile.building && working && !working[i])}
@@ -92,6 +129,7 @@ export default function SurfaceGrid({ planet, working, onTileClick, canDrop, pla
             />
           )
         })}
+        </div>
       </div>
       {onTileClick && (
         <p className={cn('mt-1.5 min-h-4 text-xs text-slate-400', !placingBattery && 'truncate')} aria-live="polite">

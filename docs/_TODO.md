@@ -49,8 +49,6 @@ movement model:
 
 ## Colonies
 
-- A drawn colony view: the surface grid as a skyline or angled tiles with building art, in place of
-  coloured squares.
 - A tax rate per colony, trading morale for income: a lever for the player, and a use for big treasuries.
 - Several planets per system (the data model already allows it: `StarSystem.planetIds`).
 

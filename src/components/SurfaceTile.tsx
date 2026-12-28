@@ -1,13 +1,11 @@
 import { useDndContext, useDroppable } from '@dnd-kit/core'
 import { BUILDINGS } from '../game/data/buildings'
-import type { BuildingType, Tile } from '../game/types'
+import type { BuildingType } from '../game/types'
 import type { SurfaceTool } from './BuildPalette'
-import { BUILDING_ICON, TERRAIN_CLASS } from './icons'
 import Button from './ui/Button'
 import { cn } from './ui/cn'
 
 interface Props {
-  tile: Tile
   index: number
   /** What the tile holds, for its label (see SurfaceGrid). */
   description: string
@@ -26,8 +24,11 @@ interface Props {
   canDrop?: (tool: Exclude<SurfaceTool, null>, tile: number) => boolean
 }
 
-/** One surface tile: a button to click, and a drop target for tools dragged from the build palette. */
-export default function SurfaceTile({ tile, index, description, idle, bonus, queued, cover = null, onClick, onHover, canDrop }: Props) {
+/**
+ * One surface tile, transparent over the drawn surface (SurfaceGrid): a button to click, and a drop target for tools
+ * dragged from the build palette, with what the drawing doesn't show on top.
+ */
+export default function SurfaceTile({ index, description, idle, bonus, queued, cover = null, onClick, onHover, canDrop }: Props) {
   const { setNodeRef, isOver } = useDroppable({ id: `tile-${index}`, data: { tile: index }, disabled: !onClick })
   const { active } = useDndContext()
   const dragged = active?.data.current?.tool as Exclude<SurfaceTool, null> | undefined
@@ -44,13 +45,13 @@ export default function SurfaceTile({ tile, index, description, idle, bonus, que
       disabled={!onClick}
       onClick={onClick}
       onPointerEnter={(e) => e.pointerType === 'mouse' && onHover()}
-      className={cn('relative flex aspect-square items-center justify-center overflow-hidden rounded-md border text-2xl transition enabled:hover:brightness-125 disabled:cursor-default', TERRAIN_CLASS[tile.terrain], queued && 'border-dashed border-sky-400/70', dropClass)}
+      className={cn('relative flex aspect-square items-center justify-center overflow-hidden border border-transparent transition enabled:hover:bg-white/10 disabled:cursor-default', queued && 'border-dashed border-sky-400/60', dropClass)}
     >
       {cover && <span className={cn('pointer-events-none absolute inset-0', cover === 'preview' ? 'bg-red-400/45 ring-2 ring-red-300/70 ring-inset' : 'bg-red-500/30')} aria-hidden="true" />}
-      {tile.building && <span className={idle ? 'opacity-35 grayscale' : ''}>{BUILDING_ICON[tile.building]}</span>}
-      {idle && <span className="absolute top-1 right-1 size-2 rounded-full bg-red-500" />}
-      {bonus && !idle && <span className="absolute top-0.5 left-1 text-xs leading-none text-amber-300" aria-hidden="true">✦</span>}
-      {queued && <span className="opacity-45">{BUILDING_ICON[queued.building]}</span>}
+      {/* An unstaffed building: dimmed, with a red mark. */}
+      {idle && <span className="pointer-events-none absolute inset-0 bg-slate-950/55" aria-hidden="true" />}
+      {idle && <span className="absolute top-1 right-1 size-2 rounded-full bg-red-500 ring-1 ring-slate-950" />}
+      {bonus && !idle && <span className="absolute top-0.5 left-1 text-xs leading-none text-amber-300 [text-shadow:0_0_3px_rgb(0_0_0)]" aria-hidden="true">✦</span>}
       {queued?.first && (
         <span className="absolute inset-x-1 bottom-1 h-1 rounded-full bg-slate-950/70">
           <span className="block h-full rounded-full bg-sky-400" style={{ width: `${progress * 100}%` }} />

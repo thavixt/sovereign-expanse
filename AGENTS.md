@@ -1729,8 +1729,10 @@ close together share one run), so pull before pushing again.
 - Star and label objects are kept in a map keyed by system id; fleets are drawn into one
   `Graphics`. Pointer events on the canvas go to store actions: left-click (tap) selects a
   fleet marker or system, right-click (long press) moves the selected fleet.
-- The planet surface is an HTML/CSS grid (Tailwind), not Pixi: it is small, and click
-  handling and accessibility are easier in the DOM.
+- The planet surface is drawn on a 2D canvas by the ground battle's own code (`colonySurface` in
+  `tactical/surface/terrain.ts`: the ground by planet type, terrain, roads, and buildings in the owner's architecture
+  and colour, queued ones faint, on square tiles), under an HTML/CSS grid of transparent tiles (Tailwind), not Pixi:
+  click handling, drag and drop and accessibility are easier in the DOM.
 
 ## Game design
 
@@ -1988,7 +1990,10 @@ inline in logic.
   can build now with their price (picking one queues it, an ordinary `buildShip`), and a ♾ toggle: armed, the next ship
   picked is built continuously (`setRepeatShip`, one queued if the queue is empty); while one is, it stays lit (its title names the ship) and
   stops it. A ✕ (two clicks) clears the queue, every ship cancelled and refunded, and stops continuous production.
-- **Planet view:** the surface grid; the build palette, whose buildings (and Demolish) are
+- **Planet view:** the surface, drawn as the ground battle draws it (the drawn colony view: `SurfaceGrid` paints it on a
+  canvas, redrawn when the surface, the queue, the owner or the size changes), with transparent tiles over it that show
+  what the drawing doesn't: drop targets, a battery's reach, ✦, unstaffed buildings (dimmed, a red mark), the
+  construction under way (dashed, a progress bar); the build palette, whose buildings (and Demolish) are
   dragged onto tiles or picked and then clicked (one the colony already has as many of as it may, built or queued,
   such as a second Shipyard, is disabled: `atBuildingLimit`); construction queue; ship build queue if it
   has a Shipyard (both with a ⚡ rush button on their head item); population, jobs,

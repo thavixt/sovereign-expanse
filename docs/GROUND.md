@@ -133,9 +133,9 @@ troops standing, rolled for each invasion and shown on the button. A landing can
 
 ## Later (not in this plan)
 
-- **The same art in the planet view:** the drawn ground, roads and buildings in place of the surface grid's coloured
-  squares (the "drawn colony view" in `_TODO.md`). Stages 1–3 are built so the drawing can be shared: one function
-  that draws a surface (`drawColonySurface`), used by both.
+- **The same art in the planet view (built):** the drawn ground, roads and buildings in place of the surface grid's
+  coloured squares. The painter takes the area to fill (the battle's arena, or a square), and `colonySurface` draws the
+  planet view's, queued buildings faint, under transparent tiles.
 - **A landing intro:** dropships touching down at the edge before control starts. Skipped for now.
 
 ## Checking it

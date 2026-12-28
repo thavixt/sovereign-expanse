@@ -1,7 +1,8 @@
 // The ground battle's battlefield, stage 1 of docs/GROUND.md: the ground by planet type, terrain that shows its rule
 // (rough tiles as obstacles, ore as mineral veins) and the land beyond the grid. Everything that doesn't move is drawn
 // once per battle (and view size) into an offscreen canvas, which groundDraw.ts copies each frame. Details come from a
-// seeded generator (the planet's id), so a world always looks the same. Plain canvas code with no game state.
+// seeded generator (the planet's id), so a world always looks the same. The planet view draws the same surface, its
+// tiles square (colonySurface). Plain canvas code with no game state.
 
 import { Rng, seedFromString } from '../../game/rng'
 import type { BuildingType, PlanetType, StarType, Terrain } from '../../game/types'
@@ -30,6 +31,14 @@ export interface Battlefield {
   liveTiles?: readonly number[]
   /** Tiles whose building has been razed in the fight: rubble instead (the background is drawn again when one falls). */
   ruins?: readonly number[]
+  /** Buildings queued but not built yet (the planet view): drawn faint on their tiles. */
+  planned?: readonly { tile: number; building: BuildingType }[]
+}
+
+/** The area a surface is painted in, in its own units: the battle's arena, or a square for the planet view. */
+interface PaintSize {
+  width: number
+  height: number
 }
 
 interface Palette {
@@ -374,14 +383,14 @@ function terrain(ctx: CanvasRenderingContext2D, rng: Rng, r: Rect, kind: Terrain
 }
 
 /** Draws the still battlefield in arena units: the ground over `area` (the whole visible view), the grid's terrain, lines and buildings. */
-function paint(ctx: CanvasRenderingContext2D, field: Battlefield, area: Rect, owner: Owner): void {
+function paint(ctx: CanvasRenderingContext2D, field: Battlefield, area: Rect, owner: Owner, size: PaintSize = ARENA): void {
   const palette = PALETTES[field.planetType]
   const rng = new Rng(seedFromString(`${field.seed}:ground`))
   mottle(ctx, rng, area, palette)
   details(ctx, rng, area, field.planetType, palette)
 
-  const w = ARENA.width / field.side
-  const h = ARENA.height / field.side
+  const w = size.width / field.side
+  const h = size.height / field.side
   field.tiles.forEach((tile, i) => {
     const r = { x: (i % field.side) * w, y: Math.floor(i / field.side) * h, w, h }
     terrain(ctx, rng, r, tile.terrain, field.planetType, palette)
@@ -392,32 +401,42 @@ function paint(ctx: CanvasRenderingContext2D, field: Battlefield, area: Rect, ow
   // The land beyond the colony, dimmed: units can't leave the grid.
   ctx.fillStyle = BEYOND
   ctx.fillRect(area.x, area.y, area.w, -area.y)
-  ctx.fillRect(area.x, ARENA.height, area.w, area.y + area.h - ARENA.height)
-  ctx.fillRect(area.x, 0, -area.x, ARENA.height)
-  ctx.fillRect(ARENA.width, 0, area.x + area.w - ARENA.width, ARENA.height)
+  ctx.fillRect(area.x, size.height, area.w, area.y + area.h - size.height)
+  ctx.fillRect(area.x, 0, -area.x, size.height)
+  ctx.fillRect(size.width, 0, area.x + area.w - size.width, size.height)
 
   ctx.strokeStyle = GRID_LINE
   ctx.lineWidth = 1
   for (let c = 1; c < field.side; c++) {
     ctx.beginPath()
     ctx.moveTo(c * w, 0)
-    ctx.lineTo(c * w, ARENA.height)
+    ctx.lineTo(c * w, size.height)
     ctx.moveTo(0, c * h)
-    ctx.lineTo(ARENA.width, c * h)
+    ctx.lineTo(size.width, c * h)
     ctx.stroke()
   }
   ctx.strokeStyle = GRID_EDGE
   ctx.lineWidth = 2
-  ctx.strokeRect(0, 0, ARENA.width, ARENA.height)
+  ctx.strokeRect(0, 0, size.width, size.height)
 
   // The buildings, drawn in their owner's architecture and colour (stage 3; buildings.ts), from a stream of their own.
   const buildingRng = new Rng(seedFromString(`${field.seed}:buildings`))
-  const size = Math.min(w, h) * 0.62
+  const buildingSize = Math.min(w, h) * 0.62
   field.tiles.forEach((tile, i) => {
-    if (field.ruins?.includes(i)) rubble(ctx, buildingRng, (i % field.side) * w + w / 2, Math.floor(i / field.side) * h + h / 2, size)
-    else if (tile.building && !field.liveTiles?.includes(i)) drawBuilding(ctx, buildingRng, tile.building, (i % field.side) * w + w / 2, Math.floor(i / field.side) * h + h / 2, size, owner.color, owner.species)
+    if (field.ruins?.includes(i)) rubble(ctx, buildingRng, (i % field.side) * w + w / 2, Math.floor(i / field.side) * h + h / 2, buildingSize)
+    else if (tile.building && !field.liveTiles?.includes(i)) drawBuilding(ctx, buildingRng, tile.building, (i % field.side) * w + w / 2, Math.floor(i / field.side) * h + h / 2, buildingSize, owner.color, owner.species)
   })
+  // Queued buildings, faint (the planet view).
+  ctx.save()
+  ctx.globalAlpha = PLANNED_ALPHA
+  for (const { tile, building } of field.planned ?? []) drawBuilding(ctx, buildingRng, building, (tile % field.side) * w + w / 2, Math.floor(tile / field.side) * h + h / 2, buildingSize, owner.color, owner.species)
+  ctx.restore()
 }
+
+/** How faint a queued building is drawn. */
+const PLANNED_ALPHA = 0.4
+/** The planet view's surface, in paint units: square, as tall as the battle's arena. */
+const COLONY_SIZE = { width: ARENA.height, height: ARENA.height }
 
 const cache = new WeakMap<object, { key: string; canvas: HTMLCanvasElement }>()
 
@@ -480,4 +499,25 @@ export function battlefieldBackground(field: Battlefield, view: View, width: num
   ctx.fillRect(0, 0, width, height)
   cache.set(field, { key, canvas })
   return canvas
+}
+
+/**
+ * The planet view's surface (the drawn colony view): the same ground, roads and buildings as the ground battle's, with
+ * square tiles, painted into `canvas` at `size` × `size` CSS px and `resolution` canvas pixels per CSS px.
+ */
+export function colonySurface(canvas: HTMLCanvasElement, field: Battlefield, size: number, resolution: number, owner: Owner): void {
+  canvas.width = Math.max(1, Math.round(size * resolution))
+  canvas.height = Math.max(1, Math.round(size * resolution))
+  const ctx = canvas.getContext('2d')
+  if (!ctx) return
+  const scale = (size * resolution) / COLONY_SIZE.width
+  ctx.setTransform(scale, 0, 0, scale, 0, 0)
+  paint(ctx, field, { x: 0, y: 0, w: COLONY_SIZE.width, h: COLONY_SIZE.height }, owner, COLONY_SIZE)
+  if (field.star) {
+    const star = STAR_COLORS[field.star]
+    ctx.globalCompositeOperation = 'soft-light'
+    ctx.fillStyle = `rgba(${(star >> 16) & 255}, ${(star >> 8) & 255}, ${star & 255}, ${STAR_LIGHT})`
+    ctx.fillRect(0, 0, COLONY_SIZE.width, COLONY_SIZE.height)
+    ctx.globalCompositeOperation = 'source-over'
+  }
 }
