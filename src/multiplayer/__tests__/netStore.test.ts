@@ -41,7 +41,7 @@ const moveScout = (game: GameState, empire: string): Command => {
 
 describe('net store: hosting', () => {
   it('opens a lobby, starts the game on screen, and sends the interface’s orders through the session', async () => {
-    await useNetStore.getState().host({ name: 'Host', color: 0xf87171, species: 'concord' }, { galaxySize: 'small', speed: 1, seed: 'net-host' })
+    await useNetStore.getState().host({ name: 'Host', color: 0xef4444, species: 'concord' }, { galaxySize: 'small', speed: 1, seed: 'net-host' })
     expect(useNetStore.getState()).toMatchObject({ role: 'host', status: 'lobby', you: 0 })
     // A friend joins.
     let guestGame: GameState | null = null
@@ -97,7 +97,7 @@ describe('net store: joining', () => {
     let hostGame: GameState | null = null
     const host = createHostSession({
       transport: net.join('host-device'),
-      seats: [{ kind: 'host', name: 'Host', color: 0xf87171, species: 'concord' }],
+      seats: [{ kind: 'host', name: 'Host', color: 0xef4444, species: 'concord' }],
       lobby: { galaxySize: 'small', speed: 2 },
       getGame: () => hostGame,
       setGame: (g) => void (hostGame = g),
@@ -136,10 +136,10 @@ describe('net store: joining', () => {
     useNetStore.getState().leave()
     expect(useNetStore.getState().status).toBe('idle')
 
-    // A full room: a tiny galaxy holds two, the host's and another's.
+    // A full room: a tiny galaxy holds three, the host's and two others.
     createHostSession({
       transport: net.join('host-device'),
-      seats: [{ kind: 'host', name: 'Host' }, { kind: 'ai', name: '' }],
+      seats: [{ kind: 'host', name: 'Host' }, { kind: 'ai', name: '' }, { kind: 'ai', name: '' }],
       lobby: { galaxySize: 'tiny' },
       getGame: () => null,
       setGame: () => {},
@@ -153,7 +153,7 @@ describe('net store: joining', () => {
 
 describe('net store: pausing', () => {
   it('pauses from the game store, shows the vote, and resumes after the countdown once everyone is ready', async () => {
-    await useNetStore.getState().host({ name: 'Host', color: 0xf87171, species: 'concord' }, { galaxySize: 'small', speed: 1, seed: 'net-pause' })
+    await useNetStore.getState().host({ name: 'Host', color: 0xef4444, species: 'concord' }, { galaxySize: 'small', speed: 1, seed: 'net-pause' })
     let guestGame: GameState | null = null
     const guest = createGuestSession({ transport: net.join('friend'), name: 'Ann', getGame: () => guestGame, setGame: (g) => void (guestGame = g) })
     net.flush()

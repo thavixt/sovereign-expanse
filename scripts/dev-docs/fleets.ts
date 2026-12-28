@@ -7,7 +7,7 @@ import { SHIP_TYPES, type ShipType } from '../../src/game/types'
 import en from '../../src/i18n/en-us.json'
 import { drawFleetIcon, fleetComposition, fleetIconLayout, type FleetPart } from '../../src/render/fleetIcon'
 
-const COLORS = [0x38bdf8, 0xf87171, 0x4ade80, 0xfacc15, 0xc084fc, 0xfb923c]
+const COLORS = [0x3b82f6, 0xef4444, 0x4ade80, 0xfde047, 0xc084fc, 0xfb923c]
 const BACKGROUND = '#020617'
 /** As on the map: map units per icon unit, and the star size multiplier at the start zoom (0.8) and zoomed in (2). */
 const MAP_ICON_SCALE = 1.6

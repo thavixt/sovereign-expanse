@@ -18,7 +18,7 @@ function room({ guests = 2, speed = 1 as OnlineSpeed, dropFrame = -1 } = {}) {
     ...OPTIONS,
     galaxySize: 'small',
     rivals: 1,
-    players: [{ name: 'Host', color: 0x38bdf8 }, ...names.map((name, i) => ({ name, color: [0xf87171, 0x4ade80, 0xfacc15][i] }))],
+    players: [{ name: 'Host', color: 0x3b82f6 }, ...names.map((name, i) => ({ name, color: [0xef4444, 0x4ade80, 0xfde047][i] }))],
   })
   let hostGame: GameState | null = null
   const hostRejected: GameMessage[] = []

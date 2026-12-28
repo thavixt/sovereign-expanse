@@ -11,7 +11,7 @@ function lobby() {
   let hostGame: GameState | null = null
   const host = createHostSession({
     transport: net.join('host-user'),
-    seats: [{ kind: 'host', name: 'Host', color: 0xf87171, species: 'concord' }],
+    seats: [{ kind: 'host', name: 'Host', color: 0xef4444, species: 'concord' }],
     lobby: { galaxySize: 'small', speed: 2 },
     getGame: () => hostGame,
     setGame: (g) => void (hostGame = g),
@@ -45,12 +45,12 @@ describe('lobby', () => {
     net.flush()
     expect(host.seats()[1]).toMatchObject({ name: 'Ann of Tide', color: 0x4ade80, species: 'tidebound' })
     // The host's red: refused, the rest taken.
-    ann.session.choose({ name: 'Ann', color: 0xf87171, species: 'brood' })
+    ann.session.choose({ name: 'Ann', color: 0xef4444, species: 'brood' })
     net.flush()
     expect(host.seats()[1]).toMatchObject({ name: 'Ann', color: 0x4ade80, species: 'brood' })
     // The host chooses too, and can't take Ann's colour.
     expect(host.choose({ name: 'Boss', color: 0x4ade80, species: 'lithari' })).toBe(false)
-    expect(host.seats()[0]).toMatchObject({ name: 'Boss', color: 0xf87171, species: 'lithari' })
+    expect(host.seats()[0]).toMatchObject({ name: 'Boss', color: 0xef4444, species: 'lithari' })
     net.flush()
     expect(ann.session.state().seats[0].name).toBe('Boss')
   })
@@ -80,13 +80,17 @@ describe('lobby', () => {
     join('Ann')
     host.addAi()
     host.addAi()
+    // A tiny galaxy holds three: one AI seat goes, and the room is full.
     expect(host.setLobbyOptions({ galaxySize: 'tiny' })).toBe(true)
-    expect(host.seats().map((s) => s.kind)).toEqual(['host', 'guest'])
+    expect(host.seats().map((s) => s.kind)).toEqual(['host', 'guest', 'ai'])
     join('Bo')
-    expect(host.seats()).toHaveLength(2)
-    expect(host.setLobbyOptions({ galaxySize: 'small', speed: 4 })).toBe(true)
+    expect(host.seats()).toHaveLength(3)
+    expect(host.removeSeat(2)).toBe(true)
     const bo = join('Bo')
     expect(bo.session.state().you).toBe(2)
+    expect(host.setLobbyOptions({ galaxySize: 'small', speed: 4 })).toBe(true)
+    join('Cy')
+    // Four humans don't fit a tiny galaxy.
     expect(host.setLobbyOptions({ galaxySize: 'tiny' })).toBe(false)
     expect(host.lobbyOptions()).toMatchObject({ galaxySize: 'small', speed: 4 })
   })
@@ -118,7 +122,7 @@ describe('lobby', () => {
     expect(host.seats().map((s) => s.kind)).toEqual(['host', 'guest', 'ai'])
     const game = hostGame()!
     const [h, a, ai] = game.empireOrder.map((id) => game.empires[id])
-    expect([h.name, h.color, h.species, h.isPlayer]).toEqual(['Host', 0xf87171, 'concord', true])
+    expect([h.name, h.color, h.species, h.isPlayer]).toEqual(['Host', 0xef4444, 'concord', true])
     expect([a.name, a.color, a.species, a.isPlayer]).toEqual(['Ann', 0x4ade80, 'tidebound', true])
     expect([ai.isPlayer, ai.difficulty]).toEqual([false, 'hard'])
     expect(game.options).toMatchObject({ seed: 'seed-1', galaxySize: 'small', rivals: 1 })

@@ -19,7 +19,7 @@ const options = (overrides: Partial<GameOptions>): GameOptions => ({
   rivals: 1,
   difficulty: 'normal',
   empireName: 'Passive',
-  empireColor: 0x38bdf8,
+  empireColor: 0x3b82f6,
   ...overrides,
 })
 

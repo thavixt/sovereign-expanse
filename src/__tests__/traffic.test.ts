@@ -4,7 +4,7 @@ import { createGame } from '../game/galaxy/setup'
 import type { GameState, Planet, SystemId } from '../game/types'
 import { freighterPositions, pointAlong, shipyardsAtWork, trafficRoutes } from '../render/traffic'
 
-const base = createGame({ seed: 'traffic', galaxySize: 'medium', rivals: 2, difficulty: 'normal', empireName: 'Traders', empireColor: 0x38bdf8 })
+const base = createGame({ seed: 'traffic', galaxySize: 'medium', rivals: 2, difficulty: 'normal', empireName: 'Traders', empireColor: 0x3b82f6 })
 const me = base.playerId
 const homeSystem = base.empires[me].homeSystemId
 const home = Object.values(base.planets).find((p) => p.colony?.owner === me)!

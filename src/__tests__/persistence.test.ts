@@ -175,7 +175,7 @@ describe('persistence', () => {
 })
 
 describe('game store saving', () => {
-  const options = { seed: 'store', galaxySize: 'small', rivals: 1, difficulty: 'normal', empireName: 'Savers', empireColor: 0x38bdf8 } as const
+  const options = { seed: 'store', galaxySize: 'small', rivals: 1, difficulty: 'normal', empireName: 'Savers', empireColor: 0x3b82f6 } as const
 
   it('saves a new game at once, autosaves, saves on quitting, and continues a loaded game', () => {
     const store = useGameStore.getState()

@@ -34,7 +34,7 @@ const newGame = () => {
     rivals: 2,
     difficulty: 'normal',
     empireName: 'Test Dominion',
-    empireColor: 0x38bdf8,
+    empireColor: 0x3b82f6,
     diplomacy: true,
     megaprojects: true,
     species: 'concord',
@@ -105,7 +105,7 @@ const README_GAME = async () => {
   // No auto-pause: the AI-played game's own events would stop the time the shots let run.
   const autoPause = Object.fromEntries(Object.keys(store.getState().settings.autoPause).map((key) => [key, false]))
   store.getState().updateSettings({ autoPause, newColonyBuildMode: 'economy', simulatedFleetBattles: false, simulatedGroundBattles: false, cameraZoom: 0.8, cameraTilt: 35, cameraRotation: 0, minimap: true })
-  store.getState().newGame({ seed: 'readme-2026', galaxySize: 'medium', rivals: 3, difficulty: 'normal', empireName: 'Aurel Concord', empireColor: 0x38bdf8, diplomacy: true, megaprojects: true, species: 'concord' })
+  store.getState().newGame({ seed: 'readme-2026', galaxySize: 'medium', rivals: 3, difficulty: 'normal', empireName: 'Aurel Concord', empireColor: 0x3b82f6, diplomacy: true, megaprojects: true, species: 'concord' })
   await new Promise((resolve) => setTimeout(resolve, 800))
   store.setState({ game: stepMany(store.getState().game, 330 * 10, () => true) })
   store.getState().selectSystem(null)

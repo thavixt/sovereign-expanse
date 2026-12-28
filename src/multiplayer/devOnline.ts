@@ -7,6 +7,7 @@
 // Not the real thing: orders given through the interface still apply locally on a guest (the daily
 // hash then catches the desync and a snapshot repairs it). Step 5 connects the store properly.
 import { create } from 'zustand'
+import { EMPIRE_COLORS } from '../game/data/empires'
 import { MAX_TICKS_PER_FRAME, TICKS_PER_SECOND } from '../game/data/time'
 import { createGame } from '../game/galaxy/setup'
 import type { Command, EmpireId, GalaxySize, GameState } from '../game/types'
@@ -153,7 +154,7 @@ const api = {
     const seats = host.seats()
     if (seats.some((s) => s.kind === 'open')) return false
     const humans = seats.filter((s) => s.kind === 'host' || s.kind === 'guest')
-    const colors = [0x38bdf8, 0xf87171, 0x4ade80, 0xfacc15, 0xc084fc]
+    const colors = [EMPIRE_COLORS[5], EMPIRE_COLORS[0], EMPIRE_COLORS[3], EMPIRE_COLORS[2], EMPIRE_COLORS[6]]
     const options = pendingStart
     const g = createGame({
       seed: options.seed ?? `online-${Date.now()}`,

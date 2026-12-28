@@ -9,7 +9,7 @@ import { SHIP_TYPES, type ShipType } from '../../src/game/types'
 import en from '../../src/i18n/en-us.json'
 import { drawShip, SHIP_SIZE } from '../../src/tactical/shipShapes'
 
-const COLORS = [0x38bdf8, 0xf87171, 0x4ade80, 0xfacc15, 0xc084fc, 0xfb923c]
+const COLORS = [0x3b82f6, 0xef4444, 0x4ade80, 0xfde047, 0xc084fc, 0xfb923c]
 const BACKGROUND = '#020617'
 
 let color = COLORS[0]

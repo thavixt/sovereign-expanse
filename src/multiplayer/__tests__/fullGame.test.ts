@@ -55,8 +55,8 @@ describe('a full online game', () => {
       diplomacy: true,
       randomEvents: true,
       players: [
-        { name: 'Host', color: 0x38bdf8, species: 'concord' },
-        { name: 'Ann', color: 0xf87171, species: 'brood' },
+        { name: 'Host', color: 0x3b82f6, species: 'concord' },
+        { name: 'Ann', color: 0xef4444, species: 'brood' },
         { name: 'Bo', color: 0x4ade80, species: 'lithari' },
       ],
       species: 'concord',

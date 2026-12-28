@@ -56,8 +56,8 @@ describe('createGame', () => {
   it('clamps the number of rivals and falls back to a valid colour', () => {
     expect(newGame({ rivals: 99 }).empireOrder).toHaveLength(MAX_RIVALS_BY_SIZE.medium + 1)
     expect(newGame({ rivals: 0 }).empireOrder).toHaveLength(2)
-    // Tiny maps take one rival at most.
-    expect(newGame({ galaxySize: 'tiny', rivals: 3 }).empireOrder).toHaveLength(2)
+    // Tiny maps take two rivals at most.
+    expect(newGame({ galaxySize: 'tiny', rivals: 5 }).empireOrder).toHaveLength(MAX_RIVALS_BY_SIZE.tiny + 1)
     const s = newGame({ empireColor: 0x123456 })
     expect(s.empires[s.playerId].color).not.toBe(0x123456)
   })
@@ -152,12 +152,12 @@ describe('rival presets', () => {
 })
 
 describe('empire colours', () => {
-  it('give rivals the most distinct colours still free, never two near shades while others are left', () => {
-    // Orange and tan: the near pair this is about.
-    const nearPair = colorDistance(0xfb923c, 0xd4a373)
+  it('give rivals the most distinct colours still free, never the palette’s nearest pair while others are left', () => {
+    // The two most alike colours of the palette.
+    const nearPair = Math.min(...EMPIRE_COLORS.flatMap((a, i) => EMPIRE_COLORS.slice(i + 1).map((b) => colorDistance(a, b))))
     for (const empireColor of EMPIRE_COLORS) {
       for (const seed of ['a', 'b', 'c']) {
-        const game = createGame({ ...OPTIONS, seed, galaxySize: 'medium', rivals: 4, empireColor })
+        const game = createGame({ ...OPTIONS, seed, galaxySize: 'medium', rivals: 3, empireColor })
         const colors = game.empireOrder.map((id) => game.empires[id].color)
         expect(new Set(colors).size).toBe(colors.length)
         for (let i = 0; i < colors.length; i++) for (let j = i + 1; j < colors.length; j++) expect(colorDistance(colors[i], colors[j])).toBeGreaterThan(nearPair)

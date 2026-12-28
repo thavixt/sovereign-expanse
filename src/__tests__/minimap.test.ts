@@ -5,7 +5,7 @@ import { minimapToWorld, minimapTransform, territoryGrid, viewOutline } from '..
 import { planeSize, projectToScreen } from '../render/view'
 import { DEFAULT_SETTINGS, parseSettings } from '../settings'
 
-const game = createGame({ seed: 'minimap', galaxySize: 'medium', rivals: 2, difficulty: 'normal', empireName: 'Mappers', empireColor: 0x38bdf8 })
+const game = createGame({ seed: 'minimap', galaxySize: 'medium', rivals: 2, difficulty: 'normal', empireName: 'Mappers', empireColor: 0x3b82f6 })
 
 describe('minimap', () => {
   it('fits every star inside the minimap and maps points back to the galaxy', () => {

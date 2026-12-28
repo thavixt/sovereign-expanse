@@ -12,7 +12,7 @@ export const OPTIONS: GameOptions = {
   rivals: 3,
   difficulty: 'normal',
   empireName: 'Test Republic',
-  empireColor: 0x38bdf8,
+  empireColor: 0x3b82f6,
   // Rule tests see only the rules: no random events (events.test.ts turns them on).
   randomEvents: false,
   // …and no diplomacy: every empire at war with every other (diplomacy.test.ts turns it on).

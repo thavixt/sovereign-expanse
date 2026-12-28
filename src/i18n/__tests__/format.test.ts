@@ -31,7 +31,7 @@ describe('formatAmount', () => {
 })
 
 describe('place names', () => {
-  const game = createGame({ seed: 'names', galaxySize: 'small', rivals: 1, difficulty: 'normal', empireName: 'Namers', empireColor: 0x38bdf8 })
+  const game = createGame({ seed: 'names', galaxySize: 'small', rivals: 1, difficulty: 'normal', empireName: 'Namers', empireColor: 0x3b82f6 })
   const home = Object.values(game.planets).find((p) => p.colony?.owner === game.playerId)!
   const system = game.systems[home.systemId]
 
@@ -56,7 +56,7 @@ describe('place names', () => {
 describe('formatMessage', () => {
   it('names every empire, system and planet a message mentions, whatever its param is called', async () => {
     const { default: i18n } = await import('../index')
-    const game = createGame({ seed: 'names', galaxySize: 'small', rivals: 1, difficulty: 'normal', empireName: 'Test Dominion', empireColor: 0x38bdf8 })
+    const game = createGame({ seed: 'names', galaxySize: 'small', rivals: 1, difficulty: 'normal', empireName: 'Test Dominion', empireColor: 0x3b82f6 })
     const [me, rival] = game.empireOrder
     const war = formatMessage(i18n.t, { key: 'log.warDeclared', params: { empire: rival, target: me } }, game)
     expect(war).toContain('Test Dominion')

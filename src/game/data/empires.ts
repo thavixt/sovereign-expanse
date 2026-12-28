@@ -1,30 +1,34 @@
 import type { BuildingType, GalaxySize, ShipType } from '../types'
 
-/** Empire colours to choose from (0xRRGGBB); rivals take the ones the player didn't. There must be at least MAX_RIVALS + 1 (a test checks it). */
-/** Ordered by hue, so the picker reads as a colour wheel. */
+/**
+ * Empire colours to choose from (0xRRGGBB); rivals take the ones the player didn't. There must be at least MAX_RIVALS + 1
+ * (a test checks it). Ordered by hue, so the picker reads as a colour wheel. Chosen to tell apart at a glance in the
+ * map's small names: lightness differs as well as hue, and every pair is at least 0.15 apart in OKLab (the old
+ * palette of 11 had pairs at 0.08). Each has an emblem and a colour-blind stand-in (src/empireLook.ts).
+ */
 export const EMPIRE_COLORS = [
-  0xf87171, // red
+  0xef4444, // red
   0xfb923c, // orange
-  0xd4a373, // tan
-  0xfacc15, // yellow
-  0xa3e635, // lime
+  0xfde047, // yellow
   0x4ade80, // green
-  0x2dd4bf, // teal
-  0x38bdf8, // sky
-  0x818cf8, // indigo
+  0x22d3ee, // cyan
+  0x3b82f6, // blue
   0xc084fc, // purple
-  0xf472b6, // pink
+  0xf9a8d4, // pink
 ] as const
 
 /** The player's colour unless they pick another. */
-export const DEFAULT_EMPIRE_COLOR: number = 0xf87171
+export const DEFAULT_EMPIRE_COLOR: number = 0xef4444
 
 export const MIN_RIVALS = 1
-export const MAX_RIVALS = 10
-/** Fewer rivals fit on small maps: on a tiny one, more would start next door to each other. */
-export const MAX_RIVALS_BY_SIZE: Record<GalaxySize, number> = { tiny: 1, small: 3, medium: 4, large: 7, galactic: 10 }
-/** The rival count the start screen picks for each size (about 12–14 systems per empire); the player can change it. */
-export const DEFAULT_RIVALS_BY_SIZE: Record<GalaxySize, number> = { tiny: 1, small: 2, medium: 3, large: 5, galactic: 8 }
+export const MAX_RIVALS = 6
+/**
+ * Fewer rivals fit on small maps: on a tiny one, more would start next door to each other. Kept low on purpose: with
+ * many empires the late game turns chaotic (was 1 / 3 / 4 / 7 / 10; older saves with more still load).
+ */
+export const MAX_RIVALS_BY_SIZE: Record<GalaxySize, number> = { tiny: 2, small: 3, medium: 4, large: 5, galactic: 6 }
+/** The rival count the start screen picks for each size (about 8–14 systems per empire); the player can change it. */
+export const DEFAULT_RIVALS_BY_SIZE: Record<GalaxySize, number> = { tiny: 1, small: 2, medium: 3, large: 4, galactic: 6 }
 
 /** The longest name a player can give their empire. */
 export const EMPIRE_NAME_MAX = 32

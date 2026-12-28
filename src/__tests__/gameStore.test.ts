@@ -4,7 +4,7 @@ import { logEvent } from '../game/state'
 import type { EmpireId, GameState, PlanetId } from '../game/types'
 import { DEFAULT_SETTINGS } from '../settings'
 
-const options = { seed: 'log', galaxySize: 'small', rivals: 1, difficulty: 'normal', empireName: 'Readers', empireColor: 0x38bdf8 } as const
+const options = { seed: 'log', galaxySize: 'small', rivals: 1, difficulty: 'normal', empireName: 'Readers', empireColor: 0x3b82f6 } as const
 
 beforeEach(() => {
   const data = new Map<string, string>()
@@ -269,7 +269,7 @@ describe('the end of the game', () => {
 })
 
 describe('several humans: the empire this device commands', () => {
-  const duo = { ...options, rivals: 1, players: [{ name: 'Readers', color: 0x38bdf8 }, { name: 'Writers', color: 0xf87171 }] }
+  const duo = { ...options, rivals: 1, players: [{ name: 'Readers', color: 0x3b82f6 }, { name: 'Writers', color: 0xef4444 }] }
 
   it('starts as the player, and switches to another human empire', () => {
     useGameStore.getState().newGame(duo)

@@ -12,8 +12,8 @@ import { setConnector, useNetStore } from '../netStore'
 import { deserializeHostedGame, deserializeJoinedGame, serializeHostedGame, serializeJoinedGame } from '../onlineSave'
 
 const players = [
-  { name: 'Host', color: 0x38bdf8 },
-  { name: 'Ann', color: 0xf87171 },
+  { name: 'Host', color: 0x3b82f6 },
+  { name: 'Ann', color: 0xef4444 },
 ]
 const twoHumans = () => createGame({ ...OPTIONS, galaxySize: 'small', rivals: 1, players })
 
@@ -133,7 +133,7 @@ describe('net store: leaving and continuing', () => {
   }
 
   it('the host keeps its game when it leaves, continues the same room, and the guest comes back to it', async () => {
-    await useNetStore.getState().host({ name: 'Host', color: 0x38bdf8, species: 'concord' }, { galaxySize: 'small', speed: 1, seed: 'resume' })
+    await useNetStore.getState().host({ name: 'Host', color: 0x3b82f6, species: 'concord' }, { galaxySize: 'small', speed: 1, seed: 'resume' })
     let annGame: GameState | null = null
     const ann = createGuestSession({ transport: net.join('u-ann'), name: 'Ann', getGame: () => annGame, setGame: (g) => void (annGame = g) })
     net.flush()
@@ -169,7 +169,7 @@ describe('net store: leaving and continuing', () => {
       getGame: () => hostGame,
       setGame: (g) => void (hostGame = g),
     })
-    await useNetStore.getState().join('abcdefghjk', { name: 'Ann', color: 0xf87171, species: 'brood' })
+    await useNetStore.getState().join('abcdefghjk', { name: 'Ann', color: 0xef4444, species: 'brood' })
     net.flush()
     net.flush()
     expect(loadJoinedGame()).toBeNull()
@@ -205,7 +205,7 @@ describe('net store: rejoining a paused game', () => {
       setGame: (g) => void (hostGame = g),
     })
     host.resume(twoHumans())
-    await useNetStore.getState().join('abcdefghjk', { name: 'Ann', color: 0xf87171, species: 'brood' })
+    await useNetStore.getState().join('abcdefghjk', { name: 'Ann', color: 0xef4444, species: 'brood' })
     net.flush()
     net.flush()
     expect(useNetStore.getState()).toMatchObject({ status: 'playing', you: 1 })

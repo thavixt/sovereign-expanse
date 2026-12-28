@@ -51,6 +51,13 @@ export function deserializeGame(text: string | null): GameState | null {
 type Obj = Record<string, unknown>
 const isObject = (v: unknown): v is Obj => typeof v === 'object' && v !== null && !Array.isArray(v)
 const isNumber = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v)
+/** The limits on rivals before they were lowered, by galaxy size: games started under them still load. */
+const OLD_MAX_RIVALS_BY_SIZE = { tiny: 1, small: 3, medium: 4, large: 7, galactic: 10 } as const
+/** The most rivals a saved game may have by galaxy size: the old limit or the current one, whichever is higher. */
+const SAVED_MAX_RIVALS_BY_SIZE = Object.fromEntries(
+  Object.entries(OLD_MAX_RIVALS_BY_SIZE).map(([size, old]) => [size, Math.max(old, MAX_RIVALS_BY_SIZE[size as keyof typeof MAX_RIVALS_BY_SIZE])]),
+) as Record<keyof typeof OLD_MAX_RIVALS_BY_SIZE, number>
+
 const isCount = (v: unknown): v is number => Number.isInteger(v) && (v as number) >= 0
 const isString = (v: unknown): v is string => typeof v === 'string'
 const isOneOf = (values: readonly string[]) => (v: unknown) => typeof v === 'string' && values.includes(v)
@@ -82,7 +89,7 @@ export function isGameState(s: unknown): s is GameState {
     (options.aiDifficulties === undefined || isArrayOf(options.aiDifficulties, isOneOf(DIFFICULTIES))) &&
     // With several humans the galaxy may hold no AI; humans and AI together fit the galaxy as rivals alone do.
     (options.rivals as number) >= (humans > 1 ? 0 : MIN_RIVALS) &&
-    (options.rivals as number) + humans - 1 <= MAX_RIVALS_BY_SIZE[options.galaxySize as keyof typeof MAX_RIVALS_BY_SIZE] &&
+    (options.rivals as number) + humans - 1 <= SAVED_MAX_RIVALS_BY_SIZE[options.galaxySize as keyof typeof SAVED_MAX_RIVALS_BY_SIZE] &&
     isOneOf(DIFFICULTIES)(options.difficulty) &&
     isString(options.empireName) &&
     isCount(options.empireColor) &&

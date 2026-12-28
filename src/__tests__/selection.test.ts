@@ -5,7 +5,7 @@ import { DEFAULT_SETTINGS } from '../settings'
 import { useGameStore } from '../store/gameStore'
 import { refreshSelection, selectedIds, selectionOf } from '../store/selection'
 
-const options = { seed: 'group', galaxySize: 'small', rivals: 1, difficulty: 'normal', empireName: 'Groups', empireColor: 0x38bdf8, randomEvents: false } as const
+const options = { seed: 'group', galaxySize: 'small', rivals: 1, difficulty: 'normal', empireName: 'Groups', empireColor: 0x3b82f6, randomEvents: false } as const
 const [A, B, C, FOE] = ['a', 'b', 'c', 'foe'] as FleetId[]
 
 const store = () => useGameStore.getState()

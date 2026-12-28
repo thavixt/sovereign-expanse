@@ -13,8 +13,8 @@ import type { EmpireId, GameState, HumanSeat } from '../types'
 import { edit, homeworld, newGame, run, step } from './helpers'
 
 const SEATS: HumanSeat[] = [
-  { name: 'Auric Reach', color: 0x38bdf8, species: 'concord' },
-  { name: 'Tide Court', color: 0xf87171, species: 'tidebound' },
+  { name: 'Auric Reach', color: 0x3b82f6, species: 'concord' },
+  { name: 'Tide Court', color: 0xef4444, species: 'tidebound' },
 ]
 /** Two humans and two AI empires, the second AI on hard. */
 const duo = (): GameState => newGame({ players: SEATS, rivals: 2, species: 'concord', aiDifficulties: ['normal', 'hard'] })
@@ -33,7 +33,7 @@ describe('several humans: setup', () => {
     expect(s.playerId).toBe(a)
     expect(severalHumans(s)).toBe(true)
     expect([s.empires[a].name, s.empires[b].name]).toEqual(['Auric Reach', 'Tide Court'])
-    expect([s.empires[a].color, s.empires[b].color]).toEqual([0x38bdf8, 0xf87171])
+    expect([s.empires[a].color, s.empires[b].color]).toEqual([0x3b82f6, 0xef4444])
     expect([s.empires[a].species, s.empires[b].species]).toEqual(['concord', 'tidebound'])
     expect([s.empires[a].title, s.empires[b].title]).toEqual([null, null])
     // The AI empires take other colours and, while any is left, species nobody has.
@@ -56,9 +56,9 @@ describe('several humans: setup', () => {
   })
 
   it('keeps seats to the galaxy and their colours apart, and allows no AI at all', () => {
-    const crowded = newGame({ galaxySize: 'tiny', rivals: 1, players: [SEATS[0], { ...SEATS[1], color: SEATS[0].color }, { name: 'Third', color: 1 }] })
-    // A tiny galaxy holds two empires: both humans, no room for the AI.
-    expect(crowded.empireOrder).toHaveLength(2)
+    const crowded = newGame({ galaxySize: 'tiny', rivals: 1, players: [SEATS[0], { ...SEATS[1], color: SEATS[0].color }, { name: 'Third', color: 1 }, { name: 'Fourth', color: 2 }] })
+    // A tiny galaxy holds three empires: all humans, no room for the AI.
+    expect(crowded.empireOrder).toHaveLength(3)
     expect(crowded.options.rivals).toBe(0)
     expect(crowded.empires[crowded.empireOrder[1]].color).toBe(EMPIRE_COLORS.find((c) => c !== SEATS[0].color))
     expect(Object.keys(crowded.ai)).toEqual([])

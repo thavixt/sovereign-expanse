@@ -1737,11 +1737,11 @@ inline in logic.
 ### Galaxy
 
 - Sizes: tiny (6 systems), small (24), medium (40), large (60), galactic (100)
-  (`SYSTEM_COUNT`). Rivals allowed per size (`MAX_RIVALS_BY_SIZE`): tiny 1, small 3, medium
-  4, large 7, galactic 10; with more, homeworlds would start next door to each other.
-  Choosing a size in the new game dialog sets the rival count to its preset
-  (`DEFAULT_RIVALS_BY_SIZE`: 1 / 1 / 2 / 4 / 7, about 12–14 systems per empire), which the
-  player can still change.
+  (`SYSTEM_COUNT`). Rivals allowed per size (`MAX_RIVALS_BY_SIZE`): tiny 2, small 3, medium
+  4, large 5, galactic 6, kept low so the late game doesn't turn chaotic (it was 1 / 3 / 4 / 7 / 10; saves of games
+  started under the old limits still load, `SAVED_MAX_RIVALS_BY_SIZE` in `save.ts`). Choosing a size in the new game
+  dialog sets the rival count to its preset (`DEFAULT_RIVALS_BY_SIZE`: 1 / 2 / 3 / 4 / 6, about 8–14 systems per
+  empire), which the player can still change.
 - Generated from a seed: Poisson-disc star placement, then hyperlanes from a minimum
   spanning tree plus extra short edges (each system has 2–5 lanes, none crossing). To
   avoid dead ends, the lane builder relaxes its rules step by step: star clearance first,
@@ -1769,7 +1769,11 @@ inline in logic.
 - Empires start on a medium terran homeworld, spread as far apart as possible, with a
   pre-built Habitat Dome, Mine, Trade Hub and Shipyard and population 4. Rivals get the colours most
   unlike those already taken (`distinctColors` in `setup.ts`: each in turn the free colour whose nearest taken one is
-  farthest, by `colorDistance`; the shuffle breaks ties), so no two get near shades (orange and tan) while others are free.
+  farthest, by `colorDistance`; the shuffle breaks ties), so no two get the closest pair while others are free. The palette
+  (`EMPIRE_COLORS`) has 8 colours chosen to tell apart in the map's small names: red, orange, yellow, green, cyan,
+  blue, purple and pink, differing in lightness as well as hue, every pair at least 0.15 apart in OKLab (the old 11 had
+  pairs at 0.08, such as orange and tan). Campaign missions use the species' colours from it; empires of older saves keep
+  their colours.
 - **Fog of war:** systems are `unknown` → `explored` (seen once: layout and planets) →
   `visible` (in sensor range of your colonies or fleets: you see fleets there now; see
   Sensors). The map shows it (`render/sensorFog.ts`, under the lanes and stars): a faint sky-blue glow around

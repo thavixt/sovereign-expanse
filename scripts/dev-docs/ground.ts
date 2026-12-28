@@ -13,9 +13,9 @@ import { drawGroundBattle } from '../../src/tactical/groundDraw'
 import { drawBuilding } from '../../src/tactical/surface/buildings'
 import { BUILDING_TYPES } from '../../src/game/types'
 
-const COLORS = [0xf87171, 0x38bdf8, 0x4ade80, 0xfacc15, 0xc084fc, 0xfb923c]
+const COLORS = [0xef4444, 0x3b82f6, 0x4ade80, 0xfde047, 0xc084fc, 0xfb923c]
 /** The invaders' colour and species (the defenders' are picked above the cards). */
-const INVADER = { color: 0x38bdf8, species: 'concord' as SpeciesId }
+const INVADER = { color: 0x3b82f6, species: 'concord' as SpeciesId }
 /** A sample colony's buildings, in the order they are placed on its buildable tiles (Mines go on ore first). */
 const LAYOUT: BuildingType[] = ['shipyard', 'habitatDome', 'tradeHub', 'researchLab', 'habitatDome', 'defenseBattery', 'tradeHub', 'researchLab', 'defenseBattery', 'tradeHub', 'habitatDome', 'researchLab']
 /** How many of a large world's buildable tiles get a building: the rest stay empty, as in a growing colony. */

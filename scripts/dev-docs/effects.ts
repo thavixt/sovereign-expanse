@@ -133,9 +133,9 @@ function checkbox(checked: boolean, set: (v: boolean) => void): HTMLInputElement
 }
 
 // Fights: scenes that run on as long as they are left playing.
-const BLUE = 0x38bdf8
-const RED = 0xf87171
-const GOLD = 0xfacc15
+const BLUE = 0x3b82f6
+const RED = 0xef4444
+const GOLD = 0xfde047
 type FightKind = 'lances' | 'systemBattle' | 'laneBattle'
 const FIGHT_NAMES: Record<FightKind, [string, string]> = {
   lances: ['Orbital Lances', 'A fleet bombarding a besieged colony'],

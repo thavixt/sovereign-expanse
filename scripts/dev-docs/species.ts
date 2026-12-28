@@ -16,7 +16,7 @@ import { GROUND_UNITS } from '../../src/tactical/ground'
 import { drawGroundUnit } from '../../src/tactical/groundUnits'
 import { drawShip, SHIP_SIZE } from '../../src/tactical/shipShapes'
 
-const COLOR = 0x38bdf8
+const COLOR = 0x3b82f6
 const LIVABLE = PLANET_TYPES.filter((type) => type !== 'gas')
 const SHOWN: ShipType[] = ['scout', 'frigate', 'destroyer', 'troopTransport', 'colonyShip', 'monitor', 'cruiser', 'planetCracker', 'battleship']
 

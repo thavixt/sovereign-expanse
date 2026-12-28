@@ -5,7 +5,7 @@ import { laneStubs, STUB_SHARE } from '../render/frontier'
 import { fogPixel, medianLaneLength, sensorSources } from '../render/sensorFog'
 import { colonySensorRange, shipSensorRange } from '../game/economy/modifiers'
 
-const game = createGame({ seed: 'fog', galaxySize: 'medium', rivals: 2, difficulty: 'normal', empireName: 'Watchers', empireColor: 0x38bdf8 })
+const game = createGame({ seed: 'fog', galaxySize: 'medium', rivals: 2, difficulty: 'normal', empireName: 'Watchers', empireColor: 0x3b82f6 })
 const player = game.empires[game.playerId]
 const knowledge = (id: (typeof game.lanes)[number][number]) => knowledgeOf(player, id)
 
