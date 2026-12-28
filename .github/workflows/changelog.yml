@@ -19,7 +19,8 @@ jobs:
   changelog:
     runs-on: ubuntu-latest
     # Not for its own commit.
-    if: github.event.head_commit.message != 'docs: changelog'
+    # (Quoted as a whole: the ": " inside would otherwise start a YAML mapping.)
+    if: "github.event.head_commit.message != 'docs: changelog'"
     steps:
       - run: sleep 60
       - uses: actions/checkout@v4
