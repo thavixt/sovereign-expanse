@@ -3,6 +3,14 @@
 What changed in Sovereign Expanse, day by day, newest first. Made from the commit history after each push to master
 (`scripts/changelog.mjs`, run by `.github/workflows/changelog.yml`): new features, improvements and fixes.
 
+## 2026-12-28
+
+- New feature: Fewer empires and a more distinct colour palette
+- New feature: Crypto improvement
+- New feature: Clearer galaxy map: faded peaceful empires, incoming enemies, sieges
+- New feature: Performance improvements
+- New feature: Improve reseach, add tiers, repeatables
+
 ## 2026-12-25
 
 - New feature: The hologram grid fades out beyond the galaxy instead of ending at a hard edge
