@@ -5,7 +5,10 @@ import { drawMinimap, minimapToWorld, minimapTransform } from '../render/minimap
 import { renderResolution } from '../render/resolution'
 import { useGameStore } from '../store/gameStore'
 import { PANEL_REFRESH_MS } from '../store/panelGame'
+import { MAP_RELATIONS, RELATION_COLORS } from '../render/relationColors'
+import { cssColor } from '../i18n/message'
 import Button from './ui/Button'
+import { cn } from './ui/cn'
 import CloseButton from './ui/CloseButton'
 
 /**
@@ -13,11 +16,13 @@ import CloseButton from './ui/CloseButton'
  * its key opens it again): charted systems, owners and fleets in sight, and the part the map shows as a
  * rectangle. A click or drag moves the map there. Redrawn on its own animation frames, only when something
  * it shows changed: at once for the camera and the selection, but for the game itself (every tick while time
- * runs) at most every PANEL_REFRESH_MS.
+ * runs) at most every PANEL_REFRESH_MS. Its 🤝 button (top left) switches the map between colouring empires by owner and by
+ * relation to the player (the diplomacy view, with a legend above the minimap).
  */
 export default function Minimap() {
   const { t } = useTranslation()
   const shown = useGameStore((s) => s.settings.minimap)
+  const mapMode = useGameStore((s) => s.mapMode)
   const canvasRef = useRef<HTMLCanvasElement>(null)
   // The map's tilt and rotation, beside it (updated as the arrow keys change them).
   const tiltRef = useRef<HTMLSpanElement>(null)
@@ -50,7 +55,7 @@ export default function Minimap() {
       const height = canvas.clientHeight
       const resolution = renderResolution()
       const host = mapView.host
-      const inputs = [store.game, store.me, store.revealMap, store.selectedSystemId, camera.x, camera.y, camera.zoom, camera.width, camera.height, width, height, resolution, view?.tilt, view?.rotation, host?.width, host?.height]
+      const inputs = [store.game, store.me, store.revealMap, store.mapMode, store.selectedSystemId, camera.x, camera.y, camera.zoom, camera.width, camera.height, width, height, resolution, view?.tilt, view?.rotation, host?.width, host?.height]
       if (inputs.every((value, i) => value === last[i])) return
       // Only the game changed (time running): not more often than the panels follow it.
       if (inputs.every((value, i) => i === 0 || value === last[i]) && now - drawnAt < PANEL_REFRESH_MS) return
@@ -61,7 +66,7 @@ export default function Minimap() {
         canvas.height = Math.round(height * resolution)
       }
       ctx.setTransform(resolution, 0, 0, resolution, 0, 0)
-      drawMinimap(ctx, width, height, { game: store.game, me: store.me, revealMap: store.revealMap, selectedSystemId: store.selectedSystemId, camera, view: view && host ? { angle: view, host } : null })
+      drawMinimap(ctx, width, height, { game: store.game, me: store.me, revealMap: store.revealMap, mode: store.mapMode, selectedSystemId: store.selectedSystemId, camera, view: view && host ? { angle: view, host } : null })
     }
     frame = requestAnimationFrame(draw)
     return () => cancelAnimationFrame(frame)
@@ -117,6 +122,31 @@ export default function Minimap() {
         <span ref={tiltRef} />
         <span ref={turnRef} />
       </div>
+      {/* The diplomacy view: the map coloured by relation rather than owner. */}
+      <div className="absolute top-1 left-1 leading-none">
+        <Button
+          variant="ghost"
+          size="xs"
+          active={mapMode === 'relations'}
+          aria-pressed={mapMode === 'relations'}
+          title={t(mapMode === 'relations' ? 'minimap.ownersView' : 'minimap.relationsView')}
+          aria-label={t(mapMode === 'relations' ? 'minimap.ownersView' : 'minimap.relationsView')}
+          className={cn('rounded-md px-1 py-0.5 text-sm', mapMode === 'relations' && 'bg-sky-500/25 ring-1 ring-sky-400/60')}
+          onClick={() => useGameStore.getState().setMapMode(mapMode === 'relations' ? 'owners' : 'relations')}
+        >
+          <span aria-hidden="true">🤝</span>
+        </Button>
+      </div>
+      {mapMode === 'relations' && (
+        <ul className="pointer-events-none absolute right-0 bottom-full mb-1 flex max-w-56 flex-wrap justify-end gap-x-2 gap-y-0.5 rounded-md border border-slate-700/80 bg-slate-950/85 px-2 py-1 text-[10px] leading-tight text-slate-300 shadow-lg" aria-label={t('minimap.legend')}>
+          {MAP_RELATIONS.map((relation) => (
+            <li key={relation} className="flex items-center gap-1 whitespace-nowrap">
+              <span className="size-2 rounded-full" style={{ backgroundColor: cssColor(RELATION_COLORS[relation]) }} aria-hidden="true" />
+              {t(`mapRelation.${relation}`)}
+            </li>
+          ))}
+        </ul>
+      )}
       {/* Its ✕ hides it (as G does), leaving the button that opens it again. */}
       <div className="absolute top-1.5 right-2 text-xs leading-none">
         <CloseButton onClick={() => setShown(false)} label={t('minimap.hide')} shortcut="G" />

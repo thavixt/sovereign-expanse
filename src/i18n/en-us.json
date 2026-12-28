@@ -865,7 +865,7 @@
       "espionageTitle": "Espionage",
       "espionage": "Fund a spy network on any empire you have met, on the Diplomacy screen. Low funding costs {{base}} credits a day plus {{perColony}} for each of that empire's colonies, and builds a network of up to {{lowMax}} strength; high funding costs three times as much, and works twice as fast, up to 100. From {{finances}} strength you know its finances and research, from {{colonies}} you see its colonies, and from {{fleets}} its fleets. An unpaid network withers, and spies go unpaid when your treasury is empty.",
       "missions": "A strong network can also run missions, each for credits and some of its strength, whether or not it works: steal research (from {{steal}} strength), sabotage a colony (from {{sabotage}}), or incite unrest on one (from {{incite}}). Agents may be caught: the network is weakened and that empire holds it against you, but it isn't an act of war. After a mission, its victim is on alert and can't be struck again by anyone for {{alert}} days. Others may do the same to you: counter-intelligence slows their networks, foils their missions and catches their spies.",
-      "map": "On the galaxy map, the colonies and fleets of empires at peace with you are faded, so your enemies stand out. An armed enemy fleet on its way to one of your colonies shows its route in red, with how many days it needs to get there under the colony's name. Sieges you are part of show as a slowly turning broken ring: red around your colony under siege, amber around one you besiege."
+      "map": "On the galaxy map, the colonies and fleets of empires at peace with you are faded, so your enemies stand out. An armed enemy fleet on its way to one of your colonies shows its route in red, with how many days it needs to get there under the colony's name. Sieges you are part of show as a slowly turning broken ring: red around your colony under siege, amber around one you besiege. The 🤝 button on the minimap switches to a diplomacy view, which colours every empire by where it stands with you: you, allies, peace, considering war and war."
     },
     "combat": {
       "battlesTitle": "Battles",
@@ -1168,7 +1168,10 @@
     "turned": "turned {{value}}°",
     "label": "Minimap: click or drag to move the map there",
     "show": "Show the minimap (G)",
-    "hide": "Hide the minimap (G)"
+    "hide": "Hide the minimap (G)",
+    "relationsView": "Diplomacy view: colour the map by where each empire stands with you",
+    "ownersView": "Back to each empire in its own colour",
+    "legend": "Diplomacy view colours"
   },
   "fleetList": {
     "title": "Fleets",
@@ -2307,5 +2310,12 @@
   "map": {
     "incoming_one": "⚠ enemy in {{count}} day",
     "incoming_other": "⚠ enemy in {{count}} days"
+  },
+  "mapRelation": {
+    "you": "You",
+    "ally": "Ally",
+    "peace": "Peace",
+    "wary": "Considering war",
+    "war": "War"
   }
 }

@@ -1,6 +1,7 @@
 // The minimap: the whole galaxy small, drawn on a 2D canvas. What it shows follows the map's own
 // fog of war (charted systems, owners and fleets only where the player sees them).
 
+import { mapColor, type MapMode } from './relationColors'
 import { knowledgeOf, type SystemKnowledge } from '../game/galaxy/visibility'
 import { unprojectFromScreen, type ViewAngle } from './view'
 import type { EmpireId, GameState, SystemId } from '../game/types'
@@ -53,11 +54,12 @@ let territoryCache: { inputs: unknown[]; canvas: HTMLCanvasElement } | null = nu
  * takes the colour of the nearest one, so neighbouring empires meet at a clean border, drawn a little stronger. Worked
  * out on a coarse grid (TERRITORY.cell px) and drawn scaled up, smoothed. Null when there is none (or no canvas, in tests).
  */
-function territoryLayer(game: GameState, me: EmpireId, revealMap: boolean, width: number, height: number): HTMLCanvasElement | null {
-  const inputs = [game.planets, game.empires[me].knowledge, revealMap, width, height]
+function territoryLayer(game: GameState, me: EmpireId, revealMap: boolean, width: number, height: number, mode: MapMode): HTMLCanvasElement | null {
+  // By relation, the colours follow wars and peace too.
+  const inputs = [game.planets, game.empires[me].knowledge, revealMap, width, height, mode, mode === 'relations' ? game.relations : null]
   if (territoryCache && inputs.every((value, i) => value === territoryCache!.inputs[i])) return territoryCache.canvas
   if (typeof document === 'undefined') return null
-  const { cols, rows, owner, seeds } = territoryGrid(game, me, revealMap, width, height)
+  const { cols, rows, owner, seeds } = territoryGrid(game, me, revealMap, width, height, mode)
   const canvas = document.createElement('canvas')
   canvas.width = cols
   canvas.height = rows
@@ -87,7 +89,7 @@ function territoryLayer(game: GameState, me: EmpireId, revealMap: boolean, width
  * The territory grid (minimap px in cells of TERRITORY.cell): for each cell, the index of the nearest colonised system in
  * sight within reach (-1: none), and those systems on the minimap with their owner and colour.
  */
-export function territoryGrid(game: GameState, me: EmpireId, revealMap: boolean, width: number, height: number) {
+export function territoryGrid(game: GameState, me: EmpireId, revealMap: boolean, width: number, height: number, mode: MapMode = 'owners') {
   const player = game.empires[me]
   const t = minimapTransform(game, width, height)
   const knowledge = (id: SystemId): SystemKnowledge => (revealMap ? 'visible' : knowledgeOf(player, id))
@@ -98,7 +100,7 @@ export function territoryGrid(game: GameState, me: EmpireId, revealMap: boolean,
     if (!planet.colony || knowledge(planet.systemId) !== 'visible' || seeded.has(planet.systemId)) continue
     seeded.add(planet.systemId)
     const s = game.systems[planet.systemId]
-    seeds.push({ x: (s.x - t.originX) * t.scale + t.offsetX, y: (s.y - t.originY) * t.scale + t.offsetY, color: game.empires[planet.colony.owner].color, owner: planet.colony.owner })
+    seeds.push({ x: (s.x - t.originX) * t.scale + t.offsetX, y: (s.y - t.originY) * t.scale + t.offsetY, color: mapColor(game, me, planet.colony.owner, mode), owner: planet.colony.owner })
   }
   const cols = Math.max(1, Math.ceil(width / TERRITORY.cell))
   const rows = Math.max(1, Math.ceil(height / TERRITORY.cell))
@@ -129,6 +131,8 @@ export interface MinimapScene {
   revealMap: boolean
   selectedSystemId: SystemId | null
   camera: Camera
+  /** How empires are coloured: by owner, or by relation to the player (default: by owner). */
+  mode?: MapMode
   /** The map's view and the screen it is shown on (render/view.ts): the outline then follows what the tilted, turned camera sees. */
   view?: { angle: ViewAngle; host: { width: number; height: number } } | null
 }
@@ -136,6 +140,7 @@ export interface MinimapScene {
 /** Draws the minimap onto `ctx` (in CSS pixels: the caller scales for the pixel density). */
 export function drawMinimap(ctx: CanvasRenderingContext2D, width: number, height: number, scene: MinimapScene): void {
   const { game, me, revealMap, selectedSystemId } = scene
+  const mode = scene.mode ?? 'owners'
   const t = minimapTransform(game, width, height)
   const player = game.empires[me]
   const knowledge = (id: SystemId): SystemKnowledge => (revealMap ? 'visible' : knowledgeOf(player, id))
@@ -144,7 +149,7 @@ export function drawMinimap(ctx: CanvasRenderingContext2D, width: number, height
   ctx.clearRect(0, 0, width, height)
 
   // Territory first, under everything (smoothed as it is scaled up).
-  const territory = territoryLayer(game, me, revealMap, width, height)
+  const territory = territoryLayer(game, me, revealMap, width, height, mode)
   if (territory) {
     ctx.save()
     ctx.imageSmoothingEnabled = true
@@ -187,7 +192,7 @@ export function drawMinimap(ctx: CanvasRenderingContext2D, width: number, height
     const owner = k === 'visible' ? owners.get(s.id) : undefined
     ctx.beginPath()
     ctx.arc(p.x, p.y, owner ? 2.6 : 1.6, 0, Math.PI * 2)
-    ctx.fillStyle = owner ? css(game.empires[owner].color) : k === 'visible' ? 'rgba(203, 213, 225, 0.9)' : 'rgba(100, 116, 139, 0.8)'
+    ctx.fillStyle = owner ? css(mapColor(game, me, owner, mode)) : k === 'visible' ? 'rgba(203, 213, 225, 0.9)' : 'rgba(100, 116, 139, 0.8)'
     ctx.fill()
     if (s.id === selectedSystemId) {
       ctx.beginPath()
@@ -204,7 +209,7 @@ export function drawMinimap(ctx: CanvasRenderingContext2D, width: number, height
     const from = game.systems[fleet.systemId]
     const to = fleet.path.length > 0 ? game.systems[fleet.path[0]] : from
     const p = at(from.x + (to.x - from.x) * fleet.progress, from.y + (to.y - from.y) * fleet.progress)
-    ctx.fillStyle = css(game.empires[fleet.owner]?.color ?? 0xffffff)
+    ctx.fillStyle = css(game.empires[fleet.owner] ? mapColor(game, me, fleet.owner, mode) : 0xffffff)
     // A small square just above the point, with a dark edge so it stands out on a star.
     const x = Math.round(p.x) - FLEET_MARK / 2
     const y = Math.round(p.y) - FLEET_MARK - 3

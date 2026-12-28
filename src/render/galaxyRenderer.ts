@@ -19,6 +19,7 @@ import { selectedIds } from '../store/selection'
 import { Camera, DEFAULT_ZOOM, MAX_ZOOM, MIN_ZOOM } from './camera'
 import type { ScreenBox } from './input'
 import { LANE_BATTLE_SIDE } from './combatFx'
+import { mapColor, type MapMode } from './relationColors'
 import { SensorFog } from './sensorFog'
 import { laneStubs, type LaneStub } from './frontier'
 import { drawPlanet, PLANET_TEXTURE_SIZE } from './planetSprites'
@@ -227,7 +228,10 @@ export class GalaxyRenderer {
     hoveredSystemId: null as SystemId | null,
     revealMap: false,
     patrolPick: null as GameStore['patrolPick'],
+    mapMode: 'owners' as MapMode,
   }
+  /** How empires are coloured: by owner, or by relation to the player (render/relationColors.ts). */
+  private mapMode: MapMode = 'owners'
   /** Time since the last drawn frame (ms). */
   private sinceDrawn = Infinity
   /** The zoom the lanes were last drawn for, and how long the zoom has held still (ms). */
@@ -274,7 +278,8 @@ export class GalaxyRenderer {
     const knowledgeChanged = player.knowledge !== this.knowledgeRef || store.revealMap !== this.reveal || game.planets !== this.planets
     if (game.planets !== this.planets) this.owners = systemOwners(game.planets)
     this.player = player
-    const relationsChanged = game.relations !== this.relationsRef
+    const relationsChanged = game.relations !== this.relationsRef || store.mapMode !== this.mapMode
+    this.mapMode = store.mapMode
     if (knowledgeChanged || zoomChanged || rotationChanged || relationsChanged) {
       this.relationsRef = game.relations
       this.knowledgeRef = player.knowledge
@@ -320,6 +325,7 @@ export class GalaxyRenderer {
       d.fleetGroup !== store.fleetGroup ||
       d.hoveredSystemId !== this.hoveredSystemId ||
       d.revealMap !== store.revealMap ||
+      d.mapMode !== store.mapMode ||
       d.patrolPick !== store.patrolPick
     // While time runs, planets circle their stars and traffic moves: every frame.
     const gliding = (store.speed > 0 && Object.values(game.fleets).some((f) => f.path.length > 0)) || running
@@ -345,6 +351,7 @@ export class GalaxyRenderer {
       hoveredSystemId: this.hoveredSystemId,
       revealMap: store.revealMap,
       patrolPick: store.patrolPick,
+      mapMode: store.mapMode,
     }
     this.sinceDrawn = 0
     this.drawSelection(game, store.selectedSystemId)
@@ -573,6 +580,8 @@ export class GalaxyRenderer {
       let angle = -Math.PI / 2 // docked: pointing up
       const icon = icons.get(fleet.id)!
       const owner = game.empires[fleet.owner]
+      // Its owner's colour, or in the diplomacy view its relation's.
+      const color = mapColor(game, this.me, fleet.owner, this.mapMode)
       if (fleet.path.length === 0) {
         // Docked fleets sit in a row above their star, side by side.
         const row = dockedRow.get(fleet.systemId)!
@@ -606,8 +615,8 @@ export class GalaxyRenderer {
           for (const id of fleet.path) {
             const s = game.systems[id]
             const alpha = selected.has(fleet.id) ? 0.85 : 0.35
-            if (game.systems[at].neighbours.includes(id)) this.dashedLine(paths, px, py, s.x, s.y, alpha, owner.color)
-            else this.dashedLine(paths, px, py, s.x, s.y, Math.min(1, alpha + 0.15), owner.color, 14, 6, 2.2)
+            if (game.systems[at].neighbours.includes(id)) this.dashedLine(paths, px, py, s.x, s.y, alpha, color)
+            else this.dashedLine(paths, px, py, s.x, s.y, Math.min(1, alpha + 0.15), color, 14, 6, 2.2)
             ;[px, py] = [s.x, s.y]
             at = id
           }
@@ -629,10 +638,10 @@ export class GalaxyRenderer {
         }
       }
       // Fleets of empires the player is not at war with are no threat: drawn faded.
-      const neutral = fleet.owner !== this.me && !atWar(game, fleet.owner, this.me)
+      const neutral = this.mapMode === 'owners' && fleet.owner !== this.me && !atWar(game, fleet.owner, this.me)
       // The icon: a formation of its ships, pointing where it heads.
       const at = this.camera.worldToScreen(x, y)
-      billboards.push({ image: this.fleetIconImage(icon.parts, owner.color, owner.species), x: at.x, y: at.y, angle, pixel: (iconScale / FLEET_ICON_TEXTURE_SCALE) * zoom, alpha: neutral ? NEUTRAL_FLEET_ALPHA : 1 })
+      billboards.push({ image: this.fleetIconImage(icon.parts, color, owner.species), x: at.x, y: at.y, angle, pixel: (iconScale / FLEET_ICON_TEXTURE_SCALE) * zoom, alpha: neutral ? NEUTRAL_FLEET_ALPHA : 1 })
       const radius = Math.max(FLEET_SIZE * scale, Math.hypot(icon.length, icon.width) / 2)
       if (selected.has(fleet.id)) {
         const pulse = 0.7 + 0.3 * Math.sin(this.time / 250)
@@ -856,12 +865,13 @@ export class GalaxyRenderer {
       const view = this.views.get(s.id)!
       const knowledge = this.knowledge(s.id)
       const ownerId = knowledge === 'visible' ? this.owners.get(s.id) : undefined
-      const owner = ownerId ? game.empires[ownerId].color : null
-      // Held by an empire the player is at peace with: no threat, so its name is faded (as its fleets are).
-      const peaceful = ownerId !== undefined && ownerId !== this.me && !atWar(game, ownerId, this.me)
+      const owner = ownerId ? mapColor(game, this.me, ownerId, this.mapMode) : null
+      // Held by an empire the player is at peace with: no threat, so its name is faded (as its fleets are), unless
+      // the diplomacy view colours it by relation anyway.
+      const peaceful = this.mapMode === 'owners' && ownerId !== undefined && ownerId !== this.me && !atWar(game, ownerId, this.me)
       // Who holds each planet (in orbit order): the label shows the owner by its colour, so no ring is drawn.
       const holders = knowledge === 'visible' ? s.planetIds.map((pid) => game.planets[pid].colony?.owner ?? null) : []
-      const ringColors = holders.map((id) => (id ? game.empires[id].color : null))
+      const ringColors = holders.map((id) => (id ? mapColor(game, this.me, id, this.mapMode) : null))
       const ring = ringColors.join(',')
       // Its name (a world renamed by its owner gives its system the name: see systemName).
       const name = systemName(game, s.id)

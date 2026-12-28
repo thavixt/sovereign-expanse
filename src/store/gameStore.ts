@@ -1,5 +1,6 @@
 // The app store: the game in progress, the game speed and UI-only state (selection, open
 // panels, camera requests, notices). UI-only state is never saved.
+import type { MapMode } from '../render/relationColors'
 import { create } from 'zustand'
 import { applyCommand, validateCommand } from '../game/commands'
 import { describeMessage, gameLog } from '../game/logger'
@@ -78,6 +79,8 @@ export interface GameStore extends FleetSelection {
   openReportId: number | null
   /** Whether the event log is expanded (it starts collapsed on narrow screens). */
   eventLogOpen: boolean
+  /** How the map colours empires: by owner, or by relation to the player (the minimap's 🤝 button, render/relationColors.ts). */
+  mapMode: MapMode
   /** Id of the newest log entry the player has seen; newer ones count as unread while the log is collapsed. */
   logSeenId: number
   /** The victory / defeat screen is showing (it opens when the game ends; "View the galaxy" hides it). */
@@ -158,6 +161,7 @@ export interface GameStore extends FleetSelection {
   dismissNotice: () => void
   openReport: (id: number | null) => void
   toggleEventLog: () => void
+  setMapMode: (mode: MapMode) => void
   setEndScreenOpen: (open: boolean) => void
   setResearchOpen: (open: boolean) => void
   setDiplomacyOpen: (open: boolean) => void
@@ -431,6 +435,7 @@ export const useGameStore = create<GameStore>()((set, get) => ({
   notice: null,
   openReportId: null,
   eventLogOpen: false,
+  mapMode: 'owners',
   logSeenId: -1,
   endScreenOpen: false,
   campaignScreenOpen: false,
@@ -671,6 +676,7 @@ export const useGameStore = create<GameStore>()((set, get) => ({
   openReport: (id) => set({ openReportId: id }),
 
   // Opening or closing the log marks everything in it as seen.
+  setMapMode: (mapMode) => set({ mapMode }),
   toggleEventLog: () => set({ eventLogOpen: !get().eventLogOpen, logSeenId: latestPlayerLogId(get().game, get().me) }),
 
   setEndScreenOpen: (open) => set({ endScreenOpen: open }),

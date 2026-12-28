@@ -1525,7 +1525,11 @@ audio files). The one exception is the story's narration, recorded ahead of time
   `render/mapView.ts`, which holds the map's camera). Redrawn on its own animation frames, only when something it
   shows changed. G, its ✕ (top right) or Options shows or hides it (`settings.minimap`); hidden, it leaves a small 🗺️ button with its
   keycap in its place, which opens it again. Beside it, in small letters, the map's tilt and rotation ("tilt 35°" over "turned −24°", live as the
-  arrow keys change them; `mapView.view`).
+  arrow keys change them; `mapView.view`). **Diplomacy view:** its 🤝 button (top left) switches the map between colouring
+  empires by owner and by relation to the player (`mapMode` in the store, interface only; `render/relationColors.ts`): you
+  light blue, allies green, peace violet, considering war amber (`Relation.hostile`), war red. System names, fleet icons
+  and their routes, and the minimap's territories, systems and fleets all follow it; peaceful empires aren't faded in it
+  (the colour says it); a legend sits above the minimap while it is on.
 - **Phones and small tablets** (below `md`, 768 px): the top bar keeps only money and time: the
   mission chip (icon only below 360 px), credits and alloys (their daily rate only when negative), pause,
   the speed button, and ⋯ (`TopBarMore`): a list of large rows with the day, research and its project, Colonies, Fleets,
