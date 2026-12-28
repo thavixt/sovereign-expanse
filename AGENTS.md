@@ -780,9 +780,32 @@ Stages 1–3 of `docs/SPECIES.md`. Numbers in `data/species.ts` (`SPECIES`).
 - **Displays** that show game numbers use the viewing empire's modifiers: the build
   palette's effects, habitability in the planet view, the fleet panel's hull. The How to
   play rules show the base numbers, plus a Research tab listing the tree.
+- **Upgrades** (`docs/RESEARCH.md`; `TECH_UPGRADES`, effects by level in `TECH_LEVEL_EFFECTS`): higher tiers
+  of ten base techs (Efficient Mining, Orbital Trade, Targeting Computers, Planetary Shields, Fleet Logistics,
+  Improved Drives and Xenoterraforming to III; Arcology Design, Field Repairs and Long-Range Sensors to II),
+  1,000–3,600 research each. Each is a tech of its own (`efficientMining2`, with `TechDef.base` and `.level`)
+  needing the tier before it and its branch's last base tech (`TechDef.alsoRequires`: Automated Labs, Field
+  Repairs, Battleship Design, Xenoterraforming), so queueing, prices, stealing and the dev switch treat it as
+  any tech; `researchPath` follows both requirements. `techLevel(empire, base)` (0–3) is what `modifiersOf`
+  reads: a level's effect replaces the one before (Targeting Computers ×1.2 / ×1.3 / ×1.4, Plasma Weapons still on
+  top), and Xenoterraforming's levels add planet types (desert and toxic, then volcanic and crystal).
+- **Repeatables** (`REPEATABLE_TECHS`, `REPEATABLE_EFFECTS`): one per branch but the superweapons, needing its
+  last base tech: Industrial Optimisation (+3% building output a level, `Modifiers.outputMultiplier` in
+  `colonyReport`), Weapon Calibration (+3% attack), Hull Refinement (+3% hull, ships already built too) and Genetic
+  Adaptation (+3% population cap, `housingMultiplier` in `housingOf`), each level adding to 1 + 3% × level. Levels
+  live in `Empire.techLevels` (optional), never in `techs`, so one is never "researched". Each level costs
+  `REPEAT_COST_GROWTH` (1.25) × the one before (`techCost`, which every reader of a tech's cost uses: prices, days
+  left, breakthroughs, Tidal Archives, the panels). When a level is done and nothing queued can start, the next
+  level becomes the project (`addResearch`), so labs are never idle; `log.techLevelResearched` doesn't pause the
+  game. Never stolen. The AI researches upgrades from `AI_RESEARCH_ORDER`, then the cheapest repeatable, leaving one
+  for a tech of its order that has opened (`planResearch`). In 8 AI games of 1,500 days, wars, captures and
+  treasuries were as before; the best empires reached a few upgrades (26 techs rather than 21), none a repeatable.
+- **In the panel:** a base tech's node stands for its next level (`shownLevel` in `research/techLevels.ts`), with
+  a pip per level researched; each branch's row ends with its repeatable, showing its level. The tech card shows
+  "Level 2 of 3", or a repeatable's level and how it works.
 - **Dev gallery:** its Research tab (`scripts/dev-docs/research.ts`) draws the whole tree with the
-  research panel's layout, every species' pair included, each node with its icon, cost and effect,
-  then every tech in a table.
+  research panel's layout, every species' pair included, each node with its icon, cost and effect (and its
+  upgrades), each branch's repeatable at its end, then every tech in a table, upgrades included.
 
 ### Megaprojects
 
@@ -1829,7 +1852,7 @@ inline in logic.
 
 - One active research project at a time, with a queue of techs to follow; research points
   accumulate on the project per day.
-- 19 techs in four branches, each tier requiring the previous one in that branch
+- 19 base techs in four branches, each tier requiring the previous one in that branch
   (plus the Superweapons branch, and two techs of the empire's own species: see Species):
   - **Economy:** Efficient Mining (mines +0.5 alloys), Orbital Trade (trade hubs +1 credit),
     Arcology Design (Habitat Domes +2 cap), Automated Labs (labs need no workers).
@@ -1844,6 +1867,9 @@ inline in logic.
 - Costs rise by tier: 120, 300, 600, 1,000 (military goes on: 1,600, 2,400); shipbuilding
   300, 600, 1,000, 1,600, 3,000. Starting one also costs credits and alloys by branch (economy mostly
   credits, ships mostly alloys), paid once (see Research above).
+- **Late game** (`docs/RESEARCH.md`): once a branch is done, ten of its techs can be researched again at
+  higher tiers (II, III) for more of the same, and each branch but the superweapons ends with a repeatable
+  tech (+3% output, attack, hull or population cap a level), each level dearer.
 
 ### Computer rivals
 
@@ -2203,6 +2229,7 @@ Commented out lines are reserved for later consideration, skip for now.
 `docs/DIPLOMACY.md`; all three stages are built; alliances and more are
 later ideas there). Espionage (`docs/ESPIONAGE.md`) is built.
 **Megaprojects** (`docs/MEGAPROJECTS.md`): all three stages are built.
+**Research upgrades** (`docs/RESEARCH.md`): upgrades and repeatables are built.
 <!-- 5. **Ship designer:** hulls with weapon / shield / engine slots, unlocked by research. -->
 3. **Ground combat with unit types** instead of one tank per transport.
 4. **Online multiplayer** (`docs/MULTIPLAYER.md`: built; testing on separate devices and networks remains): friends join a hosted game by

@@ -29,6 +29,14 @@ interface Props {
   price: Price | null
   /** What the empire has, to mark what it can't afford. */
   have: { credits: number; alloys: number }
+  /** Its research cost for the empire (a repeatable's grows with each level). */
+  cost: number
+  /** The first tech it needs that the empire lacks (shown while locked). */
+  needs: TechId | null
+  /** For a base tech or upgrade: its level and how many there are. */
+  levels?: { level: number; max: number }
+  /** For a repeatable: the level reached. */
+  repeatLevel?: number
 }
 
 const STATUS_CLASS: Record<TechStatus, string> = {
@@ -41,10 +49,10 @@ const STATUS_CLASS: Record<TechStatus, string> = {
 const QUEUED_CLASS = 'border-dashed border-sky-500/60 bg-slate-800/50'
 
 /** One technology in the tree: its name, effect, cost and what can be done with it. */
-export default function TechCard({ tech, status, progress, onResearch, onStop, queuePosition, onQueue, onUnqueue, price, have }: Props) {
+export default function TechCard({ tech, status, progress, onResearch, onStop, queuePosition, onQueue, onUnqueue, price, have, cost, needs, levels, repeatLevel }: Props) {
   const { t } = useTranslation()
   const def = TECHS[tech]
-  const share = Math.min(1, progress / def.cost)
+  const share = Math.min(1, progress / cost)
 
   const queued = queuePosition !== undefined
 
@@ -54,9 +62,17 @@ export default function TechCard({ tech, status, progress, onResearch, onStop, q
         <span className="font-semibold text-slate-100">
           <span aria-hidden="true">{TECH_ICON[tech]}</span> {t(`tech.${tech}`)}
         </span>
-        <span className="shrink-0 text-xs text-slate-500">{t('research.tier', { tier: def.tier })}</span>
+        <span className="shrink-0 text-xs text-slate-500">
+          {repeatLevel === undefined && t('research.tier', { tier: def.tier })}
+          {levels && ` · ${t('research.levelOf', { level: levels.level, max: levels.max })}`}
+        </span>
       </div>
       <p className="mt-1 text-xs leading-snug text-slate-300">{t(`techEffect.${tech}`, TECH_EFFECT_PARAMS[tech])}</p>
+      {repeatLevel !== undefined && (
+        <p className="mt-1 text-xs leading-snug text-amber-200/90">
+          <span className="font-semibold">{repeatLevel > 0 ? t('research.levelReached', { level: repeatLevel }) : t('research.notResearched')}.</span> {t('research.repeatable')}
+        </p>
+      )}
 
       {status !== 'researched' && progress > 0 && (
         <div className="mt-2">
@@ -65,7 +81,7 @@ export default function TechCard({ tech, status, progress, onResearch, onStop, q
             role="progressbar"
             aria-label={t(`tech.${tech}`)}
             aria-valuemin={0}
-            aria-valuemax={def.cost}
+            aria-valuemax={cost}
             aria-valuenow={Math.floor(progress)}
           >
             <div className="h-full rounded-full bg-sky-400" style={{ width: `${share * 100}%` }} />
@@ -78,8 +94,8 @@ export default function TechCard({ tech, status, progress, onResearch, onStop, q
           {status === 'researched'
             ? `✓ ${t('research.researched')}`
             : progress > 0
-              ? t('research.progress', { points: Math.floor(progress), cost: def.cost })
-              : t('research.cost', { cost: def.cost })}
+              ? t('research.progress', { points: Math.floor(progress), cost })
+              : t('research.cost', { cost })}
         </span>
         {status !== 'researched' && (
           <span className="flex items-center gap-1.5 text-slate-400" title={t('research.priceHint')}>
@@ -92,9 +108,7 @@ export default function TechCard({ tech, status, progress, onResearch, onStop, q
             )}
           </span>
         )}
-        {status === 'locked' && def.requires && !queued && (
-          <span className="text-slate-500">{t('research.locked', { tech: t(`tech.${def.requires}`) })}</span>
-        )}
+        {status === 'locked' && needs && !queued && <span className="text-slate-500">{t('research.locked', { tech: t(`tech.${needs}`) })}</span>}
       </div>
 
       <div className="mt-2 flex items-center justify-between gap-2 text-xs">

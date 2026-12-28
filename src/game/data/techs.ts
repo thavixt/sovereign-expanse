@@ -40,8 +40,15 @@ export interface TechDef {
   tier: number
   cost: number
   requires: TechId | null
+  /** A second tech it needs (an upgrade: its branch's last base tech). */
+  alsoRequires?: TechId
   /** Only empires of this species can research it. */
   species?: SpeciesId
+  /** An upgrade (docs/RESEARCH.md): the base tech it is a higher tier of, and its level (2, 3). */
+  base?: TechId
+  level?: number
+  /** Researched again and again, a level each time (Empire.techLevels); never joins Empire.techs. */
+  repeatable?: boolean
 }
 
 /** Each species' own techs (docs/SPECIES.md): an early one, then a late one that needs it. */
@@ -64,6 +71,38 @@ export const TECH_TREE: Record<TechBranch, readonly TechId[]> = {
   superweapons: ['suicideBomber', 'planetaryLaser', 'atomicBomb'],
 }
 
+/** The branches with upgrades and a repeatable (not the superweapons). */
+export type UpgradeBranch = Exclude<TechBranch, 'superweapons'>
+
+/**
+ * Higher tiers of base techs (docs/RESEARCH.md), each a tech of its own: level 2, then 3. Each needs
+ * the tier before it and its branch's last base tech.
+ */
+export const TECH_UPGRADES: Partial<Record<TechId, readonly { id: TechId; cost: number }[]>> = {
+  efficientMining: [{ id: 'efficientMining2', cost: 1000 }, { id: 'efficientMining3', cost: 1800 }],
+  orbitalTrade: [{ id: 'orbitalTrade2', cost: 1000 }, { id: 'orbitalTrade3', cost: 1800 }],
+  arcologyDesign: [{ id: 'arcologyDesign2', cost: 1400 }],
+  targetingComputers: [{ id: 'targetingComputers2', cost: 2400 }, { id: 'targetingComputers3', cost: 3600 }],
+  planetaryShields: [{ id: 'planetaryShields2', cost: 2400 }, { id: 'planetaryShields3', cost: 3600 }],
+  fieldRepairs: [{ id: 'fieldRepairs2', cost: 3000 }],
+  fleetLogistics: [{ id: 'fleetLogistics2', cost: 2400 }, { id: 'fleetLogistics3', cost: 3600 }],
+  improvedDrives: [{ id: 'improvedDrives2', cost: 1000 }, { id: 'improvedDrives3', cost: 1800 }],
+  longRangeSensors: [{ id: 'longRangeSensors2', cost: 1600 }],
+  xenoterraforming: [{ id: 'xenoterraforming2', cost: 1400 }, { id: 'xenoterraforming3', cost: 2200 }],
+}
+
+/** Each branch's repeatable and the cost of its first level; each level after costs REPEAT_COST_GROWTH times the one before. */
+export const REPEATABLE_TECHS: Record<UpgradeBranch, { id: TechId; cost: number }> = {
+  economy: { id: 'industrialOptimisation', cost: 1500 },
+  military: { id: 'weaponCalibration', cost: 3000 },
+  shipbuilding: { id: 'hullRefinement', cost: 3000 },
+  expansion: { id: 'geneticAdaptation', cost: 1500 },
+}
+export const REPEAT_COST_GROWTH = 1.25
+
+/** A branch's last base tech: what its upgrades and its repeatable need. */
+const lastOf = (branch: TechBranch): TechId => TECH_TREE[branch][TECH_TREE[branch].length - 1]
+
 export const TECHS = Object.fromEntries([
   ...Object.entries(TECH_TREE).flatMap(([branch, ids]) =>
     ids.map((id, i) => [
@@ -79,6 +118,18 @@ export const TECHS = Object.fromEntries([
   ...Object.entries(SPECIES_TECHS).flatMap(([species, ids]) =>
     ids.map((id, i) => [id, { branch: 'species', tier: i + 1, cost: SPECIES_TECH_COSTS[i], requires: i === 0 ? null : ids[0], species: species as SpeciesId }]),
   ),
+  ...Object.entries(TECH_TREE).flatMap(([branch, ids]) =>
+    ids.flatMap((base, tier) =>
+      (TECH_UPGRADES[base] ?? []).map(({ id, cost }, i, upgrades) => [
+        id,
+        { branch, tier: tier + 1, cost, requires: i === 0 ? base : upgrades[i - 1].id, alsoRequires: lastOf(branch as TechBranch), base, level: i + 2 },
+      ]),
+    ),
+  ),
+  ...Object.entries(REPEATABLE_TECHS).map(([branch, { id, cost }]) => [
+    id,
+    { branch, tier: TECH_TREE[branch as TechBranch].length + 1, cost, requires: lastOf(branch as TechBranch), repeatable: true },
+  ]),
 ]) as Record<TechId, TechDef>
 
 /** What each tech does (see research.ts → modifiersOf). */
@@ -138,4 +189,34 @@ export const TECH_EFFECTS = {
   seededTypes: ['desert', 'ice'] as readonly PlanetType[],
   /** reclamation: share of a building's price given back when it is demolished. */
   reclaimShare: 0.5,
+} as const
+
+/**
+ * What a tech with upgrades gives in all at each level (index 0: level 1, the base tech itself, as in
+ * TECH_EFFECTS; then II, III). Plasma Weapons and Composite Armor still multiply on top.
+ */
+export const TECH_LEVEL_EFFECTS = {
+  mineBonus: [TECH_EFFECTS.mineBonus, 1, 1.5],
+  tradeBonus: [TECH_EFFECTS.tradeBonus, 2, 3],
+  domeBonus: [TECH_EFFECTS.domeBonus, 4],
+  attackMultiplier: [TECH_EFFECTS.attackMultiplier, 1.3, 1.4],
+  defenseMultiplier: [TECH_EFFECTS.defenseMultiplier, 1.75, 2],
+  fieldRepairRate: [TECH_EFFECTS.fieldRepairRate, 0.08],
+  shipUpkeepMultiplier: [TECH_EFFECTS.shipUpkeepMultiplier, 0.65, 0.55],
+  speedMultiplier: [TECH_EFFECTS.speedMultiplier, 1.35, 1.45],
+  sensorBonus: [TECH_EFFECTS.sensorBonus, 2],
+  /** The planet types each level adds habitability to (the same bonus, TECH_EFFECTS.habitabilityBonus). */
+  terraformedTypes: [TECH_EFFECTS.terraformedTypes, ['desert', 'toxic'], ['volcanic', 'crystal']] as readonly (readonly PlanetType[])[],
+} as const
+
+/** What each level of a repeatable adds (1 + this × level). */
+export const REPEATABLE_EFFECTS = {
+  /** industrialOptimisation: every building's output (Mines, Trade Hubs, Research Labs). */
+  output: 0.03,
+  /** weaponCalibration: ship attack. */
+  attack: 0.03,
+  /** hullRefinement: ship hull, ships already built too. */
+  hull: 0.03,
+  /** geneticAdaptation: every colony's population cap. */
+  housing: 0.03,
 } as const

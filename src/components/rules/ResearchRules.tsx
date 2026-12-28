@@ -1,7 +1,22 @@
 import { useTranslation } from 'react-i18next'
 import { MEGAPROJECT_IDS, MEGAPROJECTS } from '../../game/data/megaprojects'
 import { ATOMIC_BOMBS, SHIP_LIMITS } from '../../game/data/ships'
-import { BRANCH_REQUIRES, SHIPBUILDING_COSTS, SUPERWEAPON_COSTS, TECH_BRANCHES, TECH_TREE, TECHS, TIER_COSTS } from '../../game/data/techs'
+import {
+  BRANCH_REQUIRES,
+  REPEAT_COST_GROWTH,
+  REPEATABLE_TECHS,
+  SHIPBUILDING_COSTS,
+  SUPERWEAPON_COSTS,
+  TECH_BRANCHES,
+  TECH_TREE,
+  TECH_UPGRADES,
+  TECHS,
+  TIER_COSTS,
+  type UpgradeBranch,
+} from '../../game/data/techs'
+
+/** The branches with upgrades and a repeatable, in the tree's order. */
+const UPGRADE_BRANCHES = Object.keys(REPEATABLE_TECHS) as UpgradeBranch[]
 import { MEGAPROJECT_EFFECT_PARAMS, TECH_EFFECT_PARAMS } from '../research/techText'
 
 export default function ResearchRules() {
@@ -38,6 +53,31 @@ export default function ResearchRules() {
           </section>
         ))}
       </div>
+      <section>
+        <h3 className="mb-2 text-sm font-semibold text-violet-300">{t('rules.research.upgradesTitle')}</h3>
+        <p>{t('rules.research.upgrades')}</p>
+        <p className="mt-2">{t('rules.research.repeatables', { growth: REPEAT_COST_GROWTH })}</p>
+        <div className="mt-2 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {UPGRADE_BRANCHES.map((branch) => (
+            <section key={branch}>
+              <h4 className="mb-2 text-xs font-semibold text-violet-300/80">{t(`researchBranch.${branch}`)}</h4>
+              <ol className="space-y-2">
+                {[...TECH_TREE[branch].flatMap((base) => (TECH_UPGRADES[base] ?? []).map((u) => u.id)), REPEATABLE_TECHS[branch].id].map((tech) => (
+                  <li key={tech} className="rounded-md bg-slate-800/60 px-2.5 py-1.5">
+                    <span className="flex items-baseline justify-between gap-2">
+                      <span className="font-medium text-slate-100">{t(`tech.${tech}`)}</span>
+                      <span className="shrink-0 text-xs text-slate-500 tabular-nums">
+                        {TECHS[tech].repeatable ? `${TECHS[tech].cost} ×${REPEAT_COST_GROWTH}ⁿ` : TECHS[tech].cost}
+                      </span>
+                    </span>
+                    <span className="block text-xs text-slate-400">{t(`techEffect.${tech}`, TECH_EFFECT_PARAMS[tech])}</span>
+                  </li>
+                ))}
+              </ol>
+            </section>
+          ))}
+        </div>
+      </section>
       <section>
         <h3 className="mb-2 text-sm font-semibold text-amber-300">{t('megaprojects.title')}</h3>
         <p>{t('rules.research.megaprojects')}</p>

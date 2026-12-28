@@ -1,10 +1,11 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { MEGAPROJECTS } from '../../game/data/megaprojects'
-import { SPECIES_TECHS, TECH_TREE, TECHS } from '../../game/data/techs'
+import { REPEATABLE_TECHS, SPECIES_TECHS, TECH_TREE, TECHS } from '../../game/data/techs'
 import { empireReport } from '../../game/economy/economy'
-import { hasTech } from '../../game/economy/modifiers'
-import { researchBlocker, researchDaysLeft, researchPaid, researchPrice, researchProgress, waitingResearch } from '../../game/economy/research'
+import { hasTech, repeatLevel } from '../../game/economy/modifiers'
+import { missingRequirement, researchBlocker, researchDaysLeft, researchPaid, researchPrice, researchProgress, techCost, waitingResearch } from '../../game/economy/research'
+import { levelsReached, shownLevel } from './techLevels'
 import Cost from '../ui/Cost'
 import { activeSite, siteShare } from '../../game/megaprojects/sites'
 import type { TechId } from '../../game/types'
@@ -35,9 +36,13 @@ export default function ResearchPanel() {
   const daysLeft = researchDaysLeft(empire, perDay)
   const waiting = waitingResearch(empire)
   const editable = !game.outcome
-  // The five branches, and the empire's own species' two techs last.
+  // The five branches, each but the superweapons ending with its repeatable, and the empire's own species' two techs last.
   const rows: { id: string; title: string; techs: readonly TechId[] }[] = [
-    ...TREE_ROWS.map((branch) => ({ id: branch, title: t(`researchBranch.${branch}`), techs: TECH_TREE[branch] })),
+    ...TREE_ROWS.map((branch) => ({
+      id: branch,
+      title: t(`researchBranch.${branch}`),
+      techs: branch === 'superweapons' ? TECH_TREE[branch] : [...TECH_TREE[branch], REPEATABLE_TECHS[branch].id],
+    })),
     ...(empire.species ? [{ id: 'species', title: t('researchBranch.species', { species: speciesLabel(t, empire.species) }), techs: SPECIES_TECHS[empire.species] }] : []),
   ]
   const close = () => setResearchOpen(false)
@@ -51,14 +56,17 @@ export default function ResearchPanel() {
 
   const statusOf = (tech: TechId): TechStatus =>
     hasTech(empire, tech) ? 'researched' : tech === current ? 'researching' : researchBlocker(empire, tech) ? 'locked' : 'available'
+  const shownAs = (tech: TechId) => shownLevel(empire, tech)
+  const repeatLevelOf = (tech: TechId) => (TECHS[tech].repeatable ? repeatLevel(empire, tech) : null)
   // Until one is picked, the first tech that can be started or queued, so its buttons (and a hint's ring) show.
-  const allTechs = rows.flatMap((row) => row.techs)
+  const allTechs = rows.flatMap((row) => row.techs).map(shownAs)
   const selected =
     picked ??
     allTechs.find((tech) => statusOf(tech) === 'available' && queuePosition(tech) === undefined) ??
     current ??
     allTechs.find((tech) => statusOf(tech) !== 'researched') ??
     null
+  const selectedLevels = selected ? levelsReached(empire, selected) : null
   // Acting on the tech shown keeps it shown, rather than moving on to the next one to start.
   const keep = (action: () => void) => () => {
     setPicked(selected)
@@ -119,11 +127,11 @@ export default function ResearchPanel() {
               <div className="h-2 min-w-40 flex-1 rounded-full bg-slate-950">
                 <div
                   className="h-full rounded-full bg-sky-400"
-                  style={{ width: `${Math.min(1, researchProgress(empire, current) / TECHS[current].cost) * 100}%` }}
+                  style={{ width: `${Math.min(1, researchProgress(empire, current) / techCost(empire, current)) * 100}%` }}
                 />
               </div>
               <span className="text-sm text-slate-400 tabular-nums">
-                {t('research.progress', { points: Math.floor(researchProgress(empire, current)), cost: TECHS[current].cost })}
+                {t('research.progress', { points: Math.floor(researchProgress(empire, current)), cost: techCost(empire, current) })}
                 {' · '}
                 {daysLeft !== null ? t('research.daysLeft', { count: daysLeft }) : t('research.stalled')}
               </span>
@@ -164,7 +172,11 @@ export default function ResearchPanel() {
             rows={rows}
             statusOf={statusOf}
             progressOf={(tech) => researchProgress(empire, tech)}
+            costOf={(tech) => techCost(empire, tech)}
             queuePositionOf={queuePosition}
+            shownAs={shownAs}
+            levelsOf={(tech) => levelsReached(empire, tech)}
+            repeatLevelOf={repeatLevelOf}
             selected={selected}
             onSelect={setPicked}
           />
@@ -179,6 +191,10 @@ export default function ResearchPanel() {
                 queuePosition={queuePosition(selected)}
                 price={researchPaid(empire, selected) ? null : researchPrice(empire, selected)}
                 have={empire}
+                cost={techCost(empire, selected)}
+                needs={missingRequirement(empire, selected)}
+                levels={selectedLevels ? { level: TECHS[selected].level ?? 1, max: selectedLevels.max } : undefined}
+                repeatLevel={repeatLevelOf(selected) ?? undefined}
                 onQueue={editable ? keep(() => queue(selected)) : undefined}
                 onUnqueue={editable ? keep(() => unqueue(selected)) : undefined}
               />

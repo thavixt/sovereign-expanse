@@ -2,10 +2,14 @@
 import { ALLOYS_PER_CREDIT } from '../../game/data/economy'
 import { MEGAPROJECT_EFFECTS, type MegaprojectId } from '../../game/data/megaprojects'
 import { ATOMIC_BOMBS, SHIP_LIMITS } from '../../game/data/ships'
-import { TECH_EFFECTS } from '../../game/data/techs'
+import { REPEATABLE_EFFECTS, TECH_EFFECTS, TECH_LEVEL_EFFECTS } from '../../game/data/techs'
 import type { TechId } from '../../game/types'
 
 const percent = (multiplier: number) => Math.round((multiplier - 1) * 100)
+const share = (value: number) => Math.round(value * 100)
+const L = TECH_LEVEL_EFFECTS
+/** A level's gain over the one before. */
+const step = (values: readonly number[], level: number) => Math.round((values[level - 1] - values[level - 2]) * 100) / 100
 
 export const TECH_EFFECT_PARAMS: Record<TechId, Record<string, number>> = {
   efficientMining: { value: TECH_EFFECTS.mineBonus },
@@ -40,6 +44,27 @@ export const TECH_EFFECT_PARAMS: Record<TechId, Record<string, number>> = {
   oceanSeeding: { value: Math.round(TECH_EFFECTS.seedingBonus * 100) },
   reclamation: { value: Math.round(TECH_EFFECTS.reclaimShare * 100) },
   remnantProtocols: {},
+  efficientMining2: { value: step(L.mineBonus, 2) },
+  efficientMining3: { value: step(L.mineBonus, 3) },
+  orbitalTrade2: { value: step(L.tradeBonus, 2) },
+  orbitalTrade3: { value: step(L.tradeBonus, 3) },
+  arcologyDesign2: { value: step(L.domeBonus, 2) },
+  targetingComputers2: { value: percent(L.attackMultiplier[1]), before: percent(L.attackMultiplier[0]) },
+  targetingComputers3: { value: percent(L.attackMultiplier[2]), before: percent(L.attackMultiplier[1]) },
+  planetaryShields2: { value: percent(L.defenseMultiplier[1]), before: percent(L.defenseMultiplier[0]) },
+  planetaryShields3: { value: percent(L.defenseMultiplier[2]), before: percent(L.defenseMultiplier[1]) },
+  fieldRepairs2: { value: share(L.fieldRepairRate[1]), before: share(L.fieldRepairRate[0]) },
+  fleetLogistics2: { value: -percent(L.shipUpkeepMultiplier[1]), before: -percent(L.shipUpkeepMultiplier[0]) },
+  fleetLogistics3: { value: -percent(L.shipUpkeepMultiplier[2]), before: -percent(L.shipUpkeepMultiplier[1]) },
+  improvedDrives2: { value: percent(L.speedMultiplier[1]), before: percent(L.speedMultiplier[0]) },
+  improvedDrives3: { value: percent(L.speedMultiplier[2]), before: percent(L.speedMultiplier[1]) },
+  longRangeSensors2: { value: step(L.sensorBonus, 2) },
+  xenoterraforming2: { value: share(TECH_EFFECTS.habitabilityBonus) },
+  xenoterraforming3: { value: share(TECH_EFFECTS.habitabilityBonus) },
+  industrialOptimisation: { value: share(REPEATABLE_EFFECTS.output) },
+  weaponCalibration: { value: share(REPEATABLE_EFFECTS.attack) },
+  hullRefinement: { value: share(REPEATABLE_EFFECTS.hull) },
+  geneticAdaptation: { value: share(REPEATABLE_EFFECTS.housing) },
 }
 
 /** The same for each megaproject (`megaprojectEffect.<id>`). */

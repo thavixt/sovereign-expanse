@@ -1,9 +1,8 @@
 import { useEffect, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
-import { TECHS } from '../game/data/techs'
 import { empireReport } from '../game/economy/economy'
 import { activeSite, siteShare } from '../game/megaprojects/sites'
-import { researchProgress } from '../game/economy/research'
+import { researchProgress, techCost } from '../game/economy/research'
 import { dayOf, isWaiting } from '../game/step'
 import type { GameSpeed } from '../game/types'
 import { cssColor, empireName, formatRate } from '../i18n/message'
@@ -133,7 +132,7 @@ export default function TopBar() {
                 <span className="h-1.5 w-8 rounded-full bg-slate-950 lg:w-10">
                   <span
                     className="block h-full rounded-full bg-violet-400"
-                    style={{ width: `${Math.min(1, researchProgress(player, player.researching) / TECHS[player.researching].cost) * 100}%` }}
+                    style={{ width: `${Math.min(1, researchProgress(player, player.researching) / techCost(player, player.researching)) * 100}%` }}
                   />
                 </span>
               </span>

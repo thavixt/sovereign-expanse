@@ -73,6 +73,28 @@ export const TECH_ICON: Record<TechId, string> = {
   oceanSeeding: '🌊',
   reclamation: '♻️',
   remnantProtocols: '👻',
+  // Upgrades share their base tech's icon; each repeatable has its own.
+  efficientMining2: '⛏️',
+  efficientMining3: '⛏️',
+  orbitalTrade2: '💱',
+  orbitalTrade3: '💱',
+  arcologyDesign2: '🏙️',
+  targetingComputers2: '🎯',
+  targetingComputers3: '🎯',
+  planetaryShields2: '🛡️',
+  planetaryShields3: '🛡️',
+  fieldRepairs2: '🔧',
+  fleetLogistics2: '📦',
+  fleetLogistics3: '📦',
+  improvedDrives2: '🚀',
+  improvedDrives3: '🚀',
+  longRangeSensors2: '📡',
+  xenoterraforming2: '🌍',
+  xenoterraforming3: '🌍',
+  industrialOptimisation: '🏭',
+  weaponCalibration: '🔭',
+  hullRefinement: '🛠️',
+  geneticAdaptation: '🧪',
 }
 
 export const CREDITS_ICON = '🪙'

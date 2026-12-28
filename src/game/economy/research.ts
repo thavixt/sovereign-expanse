@@ -1,41 +1,61 @@
 // Research: one project at a time per empire, fed daily by its Research Labs, and paid for in
 // credits and alloys when a tech first becomes the project. What finished techs do is in modifiers.ts.
+// Upgrades are techs like any other; a repeatable is researched a level at a time (docs/RESEARCH.md).
 import { ATOMIC_BOMBS } from '../data/ships'
-import { RESEARCH_PRICE, TECH_EFFECTS, TECHS } from '../data/techs'
+import { REPEAT_COST_GROWTH, REPEATABLE_EFFECTS, RESEARCH_PRICE, TECH_EFFECTS, TECHS } from '../data/techs'
 import { cantPay, charge, priceFor, type Price } from './money'
-import { hasTech, modifiersOf } from './modifiers'
+import { hasTech, modifiersOf, repeatLevel } from './modifiers'
 import { logEvent } from '../state'
 import type { Empire, EmpireId, GameState, TechId } from '../types'
 
 export type ResearchBlocker = 'unknownTech' | 'techResearched' | 'techLocked' | 'otherSpecies'
 
-/** Why the empire can't research `tech` now (an error code), or null if it can. */
+/** What a tech needs: the tech before it, and an upgrade's second requirement. */
+const requirementsOf = (tech: TechId): TechId[] => [TECHS[tech].requires, TECHS[tech].alsoRequires].filter((t): t is TechId => !!t)
+
+/** The first tech `tech` needs that the empire lacks, or null. */
+export const missingRequirement = (empire: Pick<Empire, 'techs'>, tech: TechId): TechId | null => requirementsOf(tech).find((t) => !hasTech(empire, t)) ?? null
+
+/** Why the empire can't research `tech` now (an error code), or null if it can. A repeatable is never done. */
 export function researchBlocker(empire: Empire, tech: TechId): ResearchBlocker | null {
   const def = TECHS[tech]
   if (!def) return 'unknownTech'
   // A species' own techs are for that species only.
   if (def.species && def.species !== empire.species) return 'otherSpecies'
   if (hasTech(empire, tech)) return 'techResearched'
-  if (def.requires && !hasTech(empire, def.requires)) return 'techLocked'
+  if (missingRequirement(empire, tech)) return 'techLocked'
   return null
 }
 
 /**
- * What researching `tech` takes: its prerequisites the empire doesn't have yet, the deepest
- * first, then the tech itself ([] if it is already researched).
+ * What researching `tech` takes: its prerequisites the empire doesn't have yet (both requirements of an
+ * upgrade), each after what it needs, then the tech itself ([] if it is already researched).
  */
 export function researchPath(empire: Empire, tech: TechId): TechId[] {
   const path: TechId[] = []
-  for (let t: TechId | null = tech; t && !hasTech(empire, t); t = TECHS[t].requires) path.unshift(t)
+  const visit = (t: TechId) => {
+    if (hasTech(empire, t) || path.includes(t)) return
+    requirementsOf(t).forEach(visit)
+    path.push(t)
+  }
+  visit(tech)
   return path
+}
+
+/** A tech's research cost for the empire: a repeatable's grows with each level (rounded to tens). */
+export function techCost(empire: Pick<Empire, 'techLevels'>, tech: TechId): number {
+  const def = TECHS[tech]
+  if (!def.repeatable) return def.cost
+  return Math.round((def.cost * REPEAT_COST_GROWTH ** repeatLevel(empire, tech)) / 10) * 10
 }
 
 /** Already paid for: it has an entry in the empire's research progress (started before, or stolen). */
 export const researchPaid = (empire: Empire, tech: TechId): boolean => empire.researchProgress[tech] !== undefined
 
 /** What starting `tech` costs the empire (RESEARCH_PRICE × its research cost), paid once. */
-export function researchPrice(empire: Pick<Empire, 'techs' | 'machines' | 'species'>, tech: TechId): Price {
-  const { cost, branch } = TECHS[tech]
+export function researchPrice(empire: Pick<Empire, 'techs' | 'machines' | 'species' | 'techLevels'>, tech: TechId): Price {
+  const { branch } = TECHS[tech]
+  const cost = techCost(empire, tech)
   const share = RESEARCH_PRICE[branch]
   return priceFor(empire, { credits: cost * share.credits, alloys: cost * share.alloys })
 }
@@ -118,14 +138,15 @@ export const researchProgress = (empire: Empire, tech: TechId): number => empire
 /** Days until the current project is done at `perDay` points a day, or null if never. */
 export function researchDaysLeft(empire: Empire, perDay: number): number | null {
   if (!empire.researching || perDay <= 0) return null
-  return Math.ceil((TECHS[empire.researching].cost - researchProgress(empire, empire.researching)) / perDay)
+  return Math.ceil((techCost(empire, empire.researching) - researchProgress(empire, empire.researching)) / perDay)
 }
 
 /**
  * Adds a day's research points to the empire's current project and finishes it when the
  * points reach its cost; the next tech in its queue then becomes the project. Points made
  * with no project selected are lost, as is any surplus beyond a finished project's cost. A finished tech applies at once; Hardened Hulls also
- * strengthens the empire's existing ships.
+ * strengthens the empire's existing ships. A repeatable gains a level, and with nothing in the queue to
+ * start, its next level becomes the project (paid for, or waiting for the money).
  */
 export function addResearch(state: GameState, empireId: EmpireId, points: number): GameState {
   const empire = state.empires[empireId]
@@ -133,20 +154,31 @@ export function addResearch(state: GameState, empireId: EmpireId, points: number
   // A project not paid for yet takes no points.
   if (!tech || points <= 0 || !researchPaid(empire, tech)) return state
   const progress = researchProgress(empire, tech) + points
-  if (progress < TECHS[tech].cost) {
+  const cost = techCost(empire, tech)
+  if (progress < cost) {
     const updated = { ...empire, researchProgress: { ...empire.researchProgress, [tech]: progress } }
     return { ...state, empires: { ...state.empires, [empireId]: updated } }
   }
 
   const remaining = { ...empire.researchProgress }
   delete remaining[tech]
-  let s = startNext(withEmpire(state, { ...empire, techs: [...empire.techs, tech], researchProgress: remaining }), empireId)
+  const repeatable = TECHS[tech].repeatable === true
+  const level = repeatLevel(empire, tech) + 1
+  const learnt = repeatable
+    ? { ...empire, techLevels: { ...empire.techLevels, [tech]: level }, researchProgress: remaining }
+    : { ...empire, techs: [...empire.techs, tech], researchProgress: remaining }
+  let s = startNext(withEmpire(state, learnt), empireId)
+  // A repeatable goes on to its next level when nothing queued can start.
+  if (repeatable && !s.empires[empireId].researching) {
+    const e = s.empires[empireId]
+    s = startNext(withEmpire(s, { ...e, researchQueue: [...e.researchQueue, tech] }), empireId)
+  }
   // Tidal Archives: part of what was learnt carries over to the next project.
   const next = s.empires[empireId]
-  const carried = modifiersOf(next).archiveShare * TECHS[tech].cost
+  const carried = modifiersOf(next).archiveShare * cost
   if (carried > 0 && next.researching) {
     const target = next.researching
-    const progress = Math.min(TECHS[target].cost - 1, researchProgress(next, target) + carried)
+    const progress = Math.min(techCost(next, target) - 1, researchProgress(next, target) + carried)
     s = withEmpire(s, { ...next, researchProgress: { ...next.researchProgress, [target]: progress } })
   }
   // Atomic Bomb research gives the bombs themselves.
@@ -156,7 +188,15 @@ export function addResearch(state: GameState, empireId: EmpireId, points: number
   }
   // Hull techs also strengthen the ships already built.
   const hullGain =
-    tech === 'hardenedHulls' ? TECH_EFFECTS.hullMultiplier : tech === 'compositeArmor' ? TECH_EFFECTS.armorMultiplier : tech === 'crystalHulls' ? TECH_EFFECTS.crystalHullMultiplier : 1
+    tech === 'hardenedHulls'
+      ? TECH_EFFECTS.hullMultiplier
+      : tech === 'compositeArmor'
+        ? TECH_EFFECTS.armorMultiplier
+        : tech === 'crystalHulls'
+          ? TECH_EFFECTS.crystalHullMultiplier
+          : tech === 'hullRefinement'
+            ? (1 + REPEATABLE_EFFECTS.hull * level) / (1 + REPEATABLE_EFFECTS.hull * (level - 1))
+            : 1
   if (hullGain !== 1) {
     const fleets = { ...s.fleets }
     for (const fleet of Object.values(fleets)) {
@@ -165,5 +205,5 @@ export function addResearch(state: GameState, empireId: EmpireId, points: number
     }
     s = { ...s, fleets }
   }
-  return logEvent(s, empireId, { key: 'log.techResearched', params: { tech } })
+  return logEvent(s, empireId, repeatable ? { key: 'log.techLevelResearched', params: { tech, level } } : { key: 'log.techResearched', params: { tech } })
 }

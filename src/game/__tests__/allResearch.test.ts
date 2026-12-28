@@ -15,10 +15,11 @@ describe('starting with all research done (a dev option)', () => {
     expect(s.empires[s.playerId].techs).toEqual([])
   })
 
-  it('gives the player every tech it could research: the tree and its own species’ pair, not another’s', () => {
+  it('gives the player every tech it could research: the tree, its upgrades and its own species’ pair, not another’s', () => {
     const s = newGame({ species: 'lithari', allResearch: true })
     const player = s.empires[s.playerId]
-    const expected = ALL.filter((id) => !TECHS[id].species || TECHS[id].species === 'lithari')
+    // Repeatables are never done, so they aren't given.
+    const expected = ALL.filter((id) => !TECHS[id].repeatable && (!TECHS[id].species || TECHS[id].species === 'lithari'))
     expect([...player.techs].sort()).toEqual([...expected].sort())
     expect(player.techs.some((id) => TECHS[id].species && TECHS[id].species !== 'lithari')).toBe(false)
     // As if the Atomic Bomb research had been finished.

@@ -122,6 +122,24 @@ export const AI_RESEARCH_ORDER: readonly TechId[] = [
   'xenoterraforming',
   'battleshipDesign',
   'fieldRepairs',
+  // Upgrades (docs/RESEARCH.md), once their branch is done; then the cheapest repeatable (planResearch).
+  'efficientMining2',
+  'orbitalTrade2',
+  'targetingComputers2',
+  'improvedDrives2',
+  'planetaryShields2',
+  'fleetLogistics2',
+  'arcologyDesign2',
+  'longRangeSensors2',
+  'xenoterraforming2',
+  'efficientMining3',
+  'orbitalTrade3',
+  'targetingComputers3',
+  'fieldRepairs2',
+  'planetaryShields3',
+  'fleetLogistics3',
+  'improvedDrives3',
+  'xenoterraforming3',
 ]
 
 /**

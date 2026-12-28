@@ -24,7 +24,6 @@ import {
 } from '../data/events'
 import { SHIPS } from '../data/ships'
 import { TICKS_PER_DAY } from '../data/time'
-import { TECHS } from '../data/techs'
 import { dailyIncome, housingOf } from '../economy/economy'
 import { earn, paysInAlloys } from '../economy/money'
 import { systemsInRange } from '../galaxy/graph'
@@ -32,7 +31,7 @@ import { maxHull } from '../economy/modifiers'
 import { createOffer, offerOf } from './merchants'
 import { PIRATE_START_DAY } from '../data/pirates'
 import { raidSystems, spawnRaid } from './pirates'
-import { addResearch, researchProgress } from '../economy/research'
+import { addResearch, researchProgress, techCost } from '../economy/research'
 import { Rng } from '../rng'
 import { addFleet, coloniesOf, isDocked, logEvent, newShips, withFleet, withPlanet } from '../state'
 import { RANDOM_EVENTS, type EmpireId, type Fleet, type GameState, type Planet, type RandomEvent, type SystemId } from '../types'
@@ -80,9 +79,10 @@ const RULES: Record<RandomEvent, EventRule> = {
     possible: (s, e) => s.empires[e].researching !== null,
     apply: (s, e) => {
       const tech = s.empires[e].researching!
-      const points = Math.ceil(TECHS[tech].cost * BREAKTHROUGH_SHARE)
+      const cost = techCost(s.empires[e], tech)
+      const points = Math.ceil(cost * BREAKTHROUGH_SHARE)
       // Logged first: finishing the tech logs its own entry after this one.
-      return addResearch(log(s, e, 'breakthrough', { tech }, null), e, Math.min(points, TECHS[tech].cost - researchProgress(s.empires[e], tech)))
+      return addResearch(log(s, e, 'breakthrough', { tech }, null), e, Math.min(points, cost - researchProgress(s.empires[e], tech)))
     },
   },
   settlers: {

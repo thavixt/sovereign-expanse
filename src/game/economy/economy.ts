@@ -87,11 +87,12 @@ export function planetBonus(planet: Pick<Planet, 'type'>, building: BuildingType
   return bonus?.building === building ? bonus.amount : 0
 }
 
-/** Population cap for the given empire: habitability × buildable tiles, plus housing from Habitat Domes. */
-export function housingOf(planet: Planet, empire: Pick<Empire, 'techs' | 'species'>): number {
+/** Population cap for the given empire: habitability × buildable tiles, plus housing from Habitat Domes, times Genetic Adaptation. */
+export function housingOf(planet: Planet, empire: Pick<Empire, 'techs' | 'species' | 'techLevels'>): number {
   const buildable = planet.surface.filter((t) => t.terrain !== 'rough').length
   const domes = planet.surface.filter((t) => t.building === 'habitatDome').length
-  return habitabilityFor(planet.type, empire) * buildable + domes * (BUILDING_OUTPUT.habitatDomeHousing + modifiersOf(empire).domeBonus + planetBonus(planet, 'habitatDome'))
+  const mods = modifiersOf(empire)
+  return (habitabilityFor(planet.type, empire) * buildable + domes * (BUILDING_OUTPUT.habitatDomeHousing + mods.domeBonus + planetBonus(planet, 'habitatDome'))) * mods.housingMultiplier
 }
 
 /** Whether a building needs a worker, for its empire (Automated Labs frees the labs). */
@@ -169,7 +170,7 @@ export function colonyReport(state: GameState, planet: Planet, idled: ReadonlySe
 
   // A besieged colony's buildings produce nothing (its Defense Batteries still count).
   const difficulty = empire.isPlayer ? 1 : AI_PRODUCTION[difficultyOf(state, empire.id)]
-  const multiplier = isBesieged(state, planet) ? 0 : difficulty * moraleOutput(morale)
+  const multiplier = isBesieged(state, planet) ? 0 : difficulty * moraleOutput(morale) * mods.outputMultiplier
 
   const report: ColonyReport = {
     workers,

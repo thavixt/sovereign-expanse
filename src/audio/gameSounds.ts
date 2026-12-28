@@ -41,7 +41,7 @@ export const EVENT_SOUNDS: [SoundId, readonly string[]][] = [
     'log.tradeSigned',
     'log.solvent',
   ]],
-  ['research', ['log.techResearched']],
+  ['research', ['log.techResearched', 'log.techLevelResearched']],
   ['spy', ['log.mission.', 'log.agentsStruck.', 'log.spiesCaught', 'log.ourSpiesCaught', 'log.agentsSuspected', 'log.agentsSuspectedFrom', 'log.spiesUnpaid']],
   ['news', [
     'log.event.',

@@ -5,7 +5,7 @@ import type { LogEntry } from '../game/types'
 export type LogAction = 'map' | 'research' | 'diplomacy' | 'capital'
 
 /** Entries about research. */
-const RESEARCH = ['log.techResearched', 'log.event.breakthrough']
+const RESEARCH = ['log.techResearched', 'log.techLevelResearched', 'log.event.breakthrough']
 /** Entries about the treasury, shown at the capital. */
 const TREASURY = ['log.event.tradeWindfall', 'log.event.alloyCache', 'log.event.embezzlement', 'log.bankrupt', 'log.solvent']
 /** Entries about other empires (prefixes end in "."), in the diplomacy panel. */

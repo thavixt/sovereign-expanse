@@ -398,7 +398,28 @@
     "tidalArchives": "Tidal Archives",
     "oceanSeeding": "Ocean Seeding",
     "reclamation": "Reclamation",
-    "remnantProtocols": "Remnant Protocols"
+    "remnantProtocols": "Remnant Protocols",
+    "efficientMining2": "Efficient Mining II",
+    "efficientMining3": "Efficient Mining III",
+    "orbitalTrade2": "Orbital Trade II",
+    "orbitalTrade3": "Orbital Trade III",
+    "arcologyDesign2": "Arcology Design II",
+    "targetingComputers2": "Targeting Computers II",
+    "targetingComputers3": "Targeting Computers III",
+    "planetaryShields2": "Planetary Shields II",
+    "planetaryShields3": "Planetary Shields III",
+    "fieldRepairs2": "Field Repairs II",
+    "fleetLogistics2": "Fleet Logistics II",
+    "fleetLogistics3": "Fleet Logistics III",
+    "improvedDrives2": "Improved Drives II",
+    "improvedDrives3": "Improved Drives III",
+    "longRangeSensors2": "Long-Range Sensors II",
+    "xenoterraforming2": "Xenoterraforming II",
+    "xenoterraforming3": "Xenoterraforming III",
+    "industrialOptimisation": "Industrial Optimisation",
+    "weaponCalibration": "Weapon Calibration",
+    "hullRefinement": "Hull Refinement",
+    "geneticAdaptation": "Genetic Adaptation"
   },
   "log": {
     "title": "Events",
@@ -539,7 +560,8 @@
     "empireRenamed": "Our empire is now known as {{name}}.",
     "consideringWar": "{{empire}} is considering war against us. Gifts, or a stronger fleet, might change its mind.",
     "allianceEnding": "{{empire}} has begun to ask who rules the galaxy once the rest are gone. Our alliance ends in {{days}} days.",
-    "warEased": "{{empire}} no longer seems to be considering war against us."
+    "warEased": "{{empire}} no longer seems to be considering war against us.",
+    "techLevelResearched": "Research complete: {{tech}}, level {{level}}."
   },
   "error": {
     "notFound": "That no longer exists.",
@@ -947,7 +969,10 @@
       "costs": "Costs by tier: {{costs}} research.",
       "shipbuilding": "The Shipbuilding branch opens once {{requires}} is researched. It unlocks new warships, and its five techs cost {{costs}}.",
       "superweapons": "The Superweapons branch opens once {{requires}} is researched, and its three techs cost {{costs}}. Each superweapon can be used only a few times per game: at most {{bombers}} Suicide Bombers and {{crackers}} Planet Crackers can be ordered, and the Atomic Bomb tech gives {{bombs}} bombs. A Suicide Bomber goes off when its fleet fights enemy ships, destroying all of them and itself (such battles are always simulated). A Planet Cracker in a planet's system can shatter it. A bomb can be dropped from the Research panel on any enemy colony you know of. Bombed and shattered planets can never be settled again.",
-      "megaprojects": "Megaprojects are a new-game option: huge projects that change the game. Start one in the Research panel for credits and alloys, picking the colony on a map: it needs a Research Lab and mustn't be besieged. Your labs then work on it for at least 100 days (you can turn them back to technologies at any time). Every empire can see the planet and hears how far you are, and rivals will resent you for it. Only the first to finish a project gets it, but it stays on its planet: whoever captures that planet takes it over, finished or not. If the planet of a finished one is destroyed, it is gone for good. Work pauses while the planet is besieged or has no lab."
+      "megaprojects": "Megaprojects are a new-game option: huge projects that change the game. Start one in the Research panel for credits and alloys, picking the colony on a map: it needs a Research Lab and mustn't be besieged. Your labs then work on it for at least 100 days (you can turn them back to technologies at any time). Every empire can see the planet and hears how far you are, and rivals will resent you for it. Only the first to finish a project gets it, but it stays on its planet: whoever captures that planet takes it over, finished or not. If the planet of a finished one is destroyed, it is gone for good. Work pauses while the planet is besieged or has no lab.",
+      "upgrades": "Once a branch's base techs are all researched, some of them can be researched again at higher tiers (II and III), each giving more of the same. Upgrades are techs like any other, researched in any order, and dearer than the base tree.",
+      "repeatables": "Each branch but the superweapons ends with a repeatable tech, which opens with the upgrades. It can be researched again and again, a level at a time, each level costing {{growth}}× the one before; once a level is done the next starts by itself unless something queued can start, so your labs are never idle.",
+      "upgradesTitle": "Upgrades and repeatables"
     },
     "species": {
       "introTitle": "Your people",
@@ -1013,7 +1038,28 @@
     "tidalArchives": "A finished tech puts {{value}}% of its cost towards your next project.",
     "oceanSeeding": "Desert and ice worlds: +{{value}} points of habitability.",
     "reclamation": "Demolishing a building gives back {{value}}% of its price.",
-    "remnantProtocols": "Colonies you invade keep their whole population."
+    "remnantProtocols": "Colonies you invade keep their whole population.",
+    "efficientMining2": "Mines produce another +{{value}} alloys a day.",
+    "efficientMining3": "Mines produce another +{{value}} alloys a day.",
+    "orbitalTrade2": "Trade Hubs produce another +{{value}} credit a day.",
+    "orbitalTrade3": "Trade Hubs produce another +{{value}} credit a day.",
+    "arcologyDesign2": "Habitat Domes house another {{value}} million people.",
+    "targetingComputers2": "Ships deal +{{value}}% damage rather than +{{before}}%.",
+    "targetingComputers3": "Ships deal +{{value}}% damage rather than +{{before}}%.",
+    "planetaryShields2": "Colonies have +{{value}}% planetary defense rather than +{{before}}%.",
+    "planetaryShields3": "Colonies have +{{value}}% planetary defense rather than +{{before}}%.",
+    "fieldRepairs2": "Ships stopped anywhere outside a battle repair {{value}}% of their hull a day rather than {{before}}%.",
+    "fleetLogistics2": "Ships cost {{value}}% less upkeep rather than {{before}}%.",
+    "fleetLogistics3": "Ships cost {{value}}% less upkeep rather than {{before}}%.",
+    "improvedDrives2": "Fleets move {{value}}% faster rather than {{before}}%.",
+    "improvedDrives3": "Fleets move {{value}}% faster rather than {{before}}%.",
+    "longRangeSensors2": "Colonies and ships see another {{value}} lane further.",
+    "xenoterraforming2": "Desert and toxic worlds are {{value}}% more habitable too.",
+    "xenoterraforming3": "Volcanic and crystal worlds are {{value}}% more habitable too.",
+    "industrialOptimisation": "Each level: buildings produce +{{value}}% more (Mines, Trade Hubs, Research Labs).",
+    "weaponCalibration": "Each level: ships deal +{{value}}% damage.",
+    "hullRefinement": "Each level: ships have +{{value}}% hull strength, including the ones you already have.",
+    "geneticAdaptation": "Each level: colonies house +{{value}}% more people."
   },
   "research": {
     "title": "Research",
@@ -1051,7 +1097,13 @@
     "queueTitle": "Queue",
     "queueEmpty": "Nothing queued. Queue techs to research them one after another.",
     "topBarNone": "No project",
-    "close": "Close"
+    "close": "Close",
+    "level": "Level {{level}}",
+    "levelOf": "Level {{level}} of {{max}}",
+    "repeatable": "Researched again and again, a level at a time: each level costs more than the last, and once one is done the next starts by itself unless something queued can start.",
+    "levelsLabel": "{{level}} of {{max}} levels researched",
+    "notResearched": "Not researched yet",
+    "levelReached": "Level {{level}} reached"
   },
   "options": {
     "title": "Options",

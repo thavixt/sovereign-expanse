@@ -1,5 +1,4 @@
 import { useTranslation } from 'react-i18next'
-import { TECHS } from '../../game/data/techs'
 import type { TechId } from '../../game/types'
 import { TECH_ICON } from '../icons'
 import { techTreeLayout } from './techTreeLayout'
@@ -14,15 +13,23 @@ interface Props {
   statusOf: (tech: TechId) => TechStatus
   /** Points already put into a tech. */
   progressOf: (tech: TechId) => number
+  /** Its research cost for the empire (a repeatable's grows with each level). */
+  costOf: (tech: TechId) => number
   /** Its place in the research queue (1 = next), if queued. */
   queuePositionOf: (tech: TechId) => number | undefined
+  /** The level a node stands for: a base tech with upgrades shows whichever comes next. */
+  shownAs: (tech: TechId) => TechId
+  /** For a tech with upgrades: its levels researched, of how many (pips on its node). */
+  levelsOf: (tech: TechId) => { done: number; max: number } | null
+  /** For a repeatable: the level reached. */
+  repeatLevelOf: (tech: TechId) => number | null
   selected: TechId | null
   onSelect: (tech: TechId) => void
 }
 
 const LABEL_W = 112
 const NODE_W = 160
-const NODE_H = 60
+const NODE_H = 68
 const COL_GAP = 28
 const ROW_GAP = 16
 const PAD = 8
@@ -49,8 +56,11 @@ const EDGE_CLASS: Record<TechStatus, string> = {
 const x = (col: number) => LABEL_W + PAD + col * (NODE_W + COL_GAP)
 const y = (row: number) => PAD + row * (NODE_H + ROW_GAP)
 
-/** The tech tree as a graph: a row per branch, a node per tech, a line from each to the techs it opens. */
-export default function TechTree({ rows, statusOf, progressOf, queuePositionOf, selected, onSelect }: Props) {
+/**
+ * The tech tree as a graph: a row per branch, a node per tech, a line from each to the techs it opens. A
+ * base tech's upgrades share its node, which shows the next level and pips for those researched.
+ */
+export default function TechTree({ rows, statusOf, progressOf, costOf, queuePositionOf, shownAs, levelsOf, repeatLevelOf, selected, onSelect }: Props) {
   const { t } = useTranslation()
   const layout = techTreeLayout(rows)
   const width = x(layout.columns) - COL_GAP + PAD
@@ -97,16 +107,19 @@ export default function TechTree({ rows, statusOf, progressOf, queuePositionOf, 
           </h3>
         ))}
 
-        {layout.nodes.map(({ tech, row, col }) => {
+        {layout.nodes.map(({ tech: node, row, col }) => {
+          const tech = shownAs(node)
           const status = statusOf(tech)
           const progress = progressOf(tech)
           const queued = queuePositionOf(tech)
-          const cost = TECHS[tech].cost
+          const cost = costOf(tech)
           const name = t(`tech.${tech}`)
+          const levels = levelsOf(tech)
+          const repeats = repeatLevelOf(tech)
           const isSelected = tech === selected
           return (
             <Button
-              key={tech}
+              key={node}
               onClick={() => onSelect(tech)}
               aria-pressed={isSelected}
               aria-label={t('research.nodeLabel', { tech: name, status: statusWord(status, queued) })}
@@ -119,6 +132,16 @@ export default function TechTree({ rows, statusOf, progressOf, queuePositionOf, 
               </span>
               <span className="flex min-w-0 flex-1 flex-col gap-1">
                 <span className="line-clamp-2 text-xs leading-tight font-semibold break-words hyphens-auto text-slate-100">{name}</span>
+                {levels && (
+                  <span className="flex items-center gap-1" aria-label={t('research.levelsLabel', { level: levels.done, max: levels.max })}>
+                    {Array.from({ length: levels.max }, (_, i) => (
+                      <span key={i} className={cn('size-1.5 rounded-full', i < levels.done ? 'bg-emerald-400' : 'bg-slate-600')} />
+                    ))}
+                  </span>
+                )}
+                {repeats !== null && repeats > 0 && (
+                  <span className="text-[10px] leading-none font-semibold text-amber-300 tabular-nums">{t('research.level', { level: repeats })}</span>
+                )}
                 {status === 'researched' ? (
                   <span className="text-[11px] text-emerald-300">✓</span>
                 ) : progress > 0 ? (

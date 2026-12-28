@@ -110,6 +110,29 @@ export const TECH_IDS = [
   'oceanSeeding',
   'reclamation',
   'remnantProtocols',
+  // Upgrades: higher tiers of base techs (docs/RESEARCH.md; data/techs.ts, TECH_UPGRADES).
+  'efficientMining2',
+  'efficientMining3',
+  'orbitalTrade2',
+  'orbitalTrade3',
+  'arcologyDesign2',
+  'targetingComputers2',
+  'targetingComputers3',
+  'planetaryShields2',
+  'planetaryShields3',
+  'fieldRepairs2',
+  'fleetLogistics2',
+  'fleetLogistics3',
+  'improvedDrives2',
+  'improvedDrives3',
+  'longRangeSensors2',
+  'xenoterraforming2',
+  'xenoterraforming3',
+  // Repeatables: one per branch, researched again and again (data/techs.ts, REPEATABLE_TECHS).
+  'industrialOptimisation',
+  'weaponCalibration',
+  'hullRefinement',
+  'geneticAdaptation',
 ] as const
 export type TechId = (typeof TECH_IDS)[number]
 
@@ -268,6 +291,8 @@ export interface Empire {
   credits: number
   alloys: number
   techs: TechId[]
+  /** Levels reached in repeatable techs (docs/RESEARCH.md), which never join `techs`. Optional: absent means none. */
+  techLevels?: Partial<Record<TechId, number>>
   /** The tech its Research Labs are working on, or null (research points are then lost). */
   researching: TechId | null
   /** Points already put into unfinished techs (kept when switching projects). */

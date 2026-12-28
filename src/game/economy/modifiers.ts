@@ -5,11 +5,11 @@ import { SENSOR_RANGE } from '../data/empires'
 import { TROOPS_PER_TRANSPORT } from '../data/combat'
 import { SHIPS } from '../data/ships'
 import { MEGAPROJECT_EFFECTS, type MegaprojectId } from '../data/megaprojects'
-import { TECH_EFFECTS } from '../data/techs'
+import { REPEATABLE_EFFECTS, TECH_EFFECTS, TECH_LEVEL_EFFECTS, TECH_UPGRADES } from '../data/techs'
 import { traitOf } from '../data/species'
 import type { Empire, PlanetType, ShipType, TechId } from '../types'
 
-type HasTechs = Pick<Empire, 'techs'> & Partial<Pick<Empire, 'machines' | 'species'>>
+type HasTechs = Pick<Empire, 'techs'> & Partial<Pick<Empire, 'machines' | 'species' | 'techLevels'>>
 
 export interface Modifiers {
   mineBonus: number
@@ -34,6 +34,10 @@ export interface Modifiers {
   /** …and its colonies can't be bombarded. */
   lanceProof: boolean
   sensorBonus: number
+  /** Multiplies every building's output (Industrial Optimisation). */
+  outputMultiplier: number
+  /** Multiplies every colony's population cap (Genetic Adaptation). */
+  housingMultiplier: number
   colonyStartPopulation: number
   growthRate: number
   habitabilityBonus: (type: PlanetType) => number
@@ -87,33 +91,55 @@ export interface Modifiers {
 
 export const hasTech = (empire: HasTechs, tech: TechId): boolean => empire.techs.includes(tech)
 
+/** How far the empire has taken a base tech: 0 without it, 1 with it, then one more per upgrade (II, III). */
+export function techLevel(empire: HasTechs, base: TechId): number {
+  if (!hasTech(empire, base)) return 0
+  return 1 + (TECH_UPGRADES[base] ?? []).filter((u) => hasTech(empire, u.id)).length
+}
+
+/** Levels reached in a repeatable tech. */
+export const repeatLevel = (empire: Partial<Pick<Empire, 'techLevels'>>, tech: TechId): number => empire.techLevels?.[tech] ?? 0
+
+/** A tech's effect at a level (0: `none`), from its list by level. */
+const atLevel = <T>(values: readonly T[], level: number, none: T): T => (level === 0 ? none : values[Math.min(level, values.length) - 1])
+
 export function modifiersOf(empire: HasTechs): Modifiers {
   const has = (tech: TechId) => hasTech(empire, tech)
+  const level = (base: TechId) => techLevel(empire, base)
+  const repeats = (tech: TechId) => repeatLevel(empire, tech)
+  const l = TECH_LEVEL_EFFECTS
+  const r = REPEATABLE_EFFECTS
+  const terraformed = l.terraformedTypes.slice(0, level('xenoterraforming')).flat()
   const holds = (machine: MegaprojectId) => empire.machines?.includes(machine) ?? false
   const e = TECH_EFFECTS
   const trait = traitOf(empire)
   return {
-    mineBonus: has('efficientMining') ? e.mineBonus : 0,
-    tradeBonus: (has('orbitalTrade') ? e.tradeBonus : 0) + (trait.tradeHubBonus ?? 0),
-    domeBonus: has('arcologyDesign') ? e.domeBonus : 0,
+    mineBonus: atLevel(l.mineBonus, level('efficientMining'), 0),
+    tradeBonus: atLevel(l.tradeBonus, level('orbitalTrade'), 0) + (trait.tradeHubBonus ?? 0),
+    domeBonus: atLevel(l.domeBonus, level('arcologyDesign'), 0),
     labsNeedWorkers: !has('automatedLabs'),
     hullMultiplier:
-      (has('hardenedHulls') ? e.hullMultiplier : 1) * (has('compositeArmor') ? e.armorMultiplier : 1) * (has('crystalHulls') ? e.crystalHullMultiplier : 1) * (trait.hull ?? 1),
-    attackMultiplier: (has('targetingComputers') ? e.attackMultiplier : 1) * (has('plasmaWeapons') ? e.plasmaMultiplier : 1),
-    defenseMultiplier: (has('planetaryShields') ? e.defenseMultiplier : 1) * (holds('aegis') ? MEGAPROJECT_EFFECTS.defenseMultiplier : 1) * (trait.defense ?? 1),
-    fieldRepairRate: has('fieldRepairs') ? e.fieldRepairRate : 0,
-    shipUpkeepMultiplier: has('fleetLogistics') ? e.shipUpkeepMultiplier : 1,
-    speedMultiplier: (has('improvedDrives') ? e.speedMultiplier : 1) * (trait.speed ?? 1),
+      (has('hardenedHulls') ? e.hullMultiplier : 1) * (has('compositeArmor') ? e.armorMultiplier : 1) * (has('crystalHulls') ? e.crystalHullMultiplier : 1) *
+      (trait.hull ?? 1) *
+      (1 + r.hull * repeats('hullRefinement')),
+    attackMultiplier:
+      atLevel(l.attackMultiplier, level('targetingComputers'), 1) * (has('plasmaWeapons') ? e.plasmaMultiplier : 1) * (1 + r.attack * repeats('weaponCalibration')),
+    defenseMultiplier: atLevel(l.defenseMultiplier, level('planetaryShields'), 1) * (holds('aegis') ? MEGAPROJECT_EFFECTS.defenseMultiplier : 1) * (trait.defense ?? 1),
+    fieldRepairRate: atLevel(l.fieldRepairRate, level('fieldRepairs'), 0),
+    shipUpkeepMultiplier: atLevel(l.shipUpkeepMultiplier, level('fleetLogistics'), 1),
+    speedMultiplier: atLevel(l.speedMultiplier, level('improvedDrives'), 1) * (trait.speed ?? 1),
     travelMultiplier: holds('lightspeed') ? MEGAPROJECT_EFFECTS.travelMultiplier : 1,
     seesAll: holds('deepSpaceArray'),
     paysInAlloys: holds('cryptocurrency'),
     lances: holds('orbitalLances'),
     lanceProof: holds('aegis'),
-    sensorBonus: (has('longRangeSensors') ? e.sensorBonus : 0) + (trait.sensorBonus ?? 0),
+    sensorBonus: atLevel(l.sensorBonus, level('longRangeSensors'), 0) + (trait.sensorBonus ?? 0),
+    outputMultiplier: 1 + r.output * repeats('industrialOptimisation'),
+    housingMultiplier: 1 + r.housing * repeats('geneticAdaptation'),
     colonyStartPopulation: has('frontierMedicine') ? e.colonyStartPopulation : COLONY_START_POPULATION,
     growthRate: trait.assembled ? 0 : (GROWTH_RATE + (has('frontierMedicine') ? e.growthBonus : 0)) * (trait.growth ?? 1),
     habitabilityBonus: (type) =>
-      (has('xenoterraforming') && e.terraformedTypes.includes(type) ? e.habitabilityBonus : 0) + (has('oceanSeeding') && e.seededTypes.includes(type) ? e.seedingBonus : 0),
+      (terraformed.includes(type) ? e.habitabilityBonus : 0) + (has('oceanSeeding') && e.seededTypes.includes(type) ? e.seedingBonus : 0),
     tradeIncomeMultiplier: trait.tradeIncome ?? 1,
     trades: !trait.noTrade,
     attitudeBonus: trait.attitude ?? 0,

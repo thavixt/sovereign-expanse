@@ -31,7 +31,7 @@ import { acceptOffer, declineOffer, offerCost } from './events/merchants'
 import { atWar, diplomacyOn } from './diplomacy/relations'
 import { cantPay, charge, creditPrice, paysInAlloys, priceFor, refund, type Price } from './economy/money'
 import { modifiersOf } from './economy/modifiers'
-import { cantStart, queueResearch, researchBlocker, setResearch, unqueueResearch } from './economy/research'
+import { cantStart, missingRequirement, queueResearch, researchBlocker, setResearch, unqueueResearch } from './economy/research'
 import { COLONISABLE } from './data/planets'
 import { rushCost } from './economy/economy'
 import { SHIPS } from './data/ships'
@@ -199,7 +199,7 @@ export function validateCommand(state: GameState, cmd: Command): GameMessage | n
       if (cmd.tech === null) return null
       if (TECHS[cmd.tech]?.branch === 'superweapons' && isLocked(state, 'superweapons')) return err('locked')
       const blocker = researchBlocker(empire, cmd.tech)
-      if (blocker) return err(blocker, blocker === 'techLocked' ? { tech: TECHS[cmd.tech].requires! } : { tech: cmd.tech })
+      if (blocker) return err(blocker, blocker === 'techLocked' ? { tech: missingRequirement(empire, cmd.tech)! } : { tech: cmd.tech })
       return cantStart(empire, cmd.tech)
     }
     case 'queueResearch': {

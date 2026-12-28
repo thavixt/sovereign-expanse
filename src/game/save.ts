@@ -158,6 +158,7 @@ export function isGameState(s: unknown): s is GameState {
     isNumber(e.credits) &&
     isNumber(e.alloys) &&
     isArrayOf(e.techs, isOneOf(TECH_IDS)) &&
+    (e.techLevels === undefined || (isObject(e.techLevels) && Object.entries(e.techLevels).every(([tech, level]) => isOneOf(TECH_IDS)(tech) && isCount(level)))) &&
     (e.researching === null || (isOneOf(TECH_IDS)(e.researching) && !(e.techs as unknown[]).includes(e.researching))) &&
     isObject(e.researchProgress) &&
     Object.entries(e.researchProgress).every(([tech, points]) => isOneOf(TECH_IDS)(tech) && isNumber(points) && points >= 0) &&

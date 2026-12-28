@@ -1,13 +1,15 @@
 // The Research tab of the dev gallery (scripts/dev-pages.mjs): the whole tech tree as the research
 // panel lays it out (src/components/research/techTreeLayout.ts), every species' pair included, with
-// each tech's icon, cost, price and effect, then every tech in a table. All read from the game's own data.
+// each tech's icon, cost, price and effect (a base tech's upgrades on its node, each branch's repeatable at
+// its end), then every tech in a table, upgrades included. All read from the game's own data.
 import { SPECIES_IDS } from '../../src/game/data/species'
-import { SPECIES_TECHS, TECH_TREE, TECHS } from '../../src/game/data/techs'
+import { REPEAT_COST_GROWTH, REPEATABLE_TECHS, SPECIES_TECHS, TECH_TREE, TECH_UPGRADES, TECHS } from '../../src/game/data/techs'
 import type { TechId } from '../../src/game/types'
 import { ALLOYS_ICON, CREDITS_ICON, SPECIES_ICON, TECH_ICON } from '../../src/components/icons'
 import { researchPrice } from '../../src/game/economy/research'
 import { TECH_EFFECT_PARAMS } from '../../src/components/research/techText'
 import { techTreeLayout, TREE_ROWS } from '../../src/components/research/techTreeLayout'
+import { levelsOf } from '../../src/components/research/techLevels'
 import en from '../../src/i18n/en-us.json'
 
 const LABEL_W = 150
@@ -25,9 +27,17 @@ const price = (tech: TechId) => {
   return `${CREDITS_ICON} ${credits} ${ALLOYS_ICON} ${alloys}`
 }
 const effect = (tech: TechId) => fill(en.techEffect[tech], TECH_EFFECT_PARAMS[tech])
+/** Its points: a repeatable's first level, and how each level grows. */
+const points = (tech: TechId) => (TECHS[tech].repeatable ? `${TECHS[tech].cost} ×${REPEAT_COST_GROWTH} a level` : String(TECHS[tech].cost))
+/** A base tech's upgrades with their points, for its node. */
+const upgrades = (tech: TechId) => (TECH_UPGRADES[tech] ?? []).map((u) => `${en.tech[u.id].split(' ').at(-1)} ${u.cost}`).join(' · ')
 
 const ROWS = [
-  ...TREE_ROWS.map((branch) => ({ id: branch, title: en.researchBranch[branch], techs: TECH_TREE[branch] })),
+  ...TREE_ROWS.map((branch) => ({
+    id: branch,
+    title: en.researchBranch[branch],
+    techs: branch === 'superweapons' ? TECH_TREE[branch] : [...TECH_TREE[branch], REPEATABLE_TECHS[branch].id],
+  })),
   ...SPECIES_IDS.map((species) => ({ id: species, title: `${SPECIES_ICON[species]} ${en.species.name[species]}`, techs: SPECIES_TECHS[species] })),
 ]
 
@@ -75,7 +85,7 @@ function tree(): HTMLElement {
   for (const { tech, row, col } of layout.nodes) {
     const node = el(
       'div',
-      `<span class="icon">${TECH_ICON[tech]}</span><span><b>${en.tech[tech]}</b><small>${TECHS[tech].cost} pts · ${price(tech)}</small><em>${effect(tech)}</em></span>`,
+      `<span class="icon">${TECH_ICON[tech]}</span><span><b>${en.tech[tech]}</b><small>${points(tech)} pts · ${price(tech)}</small>${upgrades(tech) ? `<small>Upgrades: ${upgrades(tech)}</small>` : ''}<em>${effect(tech)}</em></span>`,
       'node',
     )
     node.title = tech
@@ -90,9 +100,9 @@ function tree(): HTMLElement {
 /** Every tech in one table, for checking numbers and texts. */
 function table(): HTMLElement {
   const rows = ROWS.flatMap((row) =>
-    row.techs.map((tech) => {
-      const needs = TECHS[tech].requires
-      return `<tr><td>${TECH_ICON[tech]}</td><td>${en.tech[tech]} <code>${tech}</code></td><td>${row.title}</td><td>${TECHS[tech].tier}</td><td>${TECHS[tech].cost}</td><td>${price(tech)}</td><td>${needs ? en.tech[needs] : '–'}</td><td>${effect(tech)}</td></tr>`
+    row.techs.flatMap(levelsOf).map((tech) => {
+      const needs = [TECHS[tech].requires, TECHS[tech].alsoRequires].filter((t): t is TechId => !!t)
+      return `<tr><td>${TECH_ICON[tech]}</td><td>${en.tech[tech]} <code>${tech}</code></td><td>${row.title}</td><td>${TECHS[tech].tier}</td><td>${points(tech)}</td><td>${price(tech)}</td><td>${needs.length ? needs.map((t) => en.tech[t]).join(', ') : '–'}</td><td>${effect(tech)}</td></tr>`
     }),
   )
   return el('table', `<thead><tr><th></th><th>Tech</th><th>Branch</th><th>Tier</th><th>Points</th><th>Price</th><th>Needs</th><th>Effect</th></tr></thead><tbody>${rows.join('')}</tbody>`, 'techs')

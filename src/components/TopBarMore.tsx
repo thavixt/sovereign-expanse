@@ -1,9 +1,8 @@
 import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { isLocked } from '../game/campaign/campaign'
-import { TECHS } from '../game/data/techs'
 import { empireReport } from '../game/economy/economy'
-import { researchProgress } from '../game/economy/research'
+import { researchProgress, techCost } from '../game/economy/research'
 import { activeSite, siteShare } from '../game/megaprojects/sites'
 import { dayOf, isWaiting } from '../game/step'
 import { cssColor, formatRate } from '../i18n/message'
@@ -37,7 +36,7 @@ export default function TopBarMore() {
 
   if (!player) return null
   const project = site ? t(`megaproject.${site.project}`) : player.researching ? t(`tech.${player.researching}`) : t('research.topBarNone')
-  const progress = site ? siteShare(site) : player.researching ? Math.min(1, researchProgress(player, player.researching) / TECHS[player.researching].cost) : 0
+  const progress = site ? siteShare(site) : player.researching ? Math.min(1, researchProgress(player, player.researching) / techCost(player, player.researching)) : 0
   const row = 'flex min-h-11 w-full items-center gap-3 rounded-lg px-3 text-left text-sm text-slate-200 enabled:hover:bg-slate-800 disabled:opacity-40'
   // Each row does its thing and closes the list.
   const tap = (action: () => void) => () => {

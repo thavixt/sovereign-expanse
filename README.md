@@ -35,6 +35,8 @@ The game is playable from start to finish, and still under active development.
 - **Rivals with opinions.** They remember broken treaties and gifts, declare war, sue for peace
   and grow bolder as they grow rich, and you're warned when one is considering war. They know
   only what they can see, just like you.
+- **Research that keeps going.** Finish a branch and its techs open higher tiers, and each branch ends
+  with a tech you can research again and again, so late-game labs always have work.
 - **Spies.** Fund networks to see a rival's finances, colonies and fleets, then steal its
   research, sabotage its worlds or stir up unrest.
 - **Megaprojects.** Five machines no empire can hide: see the whole galaxy, double your fleets'

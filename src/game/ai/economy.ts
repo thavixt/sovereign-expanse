@@ -22,6 +22,7 @@ import {
 import { BUILDINGS } from '../data/buildings'
 import { DEFENDERS_PER_POP } from '../data/combat'
 import { SHIPS } from '../data/ships'
+import { REPEATABLE_TECHS, TECHS } from '../data/techs'
 import { colonyReport, empireReport, rushCost } from '../economy/economy'
 import { developmentCost, developmentOf } from '../economy/development'
 import { DEVELOPMENT } from '../data/economy'
@@ -29,8 +30,8 @@ import { isBesieged } from '../state'
 import { offerOf } from '../events/merchants'
 import { dailyCost, funds, fundsChange, paysInAlloys, priceFor } from '../economy/money'
 import { hasTech, modifiersOf, shipUpkeep } from '../economy/modifiers'
-import { priceToStart, researchBlocker } from '../economy/research'
-import type { GameState, Planet, ShipType } from '../types'
+import { priceToStart, researchBlocker, techCost } from '../economy/research'
+import type { Empire, GameState, Planet, ShipType, TechId } from '../types'
 import { act, canBombardTarget, colonyTargets, contextFor, frontier, type AiContext } from './context'
 import { chooseBuilding, freeTile } from '../economy/autoBuild'
 import { isWarship } from './strength'
@@ -41,15 +42,24 @@ export function canAfford(ctx: AiContext, cost: { credits: number; alloys: numbe
   return (paysInAlloys(empire) || empire.credits - price.credits >= AI_CREDIT_RESERVE) && empire.alloys - price.alloys >= AI_ALLOY_RESERVE
 }
 
+/** The repeatable whose next level costs least (docs/RESEARCH.md), among those it can research. */
+function cheapestRepeatable(empire: Empire): TechId | undefined {
+  const open = Object.values(REPEATABLE_TECHS).filter(({ id }) => researchBlocker(empire, id) === null)
+  return open.sort((a, b) => techCost(empire, a.id) - techCost(empire, b.id))[0]?.id
+}
+
 /**
- * Have a research project: the first available one in AI_RESEARCH_ORDER, once it has labs making
- * points and can pay for it while keeping AI_RESEARCH_RESERVE (else it waits, and tries again daily).
+ * Have a research project: the first available one in AI_RESEARCH_ORDER, then the cheapest repeatable,
+ * once it has labs making points and can pay for it while keeping AI_RESEARCH_RESERVE (else it waits,
+ * and tries again daily). A repeatable goes on by itself, level after level, so while it researches one
+ * it looks again: a tech of its order that has opened, or a repeatable that has become cheaper.
  */
 export function planResearch(ctx: AiContext): GameState {
   const empire = ctx.state.empires[ctx.empire.id]
-  if (empire.researching || empireReport(ctx.state, empire.id).research <= 0) return ctx.state
-  const tech = AI_RESEARCH_ORDER.find((t) => researchBlocker(empire, t) === null)
-  if (!tech) return ctx.state
+  const current = empire.researching
+  if ((current && !TECHS[current].repeatable) || empireReport(ctx.state, empire.id).research <= 0) return ctx.state
+  const tech = AI_RESEARCH_ORDER.find((t) => researchBlocker(empire, t) === null) ?? cheapestRepeatable(empire)
+  if (!tech || tech === current) return ctx.state
   const price = priceToStart(empire, tech)
   const keeps = (paysInAlloys(empire) || empire.credits - price.credits >= AI_RESEARCH_RESERVE.credits) && empire.alloys - price.alloys >= AI_RESEARCH_RESERVE.alloys
   return keeps ? act(ctx.state, { type: 'setResearch', empireId: empire.id, tech }) : ctx.state

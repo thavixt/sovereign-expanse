@@ -201,7 +201,8 @@ function mixInNewWorlds(planets: Record<string, Planet>, seed: string): void {
  * pair, not another's), and the atomic bombs that finishing the Atomic Bomb research would give.
  */
 function withAllResearch(empire: Empire): Empire {
-  const techs = (Object.keys(TECHS) as (keyof typeof TECHS)[]).filter((id) => !TECHS[id].species || TECHS[id].species === empire.species)
+  // Every tech it could research, upgrades included; repeatables are never done, so they stay at level 0.
+  const techs = (Object.keys(TECHS) as (keyof typeof TECHS)[]).filter((id) => !TECHS[id].repeatable && (!TECHS[id].species || TECHS[id].species === empire.species))
   return { ...empire, techs, researching: null, researchQueue: [], atomicBombs: ATOMIC_BOMBS }
 }
 
