@@ -1,3 +1,4 @@
+import { usePanelGame } from '../store/panelGame'
 import { useTranslation } from 'react-i18next'
 import { SHIP_TYPES, type Command, type SystemId } from '../game/types'
 import { GUARD_RANGE } from '../game/data/guard'
@@ -11,7 +12,7 @@ import Button from './ui/Button'
 /** Several of the player's fleets selected together: what they are, and orders for all of them. */
 export default function FleetGroupPanel() {
   const { t } = useTranslation()
-  const game = useGameStore((s) => s.game)
+  const game = usePanelGame()
   const me = useMe()
   const selectedFleetId = useGameStore((s) => s.selectedFleetId)
   const fleetGroup = useGameStore((s) => s.fleetGroup)

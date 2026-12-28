@@ -1,3 +1,4 @@
+import { usePanelGame } from '../../store/panelGame'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { MEGAPROJECTS } from '../../game/data/megaprojects'
@@ -23,7 +24,7 @@ import { cn } from '../ui/cn'
 /** The tech tree: the current project, its progress and the queue, then the tree as a graph and the picked tech in full. */
 export default function ResearchPanel() {
   const { t } = useTranslation()
-  const game = useGameStore((s) => s.game)
+  const game = usePanelGame()
   const me = useMe()
   const [picked, setPicked] = useState<TechId | null>(null)
   const { setResearchOpen, setBombTargetingOpen, issue } = useGameStore.getState()

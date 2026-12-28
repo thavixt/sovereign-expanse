@@ -1,3 +1,4 @@
+import { usePanelGame } from '../store/panelGame'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { STAR_COLORS } from '../game/data/galaxy'
@@ -21,7 +22,7 @@ const PLANET_DOT_SIZE = { small: 'size-3', medium: 'size-4', large: 'size-5' } a
 
 export default function SystemPanel({ systemId }: { systemId: SystemId }) {
   const { t } = useTranslation()
-  const game = useGameStore((s) => s.game)
+  const game = usePanelGame()
   const me = useMe()
   const revealMap = useGameStore((s) => s.revealMap)
   const selectedFleetId = useGameStore((s) => s.selectedFleetId)

@@ -1,3 +1,4 @@
+import { usePanelGame } from '../store/panelGame'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { shipsLeft } from '../game/combat/superweapons'
@@ -26,7 +27,7 @@ interface Props {
  */
 export default function QuickShipOrder({ planet, empire, className }: Props) {
   const { t } = useTranslation()
-  const game = useGameStore((s) => s.game)
+  const game = usePanelGame()
   const { issue } = useGameStore.getState()
   // The ♾ toggle is armed: the next pick starts continuous production.
   const [armed, setArmed] = useState(false)

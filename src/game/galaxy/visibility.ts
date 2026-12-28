@@ -57,14 +57,15 @@ export function visibleSystems(state: GameState, empireId: EmpireId): Set<System
 }
 
 /**
- * False when nothing `visibleSystems` depends on differs between the two states: the
- * colonies (planets), megaprojects, the empires' techs (sensor ranges) and intel, and each fleet's owner, ships and
+ * False when nothing `visibleSystems` depends on differs between the two states: who holds each
+ * planet's colony, megaprojects, the empires' techs (sensor ranges) and intel, and each fleet's owner, ships and
  * where it sees from (its system and, in flight, the end of its lane). Then the knowledge
  * from `before` still holds and needn't be recomputed (fleets only moving along a lane, the
  * usual tick, change nothing).
  */
 export function visibilityInputsChanged(before: GameState, after: GameState): boolean {
-  if (before.planets !== after.planets || before.megaprojects !== after.megaprojects || before.empireOrder !== after.empireOrder) return true
+  if (before.megaprojects !== after.megaprojects || before.empireOrder !== after.empireOrder) return true
+  if (before.planets !== after.planets && !sameColonies(before, after)) return true
   if (before.relations !== after.relations && allianceKey(before) !== allianceKey(after)) return true
   for (const id of after.empireOrder) {
     const [old, now] = [before.empires[id], after.empires[id]]
@@ -78,6 +79,12 @@ export function visibilityInputsChanged(before: GameState, after: GameState): bo
     if (!b || b.owner !== f.owner || b.ships !== f.ships || b.systemId !== f.systemId || b.path[0] !== f.path[0]) return true
   }
   return false
+}
+
+/** Whether every planet's colony has the same owner (most changes to planets are buildings, queues and people). */
+function sameColonies(before: GameState, after: GameState): boolean {
+  for (const [id, planet] of Object.entries(after.planets)) if (before.planets[id as keyof typeof before.planets]?.colony?.owner !== planet.colony?.owner) return false
+  return Object.keys(before.planets).length === Object.keys(after.planets).length
 }
 
 /** Every alliance in force, as one string (relations change every battle round; alliances rarely). */

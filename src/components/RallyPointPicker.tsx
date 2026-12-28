@@ -1,3 +1,4 @@
+import { usePanelGame } from '../store/panelGame'
 import { useTranslation } from 'react-i18next'
 import { coloniesOf } from '../game/state'
 import type { Empire, Planet, PlanetId } from '../game/types'
@@ -15,7 +16,7 @@ interface Props {
 /** Where the colony's new ships go on their own: one of the empire's other colonies, or nowhere. */
 export default function RallyPointPicker({ planet, empire }: Props) {
   const { t } = useTranslation()
-  const game = useGameStore((s) => s.game)
+  const game = usePanelGame()
   const { issue } = useGameStore.getState()
   if (!game) return null
 

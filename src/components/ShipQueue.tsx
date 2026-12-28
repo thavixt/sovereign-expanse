@@ -1,3 +1,4 @@
+import { usePanelGame } from '../store/panelGame'
 import { useTranslation } from 'react-i18next'
 import { SHIPS } from '../game/data/ships'
 import type { Planet } from '../game/types'
@@ -16,7 +17,7 @@ interface Props {
 /** A colony's ship build queue, and the ship it builds continuously (if any). */
 export default function ShipQueue({ planet, editable }: Props) {
   const { t } = useTranslation()
-  const game = useGameStore((s) => s.game)
+  const game = usePanelGame()
   const me = useMe()
   const { issue } = useGameStore.getState()
   const colony = planet.colony!

@@ -1,3 +1,4 @@
+import { usePanelGame } from '../store/panelGame'
 import { useTranslation } from 'react-i18next'
 import { validateCommand } from '../game/commands'
 import { DEVELOPMENT } from '../game/data/economy'
@@ -15,7 +16,7 @@ import Button from './ui/Button'
  */
 export default function DevelopmentRow({ planet, editable }: { planet: Planet; editable: boolean }) {
   const { t } = useTranslation()
-  const game = useGameStore((s) => s.game)
+  const game = usePanelGame()
   const me = useMe()
   const { issue } = useGameStore.getState()
   if (!game) return null

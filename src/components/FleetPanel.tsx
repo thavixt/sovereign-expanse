@@ -1,3 +1,4 @@
+import { usePanelGame } from '../store/panelGame'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { COLONISABLE } from '../game/data/planets'
@@ -20,7 +21,7 @@ import { cn } from './ui/cn'
 
 export default function FleetPanel({ fleetId }: { fleetId: FleetId }) {
   const { t } = useTranslation()
-  const game = useGameStore((s) => s.game)
+  const game = usePanelGame()
   const me = useMe()
   const revealMap = useGameStore((s) => s.revealMap)
   const settings = useGameStore((s) => s.settings)

@@ -151,7 +151,24 @@ function moraleOf(
 /** What a colony's buildings produce at this morale, as a multiplier. */
 export const moraleOutput = (morale: number): number => 1 + (morale - BASE_MORALE) * MORALE_OUTPUT_PER_POINT
 
+/**
+ * Reports already worked out, by state and planet (or empire). A report depends only on the state, which is
+ * never mutated, so the many asks within one state (the AI's plans, the panels) share one; a new state starts
+ * afresh. Only reports without buildings idled for bankruptcy are kept. The results are shared: never change them.
+ */
+const colonyReports = new WeakMap<GameState, WeakMap<Planet, ColonyReport>>()
+const empireReports = new WeakMap<GameState, Map<EmpireId, EmpireReport>>()
+
 export function colonyReport(state: GameState, planet: Planet, idled: ReadonlySet<number> = NOTHING_IDLED): ColonyReport {
+  if (idled.size > 0) return computeColonyReport(state, planet, idled)
+  let byPlanet = colonyReports.get(state)
+  if (!byPlanet) colonyReports.set(state, (byPlanet = new WeakMap()))
+  let report = byPlanet.get(planet)
+  if (!report) byPlanet.set(planet, (report = computeColonyReport(state, planet, idled)))
+  return report
+}
+
+function computeColonyReport(state: GameState, planet: Planet, idled: ReadonlySet<number>): ColonyReport {
   const colony = planet.colony!
   const empire = state.empires[colony.owner]
   const mods = modifiersOf(empire)
@@ -236,7 +253,18 @@ export function tradeIncome(state: GameState, empireId: EmpireId): number {
   return income * modifiersOf(state.empires[empireId]).tradeIncomeMultiplier
 }
 
-export function empireReport(state: GameState, empireId: EmpireId, idled: IdledBuildings = new Map()): EmpireReport {
+export function empireReport(state: GameState, empireId: EmpireId, idled: IdledBuildings = NO_IDLED_BUILDINGS): EmpireReport {
+  if (idled.size > 0) return computeEmpireReport(state, empireId, idled)
+  let byEmpire = empireReports.get(state)
+  if (!byEmpire) empireReports.set(state, (byEmpire = new Map()))
+  let report = byEmpire.get(empireId)
+  if (!report) byEmpire.set(empireId, (report = computeEmpireReport(state, empireId, idled)))
+  return report
+}
+
+const NO_IDLED_BUILDINGS: IdledBuildings = new Map()
+
+function computeEmpireReport(state: GameState, empireId: EmpireId, idled: IdledBuildings): EmpireReport {
   const report: EmpireReport = {
     population: 0,
     tax: 0,

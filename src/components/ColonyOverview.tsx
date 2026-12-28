@@ -1,3 +1,4 @@
+import { usePanelGame } from '../store/panelGame'
 import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { isLocked } from '../game/campaign/campaign'
@@ -51,7 +52,7 @@ interface Row {
  */
 export default function ColonyOverview() {
   const { t } = useTranslation()
-  const game = useGameStore((s) => s.game)
+  const game = usePanelGame()
   const me = useMe()
   const { setOverviewOpen, openPlanet, focusSystem, selectSystem, issueAll } = useGameStore.getState()
   const [sort, setSort] = useState<{ key: SortKey; descending: boolean }>({ key: 'name', descending: false })

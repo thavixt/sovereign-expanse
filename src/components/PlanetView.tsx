@@ -1,3 +1,4 @@
+import { usePanelGame } from '../store/panelGame'
 import { DndContext, DragOverlay, MouseSensor, pointerWithin, TouchSensor, useSensor, useSensors, type DragEndEvent, type DragStartEvent } from '@dnd-kit/core'
 import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -34,7 +35,7 @@ import { cn } from './ui/cn'
 /** A planet's surface and, for the player's colonies, building and shipbuilding. */
 export default function PlanetView({ planetId }: { planetId: PlanetId }) {
   const { t } = useTranslation()
-  const game = useGameStore((s) => s.game)
+  const game = usePanelGame()
   const me = useMe()
   const { openPlanet, issue } = useGameStore.getState()
   const [tool, setTool] = useState<SurfaceTool>(null)

@@ -16,6 +16,8 @@ import type { Camera } from './camera'
 
 /** Screen px per pixel of the fog canvas. */
 const FOG_CELL = 6
+/** While only the camera moves, the last fog is moved and scaled with it, and drawn again at most this often. */
+const PAN_REDRAW_MS = 100
 /** Disc radii in median lane lengths: around a sensor, its range plus this much (so what it sees sits inside the glow, not on its edge), and around a charted system. */
 const SENSOR_MARGIN = 0.35
 const CHARTED_RADIUS = 1.05
@@ -37,6 +39,13 @@ export function fogPixel(level: number): [number, number, number, number] {
   }
   return [FOG_COLOR[0], FOG_COLOR[1], FOG_COLOR[2], Math.round(255 * FOG_ALPHA * (1 - level / CHARTED_LEVEL))]
 }
+
+/** fogPixel for every brightness, as RGBA bytes: the per-pixel pass reads it rather than building arrays. */
+const FOG_TABLE = (() => {
+  const table = new Uint8ClampedArray(256 * 4)
+  for (let level = 0; level < 256; level++) table.set(fogPixel(level), level * 4)
+  return table
+})()
 
 /** One of the player's sensors: where it is (map units) and its range in lanes. */
 export interface SensorSource {
@@ -78,27 +87,53 @@ export class SensorFog {
   readonly sprite = new Sprite()
   private readonly canvas = document.createElement('canvas')
   private readonly ctx = this.canvas.getContext('2d', { willReadFrequently: true })
+  /** Charted space alone, which changes only with knowledge and the camera: drawn again only then. */
+  private readonly charted = document.createElement('canvas')
+  // On the CPU like the fog canvas: drawing a GPU canvas into it would make every readback wait for the GPU.
+  private readonly chartedCtx = this.charted.getContext('2d', { willReadFrequently: true })
+  private chartedFor: unknown[] = []
   private texture: Texture | null = null
   private systems: GameState['systems'] | null = null
   private laneLength = 100
   private drawn: unknown[] = []
+  /** The camera the fog was last drawn for, and when. */
+  private drawnView = { x: 0, y: 0, zoom: 1 }
+  private drawnAt = 0
 
   /**
    * Redraws the fog if anything it shows changed (`knowledgeKey`: the player's knowledge, or anything else
    * that changes what `knowledge` answers). Says whether it did, so the frame needs rendering.
    */
   update(game: GameState, me: EmpireId, knowledge: (id: SystemId) => SystemKnowledge, knowledgeKey: unknown, reveal: boolean, camera: Camera): boolean {
-    // Sensors move with fleets and change with colonies and techs.
-    const inputs = [game.systems, game.fleets, game.planets, game.empires[me], knowledgeKey, reveal, camera.x, camera.y, camera.zoom, camera.width, camera.height]
-    if (inputs.every((value, i) => value === this.drawn[i])) return false
-    this.drawn = inputs
-    // With the whole map revealed there is nothing to show.
-    this.sprite.visible = !reveal
-    if (reveal || !this.ctx) return true
     if (game.systems !== this.systems) {
       this.systems = game.systems
       this.laneLength = medianLaneLength(game)
     }
+    // Sensors move with the player's fleets and change with colonies and techs; while time runs some fleet
+    // moves every tick, so they count as moved only once one would land on another fog pixel (at the zoom
+    // the fog was drawn at, so a zoom alone isn't a move).
+    const sources = reveal ? [] : sensorSources(game, me)
+    const sourcesKey = (zoom: number) => sources.map((s) => `${Math.round((s.x * zoom) / FOG_CELL)},${Math.round((s.y * zoom) / FOG_CELL)},${s.range}`).join('|')
+    const content = (zoom: number) => [game.systems, sourcesKey(zoom), knowledgeKey, reveal, camera.width, camera.height]
+    const sameContent = content(this.drawnView.zoom).every((value, i) => value === this.drawn[i])
+    const sameView = camera.x === this.drawnView.x && camera.y === this.drawnView.y && camera.zoom === this.drawnView.zoom
+    if (sameContent && sameView) return false
+    // Only the camera moved (a pan or zoom): move the fog drawn last with it until it is due again.
+    const now = performance.now()
+    if (sameContent && !reveal && now - this.drawnAt < PAN_REDRAW_MS) {
+      const k = camera.zoom / this.drawnView.zoom
+      this.sprite.scale.set(k * FOG_CELL)
+      this.sprite.x = (camera.width / 2) * (1 - k) + (this.drawnView.x - camera.x) * camera.zoom
+      this.sprite.y = (camera.height / 2) * (1 - k) + (this.drawnView.y - camera.y) * camera.zoom
+      return true
+    }
+    this.drawn = content(camera.zoom)
+    this.drawnView = { x: camera.x, y: camera.y, zoom: camera.zoom }
+    this.drawnAt = now
+    const view = [camera.x, camera.y, camera.zoom, camera.width, camera.height]
+    // With the whole map revealed there is nothing to show.
+    this.sprite.visible = !reveal
+    if (reveal || !this.ctx || !this.chartedCtx) return true
 
     const width = Math.max(1, Math.ceil(camera.width / FOG_CELL))
     const height = Math.max(1, Math.ceil(camera.height / FOG_CELL))
@@ -110,13 +145,8 @@ export class SensorFog {
       this.sprite.texture = this.texture
     }
 
-    const ctx = this.ctx
-    ctx.globalCompositeOperation = 'source-over'
-    ctx.fillStyle = 'rgb(0, 0, 0)'
-    ctx.fillRect(0, 0, width, height)
-    ctx.globalCompositeOperation = 'lighten'
     const scale = (camera.zoom * this.laneLength) / FOG_CELL
-    const disc = (wx: number, wy: number, lanes: number, level: number) => {
+    const disc = (ctx: CanvasRenderingContext2D, wx: number, wy: number, lanes: number, level: number) => {
       const radius = lanes * scale
       const p = camera.worldToScreen(wx, wy)
       const x = p.x / FOG_CELL
@@ -129,24 +159,40 @@ export class SensorFog {
       ctx.fillStyle = gradient
       ctx.fillRect(x - radius, y - radius, radius * 2, radius * 2)
     }
-    // Charted space: clear of fog.
-    for (const s of Object.values(game.systems)) if (knowledge(s.id) !== 'unknown') disc(s.x, s.y, CHARTED_RADIUS, CHARTED_LEVEL)
+    // Charted space: clear of fog (kept from the last time unless knowledge or the view changed).
+    const chartedFor = [game.systems, knowledgeKey, ...view]
+    if (!chartedFor.every((value, i) => value === this.chartedFor[i])) {
+      this.chartedFor = chartedFor
+      const c = this.chartedCtx
+      this.charted.width = width
+      this.charted.height = height
+      c.fillStyle = 'rgb(0, 0, 0)'
+      c.fillRect(0, 0, width, height)
+      c.globalCompositeOperation = 'lighten'
+      for (const s of Object.values(game.systems)) if (knowledge(s.id) !== 'unknown') disc(c, s.x, s.y, CHARTED_RADIUS, CHARTED_LEVEL)
+      c.globalCompositeOperation = 'source-over'
+    }
+    const ctx = this.ctx
+    ctx.globalCompositeOperation = 'source-over'
+    ctx.drawImage(this.charted, 0, 0)
+    ctx.globalCompositeOperation = 'lighten'
     // Sensors: the glow, as wide as each one's range.
-    for (const source of sensorSources(game, me)) disc(source.x, source.y, source.range + SENSOR_MARGIN, VISIBLE_LEVEL)
+    for (const source of sources) disc(ctx, source.x, source.y, source.range + SENSOR_MARGIN, VISIBLE_LEVEL)
 
     // Brightness → fog colour and opacity, pixel by pixel (a small canvas: a few thousand pixels).
     const image = ctx.getImageData(0, 0, width, height)
     const data = image.data
     for (let i = 0; i < data.length; i += 4) {
-      const [r, g, b, a] = fogPixel(data[i])
-      data[i] = r
-      data[i + 1] = g
-      data[i + 2] = b
-      data[i + 3] = a
+      const at = data[i] * 4
+      data[i] = FOG_TABLE[at]
+      data[i + 1] = FOG_TABLE[at + 1]
+      data[i + 2] = FOG_TABLE[at + 2]
+      data[i + 3] = FOG_TABLE[at + 3]
     }
     ctx.globalCompositeOperation = 'source-over'
     ctx.putImageData(image, 0, 0)
     this.texture.source.update()
+    this.sprite.position.set(0, 0)
     this.sprite.width = width * FOG_CELL
     this.sprite.height = height * FOG_CELL
     return true

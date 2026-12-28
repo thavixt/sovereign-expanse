@@ -4,6 +4,7 @@ import { mapView } from '../render/mapView'
 import { drawMinimap, minimapToWorld, minimapTransform } from '../render/minimap'
 import { renderResolution } from '../render/resolution'
 import { useGameStore } from '../store/gameStore'
+import { PANEL_REFRESH_MS } from '../store/panelGame'
 import Button from './ui/Button'
 import CloseButton from './ui/CloseButton'
 
@@ -11,7 +12,8 @@ import CloseButton from './ui/CloseButton'
  * The whole galaxy small, bottom right (G, its ✕ or Options shows or hides it; hidden, a small button with
  * its key opens it again): charted systems, owners and fleets in sight, and the part the map shows as a
  * rectangle. A click or drag moves the map there. Redrawn on its own animation frames, only when something
- * it shows changed.
+ * it shows changed: at once for the camera and the selection, but for the game itself (every tick while time
+ * runs) at most every PANEL_REFRESH_MS.
  */
 export default function Minimap() {
   const { t } = useTranslation()
@@ -27,23 +29,19 @@ export default function Minimap() {
     const ctx = canvas.getContext('2d')
     if (!ctx) return
     let last: unknown[] = []
-    let lastTilt = ''
-    let lastTurn = ''
+    let lastAngles = ''
+    let drawnAt = 0
     let frame = 0
-    const draw = () => {
+    const draw = (now: number) => {
       frame = requestAnimationFrame(draw)
       const view = mapView.view
-      // A turn left reads as negative: −180° to 180°.
+      // A turn left reads as negative: −180° to 180°. Texts only when the angles change.
       const turned = Math.round(view ? (view.rotation > 180 ? view.rotation - 360 : view.rotation) : 0)
-      const tilt = view ? t('minimap.tilt', { value: Math.round(view.tilt) }) : ''
-      const turn = view ? t('minimap.turned', { value: turned === 0 ? '0' : turned.toLocaleString('en-US').replace('-', '−') }) : ''
-      if (tilt !== lastTilt && tiltRef.current) {
-        tiltRef.current.textContent = tilt
-        lastTilt = tilt
-      }
-      if (turn !== lastTurn && turnRef.current) {
-        turnRef.current.textContent = turn
-        lastTurn = turn
+      const angles = view ? `${Math.round(view.tilt)}|${turned}` : ''
+      if (angles !== lastAngles && tiltRef.current && turnRef.current) {
+        tiltRef.current.textContent = view ? t('minimap.tilt', { value: Math.round(view.tilt) }) : ''
+        turnRef.current.textContent = view ? t('minimap.turned', { value: turned === 0 ? '0' : turned.toLocaleString('en-US').replace('-', '−') }) : ''
+        lastAngles = angles
       }
       const store = useGameStore.getState()
       const camera = mapView.camera
@@ -54,7 +52,10 @@ export default function Minimap() {
       const host = mapView.host
       const inputs = [store.game, store.me, store.revealMap, store.selectedSystemId, camera.x, camera.y, camera.zoom, camera.width, camera.height, width, height, resolution, view?.tilt, view?.rotation, host?.width, host?.height]
       if (inputs.every((value, i) => value === last[i])) return
+      // Only the game changed (time running): not more often than the panels follow it.
+      if (inputs.every((value, i) => i === 0 || value === last[i]) && now - drawnAt < PANEL_REFRESH_MS) return
       last = inputs
+      drawnAt = now
       if (canvas.width !== Math.round(width * resolution) || canvas.height !== Math.round(height * resolution)) {
         canvas.width = Math.round(width * resolution)
         canvas.height = Math.round(height * resolution)

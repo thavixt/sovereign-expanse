@@ -103,7 +103,23 @@ export const repeatLevel = (empire: Partial<Pick<Empire, 'techLevels'>>, tech: T
 /** A tech's effect at a level (0: `none`), from its list by level. */
 const atLevel = <T>(values: readonly T[], level: number, none: T): T => (level === 0 ? none : values[Math.min(level, values.length) - 1])
 
+/**
+ * The last modifiers worked out for each techs array, with the other inputs they came from. State is never
+ * mutated, so an empire keeps the same arrays until its techs, levels, machines or species change, and the
+ * many calls in between (every ship's speed, sight and upkeep, every colony report) reuse one result.
+ */
+const cache = new WeakMap<readonly TechId[], { machines: HasTechs['machines']; techLevels: HasTechs['techLevels']; species: HasTechs['species']; mods: Modifiers }>()
+
+/** Every bonus the empire's techs, machines and species give it. The result is shared: never change it. */
 export function modifiersOf(empire: HasTechs): Modifiers {
+  const hit = cache.get(empire.techs)
+  if (hit && hit.machines === empire.machines && hit.techLevels === empire.techLevels && hit.species === empire.species) return hit.mods
+  const mods = computeModifiers(empire)
+  cache.set(empire.techs, { machines: empire.machines, techLevels: empire.techLevels, species: empire.species, mods })
+  return mods
+}
+
+function computeModifiers(empire: HasTechs): Modifiers {
   const has = (tech: TechId) => hasTech(empire, tech)
   const level = (base: TechId) => techLevel(empire, base)
   const repeats = (tech: TechId) => repeatLevel(empire, tech)

@@ -268,8 +268,9 @@ still end a long game with tens of thousands in hand.
 
 - **Sensors:** colonies see 1 lane, Scouts 2, other ships 1 (`SHIPS[…].sensorRange`). A
   fleet in the middle of a lane sees from both of its ends. Sight is recomputed only when
-  something it depends on changes (`visibilityInputsChanged` in `visibility.ts`): colonies,
-  techs, or a fleet's owner, ships, system or lane.
+  something it depends on changes (`visibilityInputsChanged` in `visibility.ts`): who holds each colony,
+  techs, or a fleet's owner, ships, system or lane; `step` and `applyCommand` both check it (the daily update
+  recomputes it regardless).
 - **Movement:** speed is in lanes per day, so routes minimise lane count. A redirected
   fleet first finishes its current lane, unless the order sends it back where it came
   from, in which case it turns around. "Stop" halts at the next system.
@@ -765,7 +766,9 @@ Stages 1–3 of `docs/SPECIES.md`. Numbers in `data/species.ts` (`SPECIES`).
 - **Effects:** every tech bonus is read through `modifiersOf(empire)` (or the helpers next
   to it), so a new bonus needs one entry in `TECH_EFFECTS`, one in `Modifiers` and its text
   in `techEffect.*`. Unlocks are the exception: a ship names the tech it needs
-  (`SHIPS[…].requires`), and the build command checks it.
+  (`SHIPS[…].requires`), and the build command checks it. `modifiersOf` is cached per techs array (with the
+  machines, levels and species it came from), since every ship's speed, sight and upkeep asks for it: never
+  mutate a techs array or the result.
 - **Special cases:** Long-Range Sensors adds one lane to every sensor range (colonies and
   ships see 2, Scouts 3). Planetary Shields multiplies the whole defense (base and
   batteries). Hardened Hulls and Composite Armor also strengthen ships already built, by
@@ -1703,7 +1706,13 @@ close together share one run), so pull before pushing again.
 - **Select narrowly.** `game` changes on every tick, so a component that selects all of it
   re-renders 10–40 times a second. Always-visible parts (top bar, event log, notices)
   select only what they show (`s.game?.log`, the day, …); `formatMessage` needs only
-  `NameSource` (planets, systems, empires).
+  `NameSource` (planets, systems, empires). Panels that show much of the game (system, fleet and planet
+  panels, the colonies table, research, diplomacy) use `usePanelGame()` (`store/panelGame.ts`): the game at
+  once after an order or any other change, but while time runs at most every `PANEL_REFRESH_MS` (250); the
+  minimap follows the game as often.
+- **Reports are cached per state:** `colonyReport` and `empireReport` (without bankruptcy's idled buildings)
+  keep their result for the state object they were asked about (a `WeakMap`), so the AI's many asks within one
+  state cost one report. Never mutate a report.
 - `GalaxyCanvas` creates the Pixi `Application` once and reads the store every frame
   (`useGameStore.getState()`, not a React subscription). `GalaxyRenderer.update` redraws
   only the layers whose inputs changed and returns whether the frame needs rendering at
@@ -1766,8 +1775,10 @@ inline in logic.
   each of the player's sensors, its colonies and fleets (`sensorSources`), as wide as its range (n lanes drawn
   as n + 0.35 median lane lengths), charted space clear, and the starfield dimmed where nothing is charted.
   Discs on a small canvas, merged by their brightest (`lighten`), scaled up
-  softly; redrawn when the camera, the fleets, the colonies, the player's techs or knowledge change; off with Reveal
-  map. Sight itself is unchanged (lanes counted), so the circles show its reach, and range research widens them.
+  softly; redrawn when the player's sensors move by a fog pixel (not every tick a fleet moves), the colonies, the
+  player's techs or knowledge change; charted space is a layer of its own, kept until knowledge or the view changes,
+  and while only the camera moves the last fog is moved and scaled with it and redrawn at most every 100 ms
+  (`PAN_REDRAW_MS`); off with Reveal map. Sight itself is unchanged (lanes counted), so the circles show its reach, and range research widens them.
 
 ### Economy
 

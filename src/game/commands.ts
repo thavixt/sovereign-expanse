@@ -42,7 +42,7 @@ import { addFleet, fleetAttack, fleetsAt, hostileArmedFleetAt, isBesieged, isDoc
 import type { BuildingType, Colony, Command, Empire, Fleet, GameMessage, GameState, Planet, ShipId } from './types'
 import { checkVictory } from './victory'
 import { campaignChoose, campaignContinue, campaignSignal, checkCampaign, isLocked, missionOf } from './campaign/campaign'
-import { updateVisibility } from './galaxy/visibility'
+import { updateVisibility, visibilityInputsChanged } from './galaxy/visibility'
 
 const err = (code: string, params?: GameMessage['params']): GameMessage => ({ key: `error.${code}`, ...(params ? { params } : {}) })
 
@@ -551,6 +551,9 @@ function apply(state: GameState, cmd: Command): GameState {
 /** Carries out a valid command; an invalid one leaves the state unchanged. */
 export function applyCommand(state: GameState, cmd: Command): GameState {
   if (validateCommand(state, cmd)) return state
+  const next = syncMegaprojects(state, apply(state, cmd))
+  // Sight is worked out again only when something it depends on changed (most orders change nothing of it).
+  const seen = visibilityInputsChanged(state, next) ? updateVisibility(next) : next
   // An invasion can take a rival's last colony (or a colony can be the player's last).
-  return checkCampaign(checkVictory(updateVisibility(syncMegaprojects(state, apply(state, cmd)))))
+  return checkCampaign(checkVictory(seen))
 }

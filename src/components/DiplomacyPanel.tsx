@@ -1,3 +1,4 @@
+import { usePanelGame } from '../store/panelGame'
 import { useState } from 'react'
 import { isLocked } from '../game/campaign/campaign'
 import { useTranslation } from 'react-i18next'
@@ -31,7 +32,7 @@ const ACCEPT = { peace: 'proposal.accept', trade: 'proposal.acceptTrade', allian
 
 export default function DiplomacyPanel({ card = false }: { card?: boolean }) {
   const { t } = useTranslation()
-  const game = useGameStore((s) => s.game)
+  const game = usePanelGame()
   const me = useMe()
   const { setDiplomacyOpen, issue } = useGameStore.getState()
   // The empire whose Declare war button was clicked once (a second click confirms).
