@@ -49,6 +49,7 @@ export default function NewGameDialog({ onClose }: { onClose: () => void }) {
       ...options,
       seed: seed.trim() || randomSeed(),
       newWorlds: true,
+      spaceTerrain: true,
       ...(import.meta.env.DEV && allResearch ? { allResearch: true } : {}),
       ...(import.meta.env.DEV && richStart ? { richStart: true } : {}),
     })

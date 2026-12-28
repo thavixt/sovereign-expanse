@@ -3,6 +3,7 @@
 import { difficultyOf } from '../players'
 import { TRADE_CREDITS, TRADE_PER_COLONY } from '../data/diplomacy'
 import { ADJACENCY, BUILDING_OUTPUT, BUILDING_UPKEEP, BUILDINGS } from '../data/buildings'
+import { SPACE_TERRAIN } from '../data/galaxy'
 import { PLANET_BONUS } from '../data/planets'
 import { ADMINISTRATION, AI_PRODUCTION, ALLOYS_PER_CREDIT, RUSH_COST_FACTOR, TAX_PER_POP } from '../data/economy'
 import { developmentOf } from './development'
@@ -203,6 +204,8 @@ function computeColonyReport(state: GameState, planet: Planet, idled: ReadonlySe
     morale,
     moraleFactors: factors,
   }
+  // Mines in an asteroid field have more to dig.
+  const asteroidMines = state.systems[planet.systemId]?.terrain === 'asteroids' ? SPACE_TERRAIN.asteroidMines : 0
   planet.surface.forEach((tile, i) => {
     if (!tile.building || idled.has(i)) return
     report.upkeep += BUILDING_UPKEEP
@@ -211,7 +214,7 @@ function computeColonyReport(state: GameState, planet: Planet, idled: ReadonlySe
     switch (tile.building) {
       case 'mine':
         report.alloys +=
-          ((tile.terrain === 'ore' ? BUILDING_OUTPUT.mineAlloysOnOre : BUILDING_OUTPUT.mineAlloys) + mods.mineBonus + adjacency + planetBonus(planet, 'mine')) * mods.mineMultiplier * multiplier
+          ((tile.terrain === 'ore' ? BUILDING_OUTPUT.mineAlloysOnOre : BUILDING_OUTPUT.mineAlloys) + mods.mineBonus + adjacency + planetBonus(planet, 'mine') + asteroidMines) * mods.mineMultiplier * multiplier
         break
       case 'tradeHub':
         report.credits += (BUILDING_OUTPUT.tradeHubCredits + mods.tradeBonus + adjacency) * multiplier

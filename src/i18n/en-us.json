@@ -849,7 +849,8 @@
       "tableClass": "Class",
       "needs": "needs {{tech}}",
       "guardTitle": "Defending an area",
-      "guard": "A fleet with warships can look after an area by itself: press Defend area in its panel. Its post is where it is (or is heading), and it guards everything within {{range}} lanes of that. It attacks enemy fleets you can see there if it is at least as strong, falls back from ones more than {{retreat}} times as strong, goes to a Shipyard for repairs below {{repair}}% hull, and otherwise waits at its post. With Retake lost colonies on, it also wins back colonies you lost there, by capture or revolt, to an empire you are at war with: give it Troop Transports enough to outnumber the people, or hold the Orbital Lances. Any other order ends it."
+      "guard": "A fleet with warships can look after an area by itself: press Defend area in its panel. Its post is where it is (or is heading), and it guards everything within {{range}} lanes of that. It attacks enemy fleets you can see there if it is at least as strong, falls back from ones more than {{retreat}} times as strong, goes to a Shipyard for repairs below {{repair}}% hull, and otherwise waits at its post. With Retake lost colonies on, it also wins back colonies you lost there, by capture or revolt, to an empire you are at war with: give it Troop Transports enough to outnumber the people, or hold the Orbital Lances. Any other order ends it.",
+      "spaceTerrain": "Some systems hold a nebula or an asteroid field (in new custom and online games). A nebula hides what is inside it: only your colony or fleet in it sees it, sight doesn't reach past it, and a fleet inside sees only its own system, which makes it a place to hide. Asteroid fields give Mines in the system +{{mines}} alloys. Travel into or out of a nebula takes {{nebula}}× as long, into or out of an asteroid field {{asteroids}}× as long, and routes go round them when that is quicker."
     },
     "diplomacy": {
       "relationsTitle": "War and peace",
@@ -2317,5 +2318,11 @@
     "peace": "Peace",
     "wary": "Considering war",
     "war": "War"
+  },
+  "spaceTerrain": {
+    "nebula": "Nebula",
+    "nebulaHint": "Hides what is inside it: only a colony or fleet in it sees it, and sight doesn't reach past it. Travel in and out takes {{nebula}}× as long.",
+    "asteroids": "Asteroid field",
+    "asteroidsHint": "Mines here make +{{mines}} alloys. Travel in and out takes {{asteroids}}× as long."
   }
 }

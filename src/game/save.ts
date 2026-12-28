@@ -22,6 +22,7 @@ import {
   OFFER_KINDS,
   SHIP_TYPES,
   STAR_TYPES,
+  SPACE_TERRAINS,
   TECH_IDS,
   TERRAINS,
   type GameState,
@@ -98,6 +99,7 @@ export function isGameState(s: unknown): s is GameState {
     (options.diplomacy === undefined || typeof options.diplomacy === 'boolean') &&
     (options.megaprojects === undefined || typeof options.megaprojects === 'boolean') &&
     (options.newWorlds === undefined || typeof options.newWorlds === 'boolean') &&
+    (options.spaceTerrain === undefined || typeof options.spaceTerrain === 'boolean') &&
     (options.freeFlight === undefined || typeof options.freeFlight === 'boolean') &&
     (options.allResearch === undefined || typeof options.allResearch === 'boolean') &&
     (options.richStart === undefined || typeof options.richStart === 'boolean') &&
@@ -109,7 +111,8 @@ export function isGameState(s: unknown): s is GameState {
     isNumber(sys.y) &&
     isOneOf(STAR_TYPES)(sys.star) &&
     isArrayOf(sys.planetIds, (id) => isPlanetId(id) && (planets[id as string] as Obj).systemId === sys.id) &&
-    isArrayOf(sys.neighbours, isSystemId)
+    isArrayOf(sys.neighbours, isSystemId) &&
+    (sys.terrain === undefined || isOneOf(SPACE_TERRAINS)(sys.terrain))
 
   /** An order's price, if it isn't the usual one. */
   const validPaid = (v: unknown) => v === undefined || (isObject(v) && isNumber(v.credits) && isNumber(v.alloys))

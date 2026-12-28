@@ -4,12 +4,12 @@
 import { Application, Container, Graphics, Rectangle, Sprite, Texture, TilingSprite } from 'pixi.js'
 import { depthOf } from './view'
 import { STAR_COLORS } from '../game/data/galaxy'
-import { fleetSpeed, freeFlightShortcuts, hopLength } from '../game/fleets/movement'
+import { fleetSpeed, freeFlightShortcuts, hopLength, medianLaneLength } from '../game/fleets/movement'
 import { SHIPS } from '../game/data/ships'
 import { isBesieged } from '../game/state'
 import { atWar } from '../game/diplomacy/relations'
 import { TICKS_PER_DAY } from '../game/data/time'
-import { Rng } from '../game/rng'
+import { Rng, seedFromString } from '../game/rng'
 import type { Empire, EmpireId, Fleet, FleetId, GameState, Planet, PlanetId, StarSystem, SystemId } from '../game/types'
 import { siteOwner, siteShare } from '../game/megaprojects/sites'
 import { knowledgeOf, type SystemKnowledge } from '../game/galaxy/visibility'
@@ -34,6 +34,10 @@ const SELECTION_COLOR = 0x7dd3fc
 /** Free flight: the dotted lines to the systems the selected fleet could fly straight to. */
 const JUMP_COLOR = 0x7dd3fc
 const BATTLE_COLOR = 0xf87171
+/** Nebulae: a violet haze, this wide in median lanes; asteroid fields: a ring of rocks round the star. */
+const NEBULA_COLOR = 0xa855f7
+const NEBULA_RADIUS = 0.6
+const ASTEROID_COLOR = 0xa8a29e
 /** Names of colonies held by empires the player is at peace with: faded, like their fleets. */
 const NEUTRAL_NAME_ALPHA = 0.45
 /** A siege the player is part of: its own colony besieged (red), or a colony it besieges (amber). */
@@ -139,6 +143,8 @@ export class GalaxyRenderer {
   /** Sensor coverage: a glow where the player sees, a darker sky where nothing is charted. */
   private readonly fog = new SensorFog()
   private readonly lanes = new Graphics()
+  /** Nebulae and asteroid fields of charted systems, under the lanes. */
+  private readonly terrainLayer = new Graphics()
   /** A faint grid on the galaxy's plane, the hologram it is seen as (docs/CAMERA.md stage 3): its lines converge with the tilt. */
   private readonly grid = new Graphics()
   private readonly systemLayer = new Container()
@@ -242,7 +248,7 @@ export class GalaxyRenderer {
     this.app = app
     this.starfield = new TilingSprite({ texture: this.makeStarfieldTexture(), width: 1, height: 1 })
     app.stage.addChild(this.starfield, this.fog.sprite, this.world)
-    this.world.addChild(this.grid, this.lanes, this.trafficLayer, this.fleetPaths, this.selection, this.systemLayer, this.fleetLayer)
+    this.world.addChild(this.grid, this.terrainLayer, this.lanes, this.trafficLayer, this.fleetPaths, this.selection, this.systemLayer, this.fleetLayer)
   }
 
   /** Called every frame. Returns true if the frame changed and must be rendered. */
@@ -841,6 +847,7 @@ export class GalaxyRenderer {
 
   private drawLanes(game: GameState): void {
     this.drawGrid()
+    this.drawTerrain(game)
     const g = this.lanes.clear()
     const width = 1.5 / this.camera.zoom
     for (const [a, b] of game.lanes) {
@@ -857,6 +864,35 @@ export class GalaxyRenderer {
     this.stubs = laneStubs(game, (id) => this.knowledge(id))
     for (const stub of this.stubs) this.dashedLine(g, stub.fromX, stub.fromY, stub.x, stub.y, 0.45, LANE_COLOR)
     for (const stub of this.stubs) g.circle(stub.x, stub.y, 2.6 * this.bodyScale).fill({ color: STUB_TIP_COLOR, alpha: 0.85 })
+  }
+
+  /**
+   * Nebulae and asteroid fields in charted space (GameOptions.spaceTerrain): a nebula as a soft violet haze of a few
+   * overlapping clouds, an asteroid field as a ring of rocks round the star, each shaped from its system's id.
+   */
+  private drawTerrain(game: GameState): void {
+    const g = this.terrainLayer.clear()
+    const lane = medianLaneLength(game.systems)
+    for (const s of Object.values(game.systems)) {
+      if (!s.terrain || this.knowledge(s.id) === 'unknown') continue
+      const rng = new Rng(seedFromString(`${s.id}:terrain`))
+      if (s.terrain === 'nebula') {
+        for (let i = 0; i < 4; i++) {
+          const a = rng.range(0, Math.PI * 2)
+          const d = rng.range(0, lane * NEBULA_RADIUS * 0.4)
+          const r = lane * NEBULA_RADIUS * rng.range(0.55, 1)
+          g.circle(s.x + Math.cos(a) * d, s.y + Math.sin(a) * d, r).fill({ color: NEBULA_COLOR, alpha: 0.06 })
+          g.circle(s.x + Math.cos(a) * d, s.y + Math.sin(a) * d, r * 0.6).fill({ color: NEBULA_COLOR, alpha: 0.05 })
+        }
+      } else {
+        const ring = 30 * this.bodyScale
+        for (let i = 0; i < 22; i++) {
+          const a = (i / 22) * Math.PI * 2 + rng.range(-0.12, 0.12)
+          const d = ring * rng.range(0.85, 1.15)
+          g.circle(s.x + Math.cos(a) * d, s.y + Math.sin(a) * d, rng.range(0.9, 2) * this.bodyScale).fill({ color: ASTEROID_COLOR, alpha: 0.75 })
+        }
+      }
+    }
   }
 
   private drawSystems(game: GameState, zoomChanged: boolean): void {

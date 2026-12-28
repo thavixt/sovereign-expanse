@@ -1771,6 +1771,21 @@ inline in logic.
   table, `SPECIES[…].habitability`: the Lithari like crystal 1.0 and volcanic 0.8, the Concord, the Brood and the
   Tidebound verdant 0.8, the Choir verdant 0.75).
 - Surface tiles: `plain` (buildable), `ore` (buildable, mines +50%), `rough` (not buildable).
+- **Nebulae and asteroid fields** (`GameOptions.spaceTerrain`, set like `newWorlds` by the new game dialog and the lobby;
+  absent in missions, older saves and rule tests, so their galaxies are unchanged; `StarSystem.terrain`, optional;
+  `SPACE_TERRAIN` in `data/galaxy.ts`): after the homeworlds, from a stream of their own (`${seed}:terrain`,
+  `mixInSpaceTerrain` in `setup.ts`), 12% of the systems outside the home systems become nebulae, in clumps (each first
+  one brings each neighbour along at 55%), and 10% asteroid fields; never a home system.
+  - **Nebula:** sight can't see into one from outside nor past it, and a sensor inside sees only its own system
+    (`sightFrom` in `visibility.ts`, in place of the plain lane range for colonies and fleets), so fleets inside are
+    hidden from everyone without a colony or fleet there. Spies' intel and megaprojects show through it as before.
+  - **Asteroid field:** Mines in the system make +0.5 alloys (`colonyReport`).
+  - **Travel:** a hop into or out of a nebula takes 2× as long, of an asteroid field 1.5× (`hopLength`, the slower
+    end's), and with terrain on, routes are the quickest by time even without free flight (`findRoute`), so they go round
+    slow systems when that is faster. Sensor and other ranges still count lanes.
+  - **Shown:** a soft violet haze of a few clouds round each charted nebula and a ring of rocks round each charted
+    asteroid field on the map (`drawTerrain`, a layer under the lanes), a faint violet patch on the minimap, a line in
+    the system panel saying what it does, and How to play → Fleets.
 - Star and system names are generated from original syllable tables.
 - Empires start on a medium terran homeworld, spread as far apart as possible, with a
   pre-built Habitat Dome, Mine, Trade Hub and Shipyard and population 4. Rivals get the colours most

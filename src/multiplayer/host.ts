@@ -453,6 +453,7 @@ export function createHostSession(options: HostSessionOptions): HostSession {
         diplomacy: lobby.diplomacy,
         megaprojects: lobby.megaprojects,
         newWorlds: true,
+        spaceTerrain: true,
         freeFlight: lobby.freeFlight,
         ...(players[0].species ? { species: players[0].species } : {}),
         players,

@@ -1,3 +1,4 @@
+import { SPACE_TERRAIN } from '../../game/data/galaxy'
 import { useTranslation } from 'react-i18next'
 import { COLONY_START_POPULATION } from '../../game/data/economy'
 import { SENSOR_RANGE } from '../../game/data/empires'
@@ -21,6 +22,7 @@ export default function FleetRules() {
       </RulesSection>
       <RulesSection title={t('rules.fleets.moveTitle')}>
         <p>{t('rules.fleets.move')}</p>
+        <p>{t('rules.fleets.spaceTerrain', { nebula: SPACE_TERRAIN.nebulaSlowdown, asteroids: SPACE_TERRAIN.asteroidSlowdown, mines: SPACE_TERRAIN.asteroidMines })}</p>
       </RulesSection>
       <RulesSection title={t('rules.fleets.guardTitle')}>
         <p>{t('rules.fleets.guard', { range: GUARD_RANGE, retreat: GUARD_RETREAT_RATIO, repair: GUARD_REPAIR.below * 100 })}</p>

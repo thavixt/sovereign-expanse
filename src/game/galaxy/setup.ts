@@ -18,13 +18,14 @@ import { generateName } from './names'
 import { hopDistances } from './graph'
 import { Rng, seedFromString } from '../rng'
 import { NEW_WORLD_ODDS } from '../data/planets'
+import { SPACE_TERRAIN } from '../data/galaxy'
 import { TECHS } from '../data/techs'
 import { ATOMIC_BOMBS } from '../data/ships'
 import { TEMPERAMENTS } from '../data/diplomacy'
 import { SPECIES, SPECIES_IDS, type SpeciesId } from '../data/species'
 import { emptyMemory } from '../ai/memory'
 import { addFleet, newShips } from '../state'
-import { EMPIRE_TITLES, type Empire, type EmpireId, type GameOptions, type GameState, type HumanSeat, type Planet, type PlanetType, type SystemId, type Tile } from '../types'
+import { EMPIRE_TITLES, type Empire, type EmpireId, type GameOptions, type GameState, type HumanSeat, type Planet, type PlanetType, type SpaceTerrain, type StarSystem, type SystemId, type Tile } from '../types'
 import { updateVisibility } from './visibility'
 
 export const empireId = (index: number) => `e${index}` as EmpireId
@@ -197,6 +198,29 @@ function mixInNewWorlds(planets: Record<string, Planet>, seed: string): void {
 }
 
 /**
+ * With `spaceTerrain`: nebulae in clumps and single asteroid fields (SPACE_TERRAIN), never in a home system, drawn from a
+ * stream of their own so the rest of the galaxy (and every game without the option, missions included) is as before.
+ */
+function mixInSpaceTerrain(systems: Record<SystemId, StarSystem>, homes: ReadonlySet<SystemId>, seed: string): Record<SystemId, StarSystem> {
+  const rng = new Rng(seedFromString(`${seed}:terrain`))
+  const terrain = new Map<SystemId, SpaceTerrain>()
+  const free = () => (Object.keys(systems).sort() as SystemId[]).filter((id) => !homes.has(id) && !terrain.has(id))
+  const outside = Object.keys(systems).length - homes.size
+  const nebulae = Math.round(outside * SPACE_TERRAIN.nebulaShare)
+  while (terrain.size < nebulae && free().length > 0) {
+    const first = rng.pick(free())
+    terrain.set(first, 'nebula')
+    for (const next of systems[first].neighbours) {
+      if (terrain.size >= nebulae) break
+      if (!homes.has(next) && !terrain.has(next) && rng.chance(SPACE_TERRAIN.nebulaSpread)) terrain.set(next, 'nebula')
+    }
+  }
+  const asteroids = Math.round(outside * SPACE_TERRAIN.asteroidShare)
+  for (let i = 0; i < asteroids && free().length > 0; i++) terrain.set(rng.pick(free()), 'asteroids')
+  return Object.fromEntries(Object.entries(systems).map(([id, s]) => [id, terrain.has(id as SystemId) ? { ...s, terrain: terrain.get(id as SystemId) } : s])) as Record<SystemId, StarSystem>
+}
+
+/**
  * With `allResearch` (a dev switch): the empire has every tech it could research (the whole tree, and its own species'
  * pair, not another's), and the atomic bombs that finishing the Atomic Bomb research would give.
  */
@@ -280,6 +304,7 @@ export function createGame(rawOptions: GameOptions): GameState {
     planets[pid] = homeworld
   })
   if (options.newWorlds) mixInNewWorlds(planets, options.seed)
+  const systems = options.spaceTerrain ? mixInSpaceTerrain(galaxy.systems, new Set(homes), options.seed) : galaxy.systems
   if (options.allResearch) for (const id of empireOrder) if (empires[id].isPlayer) empires[id] = withAllResearch(empires[id])
   // (A dev switch) rich from the start.
   if (options.richStart) for (const id of empireOrder) if (empires[id].isPlayer) empires[id] = { ...empires[id], ...RICH_START }
@@ -289,7 +314,7 @@ export function createGame(rawOptions: GameOptions): GameState {
     rng: rng.state,
     tick: 0,
     nextId: 1,
-    systems: galaxy.systems,
+    systems,
     planets,
     lanes: galaxy.lanes,
     empires,

@@ -5,7 +5,6 @@ import { updateContacts } from '../diplomacy/diplomacy'
 import { alliesOf } from '../diplomacy/relations'
 import { intelLevel, networksOf, sameIntel } from '../espionage/networks'
 import { coloniesOf } from '../state'
-import { systemsInRange } from './graph'
 import type { Empire, EmpireId, GameState, Knowledge, SystemId } from '../types'
 
 export type SystemKnowledge = Knowledge | 'unknown'
@@ -18,6 +17,32 @@ export const knowledgeOf = (empire: Empire, id: SystemId): SystemKnowledge => em
  * where the empires they spy on have colonies, or with more intel also fleets. Everyone sees
  * the systems with a megaproject, and the holder of the Deep-Space Array sees all.
  */
+/**
+ * Every system at most `range` lanes from any of `sources` (the sources included), as sensors see: not into a nebula
+ * from outside, nor past one, and a sensor in a nebula sees only its own system. Without nebulae, the plain range.
+ */
+function sightFrom(state: GameState, sources: Iterable<SystemId>, range: number): Set<SystemId> {
+  const nebula = (id: SystemId) => state.systems[id].terrain === 'nebula'
+  const found = new Set<SystemId>()
+  let frontier: SystemId[] = []
+  for (const id of sources) {
+    found.add(id)
+    if (!nebula(id)) frontier.push(id)
+  }
+  for (let hop = 0; hop < range; hop++) {
+    const next: SystemId[] = []
+    for (const id of frontier) {
+      for (const n of state.systems[id].neighbours) {
+        if (found.has(n) || nebula(n)) continue
+        found.add(n)
+        next.push(n)
+      }
+    }
+    frontier = next
+  }
+  return found
+}
+
 /** What an empire's own colonies and fleets see (not its allies' or its spies'). */
 function ownSight(state: GameState, empireId: EmpireId): Set<SystemId> {
   const colonies = new Set<SystemId>()
@@ -25,12 +50,12 @@ function ownSight(state: GameState, empireId: EmpireId): Set<SystemId> {
     if (planet.colony?.owner === empireId) colonies.add(planet.systemId)
   }
   const empire = state.empires[empireId]
-  const visible = systemsInRange(state, colonies, colonySensorRange(empire))
+  const visible = sightFrom(state, colonies, colonySensorRange(empire))
   for (const fleet of Object.values(state.fleets)) {
     if (fleet.owner !== empireId) continue
     const range = Math.max(...fleet.ships.map((s) => shipSensorRange(s.type, empire)))
     const at = fleet.path.length > 0 ? [fleet.systemId, fleet.path[0]] : [fleet.systemId]
-    for (const id of systemsInRange(state, at, range)) visible.add(id)
+    for (const id of sightFrom(state, at, range)) visible.add(id)
   }
   return visible
 }

@@ -1,3 +1,4 @@
+import { SPACE_TERRAIN } from '../game/data/galaxy'
 import { usePanelGame } from '../store/panelGame'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -19,6 +20,9 @@ import Button from './ui/Button'
 import { cn } from './ui/cn'
 
 const PLANET_DOT_SIZE = { small: 'size-3', medium: 'size-4', large: 'size-5' } as const
+
+/** Numbers for the nebula and asteroid field texts. */
+const TERRAIN_PARAMS = { nebula: SPACE_TERRAIN.nebulaSlowdown, asteroids: SPACE_TERRAIN.asteroidSlowdown, mines: SPACE_TERRAIN.asteroidMines }
 
 export default function SystemPanel({ systemId }: { systemId: SystemId }) {
   const { t } = useTranslation()
@@ -60,6 +64,12 @@ export default function SystemPanel({ systemId }: { systemId: SystemId }) {
             {t(`knowledge.${knowledge}`)}
             {known && ` · ${t('system.lanes', { count: system.neighbours.length })}`}
           </p>
+          {/* A nebula or an asteroid field, and what it does. */}
+          {known && system.terrain && (
+            <p className={cn('mt-0.5 text-xs', system.terrain === 'nebula' ? 'text-violet-300' : 'text-stone-300')} title={t(`spaceTerrain.${system.terrain}Hint`, TERRAIN_PARAMS)}>
+              {t(`spaceTerrain.${system.terrain}`)} · {t(`spaceTerrain.${system.terrain}Hint`, TERRAIN_PARAMS)}
+            </p>
+          )}
         </div>
         <Button onClick={() => selectSystem(null)} aria-label={t('system.close')} variant="ghost">
           ✕

@@ -23,6 +23,10 @@ export type Difficulty = (typeof DIFFICULTIES)[number]
 export const STAR_TYPES = ['yellow', 'orange', 'red', 'white', 'blue'] as const
 export type StarType = (typeof STAR_TYPES)[number]
 
+/** What fills a system's space, besides its star (GameOptions.spaceTerrain): a nebula or an asteroid field. */
+export const SPACE_TERRAINS = ['nebula', 'asteroids'] as const
+export type SpaceTerrain = (typeof SPACE_TERRAINS)[number]
+
 export const PLANET_TYPES = ['terran', 'ocean', 'desert', 'ice', 'barren', 'gas', 'volcanic', 'toxic', 'verdant', 'crystal'] as const
 export type PlanetType = (typeof PLANET_TYPES)[number]
 /** The types a galaxy is generated with; the rest (NEW_WORLD_ODDS) are mixed in afterwards, in new games only. */
@@ -221,6 +225,8 @@ export interface StarSystem {
   planetIds: PlanetId[]
   /** Systems connected by a hyperlane, sorted by id. */
   neighbours: SystemId[]
+  /** A nebula or an asteroid field in it (data/galaxy.ts, SPACE_TERRAIN); absent: open space. */
+  terrain?: SpaceTerrain
 }
 
 export type Lane = readonly [SystemId, SystemId]
@@ -356,6 +362,8 @@ export interface GameOptions {
   species?: SpeciesId
   /** Volcanic, toxic, verdant and crystal worlds mixed into the galaxy (setup.ts); absent: only the classic types (missions, older saves, rule tests). */
   newWorlds?: boolean
+  /** Nebulae and asteroid fields (data/galaxy.ts, SPACE_TERRAIN); set by the new game dialog and the lobby, absent in missions, older saves and rule tests. */
+  spaceTerrain?: boolean
   /** Free flight (movement.ts, FREE_FLIGHT): fleets may fly straight to a charted system nearby with no lane to it, slowly; absent: lanes only. */
   freeFlight?: boolean
   /** Dev builds only (the new game dialog's dev switch): every human empire starts with every tech it can have researched. */

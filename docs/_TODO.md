@@ -44,7 +44,8 @@ movement model:
 
 ### Map feel
 
-- Nebulae (slower movement, sensors blind) and asteroid fields: terrain that matters with free flight.
+- **Built: nebulae and asteroid fields** (see AGENTS.md, Galaxy). Still open: nebulae that also matter to battles (cover,
+  ambushes), and asteroid fields drawn in the 2D fleet battle.
 - Zoom levels: close in, planets and fleet icons; far out, territory shaded in empire colours.
 
 ## Colonies

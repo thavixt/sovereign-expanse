@@ -44,3 +44,19 @@ export const STAR_COLORS: Record<StarType, number> = {
  * fast routes.
  */
 export const FREE_FLIGHT = { range: 2, slowdown: 2 } as const
+
+/**
+ * Nebulae and asteroid fields (GameOptions.spaceTerrain). Nebulae come in clumps (each first system brings each
+ * neighbour along at `nebulaSpread`): sight can't see into one from outside or past it, a sensor inside sees only its own
+ * system, and a hop into or out of one takes `nebulaSlowdown` × as long. Asteroid fields are single systems: a hop
+ * into or out of one takes `asteroidSlowdown` × as long, and Mines there make `asteroidMines` more alloys. Shares are
+ * of the systems outside the home systems.
+ */
+export const SPACE_TERRAIN = {
+  nebulaShare: 0.12,
+  nebulaSpread: 0.55,
+  nebulaSlowdown: 2,
+  asteroidShare: 0.1,
+  asteroidSlowdown: 1.5,
+  asteroidMines: 0.5,
+} as const

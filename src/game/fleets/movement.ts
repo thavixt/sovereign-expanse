@@ -6,7 +6,7 @@
 // would (hopLength); everything else (battles along the way, sight from both ends, interception) treats it like a lane.
 import { shipSpeed } from '../economy/modifiers'
 import { hopDistances } from '../galaxy/graph'
-import { FREE_FLIGHT } from '../data/galaxy'
+import { FREE_FLIGHT, SPACE_TERRAIN } from '../data/galaxy'
 import { knowledgeOf } from '../galaxy/visibility'
 import { TICKS_PER_DAY } from '../data/time'
 import { atWar } from '../diplomacy/relations'
@@ -27,11 +27,19 @@ export function medianLaneLength(systems: Readonly<Record<SystemId, StarSystem>>
   return median
 }
 
-/** How long a hop from `a` to `b` takes, in lanes: 1 along a lane; free flight, `slowdown` × its length in median lanes. */
+/** How much longer a hop into or out of a system takes for what fills it (SPACE_TERRAIN): 1 in open space. */
+const terrainSlowdown = (system: StarSystem): number =>
+  system.terrain === 'nebula' ? SPACE_TERRAIN.nebulaSlowdown : system.terrain === 'asteroids' ? SPACE_TERRAIN.asteroidSlowdown : 1
+
+/**
+ * How long a hop from `a` to `b` takes, in lanes: 1 along a lane; free flight, `slowdown` × its length in median lanes;
+ * either way longer into or out of a nebula or an asteroid field (the slower end's slowdown).
+ */
 export function hopLength(systems: Readonly<Record<SystemId, StarSystem>>, a: SystemId, b: SystemId): number {
-  if (systems[a].neighbours.includes(b)) return 1
+  const slowdown = Math.max(terrainSlowdown(systems[a]), terrainSlowdown(systems[b]))
+  if (systems[a].neighbours.includes(b)) return slowdown
   const distance = Math.hypot(systems[a].x - systems[b].x, systems[a].y - systems[b].y)
-  return (FREE_FLIGHT.slowdown * distance) / medianLaneLength(systems)
+  return (slowdown * FREE_FLIGHT.slowdown * distance) / medianLaneLength(systems)
 }
 
 /** Whether a fleet of `empire` may fly straight from `a` to `b` (free flight): no lane between them, both charted, within range. */
@@ -47,7 +55,8 @@ export function canJump(state: Pick<GameState, 'systems' | 'options'>, empire: E
  * returns it. Without free flight, findPath itself.
  */
 export function findRoute(state: Pick<GameState, 'systems' | 'options'>, empire: Empire, from: SystemId, to: SystemId): SystemId[] | null {
-  if (!state.options.freeFlight) return findPath(state.systems, from, to)
+  // Fewest lanes, unless hops differ in time (free flight, or nebulae and asteroid fields): then the quickest route.
+  if (!state.options.freeFlight && !state.options.spaceTerrain) return findPath(state.systems, from, to)
   if (from === to) return []
   const { systems } = state
   if (!systems[from] || !systems[to]) return null

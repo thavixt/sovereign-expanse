@@ -157,6 +157,17 @@ export function drawMinimap(ctx: CanvasRenderingContext2D, width: number, height
     ctx.restore()
   }
 
+  // Nebulae in charted space: a faint violet patch.
+  const lane = medianLaneLength(game.systems) * t.scale
+  for (const s of Object.values(game.systems)) {
+    if (s.terrain !== 'nebula' || knowledge(s.id) === 'unknown') continue
+    const p = at(s.x, s.y)
+    ctx.beginPath()
+    ctx.arc(p.x, p.y, lane * 0.55, 0, Math.PI * 2)
+    ctx.fillStyle = 'rgba(168, 85, 247, 0.16)'
+    ctx.fill()
+  }
+
   // Lanes between charted systems, and stubs part of the way into uncharted space (as on the map: the
   // uncharted systems themselves stay hidden).
   ctx.lineWidth = 1
