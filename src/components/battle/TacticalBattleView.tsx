@@ -18,6 +18,9 @@ import {
   updateBattle,
   type BattleEnd,
   type TacticalBattle,
+  AMBUSH,
+  NEBULA_RANGE,
+  ROCK_COVER,
 } from '../../tactical/engine'
 import Kbd from '../ui/Kbd'
 import Button from '../ui/Button'
@@ -54,6 +57,7 @@ const PANEL_REFRESH = 200
  * to attack an enemy ship. The result goes back to the game when the player continues.
  */
 export default function TacticalBattleView({ systemId }: { systemId: SystemId }) {
+  const terrain = useGameStore((s) => s.game?.systems[systemId]?.terrain)
   const { t } = useTranslation()
   const game = useGameStore((s) => s.game)
   const { resolveBattle } = useGameStore.getState()
@@ -281,6 +285,12 @@ export default function TacticalBattleView({ systemId }: { systemId: SystemId })
         </div>
       </header>
       <p className="bg-slate-900/40 px-4 py-1 text-xs text-slate-400">{t('tactical.hint')}</p>
+      {/* A nebula or an asteroid field changes the fight: say how. */}
+      {terrain && (
+        <p className={cn('bg-slate-900/40 px-4 pb-1 text-xs', terrain === 'nebula' ? 'text-violet-300' : 'text-stone-300')}>
+          {t(`tactical.${terrain}`, { range: Math.round((1 - NEBULA_RANGE) * 100), ambush: AMBUSH.damage, seconds: AMBUSH.seconds, cover: Math.round(ROCK_COVER * 100) })}
+        </p>
+      )}
       <div className="relative min-h-0 flex-1">
         <canvas ref={canvasRef} className="block h-full w-full touch-none" />
         {ended && (

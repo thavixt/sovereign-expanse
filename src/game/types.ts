@@ -255,6 +255,8 @@ export interface Fleet {
   guard?: Guard | null
   /** The colony it bombards (Orbital Lances, see bombard.ts); absent or null: none. */
   bombarding?: PlanetId | null
+  /** Tick it last stopped in its system (only with GameOptions.spaceTerrain: a nebula's ambush); absent: there all along. */
+  arrivedAt?: number
 }
 
 /** Defending an area: the system at its centre, and whether to retake lost colonies there. */

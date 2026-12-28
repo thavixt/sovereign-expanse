@@ -17,6 +17,8 @@ import {
   REPAIR_RATE,
 } from '../data/combat'
 import { SHIPS, type DamageVs, type ShipSize } from '../data/ships'
+import { SPACE_TERRAIN } from '../data/galaxy'
+import { TICKS_PER_DAY } from '../data/time'
 import { defenseMultiplier, maxHull, modifiersOf, shipAttack } from '../economy/modifiers'
 import { colonyReport } from '../economy/economy'
 import { developmentOf } from '../economy/development'
@@ -44,6 +46,7 @@ import type {
   ShipId,
   ShipType,
   SystemId,
+  SpaceTerrain
 } from '../types'
 
 /** Highest planetary defense of a colony: the base, its staffed Defense Batteries and its development, times Planetary Shields. */
@@ -117,12 +120,13 @@ interface Volley {
 
 const COLONY_GUN: DamageVs = { light: 1, heavy: 1, planet: 1 }
 
-/** The guns of some fleets (all of one empire), one per ship type, with its techs. */
-function fleetGuns(state: GameState, fleets: Fleet[]): Gun[] {
+/** The guns of some fleets (all of one empire), one per ship type, with its techs; `boost` multiplies a fleet's (an ambush). */
+function fleetGuns(state: GameState, fleets: Fleet[], boost: (fleet: Fleet) => number = () => 1): Gun[] {
   const attack = new Map<ShipType, number>()
   for (const f of fleets) {
+    const k = boost(f)
     for (const s of f.ships) {
-      const a = shipAttack(s.type, state.empires[f.owner])
+      const a = shipAttack(s.type, state.empires[f.owner]) * k
       if (a > 0) attack.set(s.type, (attack.get(s.type) ?? 0) + a)
     }
   }
@@ -133,7 +137,7 @@ function fleetGuns(state: GameState, fleets: Fleet[]): Gun[] {
  * Everything that fires this round. Ships fire at enemy ships and at enemy colonies that
  * still have defense; colonies fire at enemy ships only (two colonies never fight).
  */
-function volleysIn(state: GameState, presence: Map<EmpireId, Presence>): Volley[] {
+function volleysIn(state: GameState, presence: Map<EmpireId, Presence>, boost?: (fleet: Fleet) => number): Volley[] {
   const volleys: Volley[] = []
   for (const [empireId, own] of presence) {
     const enemyShips: Target[] = []
@@ -145,7 +149,7 @@ function volleysIn(state: GameState, presence: Map<EmpireId, Presence>): Volley[
       }
       for (const p of theirs.colonies) if (p.colony!.defense > 0) enemyColonies.push({ kind: 'colony', planetId: p.id, weight: p.colony!.defense })
     }
-    const guns = fleetGuns(state, own.fleets)
+    const guns = fleetGuns(state, own.fleets, boost)
     if (guns.length > 0 && enemyShips.length + enemyColonies.length > 0) {
       volleys.push({ empireId, guns, targets: [...enemyShips, ...enemyColonies] })
     }
@@ -285,7 +289,12 @@ interface Arena {
   startMessage: GameMessage
   /** Log entries point here (and the report is filed under it). */
   systemId: SystemId
+  /** A battle in a system with a nebula or an asteroid field (not on a lane): its ambush or cover. */
+  terrain?: SpaceTerrain
 }
+
+/** Stopped where it is for a day or more (or since before arrivals were noted): hidden there from newcomers. */
+const waiting = (state: GameState, fleet: Fleet) => fleet.arrivedAt === undefined || state.tick - fleet.arrivedAt >= TICKS_PER_DAY
 
 /**
  * One day of battle: every volley at once, then losses are applied. Returns the battle as
@@ -298,7 +307,11 @@ function battleRound(
   rng: Rng,
 ): { state: GameState; battle: Battle | null; over: boolean } {
   const { presence, systemId } = arena
-  const volleys = volleysIn(state, presence)
+  // A nebula's ambush: on the battle's first day, the fleets already waiting there hit harder.
+  const ambush = arena.terrain === 'nebula' && !existing ? (fleet: Fleet) => (waiting(state, fleet) ? SPACE_TERRAIN.nebulaAmbush : 1) : undefined
+  // An asteroid field's cover: ships take less.
+  const cover = arena.terrain === 'asteroids' ? SPACE_TERRAIN.asteroidCover : 1
+  const volleys = volleysIn(state, presence, ambush)
   if (volleys.length === 0) return { state, battle: existing ?? null, over: true }
 
   let s = noteBattle(state, [...presence.keys()])
@@ -327,7 +340,7 @@ function battleRound(
       const share = (damage * t.weight) / total
       if (t.kind === 'ship') {
         const key = `${t.fleetId}#${t.shipIndex}`
-        shipDamage.set(key, (shipDamage.get(key) ?? 0) + share)
+        shipDamage.set(key, (shipDamage.get(key) ?? 0) + share * cover)
       } else {
         colonyDamage.set(t.planetId, (colonyDamage.get(t.planetId) ?? 0) + share)
       }
@@ -390,6 +403,7 @@ function fightRound(state: GameState, systemId: SystemId, rng: Rng): GameState {
     refresh: (s) => presenceIn(s, systemId),
     startMessage: { key: 'log.battleStarted', params: { system: systemId } },
     systemId,
+    terrain: state.systems[systemId].terrain,
   }
   const { state: s, battle, over } = battleRound(state, arena, state.battles[systemId], rng)
   if (!battle) return s

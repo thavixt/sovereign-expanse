@@ -243,7 +243,11 @@ export function moveFleets(state: GameState): GameState {
         s = logEvent(s, enemy, { key: 'log.fleetBlockaded', params: { system: fleet.systemId, empire: fleet.owner } }, fleet.systemId)
       }
     }
-    if (next.path.length === 0) s = logArrival(state, s, next)
+    if (next.path.length === 0) {
+      s = logArrival(state, s, next)
+      // When it stopped there (a nebula's ambush goes to those already waiting): only with nebulae in the galaxy.
+      if (state.options.spaceTerrain) next = { ...next, arrivedAt: state.tick }
+    }
     s = withFleet(s, next)
   }
   return s

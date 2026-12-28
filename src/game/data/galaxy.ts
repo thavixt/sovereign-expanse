@@ -59,4 +59,10 @@ export const SPACE_TERRAIN = {
   asteroidShare: 0.1,
   asteroidSlowdown: 1.5,
   asteroidMines: 0.5,
+  /**
+   * Battles in a system (not on lanes). Nebula: on a battle's first day, fleets stopped there for a day or more (hidden
+   * from the newcomers) deal this many times their damage. Asteroid field: ships take this share of their damage (cover).
+   */
+  nebulaAmbush: 1.5,
+  asteroidCover: 0.75,
 } as const

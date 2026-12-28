@@ -1,3 +1,4 @@
+import { AMBUSH, NEBULA_RANGE, ROCK_COVER } from '../../tactical/engine'
 import { SPACE_TERRAIN } from '../../game/data/galaxy'
 import { useTranslation } from 'react-i18next'
 import { COLONY_START_POPULATION } from '../../game/data/economy'
@@ -23,6 +24,15 @@ export default function FleetRules() {
       <RulesSection title={t('rules.fleets.moveTitle')}>
         <p>{t('rules.fleets.move')}</p>
         <p>{t('rules.fleets.spaceTerrain', { nebula: SPACE_TERRAIN.nebulaSlowdown, asteroids: SPACE_TERRAIN.asteroidSlowdown, mines: SPACE_TERRAIN.asteroidMines })}</p>
+        <p>
+          {t('rules.fleets.spaceTerrainBattles', {
+            ambush: SPACE_TERRAIN.nebulaAmbush,
+            seconds: AMBUSH.seconds,
+            range: Math.round((1 - NEBULA_RANGE) * 100),
+            cover: Math.round(SPACE_TERRAIN.asteroidCover * 100),
+            rockCover: Math.round(ROCK_COVER * 100),
+          })}
+        </p>
       </RulesSection>
       <RulesSection title={t('rules.fleets.guardTitle')}>
         <p>{t('rules.fleets.guard', { range: GUARD_RANGE, retreat: GUARD_RETREAT_RATIO, repair: GUARD_REPAIR.below * 100 })}</p>

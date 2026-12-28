@@ -6,7 +6,9 @@ import { damageAgainst, SHIPS } from '../game/data/ships'
 import { battleSpeed, maxHull, shipAttack } from '../game/economy/modifiers'
 import { atWar, pairKey } from '../game/diplomacy/relations'
 import { fleetsAt } from '../game/state'
-import type { EmpireId, GameState, ShipId, ShipType, SystemId } from '../game/types'
+import type { EmpireId, GameState, ShipId, ShipType, SpaceTerrain, SystemId } from '../game/types'
+import { Rng, seedFromString } from '../game/rng'
+import { TICKS_PER_DAY } from '../game/data/time'
 import { SHIP_SIZE } from './shipShapes'
 
 /** The battlefield, in its own units (the view scales it to the screen). */
@@ -20,6 +22,14 @@ const FIRE_INTERVAL = 1
 const DAMAGE_PER_SHOT = 0.6
 /** Weapon range by ship type (unarmed ships have none). */
 const RANGE: Partial<Record<ShipType, number>> = { frigate: 230, destroyer: 240, cruiser: 270, monitor: 250, battleship: 300 }
+/** In a nebula: weapon ranges shrink to this share (sensors are blind there)… */
+export const NEBULA_RANGE = 0.75
+/** …and the ships that lay in wait there (stopped for a day or more) hit this much harder for the first seconds. */
+export const AMBUSH = { damage: 1.5, seconds: 8 }
+/** In an asteroid field: how many rocks, and the share of damage a ship among them takes (cover). */
+const ROCKS = 10
+export const ROCK_COVER = 0.5
+
 /** Unarmed ships keep at least this far from armed enemies. */
 const FLEE_DISTANCE = 320
 /** Ships closer than this push each other apart. */
@@ -66,8 +76,21 @@ export interface Blast {
 
 export type BattleEnd = 'victory' | 'defeat' | 'draw'
 
+/** A rock of an asteroid field on the battlefield: ships among the rocks are in cover. */
+export interface Rock {
+  x: number
+  y: number
+  r: number
+}
+
 export interface TacticalBattle {
   systemId: SystemId
+  /** The system's nebula or asteroid field, if any. */
+  terrain?: SpaceTerrain
+  /** An asteroid field's rocks. */
+  rocks: Rock[]
+  /** Ships lying in wait in a nebula (stopped there a day or more): they strike first. */
+  ambushers: ShipId[]
   playerId: EmpireId
   /** Pairs of empires here at war with each other (`pairKey`): only they fight. */
   wars: string[]
@@ -87,8 +110,11 @@ const dist = (a: { x: number; y: number }, b: { x: number; y: number }) => Math.
  * other empire's in its own group on the right, armed ships in front.
  */
 export function createBattle(state: GameState, systemId: SystemId, me: EmpireId): TacticalBattle {
+  const terrain = state.systems[systemId].terrain
   const present = new Map<EmpireId, { id: ShipId; type: ShipType; hull: number }[]>()
+  const ambushers: ShipId[] = []
   for (const fleet of fleetsAt(state, systemId)) {
+    if (terrain === 'nebula' && (fleet.arrivedAt === undefined || state.tick - fleet.arrivedAt >= TICKS_PER_DAY)) ambushers.push(...fleet.ships.map((ship) => ship.id))
     const list = present.get(fleet.owner) ?? []
     list.push(...fleet.ships)
     present.set(fleet.owner, list)
@@ -120,7 +146,7 @@ export function createBattle(state: GameState, systemId: SystemId, me: EmpireId)
         hull: ship.hull,
         maxHull: maxHull(ship.type, empire),
         damage: shipAttack(ship.type, empire) * DAMAGE_PER_SHOT,
-        range: RANGE[ship.type] ?? 0,
+        range: (RANGE[ship.type] ?? 0) * (terrain === 'nebula' ? NEBULA_RANGE : 1),
         speed: battleSpeed(ship.type, empire) * SPEED_SCALE,
         cooldown: FIRE_INTERVAL * (0.3 + 0.7 * (i % 3) / 3),
         order: null,
@@ -132,8 +158,17 @@ export function createBattle(state: GameState, systemId: SystemId, me: EmpireId)
     const band = (ARENA.height - 120) / others.length
     place(owner, byOwner.get(owner)!, ARENA.width - 240, 60 + band * i, 60 + band * (i + 1), Math.PI)
   })
-  return { systemId, playerId, wars, units, destroyed: [], shots: [], blasts: [], time: 0, ended: null }
+  // An asteroid field's rocks: across the middle, where the lines meet, shaped from the system's id.
+  const rng = new Rng(seedFromString(`${systemId}:rocks`))
+  const rocks: Rock[] =
+    terrain === 'asteroids'
+      ? Array.from({ length: ROCKS }, () => ({ x: rng.range(ARENA.width * 0.3, ARENA.width * 0.7), y: rng.range(70, ARENA.height - 70), r: rng.range(22, 46) }))
+      : []
+  return { systemId, playerId, terrain, rocks, ambushers: terrain === 'nebula' ? ambushers : [], wars, units, destroyed: [], shots: [], blasts: [], time: 0, ended: null }
 }
+
+/** Whether a ship is among an asteroid field's rocks (in cover). */
+export const inCover = (battle: Pick<TacticalBattle, 'rocks'>, unit: { x: number; y: number }): boolean => battle.rocks.some((rock) => dist(unit, rock) <= rock.r + 12)
 
 const isArmed = (u: Unit) => u.damage > 0
 const hostile = (battle: TacticalBattle, a: Unit, b: Unit) => a.owner !== b.owner && battle.wars.includes(pairKey(a.owner, b.owner))
@@ -194,7 +229,10 @@ export function updateBattle(battle: TacticalBattle, dt: number): void {
     if (isArmed(unit) && unit.cooldown <= 0) {
       const inRange = target && dist(unit, target) <= unit.range ? target : nearestInRange(battle, unit)
       if (inRange) {
-        inRange.hull -= unit.damage * damageAgainst(unit.type, inRange.type)
+        // A nebula's ambush at first; an asteroid field's cover for a target among the rocks.
+        const ambush = battle.time < AMBUSH.seconds && battle.ambushers.includes(unit.id) ? AMBUSH.damage : 1
+        const cover = inCover(battle, inRange) ? ROCK_COVER : 1
+        inRange.hull -= unit.damage * damageAgainst(unit.type, inRange.type) * ambush * cover
         battle.shots.push({ size: SHIP_SIZE[unit.type], x1: unit.x, y1: unit.y, x2: inRange.x, y2: inRange.y, owner: unit.owner, age: 0 })
         unit.cooldown = FIRE_INTERVAL
       }

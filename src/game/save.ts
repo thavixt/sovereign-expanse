@@ -222,7 +222,8 @@ export function isGameState(s: unknown): s is GameState {
         (f.patrol.heading === 0 || f.patrol.heading === 1))) &&
     // Optional too.
     (f.guard === undefined || f.guard === null || (isObject(f.guard) && isSystemId(f.guard.post) && typeof f.guard.retake === 'boolean')) &&
-    (f.bombarding === undefined || f.bombarding === null || isPlanetId(f.bombarding))
+    (f.bombarding === undefined || f.bombarding === null || isPlanetId(f.bombarding)) &&
+    (f.arrivedAt === undefined || isCount(f.arrivedAt))
 
   const isShipCounts = (v: unknown) => isObject(v) && Object.entries(v).every(([type, n]) => SHIP_TYPES.includes(type as never) && isCount(n))
   const validBattle = (b: Obj) =>

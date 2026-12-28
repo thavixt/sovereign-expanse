@@ -850,7 +850,8 @@
       "needs": "needs {{tech}}",
       "guardTitle": "Defending an area",
       "guard": "A fleet with warships can look after an area by itself: press Defend area in its panel. Its post is where it is (or is heading), and it guards everything within {{range}} lanes of that. It attacks enemy fleets you can see there if it is at least as strong, falls back from ones more than {{retreat}} times as strong, goes to a Shipyard for repairs below {{repair}}% hull, and otherwise waits at its post. With Retake lost colonies on, it also wins back colonies you lost there, by capture or revolt, to an empire you are at war with: give it Troop Transports enough to outnumber the people, or hold the Orbital Lances. Any other order ends it.",
-      "spaceTerrain": "Some systems hold a nebula or an asteroid field (in new custom and online games). A nebula hides what is inside it: only your colony or fleet in it sees it, sight doesn't reach past it, and a fleet inside sees only its own system, which makes it a place to hide. Asteroid fields give Mines in the system +{{mines}} alloys. Travel into or out of a nebula takes {{nebula}}× as long, into or out of an asteroid field {{asteroids}}× as long, and routes go round them when that is quicker."
+      "spaceTerrain": "Some systems hold a nebula or an asteroid field (in new custom and online games). A nebula hides what is inside it: only your colony or fleet in it sees it, sight doesn't reach past it, and a fleet inside sees only its own system, which makes it a place to hide. Asteroid fields give Mines in the system +{{mines}} alloys. Travel into or out of a nebula takes {{nebula}}× as long, into or out of an asteroid field {{asteroids}}× as long, and routes go round them when that is quicker.",
+      "spaceTerrainBattles": "Battles in them change too. In a nebula, fleets that have been waiting there for a day or more ambush newcomers: they deal {{ambush}}× damage on the battle's first day (in a 2D battle, for its first {{seconds}} seconds, where weapon ranges are also {{range}}% shorter). In an asteroid field, ships take {{cover}}% of the damage (in a 2D battle, ships among the rocks take {{rockCover}}%), so battles there last longer."
     },
     "diplomacy": {
       "relationsTitle": "War and peace",
@@ -1340,7 +1341,9 @@
     "hint": "Click or drag to select your ships (Shift adds). Right-click to move them, right-click an enemy ship to attack it. On a touch screen, drag to select or tap your ships to add or remove them, then tap where to go or an enemy to attack. Ships without orders engage the nearest enemy. Withdraw ends the battle and sends your ships to your nearest colony.",
     "continue": "Continue",
     "autoResolve": "Auto-resolve",
-    "withdraw": "Withdraw"
+    "withdraw": "Withdraw",
+    "nebula": "Nebula: weapon ranges are {{range}}% shorter, and the ships that lay in wait here hit {{ambush}}× as hard for the first {{seconds}} seconds.",
+    "asteroids": "Asteroid field: a ship among the rocks (inside their faint rings) takes only {{cover}}% of the damage."
   },
   "ruin": {
     "irradiated": "Irradiated",

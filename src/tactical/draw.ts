@@ -1,8 +1,8 @@
 // Drawing the 2D battle on a canvas (2D context): background, ships, hull bars, selection,
 // orders, laser shots and explosions.
-import { Rng } from '../game/rng'
+import { Rng, seedFromString } from '../game/rng'
 import type { EmpireId, ShipId } from '../game/types'
-import { ARENA, type TacticalBattle } from './engine'
+import { ARENA, type Rock, type TacticalBattle } from './engine'
 import { drawShip, SHIP_SIZE } from './shipShapes'
 import type { SpeciesId } from '../game/data/species'
 
@@ -64,6 +64,9 @@ export function drawBattle(
     ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2)
     ctx.fill()
   }
+  // A nebula's clouds, or an asteroid field's rocks.
+  if (battle.terrain === 'nebula') drawNebula(ctx, battle.systemId)
+  for (const rock of battle.rocks) drawRock(ctx, rock, battle.systemId)
 
   // Orders of the selected ships.
   ctx.setLineDash([6, 6])
@@ -136,4 +139,59 @@ export function drawBattle(
     ctx.strokeRect(x, y, Math.abs(box.x2 - box.x1), Math.abs(box.y2 - box.y1))
   }
   return view
+}
+
+/** A nebula over the battlefield: violet clouds, shaped from the system's id (its haze is why ranges are short there). */
+function drawNebula(ctx: CanvasRenderingContext2D, systemId: string): void {
+  const rng = new Rng(seedFromString(`${systemId}:nebula`))
+  for (let i = 0; i < 9; i++) {
+    const x = rng.range(0, ARENA.width)
+    const y = rng.range(0, ARENA.height)
+    const r = rng.range(160, 340)
+    const cloud = ctx.createRadialGradient(x, y, 0, x, y, r)
+    cloud.addColorStop(0, `rgba(168, 85, 247, ${rng.range(0.1, 0.18)})`)
+    cloud.addColorStop(1, 'rgba(168, 85, 247, 0)')
+    ctx.fillStyle = cloud
+    ctx.fillRect(x - r, y - r, r * 2, r * 2)
+  }
+}
+
+/** An asteroid: a lumpy grey rock, shaded, with a faint ring for the cover around it. */
+function drawRock(ctx: CanvasRenderingContext2D, rock: Rock, systemId: string): void {
+  const rng = new Rng(seedFromString(`${systemId}:${Math.round(rock.x)}:${Math.round(rock.y)}`))
+  ctx.beginPath()
+  ctx.arc(rock.x, rock.y, rock.r + 12, 0, Math.PI * 2)
+  ctx.fillStyle = 'rgba(148, 163, 184, 0.05)'
+  ctx.fill()
+  ctx.strokeStyle = 'rgba(148, 163, 184, 0.18)'
+  ctx.lineWidth = 1
+  ctx.setLineDash([4, 6])
+  ctx.stroke()
+  ctx.setLineDash([])
+  const points = 11
+  ctx.beginPath()
+  for (let i = 0; i < points; i++) {
+    const a = (i / points) * Math.PI * 2
+    const r = rock.r * rng.range(0.7, 1)
+    const [x, y] = [rock.x + Math.cos(a) * r, rock.y + Math.sin(a) * r]
+    if (i === 0) ctx.moveTo(x, y)
+    else ctx.lineTo(x, y)
+  }
+  ctx.closePath()
+  const shade = ctx.createRadialGradient(rock.x - rock.r * 0.35, rock.y - rock.r * 0.35, rock.r * 0.1, rock.x, rock.y, rock.r)
+  shade.addColorStop(0, '#78716c')
+  shade.addColorStop(1, '#292524')
+  ctx.fillStyle = shade
+  ctx.fill()
+  ctx.strokeStyle = 'rgba(0, 0, 0, 0.5)'
+  ctx.stroke()
+  // A few craters.
+  for (let i = 0; i < 3; i++) {
+    const a = rng.range(0, Math.PI * 2)
+    const d = rng.range(0, rock.r * 0.5)
+    ctx.beginPath()
+    ctx.arc(rock.x + Math.cos(a) * d, rock.y + Math.sin(a) * d, rock.r * rng.range(0.08, 0.16), 0, Math.PI * 2)
+    ctx.fillStyle = 'rgba(28, 25, 23, 0.55)'
+    ctx.fill()
+  }
 }

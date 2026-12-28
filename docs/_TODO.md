@@ -44,8 +44,8 @@ movement model:
 
 ### Map feel
 
-- **Built: nebulae and asteroid fields** (see AGENTS.md, Galaxy). Still open: nebulae that also matter to battles (cover,
-  ambushes), and asteroid fields drawn in the 2D fleet battle.
+- **Built: nebulae and asteroid fields,** in battles too (a nebula's ambush, an asteroid field's cover, both drawn in
+  2D battles; see AGENTS.md, Galaxy). Still open: the AI using them (waiting in nebulae, fighting in asteroid fields).
 - Zoom levels: close in, planets and fleet icons; far out, territory shaded in empire colours.
 
 ## Colonies
