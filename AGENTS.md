@@ -541,7 +541,8 @@ screen; absent means off, as in older saves and in rule tests, `OPTIONS` in
     line of `EmpireReport` and the credits breakdown). War ends it (`declareWar`);
     `cancelTrade` ends it too (`log.tradeEnded`), souring the other side.
   - `giveCredits` (met; 100 or 500 in the panel, `GIFT_AMOUNTS`): the credits change hands
-    (`log.giftSent` / `log.giftReceived`) and the receiver remembers it.
+    (`log.giftSent` / `log.giftReceived`) and the receiver remembers it. The giver pays through `creditPrice`, so the
+    holder of Cryptocurrency pays in alloys (half as many) and the receiver still gets the credits.
   - Peace (`makePeace`; `log.peaceSigned`): a treaty with a truce of `TRUCE_DAYS` (100);
     battles between them end at the next round (nobody fires) and sieges lift at once.
 - **Alliances** (`alliances.ts`, `ALLIANCE` in `data/diplomacy.ts`; `Relation.alliance` and
@@ -825,7 +826,7 @@ the new game dialog; absent means off, as in rule tests). Rules in `megaprojects
 - **Cryptocurrency** (`economy/money.ts`, which everything that charges, pays or checks credits
   goes through): its holder (`paysInAlloys`) pays only the alloys of what it builds, and alloys
   (`ALLOYS_PER_CREDIT`, 0.5 per credit) for all else: upkeep, administration, spies, rushing,
-  missions. Tax, Trade Hubs, trade and windfalls earn alloys at that rate. Its credits are frozen
+  missions, gifts to other empires. Tax, Trade Hubs, trade and windfalls earn alloys at that rate. Its credits are frozen
   (kept, usable again if the machine is lost; `error.treasuryFrozen`); it goes bankrupt below 0
   alloys; merchants only sell it ships. Orders placed then note their price (`paid` on a queued
   order), so cancelling gives back what was paid. Code must use `priceFor` / `creditPrice` /

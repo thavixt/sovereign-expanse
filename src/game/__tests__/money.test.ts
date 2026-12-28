@@ -136,10 +136,14 @@ describe('with Cryptocurrency', () => {
     expect(broke.log.some((e) => e.empireId === broke.playerId && e.message.key === 'log.bankrupt')).toBe(true)
   })
 
-  it('credits can’t be given away, but gifts received are worth alloys', () => {
+  it('gifts are paid in alloys, and gifts received are worth alloys; the credits stay frozen', () => {
     const s = rich()
     const gift = (from: GameState['playerId'], to: GameState['playerId']): Command => ({ type: 'giveCredits', empireId: from, target: to, credits: 100 })
-    expect(validateCommand(s, gift(s.playerId, rivalOf(s)))?.key).toBe('error.treasuryFrozen')
+    const given = run(s, gift(s.playerId, rivalOf(s)))
+    expect(purse(given)).toEqual([1000, 1000 - 100 * ALLOYS_PER_CREDIT])
+    expect(given.empires[rivalOf(s)].credits).toBe(s.empires[rivalOf(s)].credits + 100)
+    // Not without the alloys, whatever the frozen credits.
+    expect(validateCommand(rich(1000, 40), gift(s.playerId, rivalOf(s)))?.key).toBe('error.notEnoughAlloys')
     expect(purse(run(s, gift(rivalOf(s), s.playerId)))).toEqual([1000, 1000 + 100 * ALLOYS_PER_CREDIT])
   })
 

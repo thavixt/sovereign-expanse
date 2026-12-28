@@ -1223,7 +1223,8 @@
     "cancelTrade": "End trade",
     "gift": "Give {{amount}} credits",
     "consideringWar": "Considering war",
-    "consideringWarHint": "Its attitude has fallen to the point where it will declare war as soon as it is strong enough. Gifts, or a stronger fleet, can still win it back."
+    "consideringWarHint": "Its attitude has fallen to the point where it will declare war as soon as it is strong enough. Gifts, or a stronger fleet, can still win it back.",
+    "giftInAlloys": "Your credits are frozen (Cryptocurrency): {{amount}} credits cost you {{alloys}} alloys."
   },
   "attitude": {
     "hostile": "Hostile",

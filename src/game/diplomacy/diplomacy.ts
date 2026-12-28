@@ -4,7 +4,7 @@
 import { fleetsStrength } from '../ai/strength'
 import { attitudeOf } from './attitude'
 import { CONTENT_WAR_DAYS, EXHAUSTED_WAR_DAYS, MIN_WAR_DAYS, PEACE_ATTITUDE_MIN, TRADE_ATTITUDE, PEACE_STRENGTH_RATIO, PROPOSAL_DAYS, QUIET_WAR_DAYS, TRUCE_DAYS } from '../data/diplomacy'
-import { charge, earn, paysInAlloys } from '../economy/money'
+import { cantPay, charge, creditPrice, earn } from '../economy/money'
 import { TICKS_PER_DAY } from '../data/time'
 import { allied, diplomacyOn, isOutsider, pairKey, relationOf } from './relations'
 import { answerAllianceProposal, callToArms, refuseCallToArms } from './alliances'
@@ -183,9 +183,8 @@ export function validateGiveCredits(state: GameState, empireId: EmpireId, target
   const problem = diplomaticTarget(state, empireId, target)
   if (problem) return problem
   if (!Number.isInteger(credits) || credits <= 0) return err('invalidAmount')
-  if (paysInAlloys(state.empires[empireId])) return err('treasuryFrozen')
-  if (state.empires[empireId].credits < credits) return err('notEnoughCredits', { cost: credits })
-  return null
+  // Paid like any other credit cost: in alloys by the holder of Cryptocurrency, whose credits stay frozen.
+  return cantPay(state.empires[empireId], creditPrice(state.empires[empireId], credits))
 }
 
 /** A computer rival agrees to trade with an empire at peace it likes well enough. */
@@ -214,7 +213,8 @@ export function cancelTrade(state: GameState, empireId: EmpireId, target: Empire
 
 /** Credits handed over; the receiver remembers the gift (see attitude.ts). */
 export function giveCredits(state: GameState, empireId: EmpireId, target: EmpireId, credits: number): GameState {
-  let s = earn(charge(state, empireId, { credits, alloys: 0 }), target, credits)
+  // The giver pays it as any credit cost (in alloys with Cryptocurrency); the receiver gets the credits (or their worth in alloys).
+  let s = earn(charge(state, empireId, creditPrice(state.empires[empireId], credits)), target, credits)
   const gifts = [...relationOf(s, empireId, target)!.gifts, { from: empireId, credits, tick: s.tick }]
   s = withRelation(s, empireId, target, { gifts })
   s = logEvent(s, empireId, { key: 'log.giftSent', params: { empire: target, amount: credits } })

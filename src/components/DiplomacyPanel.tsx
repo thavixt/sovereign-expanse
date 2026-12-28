@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next'
 import { TICKS_PER_DAY } from '../game/data/time'
 import { attitudeOf, attitudeWord } from '../game/diplomacy/attitude'
 import { GIFT_AMOUNTS, TRADE_CREDITS, TRADE_PER_COLONY } from '../game/data/diplomacy'
-import { dailyCost, paysInAlloys } from '../game/economy/money'
+import { cantPay, creditPrice, dailyCost, paysInAlloys } from '../game/economy/money'
 import { metEmpires } from '../game/diplomacy/diplomacy'
 import { coloniesOf } from '../game/state'
 import { relationOf } from '../game/diplomacy/relations'
@@ -224,8 +224,9 @@ export default function DiplomacyPanel({ card = false }: { card?: boolean }) {
                       {GIFT_AMOUNTS.map((amount) => (
                         <Button
                           key={amount}
-                          disabled={game.empires[playerId].credits < amount || paysInAlloys(game.empires[playerId])}
+                          disabled={cantPay(game.empires[playerId], creditPrice(game.empires[playerId], amount)) !== null}
                           onClick={() => issue({ type: 'giveCredits', empireId: playerId, target: id, credits: amount })}
+                          title={paysInAlloys(game.empires[playerId]) ? t('diplomacy.giftInAlloys', { amount, alloys: creditPrice(game.empires[playerId], amount).alloys }) : undefined}
                           variant="outline" size="sm"
                         >
                           {t('diplomacy.gift', { amount })}

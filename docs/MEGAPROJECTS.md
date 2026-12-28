@@ -229,7 +229,8 @@ whoever holds the machine:
 
 - **Income is converted too.** This wasn't in the original idea, but without it, upkeep would
   eat up the Mines' whole output and the project would ruin whoever built it.
-- **The treasury is frozen:** credits can't be spent, given away or earned. They're kept, and
+- **The treasury is frozen:** credits can't be spent, given away or earned (gifts to other empires are paid in
+  alloys, like any other credit cost; at first they were refused, which took a diplomatic tool away). They're kept, and
   usable again if the machine is lost. Merchants don't come, except to sell ships for alloys.
 - **Why rushing isn't free:** with free rushing, every ship and building would be done in a day.
 - **Refunds:** cancelling must return what was actually paid. Otherwise you could order without
