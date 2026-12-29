@@ -1763,7 +1763,8 @@ close together share one run), so pull before pushing again.
   width once the zoom settles.
 - Star and label objects are kept in a map keyed by system id; fleets are drawn into one
   `Graphics`. Pointer events on the canvas go to store actions: left-click (tap) selects a
-  fleet marker or system, right-click (long press) moves the selected fleet.
+  fleet marker or system, a double click (double tap: two on the same system within `DOUBLE_CLICK_MS`, 400) opens
+  its planet view (`openSystem`: the player's colony there first), right-click (long press) moves the selected fleet.
 - The planet surface is drawn on a 2D canvas by the ground battle's own code (`colonySurface` in
   `tactical/surface/terrain.ts`: the ground by planet type, terrain, roads, and buildings in the owner's architecture
   and colour, queued ones faint, on square tiles), under an HTML/CSS grid of transparent tiles (Tailwind), not Pixi:

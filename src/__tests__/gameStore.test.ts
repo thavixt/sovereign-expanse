@@ -150,6 +150,21 @@ describe('keyboard actions', () => {
     useGameStore.getState().togglePlanet()
     expect(useGameStore.getState().selectedPlanetId).toBeNull()
   })
+
+  it('opens a charted system’s planet view on a double click, not an uncharted one’s', () => {
+    useGameStore.getState().newGame(options)
+    const game = useGameStore.getState().game!
+    const home = Object.values(game.planets).find((p) => p.colony?.owner === game.playerId)!
+    useGameStore.setState({ selectedSystemId: null, selectedPlanetId: null })
+    useGameStore.getState().openSystem(home.systemId)
+    expect(useGameStore.getState()).toMatchObject({ selectedSystemId: home.systemId, selectedPlanetId: home.id })
+
+    const player = game.empires[game.playerId]
+    const uncharted = Object.keys(game.systems).find((id) => !(id in player.knowledge))! as typeof home.systemId
+    useGameStore.setState({ selectedPlanetId: null })
+    useGameStore.getState().openSystem(uncharted)
+    expect(useGameStore.getState().selectedPlanetId).toBeNull()
+  })
 })
 
 describe('the Space key', () => {

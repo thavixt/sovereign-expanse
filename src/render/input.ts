@@ -17,6 +17,8 @@ const isTyping = (e: KeyboardEvent) => e.target instanceof HTMLInputElement || e
 const CLICK_SLOP = 5
 /** Holding a finger still on a system this long (ms) orders the selected fleet there. */
 const LONG_PRESS_MS = 450
+/** Two clicks (or taps) on the same system within this many ms make a double click. */
+const DOUBLE_CLICK_MS = 400
 
 export interface ScreenBox {
   left: number
@@ -34,6 +36,8 @@ export interface MapInputHandlers {
   onBoxSelect: (fleetIds: FleetId[]) => void
   /** Right click or long press on a system. */
   onCommand: (systemId: SystemId) => void
+  /** A double click (or double tap) on a system: open it (its planet view). */
+  onOpen: (systemId: SystemId) => void
   /** The system under a mouse pointer changed (null: none, or the pointer left the map). */
   onHover: (systemId: SystemId | null) => void
   /** Whether held keys may pan the map now (not while a 2D battle, with its own keys, covers it). */
@@ -178,6 +182,8 @@ export function attachMapInput(canvas: HTMLCanvasElement, renderer: GalaxyRender
     }
   }
 
+  // The last left click on a system, for telling a double click (or double tap).
+  let lastClick: { systemId: SystemId; at: number } | null = null
   const onPointerUp = (e: PointerEvent) => {
     if (!pointers.delete(e.pointerId)) return
     fingers.delete(e.pointerId)
@@ -205,7 +211,14 @@ export function attachMapInput(canvas: HTMLCanvasElement, renderer: GalaxyRender
     const touch = e.pointerType !== 'mouse'
     if (e.button === 0) {
       const fleetId = renderer.fleetAt(p.x, p.y, touch)
-      handlers.onSelect(fleetId ? { fleetId } : { systemId: renderer.systemAt(p.x, p.y, touch) ?? handlers.nameAt?.(e.clientX, e.clientY) ?? null }, touch, e.shiftKey)
+      const systemId = fleetId ? null : (renderer.systemAt(p.x, p.y, touch) ?? handlers.nameAt?.(e.clientX, e.clientY) ?? null)
+      handlers.onSelect(fleetId ? { fleetId } : { systemId }, touch, e.shiftKey)
+      // A second click on the same system soon after: a double click, which opens it.
+      const now = performance.now()
+      if (systemId && !e.shiftKey && lastClick?.systemId === systemId && now - lastClick.at < DOUBLE_CLICK_MS) {
+        lastClick = null
+        handlers.onOpen(systemId)
+      } else lastClick = systemId ? { systemId, at: now } : null
     } else if (e.button === 2) {
       const systemId = renderer.systemAt(p.x, p.y) ?? handlers.nameAt?.(e.clientX, e.clientY) ?? null
       if (systemId) handlers.onCommand(systemId)

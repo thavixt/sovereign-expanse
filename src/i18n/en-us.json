@@ -913,7 +913,7 @@
       "move": "Send the selected fleets",
       "moveHow": "Right-click the destination, or point at it and press F. On a touch screen, long-press it, or tap it and press “Send … here” in its panel",
       "planet": "Open a planet",
-      "planetHow": "Click it in the system panel, or press P with its system (or a fleet there) selected",
+      "planetHow": "Double-click its system on the map (double-tap on a touch screen), click it in the system panel, or press P with its system (or a fleet there) selected",
       "pause": "Pause, or resume at the last speed",
       "pauseHow": "Space, when no panel is open: it pauses, or resumes at the speed you last used. (0 always pauses: see below). Online: Space (or 0) pauses the game for everyone, or while paused takes back your ready vote; the pause bar's Ready votes to go on",
       "close": "Close a panel",

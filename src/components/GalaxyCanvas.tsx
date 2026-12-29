@@ -142,6 +142,9 @@ export default function GalaxyCanvas() {
           onCommand: (systemId) => {
             useGameStore.getState().sendFleets(systemId)
           },
+          onOpen: (systemId) => {
+            useGameStore.getState().openSystem(systemId)
+          },
           onBox: (box) => {
             const div = boxRef.current
             if (!div) return

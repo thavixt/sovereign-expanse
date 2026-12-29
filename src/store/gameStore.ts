@@ -154,6 +154,8 @@ export interface GameStore extends FleetSelection {
   sendSelectedFleet: () => void
   /** The P key: closes the open planet, or opens the planet of the selected system (or fleet). */
   togglePlanet: () => void
+  /** Opens a charted system's planet view (a double click on the map): the player's colony there first, else its first planet. */
+  openSystem: (id: SystemId) => void
   /** Page Down (1) / Page Up (−1): the next or previous of the player's colonies (or fleets, with one selected; see cycle.ts), centred on the map. */
   cycleSelection: (step: 1 | -1) => void
   openPlanet: (id: PlanetId | null) => void
@@ -638,6 +640,17 @@ export const useGameStore = create<GameStore>()((set, get) => ({
     // Those already there or on their way have nothing to do.
     const fleets = ownSelected(game, get(), get().me).filter((f) => (f.path.at(-1) ?? f.systemId) !== to)
     issueAll(fleets.map((f) => ({ type: 'moveFleet', empireId: me, fleetId: f.id, to })))
+  },
+
+  openSystem: (id) => {
+    const { game, me, revealMap, patrolPick, openPlanet } = get()
+    if (!game || !me || patrolPick) return
+    if (!revealMap && knowledgeOf(game.empires[me], id) === 'unknown') return
+    const planets = game.systems[id].planetIds
+    const planetId = planets.find((p) => game.planets[p].colony?.owner === me) ?? planets[0]
+    if (!planetId) return
+    set({ selectedSystemId: id })
+    openPlanet(planetId)
   },
 
   togglePlanet: () => {
