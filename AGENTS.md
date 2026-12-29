@@ -34,8 +34,8 @@ text from any published game.
   sharp graphics, simulated or 2D battles, volumes), auto-pause, 2D fleet battles and 2D ground
   battles you command yourself, touch controls, the screen kept on on tablets, and sound
   effects and music made in code.
-- **The map:** sensor ranges as a glow around colonies and ships, uncharted systems hidden (lanes into them as
-  stubs), planets circling their stars, traffic on the trade routes, and a minimap (G). Free flight (a new-game
+- **The map:** sensor ranges as a glow around colonies and ships, uncharted systems hidden (and the lanes into
+  them), planets circling their stars, traffic on the trade routes, and a minimap (G). Free flight (a new-game
   option): fleets may fly straight across short gaps, slower than along lanes.
 - **Worlds:** nine planet types (volcanic, toxic, verdant and crystal in new custom and online games), and colonies
   their owners can name.
@@ -2009,9 +2009,8 @@ inline in logic.
   name gets "⚠ enemy in N days" under it, the soonest arrival, `threats` / `threatLabels`; a siege the player is part of,
   in sight, gets a slowly turning broken ring, red round its own colony, amber round one its fleets besiege, `siegeMarks`;
   How to play → Diplomacy explains them), and fog of war: uncharted systems are never drawn and can't be clicked or
-  selected; a lane into uncharted space is drawn dashed only part of the way (`STUB_SHARE`, 40%) with a dot at
-  its tip (`laneStubs` in `render/frontier.ts`, also on the minimap), and a right-click, long press or F on the
-  tip sends the selected fleets to the system it leads to (`systemAt(…, orders)`), its hover ring on the tip.
+  selected, and lanes into uncharted space aren't drawn either (on the minimap neither), so where space goes on past
+  the charted edge is found by sending ships there (a fleet sees a lane round it, a Scout two).
   Sight shows as a glow (see Galaxy → Fog of war). Each charted system's planet is a small shaded sphere
   circling its star on a faint orbit line (`render/planetSprites.ts`: one picture per type and ruin, drawn once on
   a 2D canvas; sized by planet size; each system's starting angle and speed from a hash of its id,
@@ -2267,7 +2266,7 @@ src/
                            // military), strength.ts (combat strength estimates)
     __tests__/             // every domain's tests side by side, and helpers.ts
   render/                  // Pixi: galaxyRenderer.ts (layers, render-on-change), camera.ts (pan/zoom),
-                           // input.ts (mouse, touch, keys), resolution.ts (Sharp graphics), minimap.ts + mapView.ts (the minimap), sensorFog.ts (sight on the map), frontier.ts (lanes into uncharted space), planetSprites.ts + traffic.ts (planets and freighters), superweaponFx.ts +
+                           // input.ts (mouse, touch, keys), resolution.ts (Sharp graphics), minimap.ts + mapView.ts (the minimap), sensorFog.ts (sight on the map), planetSprites.ts + traffic.ts (planets and freighters), superweaponFx.ts +
                            // combatFx.ts + effectLayer.ts (blasts and lasers over the map, Canvas 2D),
                            // cinematics/ (the campaign's animations: cinematic.ts, paint.ts, a file per species)
   tactical/                // 2D battles: engine.ts + draw.ts + shipShapes.ts + shapes/ (ships by species),

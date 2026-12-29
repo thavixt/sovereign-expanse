@@ -1,13 +1,10 @@
 import { describe, expect, it } from 'vitest'
 import { createGame } from '../game/galaxy/setup'
-import { knowledgeOf } from '../game/galaxy/visibility'
-import { laneStubs, STUB_SHARE } from '../render/frontier'
 import { fogPixel, medianLaneLength, sensorSources } from '../render/sensorFog'
 import { colonySensorRange, shipSensorRange } from '../game/economy/modifiers'
 
 const game = createGame({ seed: 'fog', galaxySize: 'medium', rivals: 2, difficulty: 'normal', empireName: 'Watchers', empireColor: 0x3b82f6 })
 const player = game.empires[game.playerId]
-const knowledge = (id: (typeof game.lanes)[number][number]) => knowledgeOf(player, id)
 
 describe('sensor fog', () => {
   it('darkens uncharted space, leaves charted space clear and lights what is in sight', () => {
@@ -55,23 +52,5 @@ describe('sensors', () => {
     const [a, b] = [game.systems[fleet.systemId], game.systems[to]]
     expect(source.x).toBeCloseTo((a.x + b.x) / 2)
     expect(source.y).toBeCloseTo((a.y + b.y) / 2)
-  })
-})
-
-describe('lanes into uncharted space', () => {
-  it('are stubs from their charted end, part of the way, pointing at the uncharted system', () => {
-    const stubs = laneStubs(game, knowledge)
-    expect(stubs.length).toBeGreaterThan(0)
-    for (const stub of stubs) {
-      expect(knowledge(stub.systemId)).toBe('unknown')
-      const to = game.systems[stub.systemId]
-      const from = Object.values(game.systems).find((s) => s.x === stub.fromX && s.y === stub.fromY)!
-      expect(knowledge(from.id)).not.toBe('unknown')
-      expect(stub.x).toBeCloseTo(from.x + (to.x - from.x) * STUB_SHARE)
-      expect(stub.y).toBeCloseTo(from.y + (to.y - from.y) * STUB_SHARE)
-    }
-    // Every lane with exactly one charted end gives one, and no other lane does.
-    const crossing = game.lanes.filter(([a, b]) => (knowledge(a) === 'unknown') !== (knowledge(b) === 'unknown'))
-    expect(stubs).toHaveLength(crossing.length)
   })
 })

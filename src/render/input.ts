@@ -110,7 +110,7 @@ export function attachMapInput(canvas: HTMLCanvasElement, renderer: GalaxyRender
       boxing = e.pointerType === 'mouse' && e.button === 0 && e.shiftKey
       if (e.pointerType !== 'mouse') {
         longPress = setTimeout(() => {
-          const systemId = renderer.systemAt(p.x, p.y, true, true) ?? handlers.nameAt?.(e.clientX, e.clientY) ?? null
+          const systemId = renderer.systemAt(p.x, p.y, true) ?? handlers.nameAt?.(e.clientX, e.clientY) ?? null
           if (dragged || pointers.size !== 1 || !systemId) return
           ordered = true
           navigator.vibrate?.(15)
@@ -135,7 +135,7 @@ export function attachMapInput(canvas: HTMLCanvasElement, renderer: GalaxyRender
     const prev = pointers.get(e.pointerId)
     if (!prev) {
       // (Orders too: F sends the selected fleets to what the pointer is on, a lane's tip included.)
-      const hovered = renderer.systemAt(p.x, p.y, false, true) ?? handlers.nameAt?.(e.clientX, e.clientY) ?? null
+      const hovered = renderer.systemAt(p.x, p.y) ?? handlers.nameAt?.(e.clientX, e.clientY) ?? null
       renderer.hoveredSystemId = hovered
       handlers.onHover(hovered)
       canvas.style.cursor = hovered || renderer.fleetAt(p.x, p.y) ? 'pointer' : 'default'
@@ -207,7 +207,7 @@ export function attachMapInput(canvas: HTMLCanvasElement, renderer: GalaxyRender
       const fleetId = renderer.fleetAt(p.x, p.y, touch)
       handlers.onSelect(fleetId ? { fleetId } : { systemId: renderer.systemAt(p.x, p.y, touch) ?? handlers.nameAt?.(e.clientX, e.clientY) ?? null }, touch, e.shiftKey)
     } else if (e.button === 2) {
-      const systemId = renderer.systemAt(p.x, p.y, false, true) ?? handlers.nameAt?.(e.clientX, e.clientY) ?? null
+      const systemId = renderer.systemAt(p.x, p.y) ?? handlers.nameAt?.(e.clientX, e.clientY) ?? null
       if (systemId) handlers.onCommand(systemId)
     }
   }
