@@ -522,9 +522,14 @@ export class GalaxyRenderer {
     return best
   }
 
-  /** The fleets whose markers are in a box on the screen. */
+  /** The fleets whose markers are in a box on the screen (where the view shows them). */
   fleetsIn({ left, top, width, height }: ScreenBox): FleetId[] {
-    return this.fleetMarkers.filter((m) => m.x >= left && m.x <= left + width && m.y >= top && m.y <= top + height).map((m) => m.id)
+    return this.fleetMarkers
+      .filter((m) => {
+        const q = this.toScreen(m.x, m.y)
+        return q.x >= left && q.x <= left + width && q.y >= top && q.y <= top + height
+      })
+      .map((m) => m.id)
   }
 
   /** Fleets the player can see: their own, and others in or next to a visible system. */

@@ -214,11 +214,10 @@ export default function GalaxyCanvas() {
   return (
     <>
       <div ref={hostRef} className="absolute inset-0 overflow-hidden">
-        <div ref={planeRef} className="absolute inset-0">
-          {/* The box selecting fleets (Shift and drag), on the plane with the map. */}
-          <div ref={boxRef} hidden className="pointer-events-none absolute z-10 border border-sky-300/80 bg-sky-400/10" />
-        </div>
+        <div ref={planeRef} className="absolute inset-0" />
         <div ref={depthRef} className="pointer-events-none absolute inset-0" />
+        {/* The box selecting fleets (Shift and drag): on the screen, above the tilted map, so it stays upright. */}
+        <div ref={boxRef} hidden className="pointer-events-none absolute z-10 border border-sky-300/80 bg-sky-400/10" />
       </div>
     </>
   )

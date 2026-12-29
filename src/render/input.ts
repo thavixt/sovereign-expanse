@@ -20,6 +20,7 @@ const LONG_PRESS_MS = 450
 /** Two clicks (or taps) on the same system within this many ms make a double click. */
 const DOUBLE_CLICK_MS = 400
 
+/** A box on the screen (px from the map host's top left, as the view projects it: upright whatever the tilt). */
 export interface ScreenBox {
   left: number
   top: number
@@ -82,12 +83,12 @@ export function attachMapInput(canvas: HTMLCanvasElement, renderer: GalaxyRender
     return { distance: Math.hypot(a.x - b.x, a.y - b.y), mid: { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 } }
   }
 
-  const boxTo = (p: { x: number; y: number }): ScreenBox => ({
-    left: Math.min(p.x, pressStart.x),
-    top: Math.min(p.y, pressStart.y),
-    width: Math.abs(p.x - pressStart.x),
-    height: Math.abs(p.y - pressStart.y),
-  })
+  // On the screen, not the tilted plane, so the box stays an upright rectangle.
+  const boxTo = (point: { x: number; y: number }): ScreenBox => {
+    const p = renderer.toScreen(point.x, point.y)
+    const start = renderer.toScreen(pressStart.x, pressStart.y)
+    return { left: Math.min(p.x, start.x), top: Math.min(p.y, start.y), width: Math.abs(p.x - start.x), height: Math.abs(p.y - start.y) }
+  }
 
   const onPointerDown = (e: PointerEvent) => {
     // Keep getting its moves off the canvas (a pointer the browser no longer knows can't be captured: carry on without).
