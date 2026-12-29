@@ -17,14 +17,11 @@ import { ALLOYS_ICON, RESEARCH_ICON, SHIP_ICON } from './icons'
 import Resource from './ui/Resource'
 import Kbd from './ui/Kbd'
 import { isLocked } from '../game/campaign/campaign'
-import { envFlag } from '../debug'
 import Button from './ui/Button'
 import { cn } from './ui/cn'
 import OnlineTimeControls from './online/OnlineTimeControls'
 
 const SPEEDS: Exclude<GameSpeed, 0>[] = [1, 2, 4]
-/** The dev tool "Reveal map" (ignores fog of war) shows only with VITE_REVEAL_MAP set, to anything but "0" or "false". */
-const REVEAL_MAP_TOGGLE = envFlag(import.meta.env.VITE_REVEAL_MAP)
 /** The key setting each speed (see GameScreen). */
 const SPEED_KEY: Record<Exclude<GameSpeed, 0>, string> = { 1: '1', 2: '2', 4: '3' }
 
@@ -45,7 +42,6 @@ export default function TopBar() {
   const speed = useGameStore((s) => s.speed)
   const online = useGameStore((s) => s.online !== null)
   const resumeSpeed = useGameStore((s) => s.resumeSpeed)
-  const revealMap = useGameStore((s) => s.revealMap)
   const diplomacy = useGameStore((s) => s.game?.options.diplomacy === true)
   // A campaign mission may not have brought research in yet.
   const researchLocked = useGameStore((s) => (s.game ? isLocked(s.game, 'research') : false))
@@ -75,7 +71,7 @@ export default function TopBar() {
       root.style.setProperty('--top-bar-h', '0px')
     }
   }, [shown])
-  const { setSpeed, focusSystem, toggleRevealMap, setEndScreenOpen, setResearchOpen, setDiplomacyOpen, setFleetListOpen, setOptionsOpen, setRenameOpen, setOverviewOpen } = useGameStore.getState()
+  const { setSpeed, focusSystem, setEndScreenOpen, setResearchOpen, setDiplomacyOpen, setFleetListOpen, setOptionsOpen, setRenameOpen, setOverviewOpen } = useGameStore.getState()
   if (!player) return null
 
   const button = 'min-h-9 rounded-md px-1.5 py-1 text-sm transition sm:px-2 lg:px-2.5'
@@ -180,13 +176,6 @@ export default function TopBar() {
 
       <div className="ml-auto flex items-center gap-x-2 lg:gap-x-3">
         <span className="hidden min-w-16 text-right text-sm tabular-nums text-slate-300 md:inline">{t('topBar.day', { day: daysPassed })}</span>
-        {/* A dev tool: only with VITE_REVEAL_MAP set (e.g. in .env.local). */}
-        {REVEAL_MAP_TOGGLE && (
-          <label className="flex items-center gap-1.5 text-xs text-slate-400">
-            <input type="checkbox" checked={revealMap} onChange={toggleRevealMap} />
-            {t('dev.revealMap')}
-          </label>
-        )}
         {/* From lg: below it the bar has no room (Mute is in Options, and M works everywhere; phones have it in ⋯). */}
         <MuteButton className={cn(button, 'hidden items-center gap-1.5 text-slate-400 hover:text-white lg:flex')} shortcut="wide" />
         <Button

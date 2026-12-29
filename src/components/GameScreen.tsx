@@ -36,7 +36,6 @@ import TopBar from './TopBar'
 import FpsCounter from './FpsCounter'
 import ColonyOverview from './ColonyOverview'
 import Minimap from './Minimap'
-import { SHOW_FPS } from '../debug'
 import { isLocked } from '../game/campaign/campaign'
 import { isTyping } from './keys'
 
@@ -66,6 +65,7 @@ export default function GameScreen() {
   // Wide screens: Diplomacy is a card on the left (where the fleet list goes), not a dialog.
   const widePanels = useMediaQuery(WIDE_PANELS)
   const optionsOpen = useGameStore((s) => s.optionsOpen)
+  const showFps = useGameStore((s) => s.settings.showFps)
   const bombTargetingOpen = useGameStore((s) => s.bombTargetingOpen)
   const randomEventId = useGameStore((s) => s.randomEventId)
   const proposalId = useGameStore((s) => s.proposalId)
@@ -204,7 +204,7 @@ export default function GameScreen() {
       <Notice />
       {/* A campaign mission's story beats (its goal tracker is top left). */}
       <StoryDialog />
-      {SHOW_FPS && <FpsCounter />}
+      {import.meta.env.DEV && showFps && <FpsCounter />}
       {endScreenOpen && <EndScreen />}
     </div>
   )

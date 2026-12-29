@@ -43,7 +43,8 @@ export default function OptionsDialog() {
   const over = useGameStore((s) => s.game?.outcome != null)
   const onlineRole = useGameStore((s) => s.online?.role ?? null)
   const inMission = useGameStore((s) => !!s.game?.campaign)
-  const { setOptionsOpen, updateSettings, quitToMenu, setRenameOpen } = useGameStore.getState()
+  const revealMap = useGameStore((s) => s.revealMap)
+  const { setOptionsOpen, updateSettings, quitToMenu, setRenameOpen, toggleRevealMap } = useGameStore.getState()
   const close = () => setOptionsOpen(false)
 
   // Q exits to the main menu while this menu is open in a game (N, renaming, is a game key: GameScreen).
@@ -208,6 +209,29 @@ export default function OptionsDialog() {
                   ))}
                 </ul>
               </li>
+              {/* Dev builds only (npm run dev): left out of production builds entirely. */}
+              {import.meta.env.DEV && (
+                <li className="py-3">
+                  <p className="text-sm font-medium text-slate-100">{t('options.devTools')}</p>
+                  <p className="text-xs text-slate-400">{t('options.devToolsHint')}</p>
+                  <ul className="mt-2 space-y-2">
+                    <li className="flex items-center gap-4">
+                      <span className="min-w-0 flex-1">
+                        <span className="block text-sm text-slate-300">{t('dev.revealMap')}</span>
+                        <span className="block text-xs text-slate-400">{t('options.revealMapHint')}</span>
+                      </span>
+                      <Toggle checked={revealMap} onChange={toggleRevealMap} label={t('dev.revealMap')} />
+                    </li>
+                    <li className="flex items-center gap-4">
+                      <span className="min-w-0 flex-1">
+                        <span className="block text-sm text-slate-300">{t('options.showFps')}</span>
+                        <span className="block text-xs text-slate-400">{t('options.showFpsHint')}</span>
+                      </span>
+                      <Toggle checked={settings.showFps} onChange={(v) => updateSettings({ showFps: v })} label={t('options.showFps')} />
+                    </li>
+                  </ul>
+                </li>
+              )}
             </ul>
           </div>
         </div>

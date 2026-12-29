@@ -88,7 +88,7 @@ easy to hit as they look. Selection rings, movement lines and routes stay on the
   out: the sensor glow and the dimmed uncharted starfield already show it.
 - **Cost:** the plane is sized exactly to what the screen shows (`planeSize`: the screen's corners found on the plane):
   about 1.5 screens of pixels at 35° (it was over 3, and over 7 turned 45°). Still to measure on a tablet with
-  `VITE_SHOW_FPS`; if too slow there, Sharp graphics off draws it at a quarter of the pixels.
+  the FPS counter (a dev build's Options → Show FPS); if too slow there, Sharp graphics off draws it at a quarter of the pixels.
 
 ## Checking
 
@@ -96,7 +96,7 @@ easy to hit as they look. Selection rings, movement lines and routes stay on the
   (`src/__tests__/view.test.ts`).
 - **By eye:** `npm run shots` (the map at desktop, tablet and phone sizes), and the playtester on touch: tapping small
   far stars, long-press orders, pinch zoom, at several tilts and rotations.
-- **Speed:** the FPS counter (`VITE_SHOW_FPS`) on a large galaxy with many fleets in flight, against a flat view.
+- **Speed:** the FPS counter (a dev build's Options → Show FPS) on a large galaxy with many fleets in flight, against a flat view.
 
 ## Open questions
 

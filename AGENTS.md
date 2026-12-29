@@ -1610,12 +1610,11 @@ audio files). The one exception is the story's narration, recorded ahead of time
 - **Dev tools:** in dev builds the new game dialog has an "All research done (dev)" switch (`GameOptions.allResearch`, not
   remembered with the start options; `withAllResearch` in `setup.ts`): every human empire starts with every tech it
   could research (the tree and its own species' pair) and its atomic bombs. Beside it, "Start with 10k resources (dev)"
-  (`GameOptions.richStart`, likewise): every human empire starts with `RICH_START` (10,000 credits and alloys). With `VITE_REVEAL_MAP` set (e.g. `VITE_REVEAL_MAP=1` in `.env.local`, git-ignored), a
-  "Reveal map" toggle in the top bar ignores fog of war; in dev builds
-  the store is on `window.__sovereignStore`. Debug mode (dev builds, or `?debug=1` in the
-  address once, `?debug=0` to turn it off; see `debug.ts`) logs to the console. With `VITE_SHOW_FPS`
-  set (likewise, at build time), a game shows an FPS counter with the slowest frame of each half
-  second (`FpsCounter`), also in production builds, for measuring on devices like tablets. With
+  (`GameOptions.richStart`, likewise): every human empire starts with `RICH_START` (10,000 credits and alloys). In dev builds, Options has a Dev tools section
+  (`import.meta.env.DEV`, left out of production builds): Reveal map ignores fog of war (the store's `revealMap`, not
+  saved), and Show FPS (`settings.showFps`) shows an FPS counter in a game with the slowest frame of each half second
+  (`FpsCounter`). In dev builds the store is on `window.__sovereignStore`. Debug mode (dev builds, or `?debug=1` in the
+  address once, `?debug=0` to turn it off; see `debug.ts`) logs to the console. With
   `VITE_MULTIPLAYER_DEBUG` set, online play's message inspector shows, and its console harness
   (`window.__online`, also in every dev build) is in that build too (see Online play).
 
@@ -2285,7 +2284,7 @@ src/
   settings.ts              // the player's options: Settings, defaults, parseSettings, auto-pause events
   wakeLock.ts              // keepScreenOn: Screen Wake Lock on touch devices
   fullscreen.ts            // Fullscreen API for the start screen's button; isInstalledApp (PWA display modes)
-  debug.ts                 // debug mode (console logging), env switches (FPS counter)
+  debug.ts                 // debug mode (console logging), env switches (online debug)
   multiplayer/             // online play (see Online play): netStore.ts (the session for the interface), protocol.ts (messages, parsing), lockstep.ts (frames,
                            // order delay, hashes), host.ts + guest.ts (sessions), transport.ts (the Transport
                            // interface and the Trystero adapter), memoryTransport.ts (an in-memory room for

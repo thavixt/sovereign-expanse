@@ -68,6 +68,8 @@ export interface Settings {
   narration: boolean
   /** Who places a new colony's buildings: ask each time (a dialog), or always this build mode. */
   newColonyBuildMode: 'ask' | BuildMode
+  /** Dev builds only: the FPS counter in a game (Options → Dev tools). */
+  showFps: boolean
 }
 
 /** The volume sliders move in steps of this. */
@@ -95,6 +97,7 @@ export const DEFAULT_SETTINGS: Settings = {
   muted: false,
   narration: true,
   newColonyBuildMode: 'ask',
+  showFps: false,
 }
 
 /** Settings from stored JSON: every valid field is kept, anything missing or wrong falls back to its default. */
@@ -121,6 +124,7 @@ export function parseSettings(text: string | null): Settings {
     }
     if (typeof stored.muted === 'boolean') settings.muted = stored.muted
     if (typeof stored.narration === 'boolean') settings.narration = stored.narration
+    if (typeof stored.showFps === 'boolean') settings.showFps = stored.showFps
     if (stored.newColonyBuildMode === 'ask' || (BUILD_MODES as readonly unknown[]).includes(stored.newColonyBuildMode)) {
       settings.newColonyBuildMode = stored.newColonyBuildMode as Settings['newColonyBuildMode']
     }

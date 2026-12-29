@@ -145,7 +145,7 @@ troops standing, rolled for each invasion and shown on the button. A landing can
   colony on each of the nine planet types, for each species, every building on its own, the roads, and (stage 4)
   a battle playing, so the art can be judged and tuned side by side.
 - **In the game:** an invasion on a few planet types at desktop and tablet sizes (`npm run shots` or the playtester),
-  checking that units stay readable and the frame rate holds on a tablet (`VITE_SHOW_FPS`).
+  checking that units stay readable and the frame rate holds on a tablet (a dev build's Options → Show FPS).
 - **Tests:** what can be tested without drawing: the road network reaches every building and is the same every time
   for a planet; the details are the same for the same seed; stage 5's rule (batteries' damage, the simulated
   equivalent, and that both modes stay close).
