@@ -5,7 +5,7 @@ import { SHIPS } from '../data/ships'
 import { TECH_EFFECTS } from '../data/techs'
 import { TICKS_PER_DAY } from '../data/time'
 import { colonyReport } from '../economy/economy'
-import { maxDefense } from '../combat/combat'
+import { isShipBattle, maxDefense } from '../combat/combat'
 import { isBesieged } from '../state'
 import type { EmpireId, FleetId, GameState, ShipId, ShipType, SystemId, TechId } from '../types'
 import { edit, homeworld, newGame, run, stepMany } from './helpers'
@@ -109,6 +109,9 @@ describe('fleet battles', () => {
         placeFleet(d, d.playerId, at, [attacker], 'mine')
         const theirs = placeFleet(d, rivalOf(d), at, [target], 'theirs')
         d.fleets[theirs].ships[0].hull = 1000 // survives the day, whatever hits it
+        // An armed escort too light to draw fire, so an unarmed target isn't defenseless (lost at once).
+        const escort = placeFleet(d, rivalOf(d), at, ['frigate'], 'escort')
+        d.fleets[escort].ships[0].hull = 1e-6
         d.rng = 7 // the same roll for every pairing
       })
       return 1000 - stepMany(s, DAY).fleets['theirs' as FleetId].ships[0].hull
@@ -228,15 +231,20 @@ describe('sieges', () => {
         const at = emptySystem(d)
         const id = placeFleet(d, d.playerId, at, ['frigate'], 'mine')
         d.fleets[id].ships[0].hull = 10
-        // An unarmed enemy: the frigate fights it, so it is in battle that day.
-        if (enemy) placeFleet(d, rivalOf(d), at, ['colonyShip', 'colonyShip', 'colonyShip', 'colonyShip'], 'theirs')
+        // An armed enemy, too sturdy to fall in a day: the frigate is in battle that day.
+        if (enemy) {
+          const theirs = placeFleet(d, rivalOf(d), at, ['frigate'], 'theirs')
+          d.fleets[theirs].ships[0].hull = 1000
+          d.rng = 7
+        }
       })
       s = stepMany(s, DAY)
       return s.fleets['mine' as FleetId].ships[0].hull
     }
     expect(damaged([], false)).toBe(10)
     expect(damaged(['fieldRepairs'], false)).toBeCloseTo(10 + SHIPS.frigate.hull * TECH_EFFECTS.fieldRepairRate)
-    expect(damaged(['fieldRepairs'], true)).toBe(10)
+    // In battle: Field Repairs makes no difference (the same damage either way).
+    expect(damaged(['fieldRepairs'], true)).toBe(damaged([], true))
   })
 
   it('repairs damaged ships at a system with their own Shipyard', () => {
@@ -330,5 +338,50 @@ describe('invasion', () => {
       d.fleets['mine' as FleetId].systemId = home.systemId
     })
     expect(() => run(own, { ...cmd, planetId: homeworld(own).id })).toThrow(/notEnemyColony/)
+  })
+})
+
+describe('defenseless fleets', () => {
+  /** The player's `mine` and a rival's `theirs`, docked together in an empty system. */
+  const meet = (mine: ShipType[], theirs: ShipType[]) => {
+    let s = cleanGame()
+    const at = emptySystem(s)
+    s = edit(s, (d) => {
+      placeFleet(d, d.playerId, at, mine, 'mine')
+      placeFleet(d, rivalOf(d), at, theirs, 'theirs')
+    })
+    return { s, at }
+  }
+
+  it('are destroyed at once by warships: the battle is won in one round, with a report', () => {
+    const { s, at } = meet(['frigate'], ['troopTransport', 'troopTransport', 'colonyShip', 'scout'])
+    const after = stepMany(s, DAY)
+    expect(after.fleets['theirs' as FleetId]).toBeUndefined()
+    expect(after.battles[at]).toBeUndefined()
+    const report = after.battleReports.at(-1)!
+    expect(report.rounds).toBe(1)
+    expect(report.sides.find((side) => side.empireId === rivalOf(s))!.lost).toEqual({ troopTransport: 2, colonyShip: 1, scout: 1 })
+    expect(report.outcomes).toEqual(['victory', 'defeat'])
+    // The frigate took nothing.
+    expect(after.fleets['mine' as FleetId].ships[0].hull).toBe(SHIPS.frigate.hull)
+    expect(after.empires[rivalOf(s)].shipsLost).toBe(4)
+  })
+
+  it('the same for the player’s own, and no 2D battle opens for them either way', () => {
+    const { s, at } = meet(['colonyShip'], ['frigate'])
+    expect(isShipBattle(s, at, s.playerId)).toBe(false)
+    expect(isShipBattle(meet(['frigate'], ['scout']).s, at, s.playerId)).toBe(false)
+    expect(isShipBattle(meet(['frigate'], ['frigate']).s, at, s.playerId)).toBe(true)
+    expect(stepMany(s, DAY).fleets['mine' as FleetId]).toBeUndefined()
+  })
+
+  it('only wear down under a colony’s guns alone, as before', () => {
+    let s = cleanGame()
+    const rival = rivalOf(s)
+    const home = homeworld(s, rival)
+    s = edit(s, (d) => void placeFleet(d, d.playerId, home.systemId, ['colonyShip'], 'mine'))
+    const after = stepMany(s, DAY)
+    expect(after.fleets['mine' as FleetId].ships[0].hull).toBeLessThan(SHIPS.colonyShip.hull)
+    expect(after.fleets['mine' as FleetId].ships[0].hull).toBeGreaterThan(0)
   })
 })

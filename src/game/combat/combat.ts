@@ -188,6 +188,40 @@ function joinBattle(battle: Battle, presence: Map<EmpireId, Presence>): Battle {
 const hasBomber = (fleets: Fleet[]) => fleets.some((f) => f.ships.some((ship) => ship.type === 'suicideBomber'))
 
 /**
+ * Can't hurt anybody here: no armed ship, no colony with defense, and no Suicide Bomber (which can still go off). Such an
+ * empire's ships are defenseless.
+ */
+function defenseless(state: GameState, own: Presence): boolean {
+  return fleetsAttack(state, own.fleets) === 0 && !own.colonies.some((c) => colonyAttack(c) > 0) && !hasBomber(own.fleets)
+}
+
+/**
+ * Defenseless ships facing enemy warships are all destroyed in the first round: a fleet of troop transports, colony ships
+ * or scouts caught by warships has nothing to fight with. (A colony's guns alone only wear them down, as before.) They
+ * count as lost in the battle (its report and the empire's losses). Null when no one here is caught so.
+ */
+function routDefenseless(state: GameState, battle: Battle, presence: Map<EmpireId, Presence>): { state: GameState; battle: Battle } | null {
+  const caught = [...presence].filter(
+    ([id, own]) => own.fleets.length > 0 && defenseless(state, own) && [...presence].some(([other, theirs]) => atWar(state, id, other) && fleetsAttack(state, theirs.fleets) > 0),
+  )
+  if (caught.length === 0) return null
+  let s = state
+  const sides = battle.sides.map((side) => ({ ...side }))
+  for (const [empireId, own] of caught) {
+    const side = sides.find((x) => x.empireId === empireId)!
+    let lost = 0
+    for (const fleet of own.fleets) {
+      for (const ship of fleet.ships) side.lost = addCount(side.lost, ship.type)
+      lost += fleet.ships.length
+      s = withoutFleet(s, fleet.id)
+    }
+    const empire = s.empires[empireId]
+    s = { ...s, empires: { ...s.empires, [empireId]: { ...empire, shipsLost: empire.shipsLost + lost } } }
+  }
+  return { state: s, battle: { ...battle, sides } }
+}
+
+/**
  * A Suicide Bomber in a battle with enemy ships detonates: every enemy ship there is
  * destroyed, and so is the bomber. Only one detonates per round (the first empire's).
  * Returns null if no bomber is set to go off.
@@ -306,12 +340,13 @@ function battleRound(
   existing: Battle | undefined,
   rng: Rng,
 ): { state: GameState; battle: Battle | null; over: boolean } {
-  const { presence, systemId } = arena
+  const { systemId } = arena
+  let presence = arena.presence
   // A nebula's ambush: on the battle's first day, the fleets already waiting there hit harder.
   const ambush = arena.terrain === 'nebula' && !existing ? (fleet: Fleet) => (waiting(state, fleet) ? SPACE_TERRAIN.nebulaAmbush : 1) : undefined
   // An asteroid field's cover: ships take less.
   const cover = arena.terrain === 'asteroids' ? SPACE_TERRAIN.asteroidCover : 1
-  const volleys = volleysIn(state, presence, ambush)
+  let volleys = volleysIn(state, presence, ambush)
   if (volleys.length === 0) return { state, battle: existing ?? null, over: true }
 
   let s = noteBattle(state, [...presence.keys()])
@@ -320,6 +355,16 @@ function battleRound(
     if (!battle.sides.some((side) => side.empireId === empireId)) s = logEvent(s, empireId, arena.startMessage, systemId)
   }
   battle = joinBattle(battle, presence)
+
+  // Defenseless ships caught by an armed enemy are lost at once: there is nothing to fight out.
+  const rout = routDefenseless(s, battle, presence)
+  if (rout) {
+    s = rout.state
+    battle = rout.battle
+    presence = arena.refresh(s)
+    volleys = volleysIn(s, presence, ambush)
+    if (volleys.length === 0) return { state: s, battle: { ...battle, rounds: battle.rounds + 1 }, over: true }
+  }
 
   const blast = detonateBomber(s, battle, presence, systemId)
   if (blast) {
@@ -605,8 +650,8 @@ export function dailyCombat(state: GameState, tacticalEmpire: EmpireId | null = 
 }
 
 /**
- * True if the empire's ships meet another empire's ships in the system and someone among
- * them is armed: a ship battle, which the player may fight in 2D instead of simulated.
+ * True if the empire's armed ships meet an enemy's armed ships in the system: a ship battle, which the player may fight
+ * in 2D instead of simulated. (Defenseless ships on either side are lost at once in the simulated round.)
  */
 export function isShipBattle(state: GameState, systemId: SystemId, empireId: EmpireId): boolean {
   const presence = presenceIn(state, systemId)
@@ -614,14 +659,12 @@ export function isShipBattle(state: GameState, systemId: SystemId, empireId: Emp
   if (!own || own.fleets.length === 0) return false
   // Suicide Bombers only go off in simulated battles.
   if ([...presence.values()].some((p) => hasBomber(p.fleets))) return false
-  let enemyShips = false
-  let armed = fleetsAttack(state, own.fleets) > 0
+  // Only a fight between armed ships: defenseless ships on either side are lost at once in the simulated round.
+  if (fleetsAttack(state, own.fleets) === 0) return false
   for (const [id, other] of presence) {
-    if (!atWar(state, id, empireId) || other.fleets.length === 0) continue
-    enemyShips = true
-    if (fleetsAttack(state, other.fleets) > 0) armed = true
+    if (atWar(state, id, empireId) && fleetsAttack(state, other.fleets) > 0) return true
   }
-  return enemyShips && armed
+  return false
 }
 
 /**

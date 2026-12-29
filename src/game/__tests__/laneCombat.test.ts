@@ -80,9 +80,12 @@ describe('battles on hyperlanes', () => {
     expect(stepMany(friends.s, 30).laneBattles).toEqual([])
   })
 
-  it('catches an unarmed fleet that meets an armed enemy', () => {
-    const { s } = headOn(['frigate'], ['troopTransport'])
-    expect(stepMany(s, 30).laneBattles).toHaveLength(1)
+  it('catches an unarmed fleet that meets an armed enemy, and destroys it at once (it is defenseless)', () => {
+    const { s } = headOn(['frigate'], ['troopTransport', 'troopTransport', 'troopTransport'])
+    const after = stepMany(s, 30)
+    expect(after.fleets['theirs' as FleetId]).toBeUndefined()
+    expect(after.laneBattles).toEqual([])
+    expect(after.battleReports.at(-1)?.sides.find((side) => side.empireId !== s.playerId)?.lost).toEqual({ troopTransport: 3 })
   })
 
   it('brings in a fleet that reaches a battle already going on', () => {
