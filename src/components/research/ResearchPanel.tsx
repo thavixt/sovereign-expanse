@@ -1,5 +1,5 @@
 import { usePanelGame } from '../../store/panelGame'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { MEGAPROJECTS } from '../../game/data/megaprojects'
 import { REPEATABLE_TECHS, SPECIES_TECHS, TECH_TREE, TECHS } from '../../game/data/techs'
@@ -21,12 +21,24 @@ import { speciesLabel } from '../speciesText'
 import Button from '../ui/Button'
 import { cn } from '../ui/cn'
 
-/** The tech tree: the current project, its progress and the queue, then the tree as a graph and the picked tech in full. */
+/** The tech tree: the current project, its progress and the queue, then the tree as a graph, a tech's card opening beside its node. */
 export default function ResearchPanel() {
   const { t } = useTranslation()
   const game = usePanelGame()
   const me = useMe()
   const [picked, setPicked] = useState<TechId | null>(null)
+  // Space closes an open card first, then (as usual) the panel.
+  useEffect(() => {
+    if (picked === null) return
+    const onKey = (e: KeyboardEvent) => {
+      if (e.code !== 'Space' || useGameStore.getState().optionsOpen) return
+      e.preventDefault()
+      e.stopImmediatePropagation()
+      setPicked(null)
+    }
+    window.addEventListener('keydown', onKey, true)
+    return () => window.removeEventListener('keydown', onKey, true)
+  }, [picked])
   const { setResearchOpen, setBombTargetingOpen, issue } = useGameStore.getState()
   if (!game) return null
 
@@ -59,19 +71,30 @@ export default function ResearchPanel() {
     hasTech(empire, tech) ? 'researched' : tech === current ? 'researching' : researchBlocker(empire, tech) ? 'locked' : 'available'
   const shownAs = (tech: TechId) => shownLevel(empire, tech)
   const repeatLevelOf = (tech: TechId) => (TECHS[tech].repeatable ? repeatLevel(empire, tech) : null)
-  // Until one is picked, the first tech that can be started or queued, so its buttons (and a hint's ring) show.
-  const allTechs = rows.flatMap((row) => row.techs).map(shownAs)
-  const selected =
-    picked ??
-    allTechs.find((tech) => statusOf(tech) === 'available' && queuePosition(tech) === undefined) ??
-    current ??
-    allTechs.find((tech) => statusOf(tech) !== 'researched') ??
-    null
-  const selectedLevels = selected ? levelsReached(empire, selected) : null
-  // Acting on the tech shown keeps it shown, rather than moving on to the next one to start.
-  const keep = (action: () => void) => () => {
-    setPicked(selected)
-    action()
+  // The first tech that can be started or queued: a campaign hint to queue research rings its node.
+  const hintTech = rows.flatMap((row) => row.techs).map(shownAs).find((tech) => statusOf(tech) === 'available' && queuePosition(tech) === undefined) ?? null
+  // The node whose card is open: it stays open as researching a level moves the node on to the next.
+  const selected = picked
+  const card = (tech: TechId) => {
+    const levels = levelsReached(empire, tech)
+    return (
+      <TechCard
+        tech={tech}
+        status={statusOf(tech)}
+        progress={researchProgress(empire, tech)}
+        onResearch={editable ? () => choose(tech) : undefined}
+        onStop={editable ? () => choose(null) : undefined}
+        queuePosition={queuePosition(tech)}
+        price={researchPaid(empire, tech) ? null : researchPrice(empire, tech)}
+        have={empire}
+        cost={techCost(empire, tech)}
+        needs={missingRequirement(empire, tech)}
+        levels={levels ? { level: TECHS[tech].level ?? 1, max: levels.max } : undefined}
+        repeatLevel={repeatLevelOf(tech) ?? undefined}
+        onQueue={editable ? () => queue(tech) : undefined}
+        onUnqueue={editable ? () => unqueue(tech) : undefined}
+      />
+    )
   }
 
   return (
@@ -169,6 +192,7 @@ export default function ResearchPanel() {
         </section>
 
         <div className="min-h-0 flex-1 space-y-4 overflow-y-auto px-5 py-4">
+          <p className="text-sm text-slate-400">{t('research.treeHint')}</p>
           <TechTree
             rows={rows}
             statusOf={statusOf}
@@ -180,29 +204,9 @@ export default function ResearchPanel() {
             repeatLevelOf={repeatLevelOf}
             selected={selected}
             onSelect={setPicked}
+            renderCard={card}
+            hintTech={hintTech}
           />
-          {selected ? (
-            <section aria-live="polite" className="max-w-xl">
-              <TechCard
-                tech={selected}
-                status={statusOf(selected)}
-                progress={researchProgress(empire, selected)}
-                onResearch={editable ? keep(() => choose(selected)) : undefined}
-                onStop={editable ? keep(() => choose(null)) : undefined}
-                queuePosition={queuePosition(selected)}
-                price={researchPaid(empire, selected) ? null : researchPrice(empire, selected)}
-                have={empire}
-                cost={techCost(empire, selected)}
-                needs={missingRequirement(empire, selected)}
-                levels={selectedLevels ? { level: TECHS[selected].level ?? 1, max: selectedLevels.max } : undefined}
-                repeatLevel={repeatLevelOf(selected) ?? undefined}
-                onQueue={editable ? keep(() => queue(selected)) : undefined}
-                onUnqueue={editable ? keep(() => unqueue(selected)) : undefined}
-              />
-            </section>
-          ) : (
-            <p className="text-sm text-slate-400">{t('research.treeHint')}</p>
-          )}
           {game.options.megaprojects && <MegaprojectSection game={game} />}
         </div>
       </div>

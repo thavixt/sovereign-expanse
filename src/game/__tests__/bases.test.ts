@@ -33,11 +33,8 @@ const setup = () =>
 const build = (s: GameState, planetId: PlanetId) => applyCommand(s, { type: 'buildShip', empireId: s.playerId, planetId, ship: 'spaceBase' })
 
 describe('the Orbital Platforms tech', () => {
-  it('sits in Shipbuilding between Cruiser Design and Siege Monitors, leaving every other cost as it was', () => {
-    expect(TECHS.orbitalPlatforms).toMatchObject({ branch: 'shipbuilding', requires: 'cruiserDesign', cost: 1000 })
-    expect(TECHS.siegeMonitors).toMatchObject({ requires: 'orbitalPlatforms', cost: 1000 })
-    expect(TECHS.fleetLogistics.cost).toBe(1600)
-    expect(TECHS.battleshipDesign.cost).toBe(3000)
+  it('is the last tier of Shipbuilding, after Fleet Logistics', () => {
+    expect(TECHS.orbitalPlatforms).toMatchObject({ branch: 'shipbuilding', requires: 'fleetLogistics', cost: 3000 })
   })
 
   it('is needed to build a space base', () => {

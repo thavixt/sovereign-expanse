@@ -811,9 +811,9 @@ Stages 1–3 of `docs/SPECIES.md`. Numbers in `data/species.ts` (`SPECIES`).
   but not in a system with a battle in progress (`repairShips`). Fleet Logistics lowers
   ship upkeep (`shipUpkeep`).
 - **Shipbuilding branch** (`SHIPBUILDING_COSTS`, opens after Hardened Hulls,
-  `BRANCH_REQUIRES`): Destroyer Design, Cruiser Design, Orbital Platforms (the Space Base; added
-  with a cost tier of its own, 1,000, so no other tech's cost changed), Siege Monitors, Fleet Logistics,
-  Battleship Design. Military has six tiers (`TIER_COSTS` has six entries; economy and
+  `BRANCH_REQUIRES`), by tier: Destroyer Design (300), Cruiser Design (600), Battleship Design (1,000; also needs
+  Composite Armor), Siege Monitors (1,000), Fleet Logistics (1,600; a fork off Destroyer Design), Orbital Platforms (3,000,
+  the Space Base; its last base tech, which its upgrades and Hull Refinement need). Military has six tiers (`TIER_COSTS` has six entries; economy and
   expansion use the first four). Costs per branch are in `BRANCH_COSTS`.
 - **Displays** that show game numbers use the viewing empire's modifiers: the build
   palette's effects, habitability in the planet view, the fleet panel's hull. The How to
@@ -823,7 +823,7 @@ Stages 1–3 of `docs/SPECIES.md`. Numbers in `data/species.ts` (`SPECIES`).
   Orbital Platforms, Improved Drives and Xenoterraforming to III; Arcology Design, Field Repairs and Long-Range Sensors
   to II), 1,000–3,600 research each. Each is a tech of its own (`efficientMining2`, with `TechDef.base` and `.level`)
   needing the tier before it and its branch's last base tech (`TechDef.alsoRequires`: Automated Labs, Field
-  Repairs, Battleship Design, Xenoterraforming; not for Orbital Platforms, in `EARLY_UPGRADES`, whose II and III open
+  Repairs, Orbital Platforms, Xenoterraforming; not for Orbital Platforms, in `EARLY_UPGRADES`, whose II and III open
   right after it), so queueing, prices, stealing and the dev switch treat it as
   any tech; `researchPath` follows both requirements. `techLevel(empire, base)` (0–3) is what `modifiersOf`
   reads: a level's effect replaces the one before (Targeting Computers ×1.2 / ×1.3 / ×1.4, Plasma Weapons still on
@@ -1933,20 +1933,23 @@ inline in logic.
 
 - One active research project at a time, with a queue of techs to follow; research points
   accumulate on the project per day.
-- 19 base techs in four branches, each tier requiring the previous one in that branch
+- 20 base techs in four branches, each tier requiring the previous one in that branch, except three forks so no
+  branch is more than five steps deep (`TECH_REQUIRES` in `data/techs.ts`: Planetary Shields needs Hardened Hulls, Plasma
+  Weapons Targeting Computers, Fleet Logistics Destroyer Design; costs still go by tier), and Battleship Design also
+  needs Composite Armor (`TECH_ALSO_REQUIRES`, a line across on the tree)
   (plus the Superweapons branch, and two techs of the empire's own species: see Species):
   - **Economy:** Efficient Mining (mines +0.5 alloys), Orbital Trade (trade hubs +1 credit),
     Arcology Design (Habitat Domes +2 cap), Automated Labs (labs need no workers).
   - **Military:** Hardened Hulls (+20% hull), Targeting Computers (+20% attack),
     Planetary Shields (+50% planetary defense), Composite Armor (+25% hull more), Plasma
     Weapons (+25% attack more), Field Repairs (5% hull a day anywhere outside battle).
-  - **Shipbuilding** (after Hardened Hulls): Destroyer Design, Cruiser Design, Orbital Platforms
-    (the Space Base), Siege Monitors, Fleet Logistics (−25% ship upkeep), Battleship Design.
+  - **Shipbuilding** (after Hardened Hulls): Destroyer Design, Cruiser Design, Battleship Design (also
+    needs Composite Armor), Siege Monitors, Fleet Logistics (−25% ship upkeep), Orbital Platforms (the Space Base).
   - **Expansion:** Improved Drives (+25% speed), Long-Range Sensors (+1 lane of sight),
     Frontier Medicine (colonies start at population 2, +1% growth), Xenoterraforming
     (barren and ice habitability +0.2).
 - Costs rise by tier: 120, 300, 600, 1,000 (military goes on: 1,600, 2,400); shipbuilding
-  300, 600, 1,000, 1,000, 1,600, 3,000. Starting one also costs credits and alloys by branch (economy mostly
+  300, 600, 1,000, 1,000, 1,600, 3,000 (Battleship Design 1,000, Orbital Platforms 3,000). Starting one also costs credits and alloys by branch (economy mostly
   credits, ships mostly alloys), paid once (see Research above).
 - **Late game** (`docs/RESEARCH.md`): once a branch is done, ten of its techs can be researched again at
   higher tiers (II, III) for more of the same, and each branch but the superweapons ends with a repeatable
@@ -2029,7 +2032,7 @@ inline in logic.
   (and Results after the game ends), and a mute button. Keys (in `GameScreen`): Space closes the topmost panel
   (`closeTopPanel`: the menu, the event and offer dialogs, which then let time run, patrol
   picking, the atomic bomb dialog, research, diplomacy, a battle report, the planet view; a
-  dialog over a panel, such as the megaproject site dialog or How to play, closes itself first),
+  dialog over a panel, such as the megaproject site dialog, How to play or a tech's card, closes itself first),
   or with none open pauses or resumes at the last speed used, 0 pauses and 1 / 2 / 3 set the speed (1×, 2×, 4×), R opens or closes the research panel, T the diplomacy panel (with diplomacy on), O the colonies table, L the
   fleet list, F
   sends the selected fleet to the system under the mouse pointer (or else the open system
@@ -2092,11 +2095,14 @@ inline in logic.
   tech with its icon (`TECH_ICON` in `icons.ts`), name and cost, progress or ✓, and a line from each
   tech to those it opens. Columns are steps down the chain of prerequisites (`techTreeLayout.ts`,
   shared with the dev gallery), so Shipbuilding starts a column after Hardened Hulls and Superweapons
-  two after. Nodes and lines look researched / researching / available / locked; queued nodes are
-  dashed with their place as a badge. The graph scrolls sideways where it doesn't fit. Clicking a node
-  shows it in full below the graph (`TechCard`: effect, cost, what it needs, Research / Stop, Queue or
-  remove); until one is picked, the first tech that can be started or queued is shown, so its Queue
-  button is there for a hint.
+  two after; a branch that forks gets a lane per fork in its band, above its main line (`TreeLayout.bands`). The tree
+  is kept to five columns, repeatables included (a test checks it), so it fits the panel without scrolling. Nodes and lines look researched / researching / available / locked; queued nodes are
+  dashed with their place as a badge. Clicking a node opens its card in a popup beside it (`TechCard`: effect, cost,
+  what it needs, Research / Stop, Queue or remove; to the node's right, or its left near the right edge, rising from it in
+  the tree's lower half). The card follows its node (a level researched moves it on to the next) and stays open while
+  its buttons are used; a click outside it, on its node again, or Space closes it (Space the card first, then the
+  panel). A campaign hint to queue research rings the first tech that can be started or queued (`hintTech`), and
+  its card's Queue button once open.
 - **Event log:** timestamped, clickable entries (`logAction` in `logActions.ts`): one with a place
   centres the map on it (a battle result also opens its report); without one, research entries
   open the research panel, entries about other empires (war, offers, spies) the diplomacy panel,

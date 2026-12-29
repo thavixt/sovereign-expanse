@@ -30,17 +30,28 @@ export const RESEARCH_PRICE: Record<TechBranch | 'species', { credits: number; a
   superweapons: { credits: 1, alloys: 1 },
   species: { credits: 0.75, alloys: 0.75 },
 }
+/**
+ * Each tier normally needs the one before it in its branch; these forks need an earlier one instead, so no branch is more
+ * than five steps deep (the research panel's tree fits without scrolling). Costs still go by tier.
+ */
+export const TECH_REQUIRES: Partial<Record<TechId, TechId>> = {
+  planetaryShields: 'hardenedHulls',
+  plasmaWeapons: 'targetingComputers',
+  fleetLogistics: 'destroyerDesign',
+}
+/** Base techs that also need a tech from another branch (heavy hulls need the armour first). */
+export const TECH_ALSO_REQUIRES: Partial<Record<TechId, TechId>> = { battleshipDesign: 'compositeArmor' }
 /** A branch's first tier normally needs nothing; these need a tech from another branch. */
 export const BRANCH_REQUIRES: Partial<Record<TechBranch, TechId>> = { shipbuilding: 'hardenedHulls', superweapons: 'targetingComputers' }
 
 export interface TechDef {
   /** One of the TECH_BRANCHES, or 'species' for a species' own tech. */
   branch: TechBranch | 'species'
-  /** 1–6. Each tier needs the one before it in the same branch. */
+  /** 1–6, which sets its cost. Each tier needs the one before it in the same branch, unless TECH_REQUIRES forks it. */
   tier: number
   cost: number
   requires: TechId | null
-  /** A second tech it needs (an upgrade: its branch's last base tech). */
+  /** A second tech it needs (an upgrade: its branch's last base tech; a base tech: TECH_ALSO_REQUIRES). */
   alsoRequires?: TechId
   /** Only empires of this species can research it. */
   species?: SpeciesId
@@ -64,11 +75,39 @@ export const SPECIES_TECH_COSTS = [300, 1600] as const
 
 /** The tree, branch by branch, in tier order. */
 export const TECH_TREE: Record<TechBranch, readonly TechId[]> = {
-  economy: ['efficientMining', 'orbitalTrade', 'arcologyDesign', 'automatedLabs'],
-  military: ['hardenedHulls', 'targetingComputers', 'planetaryShields', 'compositeArmor', 'plasmaWeapons', 'fieldRepairs'],
-  shipbuilding: ['destroyerDesign', 'cruiserDesign', 'orbitalPlatforms', 'siegeMonitors', 'fleetLogistics', 'battleshipDesign'],
-  expansion: ['improvedDrives', 'longRangeSensors', 'frontierMedicine', 'xenoterraforming'],
-  superweapons: ['suicideBomber', 'planetaryLaser', 'atomicBomb'],
+  economy: [
+    'efficientMining',
+    'orbitalTrade',
+    'arcologyDesign',
+    'automatedLabs'
+  ],
+  military: [
+    'hardenedHulls',
+    'targetingComputers',
+    'planetaryShields',
+    'compositeArmor',
+    'plasmaWeapons',
+    'fieldRepairs'
+  ],
+  shipbuilding: [
+    'destroyerDesign',
+    'cruiserDesign',
+    'battleshipDesign',
+    'siegeMonitors',
+    'fleetLogistics',
+    'orbitalPlatforms'
+  ],
+  expansion: [
+    'improvedDrives',
+    'longRangeSensors',
+    'frontierMedicine',
+    'xenoterraforming'
+  ],
+  superweapons: [
+    'suicideBomber',
+    'planetaryLaser',
+    'atomicBomb'
+  ],
 }
 
 /** The branches with upgrades and a repeatable (not the superweapons). */
@@ -115,7 +154,8 @@ export const TECHS = Object.fromEntries([
         branch: branch as TechBranch,
         tier: i + 1,
         cost: BRANCH_COSTS[branch as TechBranch][i],
-        requires: i === 0 ? (BRANCH_REQUIRES[branch as TechBranch] ?? null) : ids[i - 1],
+        requires: TECH_REQUIRES[id] ?? (i === 0 ? (BRANCH_REQUIRES[branch as TechBranch] ?? null) : ids[i - 1]),
+        ...(TECH_ALSO_REQUIRES[id] ? { alsoRequires: TECH_ALSO_REQUIRES[id] } : {}),
       },
     ]),
   ),

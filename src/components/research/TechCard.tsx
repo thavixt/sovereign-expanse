@@ -57,7 +57,7 @@ export default function TechCard({ tech, status, progress, onResearch, onStop, q
   const queued = queuePosition !== undefined
 
   return (
-    <div className={cn('min-h-44 rounded-lg border p-2.5 text-sm', queued ? QUEUED_CLASS : STATUS_CLASS[status])}>
+    <div className={cn('rounded-lg border p-2.5 text-sm', queued ? QUEUED_CLASS : STATUS_CLASS[status])}>
       <div className="flex items-baseline justify-between gap-2">
         <span className="font-semibold text-slate-100">
           <span aria-hidden="true">{TECH_ICON[tech]}</span> {t(`tech.${tech}`)}

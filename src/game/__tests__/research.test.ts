@@ -4,7 +4,7 @@ import { BASE_DEFENSE } from '../data/combat'
 import { GROWTH_RATE } from '../data/economy'
 import { HABITABILITY } from '../data/planets'
 import { SHIPS } from '../data/ships'
-import { SHIPBUILDING_COSTS, TECH_EFFECTS, TECH_TREE, TECHS, TIER_COSTS } from '../data/techs'
+import { SHIPBUILDING_COSTS, TECH_EFFECTS, TECH_TREE, TECHS, TIER_COSTS, TECH_REQUIRES } from '../data/techs'
 import { TICKS_PER_DAY } from '../data/time'
 import { maxDefense } from '../combat/combat'
 import { colonyReport, empireReport, habitabilityFor, housingOf, moraleOutput } from '../economy/economy'
@@ -46,12 +46,18 @@ describe('tech tree', () => {
       const ids = TECH_TREE[branch]
       expect(ids).toHaveLength(tiers)
       ids.forEach((id, i) => {
-        expect(TECHS[id]).toMatchObject({ tier: i + 1, cost: TIER_COSTS[i], requires: i === 0 ? null : ids[i - 1] })
+        expect(TECHS[id]).toMatchObject({ tier: i + 1, cost: TIER_COSTS[i], requires: TECH_REQUIRES[id] ?? (i === 0 ? null : ids[i - 1]) })
       })
     }
     TECH_TREE.shipbuilding.forEach((id, i) => {
-      expect(TECHS[id]).toMatchObject({ cost: SHIPBUILDING_COSTS[i], requires: i === 0 ? 'hardenedHulls' : TECH_TREE.shipbuilding[i - 1] })
+      expect(TECHS[id]).toMatchObject({ cost: SHIPBUILDING_COSTS[i], requires: TECH_REQUIRES[id] ?? (i === 0 ? 'hardenedHulls' : TECH_TREE.shipbuilding[i - 1]) })
     })
+    // The forks: no branch more than five steps deep.
+    expect(TECHS.planetaryShields.requires).toBe('hardenedHulls')
+    expect(TECHS.plasmaWeapons.requires).toBe('targetingComputers')
+    expect(TECHS.fleetLogistics.requires).toBe('destroyerDesign')
+    expect(TECHS.battleshipDesign.requires).toBe('cruiserDesign')
+    expect(TECHS.battleshipDesign.alsoRequires).toBe('compositeArmor')
     // Every ship that needs research names a tech in the tree.
     for (const ship of Object.values(SHIPS)) if (ship.requires) expect(TECHS[ship.requires]).toBeDefined()
   })
@@ -303,7 +309,7 @@ describe('research prices', () => {
   it('prices each tech by its branch: credits for the economy, alloys for ships', () => {
     const e = player(newGame())
     expect(researchPrice(e, 'efficientMining')).toEqual({ credits: 120, alloys: 30 })
-    expect(researchPrice(e, 'battleshipDesign')).toEqual({ credits: 1500, alloys: 3000 })
+    expect(researchPrice(e, 'orbitalPlatforms')).toEqual({ credits: 1500, alloys: 3000 })
     expect(researchPrice(e, 'hardenedHulls')).toEqual({ credits: 60, alloys: 90 })
     expect(researchPrice(e, 'atomicBomb')).toEqual({ credits: 1600, alloys: 1600 })
     expect(TIER_COSTS[0]).toBe(120)

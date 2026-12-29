@@ -54,7 +54,7 @@ function tree(): HTMLElement {
   const x = (col: number) => LABEL_W + col * (NODE_W + COL_GAP)
   const y = (row: number) => row * (NODE_H + ROW_GAP)
   const width = x(layout.columns) - COL_GAP
-  const height = y(ROWS.length) - ROW_GAP
+  const height = y(layout.rows) - ROW_GAP
   const place = new Map(layout.nodes.map((n) => [n.tech, n]))
 
   const box = el('div', '', 'tree')
@@ -77,8 +77,8 @@ function tree(): HTMLElement {
 
   ROWS.forEach((row, i) => {
     const label = el('h3', row.title, 'row-label')
-    label.style.top = `${y(i)}px`
-    label.style.height = `${NODE_H}px`
+    label.style.top = `${y(layout.bands[i].row)}px`
+    label.style.height = `${y(layout.bands[i].lanes) - ROW_GAP}px`
     label.style.width = `${LABEL_W}px`
     box.append(label)
   })

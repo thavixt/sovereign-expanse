@@ -40,7 +40,7 @@ are switches, not amounts, and have none; neither have the species' own techs.
 | Xenoterraforming | 1,400 | 2,200 | Barren and ice +0.2 / also desert and toxic / also volcanic and crystal |
 
 **What an upgrade needs:** the tier before it (II needs the base tech, III needs II) and the branch's
-last base tech (Automated Labs, Field Repairs, Battleship Design, Xenoterraforming). So upgrades are
+last base tech (Automated Labs, Field Repairs, Orbital Platforms, Xenoterraforming). So upgrades are
 late-game research, and they open together once the branch is done, in whatever order the player likes.
 The exception is Orbital Platforms (`EARLY_UPGRADES`): its II and III open as soon as it is researched.
 
