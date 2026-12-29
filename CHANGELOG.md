@@ -3,6 +3,15 @@
 What changed in Sovereign Expanse, day by day, newest first. Made from the commit history after each push to master
 (`scripts/changelog.mjs`, run by `.github/workflows/changelog.yml`): new features, improvements and fixes.
 
+## 2026-12-29
+
+- New feature: Auto resolve battle against unarmed fleets
+- New feature: Mark the tiles where a building being placed gets its adjacency bonus
+- New feature: Nebulae and asteroid fields in battles
+- New feature: Nebulae and asteroid fields
+- New feature: Drawn colony view: the planet view's surface drawn like the ground battle's
+- New feature: Diplomacy view for the map, switched by a button on the minimap
+
 ## 2026-12-28
 
 - New feature: Fewer empires and a more distinct colour palette
