@@ -5,6 +5,7 @@ import { cssColor, empireName } from '../i18n/message'
 import { useGameStore, useMe } from '../store/gameStore'
 import Button from './ui/Button'
 import { cn } from './ui/cn'
+import { useDialogKeys } from './useDialogKeys'
 
 /**
  * A rival is considering war on the player (it paused the game; see warnings.ts), or (the last rivals left being
@@ -19,6 +20,12 @@ export default function WarWarningDialog({ entryId }: { entryId: number }) {
   const rivalId = entry?.message.params?.empire as EmpireId | undefined
   // Which message: a warning of war, or the end of an alliance (the same dialog, its own words).
   const texts = entry?.message.key === 'log.allianceEnding' ? 'allianceEnding' : 'warWarning'
+  const openDiplomacy = () => {
+    closeWarWarning(false)
+    setDiplomacyOpen(true)
+  }
+  // T opens Diplomacy, as on the map (Space is Continue: closeTopPanel).
+  useDialogKeys({ t: openDiplomacy })
   if (!game || !rivalId || !game.empires[rivalId]) return null
   const rival = game.empires[rivalId]
   const { attitude, factors } = attitudeOf(game, rivalId, me)
@@ -66,10 +73,8 @@ export default function WarWarningDialog({ entryId }: { entryId: number }) {
           </Button>
           <Button
             autoFocus
-            onClick={() => {
-              closeWarWarning(false)
-              setDiplomacyOpen(true)
-            }}
+            onClick={openDiplomacy}
+            shortcut="T"
             variant="solid" tone="amber"
           >
             {t('warWarning.diplomacy')}

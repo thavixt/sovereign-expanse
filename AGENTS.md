@@ -208,6 +208,10 @@ still end a long game with tens of thousands in hand.
   (selects its fleet), the fleet a ship deserted (mutiny), the system (solar flare) or the research panel (breakthrough). Credit and alloy events have
   none. Continue (or Space) closes it and resumes; ✕ or a click outside closes it
   and stays paused.
+- **Popup keys** (`useDialogKeys`, letter keys heard before the game's own while a popup is open): Y accepts and N
+  declines in `ProposalDialog` and a merchant's card in the event dialog (`MerchantOfferCard`'s `shortcuts`, not in the planet
+  view), G is the event dialog's button to what it touched, T `WarWarningDialog`'s Open Diplomacy, M / E / D
+  `BuildModeDialog`'s modes; Space stays Later or Continue (`closeTopPanel`).
 - **Merchants** (`merchants.ts`, numbers in `data/events.ts`): the `merchant` event docks
   a trader at one of the empire's colonies with one `TradeOffer` in `GameState.offers` (at
   most one per empire, so no second merchant while one waits): a warship for

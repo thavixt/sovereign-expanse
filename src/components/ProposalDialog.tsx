@@ -3,6 +3,7 @@ import { TICKS_PER_DAY } from '../game/data/time'
 import { cssColor, empireName } from '../i18n/message'
 import { useGameStore } from '../store/gameStore'
 import Button from './ui/Button'
+import { useDialogKeys } from './useDialogKeys'
 
 /** Each kind of offer's icon and texts (`proposal.*` keys). */
 const KIND = {
@@ -25,12 +26,14 @@ export default function ProposalDialog({ proposalId }: { proposalId: number }) {
   const enemy = useGameStore((s) => (proposal?.against ? s.game?.empires[proposal.against] : undefined))
   const tick = useGameStore((s) => s.game?.tick ?? 0)
   const { closeProposal, issue } = useGameStore.getState()
+  const answer = (accept: boolean) => {
+    if (proposal && issue({ type: 'answerProposal', empireId: proposal.to, proposalId, accept })) closeProposal(false)
+  }
+  // Y accepts, N declines (Space is Later: closeTopPanel).
+  useDialogKeys({ y: () => answer(true), n: () => answer(false) }, !!proposal && !!from)
   if (!proposal || !from) {
     // Answered or lapsed meanwhile.
     return null
-  }
-  const answer = (accept: boolean) => {
-    if (issue({ type: 'answerProposal', empireId: proposal.to, proposalId, accept })) closeProposal(false)
   }
 
   return (
@@ -64,10 +67,10 @@ export default function ProposalDialog({ proposalId }: { proposalId: number }) {
           <Button onClick={() => closeProposal(true)} shortcut="Space" variant="outline">
             {t('proposal.later')}
           </Button>
-          <Button onClick={() => answer(false)} variant="outline" tone="red">
+          <Button onClick={() => answer(false)} shortcut="N" variant="outline" tone="red">
             {t(KIND[proposal.kind].decline)}
           </Button>
-          <Button autoFocus onClick={() => answer(true)} variant="solid" tone="emerald">
+          <Button autoFocus onClick={() => answer(true)} shortcut="Y" variant="solid" tone="emerald">
             {t(KIND[proposal.kind].accept)}
           </Button>
         </div>

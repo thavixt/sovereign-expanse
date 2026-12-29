@@ -8,7 +8,7 @@ const SECTIONS = {
   start: ['campaign', 'newGame', 'online'],
   galaxy: ['pan', 'view', 'minimap', 'select', 'selectSeveral', 'cycle', 'move', 'home', 'rename'],
   time: ['pause', 'speed'],
-  panels: ['planet', 'research', 'diplomacy', 'fleets', 'overview', 'events', 'goal', 'tooltip', 'close', 'menu', 'exitToMenu', 'mute'],
+  panels: ['planet', 'research', 'diplomacy', 'fleets', 'overview', 'events', 'goal', 'tooltip', 'close', 'popups', 'menu', 'exitToMenu', 'mute'],
   planets: ['build', 'ships', 'nameColony'],
   battles: ['battleSelect', 'battleOrders', 'battlePause', 'battleSpeed', 'battleAutoResolve', 'battleWithdraw'],
 } as const

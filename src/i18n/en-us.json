@@ -918,6 +918,8 @@
       "pauseHow": "Space, when no panel is open: it pauses, or resumes at the speed you last used. (0 always pauses: see below). Online: Space (or 0) pauses the game for everyone, or while paused takes back your ready vote; the pause bar's Ready votes to go on",
       "close": "Close a panel",
       "closeHow": "Space (or ✕, or a click outside it)",
+      "popups": "Answer a popup",
+      "popupsHow": "Y accepts and N declines an offer, a call to arms or a merchant's deal; Space is Later or Continue. G shows what a random event touched, T opens Diplomacy from a warning, and M / E / D pick a new colony's build mode",
       "events": "Event log",
       "eventsHow": "E, or the Events button, bottom left; click an event to go there",
       "fleets": "Fleet list",

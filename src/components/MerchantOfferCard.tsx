@@ -5,27 +5,31 @@ import type { TradeOffer } from '../game/types'
 import { useGameStore } from '../store/gameStore'
 import { ALLOYS_ICON, CREDITS_ICON, SHIP_ICON } from './icons'
 import Button from './ui/Button'
+import { useDialogKeys } from './useDialogKeys'
 
 interface Props {
   offer: TradeOffer
   /** Called after the deal is taken or declined (e.g. to close a dialog). */
   onAnswered?: () => void
+  /** Y accepts and N declines (in a dialog; not in the planet view, where the card sits among much else). */
+  shortcuts?: boolean
 }
 
 /** A merchant's deal: what it gives, what it costs, how long it stays, and Accept / Decline. */
-export default function MerchantOfferCard({ offer, onAnswered }: Props) {
+export default function MerchantOfferCard({ offer, onAnswered, shortcuts = false }: Props) {
   const { t } = useTranslation()
   const tick = useGameStore((s) => s.game?.tick ?? 0)
   const empire = useGameStore((s) => s.game?.empires[offer.empireId])
   const { issue } = useGameStore.getState()
-  if (!empire) return null
-  const inAlloys = paysInAlloys(empire)
-  const cost = offerCost(offer, empire)
+  const inAlloys = empire ? paysInAlloys(empire) : false
+  const cost = empire ? offerCost(offer, empire) : null
   // With frozen credits, only ships can be had.
-  const affordable = cantPay(empire, cost) === null && (!inAlloys || offer.kind === 'ship')
+  const affordable = !!empire && !!cost && cantPay(empire, cost) === null && (!inAlloys || offer.kind === 'ship')
   const answer = (type: 'acceptOffer' | 'declineOffer') => {
     if (issue({ type, empireId: offer.empireId, offerId: offer.id })) onAnswered?.()
   }
+  useDialogKeys({ y: affordable && (() => answer('acceptOffer')), n: () => answer('declineOffer') }, shortcuts && !!empire)
+  if (!empire || !cost) return null
   const icon = offer.ship ? SHIP_ICON[offer.ship] : offer.kind === 'buyAlloys' ? ALLOYS_ICON : CREDITS_ICON
 
   return (
@@ -52,12 +56,14 @@ export default function MerchantOfferCard({ offer, onAnswered }: Props) {
         <Button
           disabled={!affordable}
           onClick={() => answer('acceptOffer')}
+          shortcut={shortcuts ? 'Y' : undefined}
           variant="solid" tone="amber" size="sm"
         >
           {t('merchant.accept')}
         </Button>
         <Button
           onClick={() => answer('declineOffer')}
+          shortcut={shortcuts ? 'N' : undefined}
           variant="outline" size="sm"
         >
           {t('merchant.decline')}

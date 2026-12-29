@@ -6,6 +6,10 @@ import { planetName } from '../i18n/message'
 import { useGameStore } from '../store/gameStore'
 import Kbd from './ui/Kbd'
 import Button from './ui/Button'
+import { useDialogKeys } from './useDialogKeys'
+
+/** The key choosing each mode. */
+const MODE_KEY: Record<(typeof BUILD_MODES)[number], string> = { manual: 'M', economy: 'E', defense: 'D' }
 
 /**
  * Asks who should place a new colony's buildings (the option "New colonies" set to Ask). The
@@ -16,6 +20,8 @@ export default function BuildModeDialog({ planetId }: { planetId: PlanetId }) {
   const game = useGameStore((s) => s.game)
   const { chooseBuildMode } = useGameStore.getState()
   const [remember, setRemember] = useState(false)
+  // Each mode by its first letter: M, E, D (Manual is Space too: closeTopPanel).
+  useDialogKeys(Object.fromEntries(BUILD_MODES.map((mode) => [MODE_KEY[mode], () => chooseBuildMode(mode, remember, true)])))
   if (!game) return null
   const planet = game.planets[planetId]
 
@@ -38,12 +44,15 @@ export default function BuildModeDialog({ planetId }: { planetId: PlanetId }) {
             <li key={mode}>
               <Button
                 onClick={() => chooseBuildMode(mode, remember, true)}
-                aria-keyshortcuts={mode === 'manual' ? 'Space' : undefined}
+                aria-keyshortcuts={mode === 'manual' ? `${MODE_KEY[mode]} Space` : MODE_KEY[mode]}
                 className="w-full rounded-lg border border-slate-700 bg-slate-800/50 px-3 py-2 text-left hover:border-sky-400"
               >
                 <span className="flex items-center justify-between font-semibold">
                   {t(`buildMode.${mode}`)}
-                  {mode === 'manual' && <Kbd k="Space" />}
+                  <span className="flex gap-1">
+                    <Kbd k={MODE_KEY[mode]} />
+                    {mode === 'manual' && <Kbd k="Space" />}
+                  </span>
                 </span>
                 <span className="block text-xs text-slate-400">{t(`buildMode.hint.${mode}`, { count: AUTO_BUILD.defenseBatteries })}</span>
               </Button>

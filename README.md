@@ -95,6 +95,8 @@ It installs as an app, works offline (online play aside), and runs on desktop, t
 | In a 2D battle: speed 1× / 2× | 1 / 2 | Buttons at the top |
 | Read what a button does | Point at it | Hold a finger on it |
 | Close a panel | Space | ✕ |
+| Popups: accept / decline / later | Y / N / Space | Buttons |
+| Popups: show what an event touched / open Diplomacy from a warning / a new colony's build mode | G / T / M, E, D | Buttons |
 | Menu (options, exit to menu) | Esc, or Menu in the top bar | Menu in the top bar |
 | Exit to the main menu | Q with the menu open | Exit to menu in the menu |
 | Rename your empire (not in missions) | N, or click its name in the top bar | Rename empire in the menu |
