@@ -17,6 +17,8 @@ interface Props {
   queued: { building: BuildingType; daysLeft: number; first: boolean } | null
   /** While a Defense Battery is placed: the ground batteries cover, or would cover from the tile pointed at. */
   cover?: 'covered' | 'preview' | null
+  /** While a building is placed: it would get its adjacency bonus here. */
+  bonusSpot?: boolean
   /** Omitted for planets the player can't build on: the tile is then inert. */
   onClick?: () => void
   onHover: () => void
@@ -28,7 +30,7 @@ interface Props {
  * One surface tile, transparent over the drawn surface (SurfaceGrid): a button to click, and a drop target for tools
  * dragged from the build palette, with what the drawing doesn't show on top.
  */
-export default function SurfaceTile({ index, description, idle, bonus, queued, cover = null, onClick, onHover, canDrop }: Props) {
+export default function SurfaceTile({ index, description, idle, bonus, queued, cover = null, bonusSpot = false, onClick, onHover, canDrop }: Props) {
   const { setNodeRef, isOver } = useDroppable({ id: `tile-${index}`, data: { tile: index }, disabled: !onClick })
   const { active } = useDndContext()
   const dragged = active?.data.current?.tool as Exclude<SurfaceTool, null> | undefined
@@ -48,6 +50,12 @@ export default function SurfaceTile({ index, description, idle, bonus, queued, c
       className={cn('relative flex aspect-square items-center justify-center overflow-hidden border border-transparent transition enabled:hover:bg-white/10 disabled:cursor-default', queued && 'border-dashed border-sky-400/60', dropClass)}
     >
       {cover && <span className={cn('pointer-events-none absolute inset-0', cover === 'preview' ? 'bg-red-400/45 ring-2 ring-red-300/70 ring-inset' : 'bg-red-500/30')} aria-hidden="true" />}
+      {/* The building being placed would get its adjacency bonus here. */}
+      {bonusSpot && (
+        <span className="pointer-events-none absolute inset-0.5 flex items-center justify-center rounded-sm bg-amber-300/15 text-lg text-amber-200 ring-2 ring-amber-300/80 ring-inset [text-shadow:0_0_4px_rgb(0_0_0)]" aria-hidden="true">
+          ✦
+        </span>
+      )}
       {/* An unstaffed building: dimmed, with a red mark. */}
       {idle && <span className="pointer-events-none absolute inset-0 bg-slate-950/55" aria-hidden="true" />}
       {idle && <span className="absolute top-1 right-1 size-2 rounded-full bg-red-500 ring-1 ring-slate-950" />}

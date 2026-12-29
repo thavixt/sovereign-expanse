@@ -13,7 +13,7 @@ import { BASE_MORALE } from '../game/data/morale'
 import { SECESSION_DAYS, UNREST_MORALE } from '../game/data/unrest'
 import { colonyReport, habitabilityFor, moraleOutput } from '../game/economy/economy'
 import { isBesieged } from '../game/state'
-import type { Command, PlanetId } from '../game/types'
+import type { BuildingType, Command, PlanetId } from '../game/types'
 import { cssColor, empireName, formatRate } from '../i18n/message'
 import { useGameStore, useMe } from '../store/gameStore'
 import BuildModeControl from './BuildModeControl'
@@ -33,6 +33,9 @@ import Button from './ui/Button'
 import { cn } from './ui/cn'
 
 /** A planet's surface and, for the player's colonies, building and shipbuilding. */
+/** The building a tool places (none for Demolish or no tool). */
+const placingBuilding = (tool: SurfaceTool): BuildingType | null => (tool && tool !== 'demolish' ? tool : null)
+
 export default function PlanetView({ planetId }: { planetId: PlanetId }) {
   const { t } = useTranslation()
   const game = usePanelGame()
@@ -157,6 +160,7 @@ export default function PlanetView({ planetId }: { planetId: PlanetId }) {
                   onTileClick={mine ? (tile) => applyTool(activeTool, tile) : undefined}
                   canDrop={mine ? canDrop : undefined}
                   placingBattery={mine && (activeTool === 'defenseBattery' || dragging === 'defenseBattery')}
+                  placing={mine ? placingBuilding(dragging ?? activeTool) : null}
                   owner={owner ? { color: owner.color, species: owner.species } : undefined}
                   star={game.systems[planet.systemId].star}
                 />

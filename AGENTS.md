@@ -2023,7 +2023,9 @@ inline in logic.
   defense, morale (tap to list its reasons) and output; ✦ marks buildings with their
   adjacency bonus. While a Defense Battery is picked or dragged, the grid shades in red the ground the colony's
   batteries (built or queued) fire on in an invasion, and outlines what one on the tile pointed at would cover
-  (`batteryCover`; `placingBattery` on `SurfaceGrid`). On wide screens (`xl`) the view widens and the build palette and
+  (`batteryCover`; `placingBattery` on `SurfaceGrid`). While a building with an adjacency bonus is picked or dragged, the free tiles beside the building it
+  needs (built or queued) are outlined in amber with ✦, and the line under the grid says what they give (`placing` on
+  `SurfaceGrid`; or that no free tile qualifies yet). On wide screens (`xl`) the view widens and the build palette and
   shipyard sit side by side, so the ship list fits. Drag and drop uses `@dnd-kit/core`: the
   `DndContext` is in `PlanetView`, palette buttons are `DraggableTool`s, tiles are
   `SurfaceTile` drop targets. A mouse drag starts after 6 px (so a click still picks the

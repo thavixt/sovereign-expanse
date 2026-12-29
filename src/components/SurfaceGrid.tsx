@@ -3,9 +3,9 @@ import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ADJACENCY } from '../game/data/buildings'
 import { PLANET_SIZE_SIDE } from '../game/data/planets'
-import { hasAdjacencyBonus } from '../game/economy/economy'
+import { hasAdjacencyBonus, neighbourTiles } from '../game/economy/economy'
 import { batteryCover } from '../game/combat/combat'
-import type { Planet, StarType } from '../game/types'
+import type { BuildingType, Planet, StarType } from '../game/types'
 import { colonySurface, type Owner } from '../tactical/surface/terrain'
 import { renderResolution } from '../render/resolution'
 import { useGameStore } from '../store/gameStore'
@@ -23,6 +23,8 @@ interface Props {
   canDrop?: (tool: Exclude<SurfaceTool, null>, tile: number) => boolean
   /** A Defense Battery is being placed (picked or dragged): the grid shades the ground batteries cover. */
   placingBattery?: boolean
+  /** The building being placed (picked or dragged), if any: free tiles where it would get its adjacency bonus are marked. */
+  placing?: BuildingType | null
   /** Whose colony it is (its buildings' architecture and colour); none for an empty world. */
   owner?: Owner
   /** The system's star, whose light tints the ground. */
@@ -39,7 +41,7 @@ const NO_OWNER: Owner = { color: 0x94a3b8 }
  * ✦, unstaffed buildings, the construction under way). Under it, a line describes the tile last tapped or hovered
  * (touch screens have no tooltips).
  */
-export default function SurfaceGrid({ planet, working, onTileClick, canDrop, placingBattery = false, owner = NO_OWNER, star }: Props) {
+export default function SurfaceGrid({ planet, working, onTileClick, canDrop, placingBattery = false, placing = null, owner = NO_OWNER, star }: Props) {
   const { t } = useTranslation()
   const side = PLANET_SIZE_SIDE[planet.size]
   const queue = planet.colony?.construction ?? []
@@ -84,6 +86,17 @@ export default function SurfaceGrid({ planet, working, onTileClick, canDrop, pla
     }
   }
 
+  // While placing a building with an adjacency bonus: the free tiles beside the building it needs (built or queued).
+  const rule = placing ? ADJACENCY[placing] : null
+  const bonusSpots = new Set<number>()
+  if (rule) {
+    const holds = (i: number, building: BuildingType) => planet.surface[i].building === building || queue.some((o) => o.tile === i && o.building === building)
+    planet.surface.forEach((tile, i) => {
+      if (tile.building || tile.terrain === 'rough' || queue.some((o) => o.tile === i)) return
+      if (neighbourTiles(planet, i).some((n) => holds(n, rule.next))) bonusSpots.add(i)
+    })
+  }
+
   /** What a tile holds: its terrain, its building (and whether it is staffed) or what is queued there. */
   const describe = (i: number): string => {
     const tile = planet.surface[i]
@@ -114,6 +127,7 @@ export default function SurfaceGrid({ planet, working, onTileClick, canDrop, pla
               bonus={hasAdjacencyBonus(planet, i)}
               queued={queuedAt >= 0 ? { ...queue[queuedAt], first: queuedAt === 0 } : null}
               cover={preview.has(i) ? 'preview' : covered.has(i) ? 'covered' : null}
+              bonusSpot={bonusSpots.has(i)}
               onClick={
                 onTileClick &&
                 (() => {
@@ -132,8 +146,16 @@ export default function SurfaceGrid({ planet, working, onTileClick, canDrop, pla
         </div>
       </div>
       {onTileClick && (
-        <p className={cn('mt-1.5 min-h-4 text-xs text-slate-400', !placingBattery && 'truncate')} aria-live="polite">
-          {placingBattery ? t('planet.batteryReach') : described !== null && planet.surface[described] ? describe(described) : t('planet.tileHint')}
+        <p className={cn('mt-1.5 min-h-4 text-xs text-slate-400', !placingBattery && !rule && 'truncate')} aria-live="polite">
+          {placingBattery ? t('planet.batteryReach') : described !== null && planet.surface[described] && !rule ? describe(described) : !rule ? t('planet.tileHint') : null}
+          {rule && placing && (
+            <span className="text-amber-300">
+              {placingBattery && ' '}✦{' '}
+              {bonusSpots.size > 0
+                ? t('planet.adjacencySpots', { building: t(`building.${placing}`), rule: t('planet.adjacencyRule', { bonus: rule.bonus, next: t(`building.${rule.next}`) }) })
+                : t('planet.adjacencyNone', { next: t(`building.${rule.next}`) })}
+            </span>
+          )}
         </p>
       )}
     </div>

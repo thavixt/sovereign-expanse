@@ -319,7 +319,9 @@
     "shipsLeft": "({{count}} left)",
     "bombarded_one": "Bombarded from orbit: surrenders in {{count}} day",
     "bombarded_other": "Bombarded from orbit: surrenders in {{count}} days",
-    "rushHintAlloys": "Rush {{name}}: finish it tomorrow for {{cost}} alloys"
+    "rushHintAlloys": "Rush {{name}}: finish it tomorrow for {{cost}} alloys",
+    "adjacencySpots": "Marked tiles give the {{building}} its bonus: {{rule}}.",
+    "adjacencyNone": "No free tile is next to a {{next}} yet, so it would get no bonus."
   },
   "dev": {
     "fps": "{{fps}} fps · slowest {{worst}} ms",
