@@ -5,12 +5,17 @@ What changed in Sovereign Expanse, day by day, newest first. Made from the commi
 
 ## 2026-12-29
 
+- New feature: Double-click a system to open its planet view
+- New feature: No lanes into uncharted space on the map
+- New feature: Research tree five columns wide, tech cards as popups
+- New feature: Space bases
 - New feature: Auto resolve battle against unarmed fleets
 - New feature: Mark the tiles where a building being placed gets its adjacency bonus
 - New feature: Nebulae and asteroid fields in battles
 - New feature: Nebulae and asteroid fields
 - New feature: Drawn colony view: the planet view's surface drawn like the ground battle's
 - New feature: Diplomacy view for the map, switched by a button on the minimap
+- Improvement: Translation
 
 ## 2026-12-28
 
