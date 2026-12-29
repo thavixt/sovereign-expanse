@@ -7,6 +7,7 @@ import { unprojectFromScreen, type ViewAngle } from './view'
 import type { EmpireId, GameState, SystemId } from '../game/types'
 import type { Camera } from './camera'
 import { medianLaneLength } from '../game/fleets/movement'
+import { laneStubs, parkedSystems } from './frontier'
 
 /** Map units of empty space kept around the outermost stars. */
 const PADDING = 60
@@ -167,7 +168,8 @@ export function drawMinimap(ctx: CanvasRenderingContext2D, width: number, height
     ctx.fill()
   }
 
-  // Lanes between charted systems (as on the map: uncharted systems and the lanes to them stay hidden).
+  // Lanes between charted systems, and (as on the map) stubs part of the way into uncharted space from where the
+  // player has a fleet stopped; uncharted systems themselves stay hidden.
   ctx.lineWidth = 1
   ctx.strokeStyle = 'rgba(148, 163, 184, 0.28)'
   ctx.beginPath()
@@ -179,6 +181,19 @@ export function drawMinimap(ctx: CanvasRenderingContext2D, width: number, height
     ctx.lineTo(pb.x, pb.y)
   }
   ctx.stroke()
+  if (!revealMap) {
+    ctx.setLineDash([2, 2])
+    ctx.strokeStyle = 'rgba(148, 163, 184, 0.22)'
+    ctx.beginPath()
+    for (const stub of laneStubs(game, knowledge, parkedSystems(game, me))) {
+      const from = at(stub.fromX, stub.fromY)
+      const tip = at(stub.x, stub.y)
+      ctx.moveTo(from.x, from.y)
+      ctx.lineTo(tip.x, tip.y)
+    }
+    ctx.stroke()
+    ctx.setLineDash([])
+  }
 
   // Systems: grey once charted, in the owner's colour while in sight.
   const owners = new Map<SystemId, EmpireId>()

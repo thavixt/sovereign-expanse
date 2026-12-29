@@ -688,7 +688,7 @@
     "speed": "{{speed}} lanes/day",
     "ships": "Ships",
     "hull": "Hull {{hull}}/{{max}}",
-    "moveHint": "Right-click a system on the map to send this fleet there.",
+    "moveHint": "Right-click a system on the map to send this fleet there. Stopped next to uncharted space, it shows the lanes on as dotted stubs: right-click a stub's tip to explore where it leads.",
     "stationaryHint": "Space bases never leave their planet: they fight every battle here, and the colony can’t be invaded while they stand.",
     "stop": "Stop",
     "split": "Split off ships",
@@ -847,7 +847,7 @@
     },
     "fleets": {
       "exploreTitle": "Exploring",
-      "explore": "Systems are uncharted until one of your colonies or ships sees them. Colonies see {{colony}} lane away, Scouts {{scout}} lanes, other ships 1. Systems you have seen stay charted, but you only see enemy fleets while a system is in sensor range. On the map, your colonies and ships glow faintly blue as far as their sensors reach, and uncharted space is darker; uncharted systems are hidden, and so are the lanes to them: to find out where space goes on, send a ship to the edge of what you have charted and see what it finds. While time runs, planets circle their stars, freighters fly between your colonies (amber ones to your trade partners), and a small craft circles each colony building a ship.",
+      "explore": "Systems are uncharted until one of your colonies or ships sees them. Colonies see {{colony}} lane away, Scouts {{scout}} lanes, other ships 1. Systems you have seen stay charted, but you only see enemy fleets while a system is in sensor range. On the map, your colonies and ships glow faintly blue as far as their sensors reach, and uncharted space is darker; uncharted systems are hidden, and so are the lanes to them, except where one of your fleets is stopped: there each lane on into uncharted space shows its first stretch, with a dot at its tip to send a ship there. While time runs, planets circle their stars, freighters fly between your colonies (amber ones to your trade partners), and a small craft circles each colony building a ship.",
       "moveTitle": "Moving",
       "move": "Select a fleet (the small formations of ships on the map: each a little triangle of the kinds of ship it holds), then right-click a system to send it there. Fleets follow the route with the fewest hyperlanes, at the speed of their slowest ship. With Free flight (a new-game option, on unless you switch it off), they may also fly straight to a charted system up to about two lanes away with no lane to it, half as fast as along a lane, and take such a shortcut when it is quicker. A selected fleet shows the systems it could fly straight to as faint dotted lines, and a route's straight legs are drawn in longer dashes. New ships form a fleet of their own; you can merge and split fleets while they are stopped. A colony with a Shipyard can have a rally point (“Send new ships to” in its planet view): every ship finished there then sets off for that colony on its own. “Rally ships here…” in a colony's planet view (or its system panel) sets this for several shipyards at once. “Patrol” in the fleet panel sends a fleet back and forth between two systems you pick on the map, until you give it another order; it stays to fight armed enemies it meets, and fleets that meet don't merge with it.",
       "coloniseTitle": "Founding colonies",
@@ -911,7 +911,7 @@
       "select": "Select a system or fleet",
       "selectHow": "Click or tap it (a system's name too)",
       "move": "Send the selected fleets",
-      "moveHow": "Right-click the destination, or point at it and press F. On a touch screen, long-press it, or tap it and press “Send … here” in its panel",
+      "moveHow": "Right-click the destination, or point at it and press F. Uncharted systems are hidden, but beside each of your stopped fleets the lanes into uncharted space show as dotted stubs: right-click a stub's tip to explore where it leads. On a touch screen, long-press it, or tap it and press “Send … here” in its panel",
       "planet": "Open a planet",
       "planetHow": "Double-click its system on the map (double-tap on a touch screen), click it in the system panel, or press P with its system (or a fleet there) selected",
       "pause": "Pause, or resume at the last speed",
@@ -1495,7 +1495,7 @@
     "title_one": "{{count}} fleet",
     "title_other": "{{count}} fleets",
     "remove": "Take {{fleet}} out",
-    "moveHint": "Right-click a system on the map to send them all there.",
+    "moveHint": "Right-click a system on the map to send them all there, or the dotted tip of a lane into uncharted space (shown beside a stopped fleet) to explore where it leads.",
     "merge": "Merge",
     "mergeHint": "Those stopped in the same system become one fleet",
     "guardHint": "Each looks after everything within {{range}} lanes of where it is (or is heading) on its own"
@@ -1761,7 +1761,7 @@
         "fourColonies": "Have four colonies"
       },
       "hint": {
-        "explore": "Select your Scout (above your star, or in the Fleets list, L) and right-click a star at the edge of your charted space. Scouts see two lanes around them, so each trip there charts what lies beyond. Keep sending it on.",
+        "explore": "Select your Scout (above your star, or in the Fleets list, L) and right-click a star at the edge of your charted space, or the dotted tip of a lane into uncharted space beside it. Scouts see two lanes around them, so each trip charts what lies beyond. Keep sending it on.",
         "buildDome": "A Habitat Dome makes room for more people, so your world can grow past its limit. Open your homeworld and place one.",
         "secondColony": "Build a Colony Ship and settle a world. Each world shows its habitability: how many people it can hold for you. The Brood love desert and barren worlds, and barely live on ice and ocean ones. Page Up / Page Down step through your colonies.",
         "fourColonies": "Keep building Colony Ships and settle the best worlds you have found, before the day runs out."

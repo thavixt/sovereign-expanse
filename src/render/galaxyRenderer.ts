@@ -21,6 +21,7 @@ import type { ScreenBox } from './input'
 import { LANE_BATTLE_SIDE } from './combatFx'
 import { mapColor, type MapMode } from './relationColors'
 import { SensorFog } from './sensorFog'
+import { laneStubs, parkedSystems, type LaneStub } from './frontier'
 import { drawPlanet, PLANET_TEXTURE_SIZE } from './planetSprites'
 import { freighterPositions, shipyardsAtWork, trafficRoutes, type TrafficRoute } from './traffic'
 import { systemName } from '../i18n/message'
@@ -29,6 +30,8 @@ import { drawShip } from '../tactical/shipShapes'
 import { compositionKey, fleetComposition, fleetIconCanvas, fleetIconLayout, type FleetPart } from './fleetIcon'
 
 const LANE_COLOR = 0x64748b
+/** The tips of lanes into uncharted space: right-click one to send a fleet to the system it leads to. */
+const STUB_TIP_COLOR = 0xa5b4c8
 /** The tips of lanes into uncharted space: right-click one to send a fleet to the system it leads to. */
 const SELECTION_COLOR = 0x7dd3fc
 /** Free flight: the dotted lines to the systems the selected fleet could fly straight to. */
@@ -183,6 +186,12 @@ export class GalaxyRenderer {
   /** Where each fleet drawn was last drawn, in map units (for the effect layer's lasers). */
   private fleetPoints = new Map<FleetId, { x: number; y: number }>()
   private views = new Map<SystemId, SystemView>()
+  /** Lanes into uncharted space from where the player has a fleet stopped (see frontier.ts), as last drawn. */
+  private stubs: LaneStub[] = []
+  /** The fleets the parked systems were found from, and those systems (with a key: their sorted ids). */
+  private fleetsRef: GameState['fleets'] | null = null
+  private parked = new Set<SystemId>()
+  private parkedKey = ''
   private time = 0
   hoveredSystemId: SystemId | null = null
   /** Camera directions held down on the keyboard (see input.ts), e.g. "up". */
@@ -303,7 +312,15 @@ export class GalaxyRenderer {
     // Lanes: at once for new knowledge; while zooming only after a big step or once it settles.
     const zoomStep = Math.max(cam.zoom / this.lanesZoom, this.lanesZoom / cam.zoom)
     const lanesStale = this.lanesZoom !== cam.zoom && (zoomStep > LANE_REDRAW_ZOOM || this.zoomStill >= LANE_SETTLE_MS)
-    const lanesRedrawn = knowledgeChanged || lanesStale
+    // Lanes into uncharted space are drawn only from systems where the player has a fleet stopped.
+    let parkedChanged = false
+    if (game.fleets !== this.fleetsRef) {
+      this.fleetsRef = game.fleets
+      const parked = parkedSystems(game, this.me)
+      const key = [...parked].sort().join(',')
+      if (key !== this.parkedKey) [this.parked, this.parkedKey, parkedChanged] = [parked, key, true]
+    }
+    const lanesRedrawn = knowledgeChanged || lanesStale || parkedChanged
     if (lanesRedrawn) {
       this.lanesZoom = cam.zoom
       this.drawLanes(game)
@@ -468,8 +485,11 @@ export class GalaxyRenderer {
     this.camera.panBy(-back.x * step, -back.y * step)
   }
 
-  /** The system under a screen point, if any: charted systems only (uncharted ones are hidden, lanes to them too). */
-  systemAt(sx: number, sy: number, touch = false): SystemId | null {
+  /**
+   * The system under a screen point, if any: charted systems only (uncharted ones are hidden). With `orders`
+   * (sending fleets), also the tip of a lane into uncharted space (shown beside a parked fleet), for the system it leads to.
+   */
+  systemAt(sx: number, sy: number, touch = false, orders = false): SystemId | null {
     if (!this.systems) return null
     let best: SystemId | null = null
     let bestDist = Infinity
@@ -483,6 +503,7 @@ export class GalaxyRenderer {
       if (d < reach * depthOf(q.scale) && d < bestDist) [best, bestDist] = [id, d]
     }
     for (const s of Object.values(this.systems)) if (this.knowledge(s.id) !== 'unknown') consider(s.id, s.x, s.y)
+    if (orders) for (const stub of this.stubs) consider(stub.systemId, stub.x, stub.y)
     return best
   }
 
@@ -909,12 +930,17 @@ export class GalaxyRenderer {
     for (const [a, b] of game.lanes) {
       const ka = this.knowledge(a)
       const kb = this.knowledge(b)
-      // Only lanes between charted systems: where a lane into uncharted space leads is for exploring to find out.
+      // Lanes into uncharted space are stubs (below).
       if (ka === 'unknown' || kb === 'unknown') continue
       const [sa, sb] = [game.systems[a], game.systems[b]]
       const alpha = ka === 'visible' || kb === 'visible' ? 0.6 : 0.4
       g.moveTo(sa.x, sa.y).lineTo(sb.x, sb.y).stroke({ width, color: LANE_COLOR, alpha })
     }
+    // Where a fleet of the player's is stopped: the routes on into uncharted space, dashed part of the way, a dot
+    // at the tip (a target for orders), the system itself hidden.
+    this.stubs = this.reveal ? [] : laneStubs(game, (id) => this.knowledge(id), this.parked)
+    for (const stub of this.stubs) this.dashedLine(g, stub.fromX, stub.fromY, stub.x, stub.y, 0.45, LANE_COLOR)
+    for (const stub of this.stubs) g.circle(stub.x, stub.y, 2.6 * this.bodyScale).fill({ color: STUB_TIP_COLOR, alpha: 0.85 })
   }
 
   /**
@@ -1057,9 +1083,11 @@ export class GalaxyRenderer {
       }
       g.stroke({ width: width * 2, color, alpha: pulse })
     }
-    if (this.hoveredSystemId && this.hoveredSystemId !== selected && this.knowledge(this.hoveredSystemId) !== 'unknown') {
-      const h = game.systems[this.hoveredSystemId]
-      g.circle(h.x, h.y, 17 * scale).stroke({ width, color: SELECTION_COLOR, alpha: 0.35 })
+    if (this.hoveredSystemId && this.hoveredSystemId !== selected) {
+      // An uncharted one (pointed at by a lane's tip): ring its tips, not the hidden system.
+      const uncharted = this.knowledge(this.hoveredSystemId) === 'unknown'
+      const points = uncharted ? this.stubs.filter((t) => t.systemId === this.hoveredSystemId) : [game.systems[this.hoveredSystemId]]
+      for (const h of points) g.circle(h.x, h.y, (uncharted ? 9 : 17) * scale).stroke({ width, color: SELECTION_COLOR, alpha: 0.35 })
     }
     if (selected && this.knowledge(selected) !== 'unknown') {
       const s = game.systems[selected]
