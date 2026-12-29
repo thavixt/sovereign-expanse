@@ -367,6 +367,13 @@ still end a long game with tens of thousands in hand.
   their current defense, so two colonies in one system never fight each other. Unarmed
   fleets alone never start a battle. Each volley is split over its targets in proportion
   to their hull or defense, and all volleys of a day land at the same time.
+- **Defenseless fleets** (`routDefenseless` in `combat.ts`): an empire whose ships there are all unarmed, with no colony
+  with defense there and no Suicide Bomber, is defenseless. Facing an enemy's armed ships (not a colony's guns alone, which
+  only wear them down as before), all its ships are destroyed in the battle's first round, in systems and on lanes alike,
+  counted as lost in the report and the empire's losses; the battle ends if no one else fights. So a fleet of troop
+  transports, colony ships or scouts caught by warships is won at once. In 8 AI games of 1,500 days: battles per 100 days
+  rose from 10.8 to 16.3 (each such catch is a battle), captures fell from 1.63 to 1.33 (the AI sends troop transports
+  alone to sieges), and none of the 8 ended with one empire left (2 before).
 - **Counters** (`SHIPS[…].size` and `damageVs` in `data/ships.ts`, `damageAgainst`): every
   ship is `light` or `heavy`, and its attack is multiplied by `damageVs` against light
   ships, heavy ships or planetary defense: Frigate ×1.5 vs heavy, Destroyer ×2 vs light,
@@ -411,8 +418,8 @@ The player fights some battles themselves in 2D, depending on two options (both 
 default, so 2D is the default):
 
 - **Simulated fleet battles** off: the player commands ship battles in 2D.
-  - **Which battles:** ones where the player's ships meet enemy ships in a system and
-    someone is armed (`isShipBattle`). Rival-vs-rival battles, fleets against planets alone,
+  - **Which battles:** ones where the player's armed ships meet an enemy's armed ships in a system
+    (`isShipBattle`); defenseless ships on either side are lost at once in the simulated round instead. Rival-vs-rival battles, fleets against planets alone,
     battles on hyperlanes and battles with a Suicide Bomber stay simulated.
   - **In the simulation:** `step(state, aiControls, tacticalEmpire)`; the store passes
     the player as `tacticalEmpire`. `dailyCombat` doesn't fight such a system that day.
