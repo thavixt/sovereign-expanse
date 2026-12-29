@@ -56,5 +56,5 @@ export const flip = (points: readonly Point[]): Point[] => points.map(([x, y]): 
 /** A part and its mirror image on the other side. */
 export const pair = (points: readonly Point[]): Point[][] => [[...points], flip(points)]
 
-/** A species' ten silhouettes. */
+/** A species' silhouettes, one per ship type. */
 export type ShapeSet = Record<ShipType, Shape>

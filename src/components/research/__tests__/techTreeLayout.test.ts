@@ -13,7 +13,8 @@ describe('techTreeLayout', () => {
     expect(col('destroyerDesign')).toBe(1)
     expect(col('suicideBomber')).toBe(2)
     expect(col('fieldRepairs')).toBe(5)
-    expect(layout.columns).toBe(6)
+    expect(col('battleshipDesign')).toBe(6)
+    expect(layout.columns).toBe(7)
   })
 
   it('links each tech to the one it needs, across branches too', () => {

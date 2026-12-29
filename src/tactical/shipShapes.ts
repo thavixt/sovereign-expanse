@@ -24,6 +24,7 @@ export const SHIP_SIZE: Record<ShipType, number> = {
   cruiser: 20,
   planetCracker: 22,
   battleship: 28,
+  spaceBase: 46,
 }
 
 /** Each species' ships (a ship keeps its type's size whatever its species, so a battle still reads at a glance). */

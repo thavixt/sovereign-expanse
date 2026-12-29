@@ -1,5 +1,7 @@
 import { useTranslation } from 'react-i18next'
-import { damageBonuses, SHIPS } from '../game/data/ships'
+import { BASES_PER_PLANET, damageBonuses, isStationary, SHIPS } from '../game/data/ships'
+import { basesAt } from '../game/fleets/bases'
+import { usePanelGame } from '../store/panelGame'
 import { SHIP_TYPES, type Empire, type Planet, type ShipType } from '../game/types'
 import { useGameStore } from '../store/gameStore'
 import { SHIP_ICON } from './icons'
@@ -31,6 +33,7 @@ const restoreShipListScroll = (list: HTMLUListElement | null) => {
 export default function ShipyardPanel({ planet, empire, working, editable }: Props) {
   const { t } = useTranslation()
   const { issue } = useGameStore.getState()
+  const game = usePanelGame()
   const queue = planet.colony!.shipQueue
   const repeat = planet.colony!.repeatShip
   const build = (ship: ShipType) => issue({ type: 'buildShip', empireId: empire.id, planetId: planet.id, ship })
@@ -49,7 +52,7 @@ export default function ShipyardPanel({ planet, empire, working, editable }: Pro
   }
   const onShipClick = (ship: ShipType, e: React.MouseEvent) => {
     if (e.ctrlKey || e.metaKey) buildBatch(ship)
-    else if (e.shiftKey) toggleRepeat(ship)
+    else if (e.shiftKey && !isStationary(ship)) toggleRepeat(ship)
     else build(ship)
   }
   const sideButton = 'w-9 shrink-0 rounded-lg border text-sm transition enabled:hover:border-sky-400 disabled:opacity-45'
@@ -71,7 +74,9 @@ export default function ShipyardPanel({ planet, empire, working, editable }: Pro
             if (locked) {
               return null;
             }
-            const left = shipsLeft(empire, ship)
+            // Superweapons are limited per game, space bases per planet.
+            const left = isStationary(ship) ? (game ? BASES_PER_PLANET - basesAt(game, planet) : 0) : shipsLeft(empire, ship)
+            const noRepeat = isStationary(ship)
             return (
               <li key={ship} className="flex gap-1" data-hint={ship === 'colonyShip' ? 'shipyard-colony' : ship === 'frigate' ? 'shipyard-frigate' : ship === 'troopTransport' ? 'shipyard-transport' : ship === 'planetCracker' ? 'shipyard-cracker' : undefined}>
                 <Button
@@ -111,7 +116,7 @@ export default function ShipyardPanel({ planet, empire, working, editable }: Pro
                   ×5
                 </Button>
                 <Button
-                  disabled={locked || (left === 0 && repeat !== ship)}
+                  disabled={locked || noRepeat || (left === 0 && repeat !== ship)}
                   onClick={() => toggleRepeat(ship)}
                   aria-pressed={repeat === ship}
                   aria-label={t('planet.buildContinuously', { ship: t(`ship.${ship}`) })}

@@ -2,6 +2,7 @@
 import { difficultyOf } from '../players'
 import {
   AI_AGGRESSION,
+  AI_BASES,
   AI_CREDITS_PER_EXTRA_WARSHIP,
   AI_ALLOY_RESERVE,
   AI_CREDIT_RESERVE,
@@ -21,7 +22,8 @@ import {
 } from '../data/ai'
 import { BUILDINGS } from '../data/buildings'
 import { DEFENDERS_PER_POP } from '../data/combat'
-import { SHIPS } from '../data/ships'
+import { isStationary, SHIPS } from '../data/ships'
+import { basesAt } from '../fleets/bases'
 import { REPEATABLE_TECHS, TECHS } from '../data/techs'
 import { colonyReport, empireReport, rushCost } from '../economy/economy'
 import { developmentCost, developmentOf } from '../economy/development'
@@ -119,7 +121,8 @@ function chooseShip(ctx: AiContext): ShipType | null {
     if (fleet.owner === empire.id) for (const ship of fleet.ships) counts[ship.type] = (counts[ship.type] ?? 0) + 1
   }
   for (const p of ctx.colonies) for (const o of state.planets[p.id].colony!.shipQueue) counts[o.ship] = (counts[o.ship] ?? 0) + 1
-  const warships = (Object.keys(counts) as ShipType[]).reduce((n, type) => n + (isWarship(type) ? counts[type]! : 0), 0)
+  // Space bases guard their planet: they don't escort or attack, so they aren't counted as warships here.
+  const warships = (Object.keys(counts) as ShipType[]).reduce((n, type) => n + (isWarship(type) && !isStationary(type) ? counts[type]! : 0), 0)
   const income = fundsChange(empire, empireReport(state, empire.id))
   const warship = chooseWarship(ctx, counts)
   const canPayUpkeep = income - shipUpkeep(warship, empire) >= AI_MIN_INCOME / 2
@@ -135,12 +138,30 @@ function chooseShip(ctx: AiContext): ShipType | null {
   return null
 }
 
-/** Each Shipyard keeps up to AI_SHIP_QUEUE ships queued (more when rich), as far as it can afford. */
+/**
+ * How many space bases it wants at a colony: AI_BASES where an enemy is near, one at a rich capital,
+ * none without the tech or the upkeep to spare.
+ */
+function basesWanted(ctx: AiContext, planet: Planet): number {
+  const { empire } = ctx
+  const requires = SHIPS.spaceBase.requires
+  if (requires && !empire.techs.includes(requires)) return 0
+  if (fundsChange(empire, empireReport(ctx.state, empire.id)) - shipUpkeep('spaceBase', empire) < AI_MIN_INCOME) return 0
+  if (ctx.threatened.has(planet.systemId)) return AI_BASES.threatened
+  return planet.systemId === ctx.capital && funds(empire) >= AI_RUSH_CREDITS ? AI_BASES.capital : 0
+}
+
+/** Each Shipyard keeps up to AI_SHIP_QUEUE ships queued (more when rich), as far as it can afford; a space base first where one is wanted. */
 export function planShipyards(ctx: AiContext): GameState {
   let s = ctx.state
   const queued = funds(ctx.empire) >= AI_RUSH_CREDITS ? AI_SHIP_QUEUE_RICH : AI_SHIP_QUEUE
   for (const planet of ctx.colonies) {
     if (!s.planets[planet.id].surface.some((t) => t.building === 'shipyard')) continue
+    const here = s.planets[planet.id]
+    const baseQueued = here.colony!.shipQueue.some((o) => isStationary(o.ship))
+    if (!baseQueued && basesAt(s, here) < basesWanted({ ...ctx, state: s }, here) && canAfford({ ...ctx, state: s }, SHIPS.spaceBase)) {
+      s = act(s, { type: 'buildShip', empireId: ctx.empire.id, planetId: planet.id, ship: 'spaceBase' })
+    }
     while ((s.planets[planet.id].colony?.shipQueue.length ?? queued) < queued) {
       const ship = chooseShip(contextFor(s, ctx.empire.id))
       if (!ship || !canAfford({ ...ctx, state: s }, SHIPS[ship])) break

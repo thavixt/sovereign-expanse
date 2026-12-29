@@ -7,7 +7,7 @@ export type TechBranch = (typeof TECH_BRANCHES)[number]
 /** Research cost by tier (economy and expansion have 4 tiers, military 6). */
 export const TIER_COSTS = [120, 300, 600, 1000, 1600, 2400] as const
 /** The shipbuilding branch: each tier unlocks a ship or helps a fleet, so it starts dearer. */
-export const SHIPBUILDING_COSTS = [300, 600, 1000, 1600, 3000] as const
+export const SHIPBUILDING_COSTS = [300, 600, 1000, 1000, 1600, 3000] as const
 /** The superweapons cost more, by their own tiers (1–3). */
 export const SUPERWEAPON_COSTS = [600, 1000, 1600] as const
 /** Research cost by branch and tier. */
@@ -66,7 +66,7 @@ export const SPECIES_TECH_COSTS = [300, 1600] as const
 export const TECH_TREE: Record<TechBranch, readonly TechId[]> = {
   economy: ['efficientMining', 'orbitalTrade', 'arcologyDesign', 'automatedLabs'],
   military: ['hardenedHulls', 'targetingComputers', 'planetaryShields', 'compositeArmor', 'plasmaWeapons', 'fieldRepairs'],
-  shipbuilding: ['destroyerDesign', 'cruiserDesign', 'siegeMonitors', 'fleetLogistics', 'battleshipDesign'],
+  shipbuilding: ['destroyerDesign', 'cruiserDesign', 'orbitalPlatforms', 'siegeMonitors', 'fleetLogistics', 'battleshipDesign'],
   expansion: ['improvedDrives', 'longRangeSensors', 'frontierMedicine', 'xenoterraforming'],
   superweapons: ['suicideBomber', 'planetaryLaser', 'atomicBomb'],
 }
@@ -86,10 +86,14 @@ export const TECH_UPGRADES: Partial<Record<TechId, readonly { id: TechId; cost: 
   planetaryShields: [{ id: 'planetaryShields2', cost: 2400 }, { id: 'planetaryShields3', cost: 3600 }],
   fieldRepairs: [{ id: 'fieldRepairs2', cost: 3000 }],
   fleetLogistics: [{ id: 'fleetLogistics2', cost: 2400 }, { id: 'fleetLogistics3', cost: 3600 }],
+  orbitalPlatforms: [{ id: 'orbitalPlatforms2', cost: 1600 }, { id: 'orbitalPlatforms3', cost: 2400 }],
   improvedDrives: [{ id: 'improvedDrives2', cost: 1000 }, { id: 'improvedDrives3', cost: 1800 }],
   longRangeSensors: [{ id: 'longRangeSensors2', cost: 1600 }],
   xenoterraforming: [{ id: 'xenoterraforming2', cost: 1400 }, { id: 'xenoterraforming3', cost: 2200 }],
 }
+
+/** Upgrades that open right after their base tech, without the branch's last base tech (alsoRequires). */
+export const EARLY_UPGRADES: readonly TechId[] = ['orbitalPlatforms']
 
 /** Each branch's repeatable and the cost of its first level; each level after costs REPEAT_COST_GROWTH times the one before. */
 export const REPEATABLE_TECHS: Record<UpgradeBranch, { id: TechId; cost: number }> = {
@@ -122,7 +126,15 @@ export const TECHS = Object.fromEntries([
     ids.flatMap((base, tier) =>
       (TECH_UPGRADES[base] ?? []).map(({ id, cost }, i, upgrades) => [
         id,
-        { branch, tier: tier + 1, cost, requires: i === 0 ? base : upgrades[i - 1].id, alsoRequires: lastOf(branch as TechBranch), base, level: i + 2 },
+        {
+          branch,
+          tier: tier + 1,
+          cost,
+          requires: i === 0 ? base : upgrades[i - 1].id,
+          ...(EARLY_UPGRADES.includes(base) ? {} : { alsoRequires: lastOf(branch as TechBranch) }),
+          base,
+          level: i + 2,
+        },
       ]),
     ),
   ),
@@ -153,7 +165,7 @@ export const TECH_EFFECTS = {
   plasmaMultiplier: 1.25,
   /** fieldRepairs: share of max hull repaired per day when stopped outside battle, anywhere. */
   fieldRepairRate: 0.05,
-  /** destroyerDesign, cruiserDesign, siegeMonitors, battleshipDesign: unlock ships (see SHIPS[…].requires). */
+  /** destroyerDesign, cruiserDesign, orbitalPlatforms, siegeMonitors, battleshipDesign: unlock ships (see SHIPS[…].requires). */
   /** fleetLogistics: ship upkeep multiplier. */
   shipUpkeepMultiplier: 0.75,
   /** improvedDrives: fleet speed multiplier. */
@@ -205,6 +217,8 @@ export const TECH_LEVEL_EFFECTS = {
   shipUpkeepMultiplier: [TECH_EFFECTS.shipUpkeepMultiplier, 0.65, 0.55],
   speedMultiplier: [TECH_EFFECTS.speedMultiplier, 1.35, 1.45],
   sensorBonus: [TECH_EFFECTS.sensorBonus, 2],
+  /** orbitalPlatforms: space bases' hull and attack (the base tech only unlocks them). */
+  baseMultiplier: [1, 1.25, 1.5],
   /** The planet types each level adds habitability to (the same bonus, TECH_EFFECTS.habitabilityBonus). */
   terraformedTypes: [TECH_EFFECTS.terraformedTypes, ['desert', 'toxic'], ['volcanic', 'crystal']] as readonly (readonly PlanetType[])[],
 } as const

@@ -9,6 +9,7 @@ import { SHIP_ICON } from './icons'
 import Kbd from './ui/Kbd'
 import Button from './ui/Button'
 import { cn } from './ui/cn'
+import { isBase } from '../game/fleets/bases'
 
 /**
  * The player's fleets in one list: where each is and what it is doing, its ships by type
@@ -28,8 +29,9 @@ export default function FleetList() {
   if (!fleets || !systems || !planets || !player) return null
   const nameOf = (id: Fleet['systemId']) => systemName({ systems, planets }, id)
 
-  // Object order: the order the fleets were created, so the list stays put as they move.
-  const own = Object.values(fleets).filter((f) => f.owner === player.id)
+  // Object order: the order the fleets were created, so the list stays put as they move. Space bases never move:
+  // they are in their system's panel instead.
+  const own = Object.values(fleets).filter((f) => f.owner === player.id && !isBase(f))
 
   const selected = new Set(selectedIds({ selectedFleetId, fleetGroup }))
 

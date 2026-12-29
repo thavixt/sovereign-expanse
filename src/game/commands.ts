@@ -34,9 +34,10 @@ import { modifiersOf } from './economy/modifiers'
 import { cantStart, missingRequirement, queueResearch, researchBlocker, setResearch, unqueueResearch } from './economy/research'
 import { COLONISABLE } from './data/planets'
 import { rushCost } from './economy/economy'
-import { SHIPS } from './data/ships'
+import { isStationary, SHIPS } from './data/ships'
 import { routeTo } from './fleets/movement'
 import { startPatrol } from './fleets/patrol'
+import { baseLimitReached, basesDefend, isBase, scuttleOrphanBases } from './fleets/bases'
 import { countLimitedShip, dropAtomicBomb, firePlanetLaser, shipLimitReached } from './combat/superweapons'
 import { addFleet, fleetAttack, fleetsAt, hostileArmedFleetAt, isBesieged, isDocked, logEvent, withFleet, withoutFleet, withPlanet } from './state'
 import type { BuildingType, Colony, Command, Empire, Fleet, GameMessage, GameState, Planet, ShipId } from './types'
@@ -120,7 +121,7 @@ export function validateCommand(state: GameState, cmd: Command): GameMessage | n
       if (!planet.surface.some((t) => t.building === 'shipyard')) return err('noShipyard')
       const def = SHIPS[cmd.ship]
       if (def.requires && !empire.techs.includes(def.requires)) return err('needsTech', { tech: def.requires })
-      return shipLimitReached(empire, cmd.ship) ?? cantPay(empire, priceFor(empire, def))
+      return shipLimitReached(empire, cmd.ship) ?? baseLimitReached(state, planet, cmd.ship) ?? cantPay(empire, priceFor(empire, def))
     }
     case 'cancelShip': {
       const planet = ownColony(state, cmd)
@@ -134,7 +135,7 @@ export function validateCommand(state: GameState, cmd: Command): GameMessage | n
       if (!planet.surface.some((t) => t.building === 'shipyard')) return err('noShipyard')
       const def = SHIPS[cmd.ship]
       if (def.requires && !empire.techs.includes(def.requires)) return err('needsTech', { tech: def.requires })
-      return null
+      return isStationary(cmd.ship) ? err('noRepeatBase') : null
     }
     case 'setBuildMode': {
       if (isLocked(state, 'buildModes')) return err('locked')
@@ -155,6 +156,7 @@ export function validateCommand(state: GameState, cmd: Command): GameMessage | n
     case 'moveFleet': {
       const fleet = ownFleet(state, cmd)
       if (isMessage(fleet)) return fleet
+      if (isBase(fleet)) return err('stationary')
       if (!state.systems[cmd.to]) return err('notFound')
       if (isDocked(fleet) && fleet.systemId === cmd.to) return err('alreadyThere')
       return routeTo(state, fleet, cmd.to) ? null : err('noRoute')
@@ -167,6 +169,7 @@ export function validateCommand(state: GameState, cmd: Command): GameMessage | n
     case 'setPatrol': {
       const fleet = ownFleet(state, cmd)
       if (isMessage(fleet)) return fleet
+      if (isBase(fleet)) return err('stationary')
       if (!cmd.systems) return fleet.patrol ? null : err('notPatrolling')
       const [a, b] = cmd.systems
       if (!state.systems[a] || !state.systems[b]) return err('notFound')
@@ -176,6 +179,7 @@ export function validateCommand(state: GameState, cmd: Command): GameMessage | n
     case 'setGuard': {
       const fleet = ownFleet(state, cmd)
       if (isMessage(fleet)) return fleet
+      if (isBase(fleet)) return err('stationary')
       if (!cmd.guard) return fleet.guard ? null : err('notDefending')
       if (!state.systems[cmd.guard.post]) return err('notFound')
       if (!empire.knowledge[cmd.guard.post]) return err('systemUnknown')
@@ -230,6 +234,7 @@ export function validateCommand(state: GameState, cmd: Command): GameMessage | n
       if (!planet.colony || planet.colony.owner === cmd.empireId) return err('notEnemyColony')
       if (!atWar(state, cmd.empireId, planet.colony.owner)) return err('notAtWar')
       if (!isBesieged(state, planet)) return err('notBesieged')
+      if (basesDefend(state, planet)) return err('basesDefend')
       if (state.pendingInvasions.some((p) => p.planetId === planet.id)) return err('invasionUnderway')
       return null
     }
@@ -302,7 +307,8 @@ export function validateCommand(state: GameState, cmd: Command): GameMessage | n
       if (isMessage(other)) return other
       if (fleet.id === other.id) return err('invalidMerge')
       if (!isDocked(fleet) || !isDocked(other) || fleet.systemId !== other.systemId) return err('notTogether')
-      return null
+      // Space bases keep a fleet of their own: a ship that moves would be stuck with them.
+      return isBase(fleet) !== isBase(other) ? err('stationary') : null
     }
     case 'acceptOffer':
     case 'declineOffer': {
@@ -551,7 +557,7 @@ function apply(state: GameState, cmd: Command): GameState {
 /** Carries out a valid command; an invalid one leaves the state unchanged. */
 export function applyCommand(state: GameState, cmd: Command): GameState {
   if (validateCommand(state, cmd)) return state
-  const next = syncMegaprojects(state, apply(state, cmd))
+  const next = scuttleOrphanBases(syncMegaprojects(state, apply(state, cmd)))
   // Sight is worked out again only when something it depends on changed (most orders change nothing of it).
   const seen = visibilityInputsChanged(state, next) ? updateVisibility(next) : next
   // An invasion can take a rival's last colony (or a colony can be the player's last).

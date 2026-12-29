@@ -190,7 +190,10 @@ export default function TacticalBattleView({ systemId }: { systemId: SystemId })
       // Not when the game's own keys used it (closing the menu over the battle).
       if (e.code === 'Space' && !e.defaultPrevented) {
         e.preventDefault()
-        setPaused((p) => !p)
+        // Once it is over, Space continues (the result's button); before, it pauses.
+        if (battle.ended) {
+          if (!e.repeat && !useGameStore.getState().optionsOpen) useGameStore.getState().resolveBattle(battleResult(battle), false)
+        } else setPaused((p) => !p)
       }
       // A: auto-resolve, W: withdraw, as the buttons do (not over the menu, nor with Ctrl and the like).
       const key = !e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey && !battle.ended && !useGameStore.getState().optionsOpen
@@ -307,7 +310,7 @@ export default function TacticalBattleView({ systemId }: { systemId: SystemId })
                 ))}
               </ul>
               <Button
-                variant="solid" block className="mt-5"
+                variant="solid" block className="mt-5" shortcut="Space"
                 onClick={withBattle((battle) => resolveBattle(battleResult(battle), false))}
               >
                 {t('tactical.continue')}

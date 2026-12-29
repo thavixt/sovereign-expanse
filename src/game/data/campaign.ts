@@ -242,7 +242,7 @@ export const QUIETING = {
   alloys: 21000,
   techs: [
     'freePorts', 'hardenedHulls', 'targetingComputers', 'planetaryShields', 'compositeArmor', 'plasmaWeapons',
-    'destroyerDesign', 'cruiserDesign', 'siegeMonitors', 'fleetLogistics', 'battleshipDesign',
+    'destroyerDesign', 'cruiserDesign', 'orbitalPlatforms', 'siegeMonitors', 'fleetLogistics', 'battleshipDesign',
   ] as TechId[],
   fleet: { frigate: 6, destroyer: 6, cruiser: 4, battleship: 2, troopTransport: 4 },
 } as const

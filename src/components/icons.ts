@@ -22,6 +22,7 @@ export const SHIP_ICON: Record<ShipType, string> = {
   troopTransport: '🪖',
   suicideBomber: '💣',
   planetCracker: '🔱',
+  spaceBase: '🛸',
 }
 
 export const TERRAIN_CLASS: Record<Terrain, string> = {
@@ -53,6 +54,7 @@ export const TECH_ICON: Record<TechId, string> = {
   fieldRepairs: '🔧',
   destroyerDesign: '🗡️',
   cruiserDesign: '🚢',
+  orbitalPlatforms: '🛸',
   siegeMonitors: '🏰',
   fleetLogistics: '📦',
   battleshipDesign: '⚓',
@@ -86,6 +88,8 @@ export const TECH_ICON: Record<TechId, string> = {
   fieldRepairs2: '🔧',
   fleetLogistics2: '📦',
   fleetLogistics3: '📦',
+  orbitalPlatforms2: '🛸',
+  orbitalPlatforms3: '🛸',
   improvedDrives2: '🚀',
   improvedDrives3: '🚀',
   longRangeSensors2: '📡',

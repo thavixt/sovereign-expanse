@@ -9,6 +9,7 @@ import { modifiersOf } from '../economy/modifiers'
 import { atWar } from '../diplomacy/relations'
 import { coloniesOf, isDocked } from '../state'
 import type { AiMemory, Command, Empire, EmpireId, Fleet, GameState, Planet, PlanetId, SystemId } from '../types'
+import { isBase } from '../fleets/bases'
 import { emptyMemory } from './memory'
 import { isWarship } from './strength'
 
@@ -54,7 +55,8 @@ export function contextFor(state: GameState, empireId: EmpireId, groundEmpire: E
 
   const fleets: AiContext['fleets'] = { scouts: [], colonyShips: [], military: [] }
   for (const fleet of Object.values(state.fleets)) {
-    if (fleet.owner !== empireId) continue
+    // Space bases never move: no fleet plans for them (they defend where they are).
+    if (fleet.owner !== empireId || isBase(fleet)) continue
     if (fleet.ships.some((s) => isWarship(s.type) || s.type === 'troopTransport')) fleets.military.push(fleet)
     else if (fleet.ships.some((s) => s.type === 'colonyShip')) fleets.colonyShips.push(fleet)
     else fleets.scouts.push(fleet)

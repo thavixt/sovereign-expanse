@@ -57,6 +57,7 @@ export const SHIP_TYPES = [
   'troopTransport',
   'suicideBomber',
   'planetCracker',
+  'spaceBase',
 ] as const
 export type ShipType = (typeof SHIP_TYPES)[number]
 
@@ -93,6 +94,7 @@ export const TECH_IDS = [
   'fieldRepairs',
   'destroyerDesign',
   'cruiserDesign',
+  'orbitalPlatforms',
   'siegeMonitors',
   'fleetLogistics',
   'battleshipDesign',
@@ -127,6 +129,8 @@ export const TECH_IDS = [
   'fieldRepairs2',
   'fleetLogistics2',
   'fleetLogistics3',
+  'orbitalPlatforms2',
+  'orbitalPlatforms3',
   'improvedDrives2',
   'improvedDrives3',
   'longRangeSensors2',
@@ -646,6 +650,8 @@ export interface SeenColony {
   defense: number
   /** Troops defending it, staffed Defense Batteries included (absent in older saves: its population). */
   defenders?: number
+  /** Strength of its owner's space bases above it (absent in older saves: none). */
+  bases?: number
   /** Tick it was last seen. */
   tick: number
 }

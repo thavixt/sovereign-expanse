@@ -27,6 +27,8 @@ export interface ShipDef {
   size: ShipSize
   /** Its attack is multiplied by these against each kind of target (1 = plain). */
   damageVs: DamageVs
+  /** A space base: never moves from the planet it was built at, and keeps a fleet of its own (see isBase). */
+  stationary?: boolean
 }
 
 const PLAIN: DamageVs = { light: 1, heavy: 1, planet: 1 }
@@ -45,11 +47,19 @@ export const SHIPS: Record<ShipType, ShipDef> = {
   troopTransport: { credits: 50, alloys: 40, days: 10, hull: 30, attack: 0, speed: 0.25, upkeep: 0.5, sensorRange: 1, requires: null, size: 'light', damageVs: PLAIN },
   suicideBomber: { credits: 60, alloys: 40, days: 8, hull: 10, attack: 0, speed: 0.5, upkeep: 0.3, sensorRange: 1, requires: 'suicideBomber', size: 'light', damageVs: PLAIN },
   planetCracker: { credits: 200, alloys: 200, days: 30, hull: 80, attack: 0, speed: 0.15, upkeep: 2, sensorRange: 1, requires: 'planetaryLaser', size: 'heavy', damageVs: PLAIN },
+  // A fortress in orbit: tough, long-ranged guns, but it never leaves its planet. Siege Monitors break it (damageAgainst).
+  spaceBase: { credits: 150, alloys: 200, days: 25, hull: 350, attack: 24, speed: 0, upkeep: 1.5, sensorRange: 1, requires: 'orbitalPlatforms', size: 'heavy', damageVs: PLAIN, stationary: true },
 }
 
-/** How much of its attack a ship deals to a target: an enemy ship of some type, or planetary defense. */
+/** Space bases an empire may have at one planet: in orbit and queued at its Shipyard. */
+export const BASES_PER_PLANET = 3
+
+/** A ship type that never moves (a space base). */
+export const isStationary = (type: ShipType): boolean => SHIPS[type].stationary === true
+
+/** How much of its attack a ship deals to a target: an enemy ship of some type, or planetary defense (space bases count as defense). */
 export const damageAgainst = (attacker: ShipType, target: ShipType | 'planet'): number =>
-  SHIPS[attacker].damageVs[target === 'planet' ? 'planet' : SHIPS[target].size]
+  SHIPS[attacker].damageVs[target === 'planet' || isStationary(target) ? 'planet' : SHIPS[target].size]
 
 /** The kinds of target a ship's damage can be multiplied against. */
 export const DAMAGE_TARGETS = ['light', 'heavy', 'planet'] as const satisfies readonly (keyof DamageVs)[]

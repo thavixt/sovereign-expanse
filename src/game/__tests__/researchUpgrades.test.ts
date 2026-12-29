@@ -1,15 +1,15 @@
 // Research upgrades (docs/RESEARCH.md): higher tiers of base techs, and a repeatable per branch.
 import { describe, expect, it } from 'vitest'
-import { REPEAT_COST_GROWTH, REPEATABLE_EFFECTS, REPEATABLE_TECHS, TECH_EFFECTS, TECH_LEVEL_EFFECTS, TECH_TREE, TECH_UPGRADES, TECHS, type UpgradeBranch } from '../data/techs'
+import { EARLY_UPGRADES, REPEAT_COST_GROWTH, REPEATABLE_EFFECTS, REPEATABLE_TECHS, TECH_EFFECTS, TECH_LEVEL_EFFECTS, TECH_TREE, TECH_UPGRADES, TECHS, type UpgradeBranch } from '../data/techs'
 import { colonyReport, housingOf } from '../economy/economy'
-import { maxHull, modifiersOf, repeatLevel, techLevel } from '../economy/modifiers'
+import { maxHull, modifiersOf, repeatLevel, shipAttack, techLevel } from '../economy/modifiers'
 import { addResearch, researchPath, researchPrice, techCost } from '../economy/research'
 import { stealableTechs } from '../espionage/missions'
 import { validateCommand } from '../commands'
 import { planResearch } from '../ai/economy'
 import { contextFor } from '../ai/context'
 import { deserializeGame, serializeGame } from '../save'
-import type { GameState, TechId } from '../types'
+import type { FleetId, GameState, ShipId, TechId } from '../types'
 import { edit, homeworld, newGame, playerFleets, run } from './helpers'
 
 const player = (s: GameState) => s.empires[s.playerId]
@@ -31,12 +31,13 @@ const choose = (s: GameState, tech: TechId | null) => run(s, { type: 'setResearc
 const finish = (s: GameState) => addResearch(s, s.playerId, 1e9)
 
 describe('the upgrades and repeatables in the tree', () => {
-  it('each upgrade needs the tier before it and its branch’s last base tech', () => {
+  it('each upgrade needs the tier before it and its branch’s last base tech (but an early one only its tier before)', () => {
     for (const [b, ids] of Object.entries(TECH_TREE)) {
       const last = ids[ids.length - 1]
       for (const base of ids) {
         ;(TECH_UPGRADES[base] ?? []).forEach(({ id, cost }, i, upgrades) => {
-          expect(TECHS[id]).toMatchObject({ branch: b, cost, base, level: i + 2, requires: i === 0 ? base : upgrades[i - 1].id, alsoRequires: last })
+          expect(TECHS[id]).toMatchObject({ branch: b, cost, base, level: i + 2, requires: i === 0 ? base : upgrades[i - 1].id })
+          expect(TECHS[id].alsoRequires).toBe(EARLY_UPGRADES.includes(base) ? undefined : last)
         })
       }
     }
@@ -226,5 +227,41 @@ describe('the AI and research upgrades', () => {
   it('leaves a repeatable for a tech of its order that has opened', () => {
     const { s, id } = aiWith(everything.filter((t) => t !== 'efficientMining3'), 'weaponCalibration')
     expect(planResearch(contextFor(s, id)).empires[id].researching).toBe('efficientMining3')
+  })
+})
+
+describe('Orbital Platforms II and III', () => {
+  it('open right after Orbital Platforms, without finishing the Shipbuilding branch', () => {
+    const s = withTechs(newGame(), ['hardenedHulls', 'destroyerDesign', 'cruiserDesign', 'orbitalPlatforms'])
+    expect(validateCommand(s, { type: 'setResearch', empireId: s.playerId, tech: 'orbitalPlatforms2' })).toBeNull()
+    expect(researchPath(player(s), 'orbitalPlatforms3')).toEqual(['orbitalPlatforms2', 'orbitalPlatforms3'])
+  })
+
+  it('make space bases tougher and hit harder, and no other ship', () => {
+    const base = ['hardenedHulls', 'destroyerDesign', 'cruiserDesign', 'orbitalPlatforms'] as TechId[]
+    const e = (techs: TechId[]) => ({ techs })
+    for (const [level, techs] of [[1, base], [2, [...base, 'orbitalPlatforms2']], [3, [...base, 'orbitalPlatforms2', 'orbitalPlatforms3']]] as const) {
+      const m = TECH_LEVEL_EFFECTS.baseMultiplier[level - 1]
+      expect(maxHull('spaceBase', e([...techs]))).toBeCloseTo(maxHull('spaceBase', e(base)) * m)
+      expect(shipAttack('spaceBase', e([...techs]))).toBeCloseTo(shipAttack('spaceBase', e(base)) * m)
+      expect(maxHull('battleship', e([...techs]))).toBe(maxHull('battleship', e(base)))
+    }
+  })
+
+  it('strengthen the bases already built, not other ships', () => {
+    let s = withTechs(newGame(), ['hardenedHulls', 'destroyerDesign', 'cruiserDesign', 'orbitalPlatforms'])
+    const home = homeworld(s)
+    s = edit(s, (d) => {
+      const add = (id: string, type: 'spaceBase' | 'frigate', hull: number) =>
+        (d.fleets[id as FleetId] = { id: id as FleetId, owner: d.playerId, systemId: home.systemId, path: [], progress: 0, ships: [{ id: `${id}-1` as ShipId, type, hull }] })
+      d.fleets = {}
+      add('fb', 'spaceBase', 100)
+      add('ff', 'frigate', 30)
+    })
+    s = finish(choose(s, 'orbitalPlatforms2'))
+    expect(playerFleets(s).find((f) => f.id === 'fb')!.ships[0].hull).toBeCloseTo(125)
+    s = finish(choose(s, 'orbitalPlatforms3'))
+    expect(playerFleets(s).find((f) => f.id === 'fb')!.ships[0].hull).toBeCloseTo(150)
+    expect(playerFleets(s).find((f) => f.id === 'ff')!.ships[0].hull).toBe(30)
   })
 })

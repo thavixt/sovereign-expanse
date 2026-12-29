@@ -21,6 +21,7 @@ import { playOrderSounds } from '../audio/orders'
 import type { BuildMode, CampaignSignal, Command, Difficulty, EmpireId, FleetId, GameMessage, GameOptions, GameSpeed, GameState, PlanetId, ShipId, SystemId } from '../game/types'
 import { FX_DURATION, FX_OF_LOG } from '../render/superweaponFx'
 import { resultFor } from '../game/players'
+import { isBase } from '../game/fleets/bases'
 
 /**
  * An online game in progress, set by the net store (src/multiplayer/netStore.ts). Online, nothing is saved
@@ -721,7 +722,8 @@ export const useGameStore = create<GameStore>()((set, get) => ({
     const after = get().game!
     const retreat = retreatTarget(after, me, systemId)
     if (!retreat) return
-    for (const fleet of fleetsAt(after, systemId).filter((f) => f.owner === me)) {
+    // (Space bases stay: they never leave their planet.)
+    for (const fleet of fleetsAt(after, systemId).filter((f) => f.owner === me && !isBase(f))) {
       issue({ type: 'moveFleet', empireId: me, fleetId: fleet.id, to: retreat })
     }
   },

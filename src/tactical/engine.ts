@@ -2,7 +2,7 @@
 // that runs in the UI, outside the game's deterministic simulation: the player gives orders,
 // the computer steers everyone else, and the final hull of each ship goes back to the game
 // as a 'resolveBattle' command. For speed it updates its own objects in place.
-import { damageAgainst, SHIPS } from '../game/data/ships'
+import { damageAgainst, isStationary, SHIPS } from '../game/data/ships'
 import { battleSpeed, maxHull, shipAttack } from '../game/economy/modifiers'
 import { atWar, pairKey } from '../game/diplomacy/relations'
 import { fleetsAt } from '../game/state'
@@ -21,7 +21,7 @@ const FIRE_INTERVAL = 1
 /** Damage per shot, as a share of the ship's daily attack in the simulated battles. */
 const DAMAGE_PER_SHOT = 0.6
 /** Weapon range by ship type (unarmed ships have none). */
-const RANGE: Partial<Record<ShipType, number>> = { frigate: 230, destroyer: 240, cruiser: 270, monitor: 250, battleship: 300 }
+export const RANGE: Partial<Record<ShipType, number>> = { frigate: 230, destroyer: 240, cruiser: 270, monitor: 250, battleship: 300, spaceBase: 680 }
 /** In a nebula: weapon ranges shrink to this share (sensors are blind there)… */
 export const NEBULA_RANGE = 0.75
 /** …and the ships that lay in wait there (stopped for a day or more) hit this much harder for the first seconds. */
@@ -127,30 +127,42 @@ export function createBattle(state: GameState, systemId: SystemId, me: EmpireId)
   const others = [...byOwner.keys()].filter((id) => id !== playerId)
   const units: Unit[] = []
   const place = (owner: EmpireId, ships: { id: ShipId; type: ShipType; hull: number }[], x0: number, y0: number, y1: number, facing: number) => {
-    // Armed ships in the front column (towards the enemy), the rest behind.
-    const sorted = [...ships].sort((a, b) => Number(SHIPS[b.type].attack > 0) - Number(SHIPS[a.type].attack > 0) || a.id.localeCompare(b.id))
+    // Armed ships in the front column (towards the enemy), the rest behind; space bases (long guns, no engines, and big)
+    // in a column of their own behind them all.
+    const sorted = [...ships].filter((s) => !isStationary(s.type)).sort((a, b) => Number(SHIPS[b.type].attack > 0) - Number(SHIPS[a.type].attack > 0) || a.id.localeCompare(b.id))
+    const bases = ships.filter((s) => isStationary(s.type)).sort((a, b) => a.id.localeCompare(b.id))
     const perColumn = Math.max(1, Math.floor((y1 - y0) / 40))
+    const columns = Math.ceil(sorted.length / perColumn)
     const empire = state.empires[owner]
+    const unit = (ship: { id: ShipId; type: ShipType; hull: number }, x: number, y: number, i: number): Unit => ({
+      id: ship.id,
+      owner,
+      type: ship.type,
+      x,
+      y,
+      heading: facing,
+      hull: ship.hull,
+      maxHull: maxHull(ship.type, empire),
+      damage: shipAttack(ship.type, empire) * DAMAGE_PER_SHOT,
+      range: (RANGE[ship.type] ?? 0) * (terrain === 'nebula' ? NEBULA_RANGE : 1),
+      speed: battleSpeed(ship.type, empire) * SPEED_SCALE,
+      cooldown: FIRE_INTERVAL * (0.3 + 0.7 * (i % 3) / 3),
+      order: null,
+    })
     sorted.forEach((ship, i) => {
       const column = Math.floor(i / perColumn)
       const row = i % perColumn
       const inColumn = Math.min(perColumn, sorted.length - column * perColumn)
       const spacing = (y1 - y0) / inColumn
-      units.push({
-        id: ship.id,
-        owner,
-        type: ship.type,
-        x: x0 - Math.cos(facing) * column * 45,
-        y: y0 + spacing * (row + 0.5),
-        heading: facing,
-        hull: ship.hull,
-        maxHull: maxHull(ship.type, empire),
-        damage: shipAttack(ship.type, empire) * DAMAGE_PER_SHOT,
-        range: (RANGE[ship.type] ?? 0) * (terrain === 'nebula' ? NEBULA_RANGE : 1),
-        speed: battleSpeed(ship.type, empire) * SPEED_SCALE,
-        cooldown: FIRE_INTERVAL * (0.3 + 0.7 * (i % 3) / 3),
-        order: null,
-      })
+      units.push(unit(ship, x0 - Math.cos(facing) * column * 45, y0 + spacing * (row + 0.5), i))
+    })
+    // Clear of the last column by a base's size, but never off the battlefield.
+    const back = Math.min(x0 - 20 - SHIP_SIZE.spaceBase, Math.max(0, columns - 1) * 45 + SHIP_SIZE.spaceBase + 20)
+    // Where the band is too narrow for them side by side (several enemies share the right edge), every other one sits further forward.
+    const crowded = (y1 - y0) / bases.length < SHIP_SIZE.spaceBase * 2.2
+    bases.forEach((ship, i) => {
+      const x = back - (crowded && i % 2 === 1 ? SHIP_SIZE.spaceBase * 1.8 : 0)
+      units.push(unit(ship, x0 - Math.cos(facing) * x, y0 + ((y1 - y0) / bases.length) * (i + 0.5), i))
     })
   }
   place(playerId, byOwner.get(playerId) ?? [], 240, 80, ARENA.height - 80, 0)
@@ -239,14 +251,15 @@ export function updateBattle(battle: TacticalBattle, dt: number): void {
     }
   }
 
-  // Keep ships apart and inside the battlefield.
+  // Keep ships apart and inside the battlefield (space bases never move: the others make way).
   for (const a of battle.units) {
+    if (isStationary(a.type)) continue
     for (const b of battle.units) {
       if (a === b) continue
       const d = dist(a, b)
       const min = SPACING + (SHIP_SIZE[a.type] + SHIP_SIZE[b.type]) / 3
       if (d > 0 && d < min) {
-        const push = ((min - d) / d) * 0.5
+        const push = ((min - d) / d) * 0.5 * (isStationary(b.type) ? 2 : 1)
         a.x += (a.x - b.x) * push * 0.5
         a.y += (a.y - b.y) * push * 0.5
       }
@@ -254,6 +267,8 @@ export function updateBattle(battle: TacticalBattle, dt: number): void {
     a.x = Math.max(20, Math.min(ARENA.width - 20, a.x))
     a.y = Math.max(20, Math.min(ARENA.height - 20, a.y))
   }
+
+  routDefenseless(battle)
 
   // Wrecks.
   for (const unit of battle.units) {
@@ -287,6 +302,19 @@ function endOf(battle: TacticalBattle): BattleEnd | null {
   // Both sides still have ships: it goes on while anyone can shoot (an armed side hunts
   // down unarmed ships, and different enemy empires fight each other too).
   return battle.units.some(isArmed) ? null : 'draw'
+}
+
+/**
+ * As in the simulated battles (routDefenseless in combat.ts): an empire left with only unarmed ships (transports, colony
+ * ships, scouts) while an enemy still has armed ones has nothing to fight with, and loses them all at once. Otherwise such
+ * ships could keep out of reach of ships that can't chase them (space bases), and the battle would never end.
+ */
+function routDefenseless(battle: TacticalBattle): void {
+  const armed = battle.units.filter(isArmed)
+  for (const unit of battle.units) {
+    if (armed.some((a) => a.owner === unit.owner)) continue
+    if (armed.some((a) => hostile(battle, a, unit))) unit.hull = 0
+  }
 }
 
 /** Player orders for some of their ships: move to a point (spread around it), or attack a ship. */

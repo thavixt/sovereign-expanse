@@ -71,4 +71,11 @@ export const TIDEBOUND: ShapeSet = {
     mounts: [[0.75, 0, 0.1], [0.35, 0, 0.13], [-0.1, 0, 0.15], [-0.52, 0, 0.13]],
     engines: [[-1.03, 0.08, 0.1], [-1.03, -0.08, 0.1]],
   },
+  // A space base: a broad disc under a great dome, ringed by a fin-edged halo.
+  spaceBase: {
+    hull: ellipse(0, 0, 0.72, 0.72, 20),
+    parts: [ring(0, 0.84, 0.98, 0.45), ...pair([[0.2, 0.95], [0, 1.15], [-0.2, 0.95]]), [[-0.95, 0.2], [-1.15, 0], [-0.95, -0.2]]],
+    mounts: [[0, 0, 0.36], [0.55, 0, 0.09]],
+    engines: [[-0.72, 0, 0.07]],
+  },
 }

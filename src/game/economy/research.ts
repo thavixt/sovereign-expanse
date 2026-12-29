@@ -1,8 +1,8 @@
 // Research: one project at a time per empire, fed daily by its Research Labs, and paid for in
 // credits and alloys when a tech first becomes the project. What finished techs do is in modifiers.ts.
 // Upgrades are techs like any other; a repeatable is researched a level at a time (docs/RESEARCH.md).
-import { ATOMIC_BOMBS } from '../data/ships'
-import { REPEAT_COST_GROWTH, REPEATABLE_EFFECTS, RESEARCH_PRICE, TECH_EFFECTS, TECHS } from '../data/techs'
+import { ATOMIC_BOMBS, isStationary } from '../data/ships'
+import { REPEAT_COST_GROWTH, REPEATABLE_EFFECTS, RESEARCH_PRICE, TECH_EFFECTS, TECH_LEVEL_EFFECTS, TECHS } from '../data/techs'
 import { cantPay, charge, priceFor, type Price } from './money'
 import { hasTech, modifiersOf, repeatLevel } from './modifiers'
 import { logEvent } from '../state'
@@ -202,6 +202,18 @@ export function addResearch(state: GameState, empireId: EmpireId, points: number
     for (const fleet of Object.values(fleets)) {
       if (fleet.owner !== empireId) continue
       fleets[fleet.id] = { ...fleet, ships: fleet.ships.map((ship) => ({ ...ship, hull: ship.hull * hullGain })) }
+    }
+    s = { ...s, fleets }
+  }
+  // Orbital Platforms II and III also strengthen the space bases already built.
+  const def = TECHS[tech]
+  if (def.base === 'orbitalPlatforms' && def.level) {
+    const values = TECH_LEVEL_EFFECTS.baseMultiplier
+    const gain = values[def.level - 1] / values[def.level - 2]
+    const fleets = { ...s.fleets }
+    for (const fleet of Object.values(fleets)) {
+      if (fleet.owner !== empireId || !fleet.ships.some((ship) => isStationary(ship.type))) continue
+      fleets[fleet.id] = { ...fleet, ships: fleet.ships.map((ship) => (isStationary(ship.type) ? { ...ship, hull: ship.hull * gain } : ship)) }
     }
     s = { ...s, fleets }
   }

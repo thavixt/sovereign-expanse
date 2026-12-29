@@ -6,6 +6,8 @@ import { edit, newGame, stepMany } from '../../game/__tests__/helpers'
 import { stepMany as realStepMany } from '../../game/step'
 import type { EmpireId, FleetId, GameState, ShipId, ShipType, SystemId } from '../../game/types'
 import { autoResolve, battleResult, createBattle, orderAttack, orderMove, updateBattle } from '../engine'
+import { SHIP_SIZE } from '../shipShapes'
+import { SHIP_TYPES } from '../../game/types'
 
 /** The player's and a rival's ships stopped together in an empty system (test setup). */
 function clash(mine: ShipType[], theirs: ShipType[]): { s: GameState; at: SystemId; rival: EmpireId } {
@@ -132,5 +134,35 @@ describe('the 2D battle engine', () => {
     // Orders for enemy ships are ignored.
     orderMove(battle, [target.id], 0, 0)
     expect(target.order).toBeNull()
+  })
+})
+
+describe('space bases in 2D battles', () => {
+  it('stand behind every other ship of their side, bigger than any of them, and never move', () => {
+    const { s, at } = clash(['frigate', 'frigate', 'troopTransport', 'spaceBase', 'spaceBase'], ['frigate'])
+    const battle = createBattle(s, at, s.playerId)
+    const mine = battle.units.filter((u) => u.owner === s.playerId)
+    const bases = mine.filter((u) => u.type === 'spaceBase')
+    const rearmost = Math.min(...mine.filter((u) => u.type !== 'spaceBase').map((u) => u.x))
+    for (const b of bases) expect(b.x).toBeLessThan(rearmost - SHIP_SIZE.spaceBase)
+    expect(SHIP_SIZE.spaceBase).toBeGreaterThan(Math.max(...SHIP_TYPES.filter((t) => t !== 'spaceBase').map((t) => SHIP_SIZE[t])))
+    const where = bases.map((b) => [b.x, b.y])
+    for (let i = 0; i < 30; i++) updateBattle(battle, 0.1)
+    expect(battle.units.filter((u) => u.type === 'spaceBase').map((b) => [b.x, b.y])).toEqual(where)
+  })
+
+  it('end the battle at once when all the enemy has left is unarmed ships (they would stay out of reach)', () => {
+    const { s, at } = clash(['spaceBase'], ['troopTransport', 'troopTransport'])
+    const battle = createBattle(s, at, s.playerId)
+    updateBattle(battle, 0.1)
+    expect(battle.ended).toBe('victory')
+    expect(battle.destroyed.map((u) => u.type)).toEqual(['troopTransport', 'troopTransport'])
+  })
+
+  it('lose the player their unarmed ships too, when only those face armed enemies', () => {
+    const { s, at } = clash(['troopTransport'], ['spaceBase'])
+    const battle = createBattle(s, at, s.playerId)
+    updateBattle(battle, 0.1)
+    expect(battle.ended).toBe('defeat')
   })
 })

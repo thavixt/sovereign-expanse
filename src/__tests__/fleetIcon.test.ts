@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { compositionKey, fleetComposition, fleetIconLayout, triangleRows } from '../render/fleetIcon'
 import { SHIP_TYPES, type ShipType } from '../game/types'
 import { SHIP_SIZE } from '../tactical/shipShapes'
+import { isStationary } from '../game/data/ships'
 
 const ships = (...types: ShipType[]) => types.map((type) => ({ type }))
 const layout = (...types: ShipType[]) => fleetIconLayout(fleetComposition(ships(...types)))
@@ -17,7 +18,8 @@ describe('fleet icons', () => {
 
   it('fill a triangle of rows of 1, 2, 3 and 4 from its tip', () => {
     expect([1, 2, 3, 4, 6, 7, 10].map(triangleRows)).toEqual([[1], [2], [1, 2], [1, 2, 1], [1, 2, 3], [1, 2, 3, 1], [1, 2, 3, 4]])
-    const all = fleetIconLayout(fleetComposition(ships(...SHIP_TYPES)))
+    // Every type that flies (space bases never leave their planet, so they are never in an icon).
+    const all = fleetIconLayout(fleetComposition(ships(...SHIP_TYPES.filter((type) => !isStationary(type)))))
     expect(all.ships).toHaveLength(10)
     // Four rows, one behind the other, each a slot wider than the one ahead: a triangle pointing where it heads (+x).
     const rows = [...new Set(all.ships.map((s) => s.x))].sort((a, b) => b - a)

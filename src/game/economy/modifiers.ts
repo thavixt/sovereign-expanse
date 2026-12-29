@@ -18,6 +18,8 @@ export interface Modifiers {
   labsNeedWorkers: boolean
   hullMultiplier: number
   attackMultiplier: number
+  /** Space bases' hull and attack, on top of the others (Orbital Platforms II, III). */
+  baseMultiplier: number
   defenseMultiplier: number
   /** Share of max hull repaired per day when stopped outside battle, away from a Shipyard (0: none). */
   fieldRepairRate: number
@@ -140,6 +142,7 @@ function computeModifiers(empire: HasTechs): Modifiers {
       (1 + r.hull * repeats('hullRefinement')),
     attackMultiplier:
       atLevel(l.attackMultiplier, level('targetingComputers'), 1) * (has('plasmaWeapons') ? e.plasmaMultiplier : 1) * (1 + r.attack * repeats('weaponCalibration')),
+    baseMultiplier: atLevel(l.baseMultiplier, level('orbitalPlatforms'), 1),
     defenseMultiplier: atLevel(l.defenseMultiplier, level('planetaryShields'), 1) * (holds('aegis') ? MEGAPROJECT_EFFECTS.defenseMultiplier : 1) * (trait.defense ?? 1),
     fieldRepairRate: atLevel(l.fieldRepairRate, level('fieldRepairs'), 0),
     shipUpkeepMultiplier: atLevel(l.shipUpkeepMultiplier, level('fleetLogistics'), 1),
@@ -184,10 +187,12 @@ function computeModifiers(empire: HasTechs): Modifiers {
 }
 
 /** A ship's full hull for its empire (Hardened Hulls, Composite Armor). */
-export const maxHull = (type: ShipType, empire: HasTechs): number => SHIPS[type].hull * modifiersOf(empire).hullMultiplier
+export const maxHull = (type: ShipType, empire: HasTechs): number =>
+  SHIPS[type].hull * modifiersOf(empire).hullMultiplier * (SHIPS[type].stationary ? modifiersOf(empire).baseMultiplier : 1)
 
 /** A ship's daily attack for its empire (Targeting Computers, Plasma Weapons). */
-export const shipAttack = (type: ShipType, empire: HasTechs): number => SHIPS[type].attack * modifiersOf(empire).attackMultiplier
+export const shipAttack = (type: ShipType, empire: HasTechs): number =>
+  SHIPS[type].attack * modifiersOf(empire).attackMultiplier * (SHIPS[type].stationary ? modifiersOf(empire).baseMultiplier : 1)
 
 /** A ship's daily upkeep in credits for its empire (Fleet Logistics). */
 export const shipUpkeep = (type: ShipType, empire: HasTechs): number => SHIPS[type].upkeep * modifiersOf(empire).shipUpkeepMultiplier

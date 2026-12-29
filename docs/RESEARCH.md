@@ -34,6 +34,7 @@ are switches, not amounts, and have none; neither have the species' own techs.
 | Planetary Shields | 2,400 | 3,600 | Defense ×1.5 / ×1.75 / ×2 |
 | Field Repairs | 3,000 | | 5% / 8% of hull repaired a day |
 | Fleet Logistics | 2,400 | 3,600 | Upkeep ×0.75 / ×0.65 / ×0.55 |
+| Orbital Platforms | 1,600 | 2,400 | Space bases' hull and attack ×1 / ×1.25 / ×1.5 (bases already built too) |
 | Improved Drives | 1,000 | 1,800 | Speed ×1.25 / ×1.35 / ×1.45 |
 | Long-Range Sensors | 1,600 | | +1 / +2 lanes of sight |
 | Xenoterraforming | 1,400 | 2,200 | Barren and ice +0.2 / also desert and toxic / also volcanic and crystal |
@@ -41,6 +42,7 @@ are switches, not amounts, and have none; neither have the species' own techs.
 **What an upgrade needs:** the tier before it (II needs the base tech, III needs II) and the branch's
 last base tech (Automated Labs, Field Repairs, Battleship Design, Xenoterraforming). So upgrades are
 late-game research, and they open together once the branch is done, in whatever order the player likes.
+The exception is Orbital Platforms (`EARLY_UPGRADES`): its II and III open as soon as it is researched.
 
 They are techs like any other: queued, paid for once when started, stolen by spies (the target has
 it, the thief could research it), given by the dev switch "All research done", counted by mission

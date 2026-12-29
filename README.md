@@ -65,7 +65,7 @@ It installs as an app, works offline (online play aside), and runs on desktop, t
 3. **Choose a technology** from the research counter in the top bar, or your labs' work is lost. Each tech costs credits and alloys to start (economy techs mostly credits, ship designs mostly alloys). You can queue subsequent research topics to automate your empire's development.
 4. **Explore** with your Scout: select it, then right-click a star, or the dotted tip of a dashed lane into uncharted space (on a tablet, hold your finger on it).
 5. **Settle a planet** with a Colony Ship from your Shipyard.
-6. **Build warships** before your rival does. To take a colony, wear down its defense, then land Troop Transports.
+6. **Build warships** before your rival does. To take a colony, wear down its defense and destroy any space bases in its orbit, then land Troop Transports.
 
 **How to play**, on the start screen, has the full rules.
 
@@ -90,6 +90,7 @@ It installs as an app, works offline (online play aside), and runs on desktop, t
 | In an invasion: pick off a battery's turret (close up) | Right-click the turret | Tap the turret |
 | In an invasion: raze a building (the invader) | Right-click the building | Tap the building |
 | In a 2D battle: pause / auto-resolve / withdraw | Space / A / W | Buttons at the top |
+| A 2D battle is over: continue | Space | Continue |
 | In a 2D battle: speed 1× / 2× | 1 / 2 | Buttons at the top |
 | Read what a button does | Point at it | Hold a finger on it |
 | Close a panel | Space | ✕ |

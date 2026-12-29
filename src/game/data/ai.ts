@@ -23,6 +23,8 @@ export const AI_SCOUTS = 2
 export const AI_SHIP_QUEUE = 2
 /** …or this many with AI_RUSH_CREDITS in hand (more to rush). */
 export const AI_SHIP_QUEUE_RICH = 4
+/** Space bases it keeps at a colony with a Shipyard: one at the capital once rich (AI_RUSH_CREDITS), more where an enemy is near. */
+export const AI_BASES = { capital: 1, threatened: 2 } as const
 /** Shipyards it builds at most (the homeworld has one from the start). */
 export const AI_SHIPYARDS = 2
 /** …or this many with AI_RUSH_CREDITS in hand. */
@@ -109,6 +111,7 @@ export const AI_RESEARCH_ORDER: readonly TechId[] = [
   'arcologyDesign',
   'frontierMedicine',
   'planetaryShields',
+  'orbitalPlatforms',
   'siegeMonitors',
   'compositeArmor',
   'grandEmbassy',
@@ -129,6 +132,7 @@ export const AI_RESEARCH_ORDER: readonly TechId[] = [
   'improvedDrives2',
   'planetaryShields2',
   'fleetLogistics2',
+  'orbitalPlatforms2',
   'arcologyDesign2',
   'longRangeSensors2',
   'xenoterraforming2',
@@ -137,6 +141,7 @@ export const AI_RESEARCH_ORDER: readonly TechId[] = [
   'targetingComputers3',
   'fieldRepairs2',
   'planetaryShields3',
+  'orbitalPlatforms3',
   'fleetLogistics3',
   'improvedDrives3',
   'xenoterraforming3',

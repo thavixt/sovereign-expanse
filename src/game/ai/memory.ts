@@ -5,7 +5,8 @@ import { AI_THREAT_MEMORY_DAYS } from '../data/ai'
 import { defendingTroops } from '../combat/combat'
 import { TICKS_PER_DAY } from '../data/time'
 import type { AiMemory, EmpireId, GameState, PlanetId, SystemId } from '../types'
-import { fleetsStrength, isWarship } from './strength'
+import { baseFleetAt, isBase } from '../fleets/bases'
+import { fleetsStrength, fleetStrength, isWarship } from './strength'
 
 export const emptyMemory = (): AiMemory => ({ colonies: {}, threats: {}, target: null })
 
@@ -22,7 +23,8 @@ export function observe(state: GameState, empireId: EmpireId): GameState {
   // Armed enemy fleets in sight, grouped by system and owner (moving fleets count at their next system).
   const sightings = new Map<SystemId, Map<EmpireId, typeof state.fleets[keyof typeof state.fleets][]>>()
   for (const fleet of Object.values(state.fleets)) {
-    if (fleet.owner === empireId || !fleet.ships.some((s) => isWarship(s.type))) continue
+    // Space bases never leave their planet: they are part of a colony's defense (below), not a force that threatens.
+    if (fleet.owner === empireId || isBase(fleet) || !fleet.ships.some((s) => isWarship(s.type))) continue
     const at = fleet.path.length > 0 && empire.knowledge[fleet.path[0]] === 'visible' ? fleet.path[0] : fleet.systemId
     if (empire.knowledge[at] !== 'visible') continue
     if (!sightings.has(at)) sightings.set(at, new Map())
@@ -36,7 +38,16 @@ export function observe(state: GameState, empireId: EmpireId): GameState {
     for (const planetId of state.systems[systemId].planetIds) {
       const colony = state.planets[planetId].colony
       if (colony && colony.owner !== empireId) {
-        colonies[planetId] = { systemId, owner: colony.owner, population: colony.population, defense: colony.defense, defenders: defendingTroops(state, state.planets[planetId]), tick: state.tick }
+        const bases = baseFleetAt(state, systemId, colony.owner)
+        colonies[planetId] = {
+          systemId,
+          owner: colony.owner,
+          population: colony.population,
+          defense: colony.defense,
+          defenders: defendingTroops(state, state.planets[planetId]),
+          ...(bases ? { bases: fleetStrength(state, bases) } : {}),
+          tick: state.tick,
+        }
       } else {
         delete colonies[planetId as PlanetId]
       }

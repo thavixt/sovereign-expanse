@@ -10,13 +10,14 @@ import { developmentOf } from './development'
 import { DEVELOPMENT } from '../data/economy'
 import { SPECIES, speciesOf } from '../data/species'
 import { BASE_MORALE, MORALE, MORALE_OUTPUT_PER_POINT } from '../data/morale'
-import { SHIPS } from '../data/ships'
+import { isStationary, SHIPS } from '../data/ships'
 import { researchMegaproject } from '../megaprojects/megaprojects'
 import { stopFunding } from '../espionage/espionage'
 import { espionageCost } from '../espionage/networks'
 import { countLimitedShip, shipLimitReached } from '../combat/superweapons'
 import { Rng } from '../rng'
 import { routeTo } from '../fleets/movement'
+import { baseFleetAt } from '../fleets/bases'
 import { addFleet, coloniesOf, hostileArmedFleetAt, isBesieged, logEvent, newShips, withFleet, withPlanet } from '../state'
 import { inAWar } from '../diplomacy/relations'
 import { cantPay, charge, funds, fundsChange, paysInAlloys, priceFor } from './money'
@@ -363,12 +364,17 @@ function advanceQueues(state: GameState, planet: Planet, report: ColonyReport): 
     } else {
       colony = { ...colony, shipQueue: colony.shipQueue.slice(1) }
       const [ships, s1] = newShips(s, [order.ship], owner)
-      let fleetId: FleetId
-      ;[fleetId, s] = addFleet(s1, owner, planet.systemId, ships)
-      // A rally point sends the new ship on its way at once.
-      const rally = colony.rallyPoint ? s.planets[colony.rallyPoint] : undefined
-      const route = rally && rally.systemId !== planet.systemId ? routeTo(s, s.fleets[fleetId], rally.systemId) : null
-      if (route) s = withFleet(s, { ...s.fleets[fleetId], ...route })
+      // A space base joins the planet's other bases, and stays: no rally point for it.
+      const bases = isStationary(order.ship) ? baseFleetAt(s1, planet.systemId, owner) : undefined
+      if (bases) s = withFleet(s1, { ...bases, ships: [...bases.ships, ...ships] })
+      else {
+        let fleetId: FleetId
+        ;[fleetId, s] = addFleet(s1, owner, planet.systemId, ships)
+        // A rally point sends the new ship on its way at once.
+        const rally = colony.rallyPoint && !isStationary(order.ship) ? s.planets[colony.rallyPoint] : undefined
+        const route = rally && rally.systemId !== planet.systemId ? routeTo(s, s.fleets[fleetId], rally.systemId) : null
+        if (route) s = withFleet(s, { ...s.fleets[fleetId], ...route })
+      }
       const empire = s.empires[owner]
       s = { ...s, empires: { ...s.empires, [owner]: { ...empire, shipsBuilt: empire.shipsBuilt + 1 } } }
     }

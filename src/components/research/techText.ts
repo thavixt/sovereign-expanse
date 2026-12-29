@@ -1,7 +1,7 @@
 // Parameters for each tech's effect text (`techEffect.<id>`), from the game's numbers.
 import { ALLOYS_PER_CREDIT } from '../../game/data/economy'
 import { MEGAPROJECT_EFFECTS, type MegaprojectId } from '../../game/data/megaprojects'
-import { ATOMIC_BOMBS, SHIP_LIMITS } from '../../game/data/ships'
+import { ATOMIC_BOMBS, BASES_PER_PLANET, SHIP_LIMITS } from '../../game/data/ships'
 import { REPEATABLE_EFFECTS, TECH_EFFECTS, TECH_LEVEL_EFFECTS } from '../../game/data/techs'
 import type { TechId } from '../../game/types'
 
@@ -24,6 +24,7 @@ export const TECH_EFFECT_PARAMS: Record<TechId, Record<string, number>> = {
   fieldRepairs: { value: Math.round(TECH_EFFECTS.fieldRepairRate * 100) },
   destroyerDesign: {},
   cruiserDesign: {},
+  orbitalPlatforms: { max: BASES_PER_PLANET },
   siegeMonitors: {},
   fleetLogistics: { value: -percent(TECH_EFFECTS.shipUpkeepMultiplier) },
   battleshipDesign: {},
@@ -55,6 +56,8 @@ export const TECH_EFFECT_PARAMS: Record<TechId, Record<string, number>> = {
   planetaryShields3: { value: percent(L.defenseMultiplier[2]), before: percent(L.defenseMultiplier[1]) },
   fieldRepairs2: { value: share(L.fieldRepairRate[1]), before: share(L.fieldRepairRate[0]) },
   fleetLogistics2: { value: -percent(L.shipUpkeepMultiplier[1]), before: -percent(L.shipUpkeepMultiplier[0]) },
+  orbitalPlatforms2: { value: percent(L.baseMultiplier[1]), before: percent(L.baseMultiplier[0]) },
+  orbitalPlatforms3: { value: percent(L.baseMultiplier[2]), before: percent(L.baseMultiplier[1]) },
   fleetLogistics3: { value: -percent(L.shipUpkeepMultiplier[2]), before: -percent(L.shipUpkeepMultiplier[1]) },
   improvedDrives2: { value: percent(L.speedMultiplier[1]), before: percent(L.speedMultiplier[0]) },
   improvedDrives3: { value: percent(L.speedMultiplier[2]), before: percent(L.speedMultiplier[1]) },

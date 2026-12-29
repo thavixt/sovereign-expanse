@@ -25,6 +25,8 @@ import { laneStubs, type LaneStub } from './frontier'
 import { drawPlanet, PLANET_TEXTURE_SIZE } from './planetSprites'
 import { freighterPositions, shipyardsAtWork, trafficRoutes, type TrafficRoute } from './traffic'
 import { systemName } from '../i18n/message'
+import { isBase } from '../game/fleets/bases'
+import { drawShip } from '../tactical/shipShapes'
 import { compositionKey, fleetComposition, fleetIconCanvas, fleetIconLayout, type FleetPart } from './fleetIcon'
 
 const LANE_COLOR = 0x64748b
@@ -54,6 +56,12 @@ const PLANET_ORBIT = 23
 /** How far below its star a system's name sits (map units at zoom 1, scaled like the stars): clear of the orbit and its planet. */
 const LABEL_OFFSET = PLANET_ORBIT + 8
 const PLANET_RADIUS = { small: 4.5, medium: 5.5, large: 7 } as const
+/** Space bases: how far outside its planet they circle, their half-size (map units, scaled like the stars), how fast they go round (radians per game-time second), and their picture's size (px). */
+const BASE_ORBIT_GAP = 5.5
+const BASE_SIZE = 4
+const BASE_ORBIT_SPEED = 0.5
+const BASE_TEXTURE_SIZE = 64
+const NEUTRAL_BASE_TINT = 0x777777
 /** Orbital speeds (radians per second of game time at 1×), each system's somewhere in between, all anticlockwise. */
 const ORBIT_SPEED = { min: 0.05, max: 0.14 } as const
 const ORBIT_COLOR = 0x94a3b8
@@ -162,6 +170,7 @@ export class GalaxyRenderer {
   fleetsVersion = 0
   /** Freighters and shipyard craft (traffic.ts), over the lanes and under the fleets. */
   private readonly trafficLayer = new Graphics()
+  private readonly baseTextures = new Map<string, Texture>()
   /** Planet pictures, by type and ruin. */
   private readonly planetTextures = new Map<string, Texture>()
   /** The traffic routes, and what they were worked out from. */
@@ -523,7 +532,8 @@ export class GalaxyRenderer {
     const zoom = this.camera.zoom
     const markers: { id: FleetId; x: number; y: number; r: number }[] = []
     const points = new Map<FleetId, { x: number; y: number }>()
-    const fleets = Object.values(game.fleets).filter((f) => this.fleetVisible(f))
+    // Space bases aren't in the row of fleets: they circle their planet (drawBases).
+    const fleets = Object.values(game.fleets).filter((f) => this.fleetVisible(f) && !isBase(f))
     // Fleets fighting on a lane stand still (no interpolation).
     const engaged = new Set(game.laneBattles.flatMap((b) => b.lane.fleetIds))
     // Each fleet's icon (fleetIcon.ts): its ships, and its extent on the map.
@@ -667,6 +677,7 @@ export class GalaxyRenderer {
       this.namesVersion++
     }
     this.drawJumps(game, paths, selected)
+    this.drawBases(game, g, selected, markers, points)
     this.fleetMarkers = markers
     this.fleetPoints = points
   }
@@ -687,6 +698,58 @@ export class GalaxyRenderer {
       const b = game.systems[id]
       this.dashedLine(g, a.x, a.y, b.x, b.y, 0.4, JUMP_COLOR, 2, 6, 1.4)
     }
+  }
+
+  /**
+   * Space bases: each circles its planet (evenly spaced, while time runs, like the planets themselves), drawn with its
+   * species' silhouette. A base fleet's marker is its planet, so it can be clicked and its lasers start there.
+   */
+  private drawBases(game: GameState, g: Graphics, selected: ReadonlySet<FleetId>, markers: { id: FleetId; x: number; y: number; r: number }[], points: Map<FleetId, { x: number; y: number }>): void {
+    const scale = this.bodyScale
+    const zoom = this.camera.zoom
+    for (const fleet of Object.values(game.fleets)) {
+      if (!isBase(fleet) || !this.fleetVisible(fleet)) continue
+      const planet = game.systems[fleet.systemId].planetIds.map((id) => game.planets[id]).find((p) => p.colony?.owner === fleet.owner)
+      if (!planet) continue
+      const owner = game.empires[fleet.owner]
+      const system = game.systems[fleet.systemId]
+      const at = this.planetOffset(fleet.systemId, scale)
+      const [cx, cy] = [system.x + at.x, system.y + at.y]
+      const orbit = (PLANET_RADIUS[planet.size] + BASE_ORBIT_GAP) * scale
+      const size = BASE_SIZE * scale
+      const neutral = this.mapMode === 'owners' && fleet.owner !== this.me && !atWar(game, fleet.owner, this.me)
+      const texture = this.baseTexture(mapColor(game, this.me, fleet.owner, this.mapMode), owner.species)
+      fleet.ships.forEach((_, i) => {
+        const angle = this.trafficTime * BASE_ORBIT_SPEED + (i * Math.PI * 2) / fleet.ships.length
+        const [x, y] = [cx + Math.cos(angle) * orbit, cy + Math.sin(angle) * orbit]
+        // Bases of empires not at war with the player: dimmed, like their fleets.
+        g.texture(texture, neutral ? NEUTRAL_BASE_TINT : 0xffffff, x - size, y - size, size * 2, size * 2)
+      })
+      if (selected.has(fleet.id)) {
+        const pulse = 0.7 + 0.3 * Math.sin(this.time / 250)
+        g.circle(cx, cy, orbit + size).stroke({ width: 1.6 / zoom, color: 0xffffff, alpha: pulse })
+      }
+      const screen = this.camera.worldToScreen(cx, cy)
+      markers.push({ id: fleet.id, x: screen.x, y: screen.y, r: Math.max(FLEET_HIT_RADIUS, (orbit + size) * zoom) })
+      points.set(fleet.id, { x: cx, y: cy })
+    }
+  }
+
+  /** A space base's picture, drawn once per colour and species. */
+  private baseTexture(color: number, species: Empire['species']): Texture {
+    const key = `${species ?? ''}|${color}`
+    let texture = this.baseTextures.get(key)
+    if (!texture) {
+      const canvas = document.createElement('canvas')
+      canvas.width = canvas.height = BASE_TEXTURE_SIZE
+      const ctx = canvas.getContext('2d')!
+      ctx.translate(BASE_TEXTURE_SIZE / 2, BASE_TEXTURE_SIZE / 2)
+      ctx.rotate(-Math.PI / 2)
+      drawShip(ctx, 'spaceBase', BASE_TEXTURE_SIZE * 0.42, color, true, species ?? undefined, BASE_TEXTURE_SIZE * 0.03)
+      texture = Texture.from(canvas)
+      this.baseTextures.set(key, texture)
+    }
+    return texture
   }
 
   /** A fleet icon's picture, drawn once per composition, colour and species (the cache is emptied when it grows large). */
@@ -730,6 +793,7 @@ export class GalaxyRenderer {
     this.starfield.texture.destroy(true)
     this.fog.destroy()
     for (const texture of this.planetTextures.values()) texture.destroy(true)
+    for (const texture of this.baseTextures.values()) texture.destroy(true)
     this.fleetIconImages.clear()
   }
 

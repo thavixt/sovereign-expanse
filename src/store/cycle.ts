@@ -1,5 +1,6 @@
 // Page Up / Page Down: step through the player's fleets or colonies, depending on what is selected.
 import type { EmpireId, Fleet, FleetId, GameState, Planet, PlanetId, SystemId } from '../game/types'
+import { isBase } from '../game/fleets/bases'
 
 export interface CycleSelection {
   selectedFleetId: FleetId | null
@@ -17,7 +18,7 @@ export function playerColonies(game: GameState, me: EmpireId): Planet[] {
 }
 
 /** The player's fleets in the order they were created, as in the fleet list. */
-export const playerFleets = (game: GameState, me: EmpireId): Fleet[] => Object.values(game.fleets).filter((f) => f.owner === me)
+export const playerFleets = (game: GameState, me: EmpireId): Fleet[] => Object.values(game.fleets).filter((f) => f.owner === me && !isBase(f))
 
 /** The item after (`step` 1) or before (−1) `index` in a list of `length`, wrapping; from nothing, the first or the last. */
 const stepFrom = (index: number, length: number, step: 1 | -1): number =>

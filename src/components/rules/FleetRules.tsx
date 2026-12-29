@@ -1,9 +1,10 @@
-import { AMBUSH, NEBULA_RANGE, ROCK_COVER } from '../../tactical/engine'
+import { AMBUSH, NEBULA_RANGE, RANGE, ROCK_COVER } from '../../tactical/engine'
 import { SPACE_TERRAIN } from '../../game/data/galaxy'
 import { useTranslation } from 'react-i18next'
 import { COLONY_START_POPULATION } from '../../game/data/economy'
 import { SENSOR_RANGE } from '../../game/data/empires'
-import { damageBonuses, SHIPS } from '../../game/data/ships'
+import { BASES_PER_PLANET, damageBonuses, SHIPS } from '../../game/data/ships'
+import { TECH_LEVEL_EFFECTS } from '../../game/data/techs'
 import { GUARD_RANGE, GUARD_REPAIR, GUARD_RETREAT_RATIO } from '../../game/data/guard'
 import { SHIP_TYPES } from '../../game/types'
 import { SHIP_ICON } from '../icons'
@@ -39,6 +40,9 @@ export default function FleetRules() {
       </RulesSection>
       <RulesSection title={t('rules.fleets.coloniseTitle')}>
         <p>{t('rules.fleets.colonise', { population: COLONY_START_POPULATION })}</p>
+      </RulesSection>
+      <RulesSection title={t('rules.fleets.basesTitle')}>
+        <p>{t('rules.fleets.bases', { max: BASES_PER_PLANET, range: RANGE.spaceBase, battleship: RANGE.battleship, monitor: SHIPS.monitor.damageVs.planet, level2: Math.round((TECH_LEVEL_EFFECTS.baseMultiplier[1] - 1) * 100), level3: Math.round((TECH_LEVEL_EFFECTS.baseMultiplier[2] - 1) * 100) })}</p>
       </RulesSection>
       <div className="overflow-x-auto">
         <table className="w-full min-w-lg text-left text-sm">

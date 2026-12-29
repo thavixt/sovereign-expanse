@@ -200,7 +200,13 @@ export default function GroundBattleView({ invasion }: { invasion: PendingInvasi
       // Not when the game's own keys used it (closing the menu over the battle).
       if (e.code === 'Space' && !e.defaultPrevented) {
         e.preventDefault()
-        setPaused((p) => !p)
+        // Once it is over, Space continues (the result's button); before, it pauses.
+        if (battle.ended) {
+          if (!e.repeat && !useGameStore.getState().optionsOpen) {
+            const { troopsLeft, defendersLeft, buildingsLost } = groundResult(battle)
+            useGameStore.getState().resolveInvasion(troopsLeft, defendersLeft, buildingsLost)
+          }
+        } else setPaused((p) => !p)
       }
       // A: auto-resolve, W: retreat (the invader only), as the buttons do (not over the menu, nor with Ctrl and the like).
       const key = !e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey && !battle.ended && !useGameStore.getState().optionsOpen
@@ -322,7 +328,7 @@ export default function GroundBattleView({ invasion }: { invasion: PendingInvasi
                   </li>
                 ))}
               </ul>
-              <Button variant="solid" block className="mt-5" onClick={() => finish(false)}>
+              <Button variant="solid" block className="mt-5" shortcut="Space" onClick={() => finish(false)}>
                 {t('tactical.continue')}
               </Button>
             </div>

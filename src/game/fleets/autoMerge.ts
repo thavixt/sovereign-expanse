@@ -2,6 +2,7 @@
 // where another of its fleets is stopped, they join. Only arrivals count, so a fleet split
 // on purpose at a system stays split. Produces ordinary merge commands.
 import type { Command, EmpireId, FleetId, GameState } from '../types'
+import { isBase } from './bases'
 
 /**
  * Merge orders for the empire's newly built ships (fleets that didn't exist in `before`):
@@ -12,7 +13,8 @@ export function newShipMerges(before: GameState, after: GameState, empireId: Emp
   const commands: Command[] = []
   const mergedAway = new Set<FleetId>()
   // Object order: the order fleets were created, which is how the system panel lists them.
-  const own = Object.values(after.fleets).filter((f) => f.owner === empireId && f.path.length === 0)
+  // Space bases keep to themselves (a new base joins its planet's bases in the simulation).
+  const own = Object.values(after.fleets).filter((f) => f.owner === empireId && f.path.length === 0 && !isBase(f))
   for (const fleet of own) {
     if (before.fleets[fleet.id]) continue
     // A patrolling or defending fleet may be off again any day: new ships don't join it.
@@ -29,9 +31,9 @@ export function newShipMerges(before: GameState, after: GameState, empireId: Emp
 export function arrivalMerges(before: GameState, after: GameState, empireId: EmpireId): Command[] {
   const commands: Command[] = []
   const mergedAway = new Set<FleetId>()
-  // Patrolling and defending fleets keep to their orders: they neither merge into others nor take others in.
+  // Patrolling and defending fleets keep to their orders, and space bases to their planet: they neither merge into others nor take others in.
   const own = Object.values(after.fleets)
-    .filter((f) => f.owner === empireId && !f.patrol && !f.guard)
+    .filter((f) => f.owner === empireId && !f.patrol && !f.guard && !isBase(f))
     .sort((a, b) => a.id.localeCompare(b.id))
   for (const fleet of own) {
     const previous = before.fleets[fleet.id]

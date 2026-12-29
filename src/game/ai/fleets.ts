@@ -72,14 +72,14 @@ export function planColonyShips(ctx: AiContext): GameState {
   return s
 }
 
-/** Estimated strength defending an enemy colony: its defense plus the owner's forces seen nearby. */
+/** Estimated strength defending an enemy colony: its defense and space bases, plus the owner's forces seen nearby. */
 function targetStrength(ctx: AiContext, planetId: PlanetId): number {
   const seen = ctx.memory.colonies[planetId]
   const near = new Set([seen.systemId, ...ctx.state.systems[seen.systemId].neighbours])
   const fleets = Object.entries(ctx.memory.threats)
     .filter(([id, t]) => near.has(id as SystemId) && t.owner === seen.owner)
     .reduce((sum, [, t]) => sum + t.strength, 0)
-  return colonyStrength(seen.defense) + fleets
+  return colonyStrength(seen.defense) + (seen.bases ?? 0) + fleets
 }
 
 /** The strength it needs over a target's: its difficulty's ratio, falling as its credits pile up. */

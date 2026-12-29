@@ -1,5 +1,5 @@
 // The Aurel Concord's ships: clean wedges and turrets.
-import { mirrored, ring, type ShapeSet } from './kit'
+import { ellipse, mirrored, pair, ring, type ShapeSet } from './kit'
 
 export const CONCORD: ShapeSet = {
   // A needle with a long sensor nose and small fins.
@@ -92,4 +92,12 @@ export const CONCORD: ShapeSet = {
     engines: [[-1.0, 0.33, 0.08], [-1.05, 0.11, 0.1], [-1.05, -0.11, 0.1], [-1.0, -0.33, 0.08], [-0.74, 0.72, 0.07], [-0.74, -0.72, 0.07]],
   },
 
+  // A space base: an armoured hub in a ring open towards the enemy, four gun arms.
+  spaceBase: {
+    hull: ellipse(0, 0, 0.55, 0.55, 8),
+    parts: [ring(0, 0.78, 0.95, 0.35), ...pair([[0.12, 0.5], [0.12, 0.82], [-0.12, 0.82], [-0.12, 0.5]]), [[0.5, 0.12], [0.82, 0.12], [0.82, -0.12], [0.5, -0.12]]],
+    mounts: [[0, 0, 0.24], [0.72, 0, 0.1], [0, 0.72, 0.1], [0, -0.72, 0.1]],
+    lines: [[[-0.55, 0], [-0.3, 0]]],
+    engines: [[-0.6, 0, 0.07]],
+  },
 }

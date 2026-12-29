@@ -18,6 +18,7 @@ import { SHIP_ICON } from './icons'
 import HoldButton from './ui/HoldButton'
 import Button from './ui/Button'
 import { cn } from './ui/cn'
+import { isBase } from '../game/fleets/bases'
 
 export default function FleetPanel({ fleetId }: { fleetId: FleetId }) {
   const { t } = useTranslation()
@@ -44,6 +45,8 @@ export default function FleetPanel({ fleetId }: { fleetId: FleetId }) {
   const destination = fleet.path[fleet.path.length - 1]
   const speed = fleetSpeed(fleet, owner)
   const { guard } = fleet
+  // Space bases never leave their planet: no travelling orders, and they merge only with other bases.
+  const base = isBase(fleet)
   const etaDays = docked ? 0 : Math.ceil(routeDays(game, fleet))
 
   // Ships grouped by type, in the usual type order.
@@ -60,7 +63,7 @@ export default function FleetPanel({ fleetId }: { fleetId: FleetId }) {
   const changeSplit = (type: ShipType, delta: number, max: number) =>
     setSplitCounts((counts) => ({ ...counts, [type]: Math.max(0, Math.min(max, (counts[type] ?? 0) + delta)) }))
 
-  const others = mine && docked ? fleetsAt(game, fleet.systemId).filter((f) => f.owner === empireId && f.id !== fleet.id) : []
+  const others = mine && docked ? fleetsAt(game, fleet.systemId).filter((f) => f.owner === empireId && f.id !== fleet.id && isBase(f) === base) : []
   const colonyTargets =
     mine && docked && fleet.ships.some((s) => s.type === 'colonyShip')
       ? game.systems[fleet.systemId].planetIds.map((id) => game.planets[id]).filter((p) => COLONISABLE[p.type] && !p.colony && !p.ruin)
@@ -155,7 +158,7 @@ export default function FleetPanel({ fleetId }: { fleetId: FleetId }) {
 
         {mine && (
           <>
-            <p className="text-xs text-slate-400">{t('fleet.moveHint')}</p>
+            <p className="text-xs text-slate-400">{t(base ? 'fleet.stationaryHint' : 'fleet.moveHint')}</p>
             {guard && (
               <div className="flex items-center justify-between gap-3 rounded-md bg-slate-950/40 px-2 py-1.5 text-sm">
                 <span title={t('fleet.retakeHint')}>{t('fleet.retake')}</span>
@@ -172,14 +175,14 @@ export default function FleetPanel({ fleetId }: { fleetId: FleetId }) {
                   {t('fleet.stop')}
                 </Button>
               )}
-              <Button
+              {!base && <Button
                 variant="outline" tone="amber" size="sm"
                 title={t('fleet.patrolHint')}
                 data-hint="fleet-patrol"
                 onClick={() => startPatrolPick(fleetId)}
               >
                 {t('fleet.patrol')}
-              </Button>
+              </Button>}
               {fleet.patrol && (
                 <Button variant="outline" size="sm" onClick={() => issue({ type: 'setPatrol', empireId, fleetId, systems: null })}>
                   {t('fleet.stopPatrol')}
@@ -190,7 +193,7 @@ export default function FleetPanel({ fleetId }: { fleetId: FleetId }) {
                   {t('fleet.stopGuard')}
                 </Button>
               ) : (
-                fleetAttack(fleet) > 0 && (
+                fleetAttack(fleet) > 0 && !base && (
                   <Button
                     variant="outline" tone="amber" size="sm"
                     title={t('fleet.guardHint', { range: GUARD_RANGE })}

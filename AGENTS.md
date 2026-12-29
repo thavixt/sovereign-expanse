@@ -331,6 +331,29 @@ still end a long game with tens of thousands in hand.
   (optional; `noteLostColony`, on capture and secession) keeps, by planet and loser, who took it,
   until the loser has it back. The fleet and group panels' Defend area button sets it, with
   retaking on; the map rings the selected fleet's post in amber.
+- **Space bases** (`fleets/bases.ts`; `SHIPS.spaceBase`, `stationary`, `isStationary`, `BASES_PER_PLANET` in
+  `data/ships.ts`; needs Orbital Platforms): a ship type with speed 0, built at a Shipyard, at most
+  `BASES_PER_PLANET` (3) at a planet, in orbit and queued alike (`basesAt`, `baseLimitReached` → `error.baseLimit`;
+  cancelling frees a place). Never built continuously (`error.noRepeatBase`). A finished base joins its empire's
+  base fleet at the planet (`baseFleetAt`, in `advanceQueues`), else forms one, and ignores the rally point. A base
+  fleet (`isBase`) takes no move, patrol or Defend area order (`error.stationary`), merges only with other base
+  fleets, and is left out of automatic merges, Withdraw, the fleet list and Page Up / Down. Otherwise it is a fleet
+  stopped there like any other: it fights every battle in its system, intercepts fleets passing through, and blocks
+  secession. **No invasion** while the colony's owner has armed bases in orbit (`basesDefend` → `error.basesDefend`).
+  **Scuttled** (`scuttleOrphanBases`, after every command and daily, `log.basesScuttled`) once its owner holds no
+  colony in its system (captured, seceded, bombed, shattered). **Combat:** heavy; every attacker uses its
+  `damageVs.planet` against it (`damageAgainst`), so Siege Monitors deal ×3. In 2D (`RANGE.spaceBase`, 680, against
+  300 for a Battleship, on a battlefield 1,200 wide) it is the biggest ship (`SHIP_SIZE` 46, a Battleship 28), starts in a
+  column of its own behind its side's other ships, never moves (others make way for it) and turns to its target. **Map:** each base circles its planet in its species' silhouette (`drawBases` in
+  `galaxyRenderer.ts`; while time runs, like the planets), not in the row of fleet icons; the base fleet's marker is
+  its planet (clicked to select it, its lasers start there). **AI:** `contextFor` leaves base fleets out of its fleet
+  plans; `observe` doesn't count enemy bases as threats but notes their strength with the colony
+  (`SeenColony.bases`, optional), which `targetStrength` adds; `planShipyards` queues one base at a time where
+  `basesWanted` (`AI_BASES`: 2 at a threatened colony, 1 at the capital once it has `AI_RUSH_CREDITS`) is more than it
+  has, if its income covers the upkeep. Bases don't count as warships for its escorts. **Upgrades:** Orbital Platforms II and III (1,600 and 2,400, open
+  right after it) multiply bases' hull and attack by 1.25 and 1.5 (`TECH_LEVEL_EFFECTS.baseMultiplier`,
+  `Modifiers.baseMultiplier` in `maxHull` / `shipAttack`), bases already built too (`addResearch`); the AI has them in
+  `AI_RESEARCH_ORDER`.
 - **Enemy arrivals:** when a fleet stops in a system, every other empire with a colony there
   gets `log.enemyFleetArrived` (`moveFleets`; fleets passing through don't count).
 - **Interception** (`moveFleets`): a fleet that reaches a system it would pass through is
@@ -411,6 +434,7 @@ still end a long game with tens of thousands in hand.
     (to a minimum of 1); batteries still standing don't count as population that fell.
   - **The AI** remembers each colony's defenders, batteries included (`SeenColony.defenders`, optional), and
     brings troops for them.
+  - **Space bases:** a colony can't be invaded while its owner's armed bases are in orbit (see Fleets and sight).
 
 ### 2D battles
 
@@ -433,13 +457,15 @@ default, so 2D is the default):
     daily attack (times its bonus against the target, see Counters), with a range (`RANGE`)
     of 230 (frigate) to 300 (battleship) battlefield units,
     and moves at speed × 400 units/s. Unarmed ships keep away from armed enemies, and
-    ships without orders engage the nearest enemy.
+    ships without orders engage the nearest enemy. As in the simulated rule, an empire left with only unarmed ships
+    while an enemy still has armed ones loses them all at once (`routDefenseless` in `engine.ts`), so transports can't
+    stall a battle by keeping out of reach of ships that can't chase them (space bases).
   - **Ship looks** (`shipShapes.ts`, shapes by species in `shapes/`): each type has its own silhouette (`drawShip`) and size
     (`SHIP_SIZE`, from 8 for a Scout to 28 for a Battleship), solid if armed, outlined if not.
     The dev gallery's Ships tab (`npm run dev:pages`, see Tech stack → Commands; page code in
     `scripts/dev-docs/ships.ts`) draws every ship with the same code, live.
   - **Controls:** click or drag selects, right-click moves or attacks (touch: see Touch
-    screens); Space pauses; 1× / 2× (buttons, or the keys 1 and 2, which the map ignores during a battle; the speed chosen is
+    screens); Space pauses (once the battle is over, it continues, as the result's Continue button does); 1× / 2× (buttons, or the keys 1 and 2, which the map ignores during a battle; the speed chosen is
     remembered for the next battle, fleet or ground alike: `settings.battleSpeed`); Auto-resolve (or A) fights it out with every ship on its own; Withdraw (or W).
   - **Result:** sent back as `resolveBattle` with each ship's final hull.
     `resolveShipBattle` applies the losses and records the battle like any other
@@ -785,18 +811,20 @@ Stages 1–3 of `docs/SPECIES.md`. Numbers in `data/species.ts` (`SPECIES`).
   but not in a system with a battle in progress (`repairShips`). Fleet Logistics lowers
   ship upkeep (`shipUpkeep`).
 - **Shipbuilding branch** (`SHIPBUILDING_COSTS`, opens after Hardened Hulls,
-  `BRANCH_REQUIRES`): Destroyer Design, Cruiser Design, Siege Monitors, Fleet Logistics,
+  `BRANCH_REQUIRES`): Destroyer Design, Cruiser Design, Orbital Platforms (the Space Base; added
+  with a cost tier of its own, 1,000, so no other tech's cost changed), Siege Monitors, Fleet Logistics,
   Battleship Design. Military has six tiers (`TIER_COSTS` has six entries; economy and
   expansion use the first four). Costs per branch are in `BRANCH_COSTS`.
 - **Displays** that show game numbers use the viewing empire's modifiers: the build
   palette's effects, habitability in the planet view, the fleet panel's hull. The How to
   play rules show the base numbers, plus a Research tab listing the tree.
 - **Upgrades** (`docs/RESEARCH.md`; `TECH_UPGRADES`, effects by level in `TECH_LEVEL_EFFECTS`): higher tiers
-  of ten base techs (Efficient Mining, Orbital Trade, Targeting Computers, Planetary Shields, Fleet Logistics,
-  Improved Drives and Xenoterraforming to III; Arcology Design, Field Repairs and Long-Range Sensors to II),
-  1,000–3,600 research each. Each is a tech of its own (`efficientMining2`, with `TechDef.base` and `.level`)
+  of eleven base techs (Efficient Mining, Orbital Trade, Targeting Computers, Planetary Shields, Fleet Logistics,
+  Orbital Platforms, Improved Drives and Xenoterraforming to III; Arcology Design, Field Repairs and Long-Range Sensors
+  to II), 1,000–3,600 research each. Each is a tech of its own (`efficientMining2`, with `TechDef.base` and `.level`)
   needing the tier before it and its branch's last base tech (`TechDef.alsoRequires`: Automated Labs, Field
-  Repairs, Battleship Design, Xenoterraforming), so queueing, prices, stealing and the dev switch treat it as
+  Repairs, Battleship Design, Xenoterraforming; not for Orbital Platforms, in `EARLY_UPGRADES`, whose II and III open
+  right after it), so queueing, prices, stealing and the dev switch treat it as
   any tech; `researchPath` follows both requirements. `techLevel(empire, base)` (0–3) is what `modifiersOf`
   reads: a level's effect replaces the one before (Targeting Computers ×1.2 / ×1.3 / ×1.4, Plasma Weapons still on
   top), and Xenoterraforming's levels add planet types (desert and toxic, then volcanic and crystal).
@@ -1868,6 +1896,7 @@ inline in logic.
   | Troop Transport | 50 / 40        | 10   | 30   | 0      | 0.25              | 0.5        | Invades, consumed         |
   | Suicide Bomber  | 60 / 40        | 8    | 10   | 0      | 0.5               | 0.3        | Wipes out enemy ships (3) |
   | Planet Cracker  | 200 / 200      | 30   | 80   | 0      | 0.15              | 2          | Shatters a planet (3)     |
+  | Space Base      | 150 / 200      | 25   | 350  | 24     | 0 (never moves)   | 1.5        | Guards its planet (3 each) |
 
 - A **fleet** is a group of ships at one system or moving along a lane; it moves at the
   speed of its slowest ship. Orders: move (A\* over hyperlanes), colonise planet, invade
@@ -1893,7 +1922,7 @@ inline in logic.
 - **In 2D:** by default the player commands their own ship battles and invasions in real
   time (see 2D battles); the options switch them to the simulated rules.
 - **Planetary defense** = 10 base + Defense Batteries. Once it is 0, the planet is
-  **besieged**: production stops and Troop Transports can invade.
+  **besieged**: production stops and Troop Transports can invade (once its space bases are destroyed).
 - **Invasion:** each Troop Transport lands 5 troops; the planet defends with
   population × 1, plus 4 for each staffed Defense Battery, which fight on the ground too (from their own tile, in
   2D) and are destroyed for good when beaten. If troops win, the colony (with its buildings) changes owner and loses
@@ -1911,13 +1940,13 @@ inline in logic.
   - **Military:** Hardened Hulls (+20% hull), Targeting Computers (+20% attack),
     Planetary Shields (+50% planetary defense), Composite Armor (+25% hull more), Plasma
     Weapons (+25% attack more), Field Repairs (5% hull a day anywhere outside battle).
-  - **Shipbuilding** (after Hardened Hulls): Destroyer Design, Cruiser Design, Siege
-    Monitors, Fleet Logistics (−25% ship upkeep), Battleship Design.
+  - **Shipbuilding** (after Hardened Hulls): Destroyer Design, Cruiser Design, Orbital Platforms
+    (the Space Base), Siege Monitors, Fleet Logistics (−25% ship upkeep), Battleship Design.
   - **Expansion:** Improved Drives (+25% speed), Long-Range Sensors (+1 lane of sight),
     Frontier Medicine (colonies start at population 2, +1% growth), Xenoterraforming
     (barren and ice habitability +0.2).
 - Costs rise by tier: 120, 300, 600, 1,000 (military goes on: 1,600, 2,400); shipbuilding
-  300, 600, 1,000, 1,600, 3,000. Starting one also costs credits and alloys by branch (economy mostly
+  300, 600, 1,000, 1,000, 1,600, 3,000. Starting one also costs credits and alloys by branch (economy mostly
   credits, ships mostly alloys), paid once (see Research above).
 - **Late game** (`docs/RESEARCH.md`): once a branch is done, ten of its techs can be researched again at
   higher tiers (II, III) for more of the same, and each branch but the superweapons ends with a repeatable
@@ -2201,6 +2230,7 @@ src/
       patrol.ts            // patrols: startPatrol, patrolFleets (stopped patrolling fleets set off again)
       autoMerge.ts         // arrivalMerges / newShipMerges: merge orders for the player's fleets
       autoInvade.ts        // autoInvasions: invade orders for the player's fleets (an option)
+      bases.ts             // space bases: isBase, basesAt, the limit, basesDefend, scuttleOrphanBases
     combat/
       combat.ts            // dailyCombat (battles, lane battles, reports, defense regen, repairs), invade
       bombard.ts           // Orbital Lances: bombardBlocker, dailyBombardment, captureColony
