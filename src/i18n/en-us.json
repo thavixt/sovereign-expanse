@@ -304,7 +304,7 @@
     "defenseValue": "{{value}} / {{max}}",
     "besieged": "Besieged: production and construction have stopped.",
     "development": "Development",
-    "developmentValue": "Level {{level}} of {{max}} (+{{morale}} morale, +{{defense}} defense)",
+    "developmentValue": "Level {{level}} of {{max}} <br/>(+{{morale}} morale, +{{defense}} defense)",
     "develop": "Develop",
     "developHint": "Every level adds {{morale}} morale and {{defense}} maximum defense. Each costs twice the last.",
     "daysShort_one": "{{count}} day",
