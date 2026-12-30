@@ -11,10 +11,11 @@ const KIND = {
   trade: { icon: '🤝', title: 'proposal.tradeTitle', text: 'proposal.trade', accept: 'proposal.acceptTrade', decline: 'proposal.decline' },
   alliance: { icon: '🛡️', title: 'proposal.allianceTitle', text: 'proposal.alliance', accept: 'proposal.acceptAlliance', decline: 'proposal.decline' },
   joinWar: { icon: '⚔️', title: 'proposal.joinWarTitle', text: 'proposal.joinWar', accept: 'proposal.acceptCall', decline: 'proposal.refuseCall' },
+  surrender: { icon: '🏳️', title: 'proposal.surrenderTitle', text: 'proposal.surrender', accept: 'proposal.acceptSurrender', decline: 'proposal.decline' },
 } as const
 
 /**
- * An offer to the player of peace, trade or an alliance, or an ally's call to arms (it paused the game):
+ * An offer to the player of peace, trade or an alliance, an ally's call to arms, or a beaten rival's surrender (it paused the game):
  * Accept, Decline (refusing a call to arms ends the alliance), or Later (the offer stays in the diplomacy
  * panel until it lapses; a call to arms that lapses counts as refused).
  */

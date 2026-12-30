@@ -529,7 +529,7 @@ export const useGameStore = create<GameStore>()((set, get) => ({
     const { game, me, settings, patrolPick, online } = get()
     // Time stands still while a 2D battle waits for the player; online, the session steps the game.
     if (!game || !me || online || ticks <= 0 || isWaiting(game)) return
-    const stepped = stepMany(game, ticks, undefined, settings.simulatedFleetBattles ? null : me, settings.simulatedGroundBattles ? null : me)
+    const stepped = stepMany(game, ticks, undefined, settings.simulatedFleetBattles ? null : me, settings.simulatedGroundBattles ? null : me, settings.tacticalMinShips)
     const { state: next, merged, ask } = ownOrders(game, stepped, me, settings)
     if (isAutosaveDue(game, next, settings.autosaveDays)) scheduleAutosave()
     const pause = shouldAutoPause(game, next, settings.autoPause, me)

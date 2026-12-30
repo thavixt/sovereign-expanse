@@ -43,7 +43,10 @@ The game is playable from start to finish, and still under active development.
   speed, stop needing credits. Every empire sees where one is being built, and whoever captures
   the planet takes it.
 - **Fleets that look after themselves.** Order several at once, tell one to defend an area and
-  win back what you lost there, and send the new ships of all your shipyards to the front at once.
+  win back what you lost there, or to attack an area and take what it can, and send the new ships of all your
+  shipyards to the front at once.
+- **Endgames that end.** A beaten rival offers to surrender, and holding most of the galaxy's people long enough wins
+  the game, so a decided war doesn't need mopping up. Small battles can be left to the simulation.
 - **Sound and music made in code.** Every effect and every note is synthesised as you play:
   a calm theme for the galaxy, a tense one for battles.
 - **Play online with friends.** Host a game and send a link or a code; everyone plays their own empire

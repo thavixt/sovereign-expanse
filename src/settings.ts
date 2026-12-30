@@ -11,6 +11,10 @@ export type AutosaveDays = (typeof AUTOSAVE_INTERVALS)[number]
 /** What foreign agents did (or failed to do), each in `log.agentsStruck.<name>`. */
 export const AGENTS_STRUCK = ['stealResearch', 'sabotageBuilding', 'sabotageShip', 'sabotageProject', 'inciteUnrest', 'failed'] as const
 
+/** "Fight in 2D from": every battle (0), or only those with at least this many ships. */
+export const TACTICAL_MIN_SHIPS = [0, 10, 20, 40] as const
+export type TacticalMinShips = (typeof TACTICAL_MIN_SHIPS)[number]
+
 /** Events that can pause the game for the player, each with its own option. */
 export const AUTO_PAUSE_OPTIONS = ['enemyFleetArrived', 'battleStarted', 'colonyBesieged', 'colonyLost', 'techResearched', 'randomEvent', 'warDeclared', 'consideringWar', 'proposal', 'agentsStruck', 'megaproject'] as const
 export type AutoPauseOption = (typeof AUTO_PAUSE_OPTIONS)[number]
@@ -25,7 +29,7 @@ export const AUTO_PAUSE_EVENTS: Record<AutoPauseOption, readonly string[]> = {
   randomEvent: RANDOM_EVENTS.map((event) => `log.event.${event}`),
   warDeclared: ['log.warDeclared'],
   consideringWar: ['log.consideringWar', 'log.allianceEnding'],
-  proposal: ['log.peaceProposed', 'log.tradeProposed', 'log.allianceProposed', 'log.callToArms'],
+  proposal: ['log.peaceProposed', 'log.tradeProposed', 'log.allianceProposed', 'log.callToArms', 'log.surrenderOffered'],
   agentsStruck: [...AGENTS_STRUCK.map((outcome) => `log.agentsStruck.${outcome}`), 'log.spiesCaught'],
   megaproject: ['log.megaproject.started', 'log.megaproject.nearlyDone', 'log.megaproject.finished'],
 }
@@ -41,6 +45,8 @@ export interface Settings {
   autoInvade: boolean
   /** Battles between your ships and enemy ships are simulated; off: you fight them in 2D. */
   simulatedFleetBattles: boolean
+  /** With 2D fleet battles: battles with fewer ships than this (every side's) are simulated anyway; 0: every one in 2D. */
+  tacticalMinShips: TacticalMinShips
   /** Invasions (yours, and rivals' of your colonies) are simulated; off: you fight them on the ground in 2D. */
   simulatedGroundBattles: boolean
   /** Which events pause the game. */
@@ -83,6 +89,7 @@ export const DEFAULT_SETTINGS: Settings = {
   autoInvade: false,
   simulatedFleetBattles: false,
   simulatedGroundBattles: false,
+  tacticalMinShips: 0,
   autoPause: { enemyFleetArrived: true, battleStarted: true, colonyBesieged: true, colonyLost: true, techResearched: true, randomEvent: true, warDeclared: true, consideringWar: true, proposal: true, agentsStruck: true, megaproject: true },
   sharpGraphics: true,
   minimap: true,
@@ -112,6 +119,7 @@ export function parseSettings(text: string | null): Settings {
     if (typeof stored.autoInvade === 'boolean') settings.autoInvade = stored.autoInvade
     if (typeof stored.simulatedFleetBattles === 'boolean') settings.simulatedFleetBattles = stored.simulatedFleetBattles
     if (typeof stored.simulatedGroundBattles === 'boolean') settings.simulatedGroundBattles = stored.simulatedGroundBattles
+    if ((TACTICAL_MIN_SHIPS as readonly unknown[]).includes(stored.tacticalMinShips)) settings.tacticalMinShips = stored.tacticalMinShips as TacticalMinShips
     if (typeof stored.saveOnFocusLoss === 'boolean') settings.saveOnFocusLoss = stored.saveOnFocusLoss
     if (typeof stored.sharpGraphics === 'boolean') settings.sharpGraphics = stored.sharpGraphics
     if (typeof stored.minimap === 'boolean') settings.minimap = stored.minimap

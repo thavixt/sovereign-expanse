@@ -1,6 +1,6 @@
 // step(state): advances the simulation by one tick (0.1 game day).
 // Movement runs every tick; battles, repairs, the economy and the computer rivals once a
-// day (every TICKS_PER_DAY-th tick: combat, economy, merchants leaving, random events, unrest, retaken colonies' orders, espionage, AI, pirates, defending fleets), combat first so a colony besieged today produces
+// day (every TICKS_PER_DAY-th tick: combat, economy, merchants leaving, random events, unrest, retaken colonies' orders, espionage, dominance, AI, pirates, surrenders, defending fleets), combat first so a colony besieged today produces
 // nothing today. A finished game (state.outcome set) no longer changes.
 import { runAi } from './ai'
 import { restoreOrders } from './economy/colonyOrders'
@@ -11,6 +11,8 @@ import { dailyEvents } from './events/events'
 import { expireProposals } from './diplomacy/diplomacy'
 import { dailyWarWarnings } from './diplomacy/warnings'
 import { dailyEndgame } from './diplomacy/endgame'
+import { dailyCapitulation } from './diplomacy/capitulation'
+import { dailyDominance } from './dominance'
 import { dailyEspionage } from './espionage/espionage'
 import { expireOffers } from './events/merchants'
 import { syncMegaprojects } from './megaprojects/megaprojects'
@@ -37,13 +39,15 @@ export const isWaiting = (state: GameState): boolean => state.pendingBattles.len
  * simulations can hand it every empire). `tacticalEmpire`: the empire that fights its ship
  * battles in 2D (the player, when simulated fleet battles are off); its battles wait in
  * `pendingBattles`, and time stands still until they are resolved. `groundEmpire`: the empire
- * that fights its ground battles in 2D; the AI's invasions of it wait in `pendingInvasions`.
+ * that fights its ground battles in 2D; the AI's invasions of it wait in `pendingInvasions`. `tacticalMinShips`: the tactical
+ * empire's battles with fewer ships than this are simulated after all (an option).
  */
 export function step(
   state: GameState,
   aiControls?: (empire: Empire) => boolean,
   tacticalEmpire: EmpireId | null = null,
   groundEmpire: EmpireId | null = null,
+  tacticalMinShips = 0,
 ): GameState {
   // A campaign's story beat waiting to be read holds time too.
   if (state.outcome || isWaiting(state) || state.campaign?.story) return state
@@ -51,14 +55,16 @@ export function step(
   // Stopped patrolling fleets set off on their next leg, then every fleet moves.
   s = engageOnLanes(state, moveFleets(patrolFleets(s)))
   if (s.tick % TICKS_PER_DAY === 0) {
-    s = dailyCombat(s, tacticalEmpire)
+    s = dailyCombat(s, tacticalEmpire, tacticalMinShips)
     s = dailyAutoBuild(restoreOrders(dailyUnrest(dailyEvents(dailyWarWarnings(dailyEndgame(expireProposals(expireOffers(dailyEconomy(s)))))))))
     // (The AI's commands keep megaprojects in line themselves.)
-    s = checkCampaign(checkVictory(updateVisibility(scuttleOrphanBases(syncMegaprojects(state, dailyEspionage(s))))))
-    s = dailyGuards(dailyPirates(runAi(s, aiControls, groundEmpire)), groundEmpire)
+    s = checkCampaign(checkVictory(dailyDominance(updateVisibility(scuttleOrphanBases(syncMegaprojects(state, dailyEspionage(s)))))))
+    s = dailyGuards(dailyCapitulation(dailyPirates(runAi(s, aiControls, groundEmpire))), groundEmpire)
   }
+  // An empire out of the game (a surrender, after the day's sight) loses its fleets before sight is worked out again.
+  s = checkVictory(s)
   // Most ticks only move fleets along their lanes, which changes nobody's sight.
-  return checkCampaign(checkVictory(visibilityInputsChanged(state, s) ? updateVisibility(s) : s))
+  return checkCampaign(visibilityInputsChanged(state, s) ? updateVisibility(s) : s)
 }
 
 export function stepMany(
@@ -67,8 +73,9 @@ export function stepMany(
   aiControls?: (empire: Empire) => boolean,
   tacticalEmpire: EmpireId | null = null,
   groundEmpire: EmpireId | null = null,
+  tacticalMinShips = 0,
 ): GameState {
   let s = state
-  for (let i = 0; i < ticks && !s.outcome && !isWaiting(s); i++) s = step(s, aiControls, tacticalEmpire, groundEmpire)
+  for (let i = 0; i < ticks && !s.outcome && !isWaiting(s); i++) s = step(s, aiControls, tacticalEmpire, groundEmpire, tacticalMinShips)
   return s
 }

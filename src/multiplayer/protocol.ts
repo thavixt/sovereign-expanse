@@ -6,7 +6,7 @@ import { SPECIES_IDS, type SpeciesId } from '../game/data/species'
 import { DIFFICULTIES, GALAXY_SIZES, type Command, type Difficulty, type EmpireId, type GalaxySize, type GameMessage, type GameSpeed, type GameState } from '../game/types'
 
 /** Bump whenever a message's shape changes, like SAVE_VERSION for saves. */
-export const PROTOCOL_VERSION = 2 // 2: LobbyOptions.freeFlight
+export const PROTOCOL_VERSION = 3 // 3: LobbyOptions.dominance; 2: LobbyOptions.freeFlight
 
 /** Longest name a guest can choose. */
 export const MAX_NAME_LENGTH = 24
@@ -39,6 +39,7 @@ export type LobbyOptions = {
   randomEvents: boolean
   diplomacy: boolean
   megaprojects: boolean
+  dominance: boolean
   freeFlight: boolean
   speed: OnlineSpeed
 }
@@ -163,6 +164,7 @@ const isLobbyOptions = (v: unknown): v is LobbyOptions =>
   typeof v.randomEvents === 'boolean' &&
   typeof v.diplomacy === 'boolean' &&
   typeof v.megaprojects === 'boolean' &&
+  typeof v.dominance === 'boolean' &&
   typeof v.freeFlight === 'boolean' &&
   isSpeed(v.speed)
 function isSpeed(v: unknown): v is OnlineSpeed {

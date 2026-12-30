@@ -43,6 +43,8 @@ text from any published game.
   fleets, missions (stealing research, sabotage, inciting unrest) and counter-intelligence.
 - **Megaprojects:** game-changing projects, each worked on at a planet every empire sees and can
   capture: the Aegis, the Deep-Space Array, Lightspeed Travel, Orbital Lances and Cryptocurrency.
+- **The endgame** (`docs/ENDGAME.md`): beaten rivals surrender, a dominance victory (a new-game option), fleets that
+  attack an area on their own, and an option to fight only the bigger ship battles in 2D.
 - **Species** (`docs/SPECIES.md`, stages 1–3): five species, each with a trait, its own habitability
   and homeworld type, its own ships and ground units, and two techs of its own, chosen on the start
   screen.
@@ -335,6 +337,12 @@ still end a long game with tens of thousands in hand.
   (optional; `noteLostColony`, on capture and secession) keeps, by planet and loser, who took it,
   until the loser has it back. The fleet and group panels' Defend area button sets it, with
   retaking on; the map rings the selected fleet's post in amber.
+- **Attacking an area** (`docs/ENDGAME.md`; `Guard.attack`, optional): the same standing order, which after lost
+  colonies also goes for enemy colonies in its area (`enemyColonies`: charted systems, empires at war) that it can
+  besiege (`canBesiege`: the colony's defense and the enemy fleets seen there at most `GUARD_ATTACK_RATIO` × its
+  strength), nearest first; there `takeColony` invades with its own troops once the colony is besieged, or bombards with
+  the lances, or else it holds the siege. The fleet and group panels' Attack area button sets it (post: its destination,
+  or where it is; retaking on); the map rings the post in red, and the panels say "Attacking around …".
 - **Space bases** (`fleets/bases.ts`; `SHIPS.spaceBase`, `stationary`, `isStationary`, `BASES_PER_PLANET` in
   `data/ships.ts`; needs Orbital Platforms): a ship type with speed 0, built at a Shipyard, at most
   `BASES_PER_PLANET` (3) at a planet, in orbit and queued alike (`basesAt`, `baseLimitReached` → `error.baseLimit`;
@@ -1315,6 +1323,22 @@ online tab (`OnlineRules`). Still to do: testing on separate devices and network
 
 `victory.ts`, checked after every tick and every command.
 
+- **Surrender** (`diplomacy/capitulation.ts`, `CAPITULATION` in `data/endgame.ts`; `docs/ENDGAME.md`): daily after the AI
+  (`dailyCapitulation`), with at most 3 empires left and not in missions, a computer rival (not dormant) whose war
+  against an empire is lost by what it knows (`hopeless`: that empire holds a colony it took from it
+  (`lostColonies`), its people at most 0.25 × that empire's people it has seen, its fleets at most 0.5 × that empire's
+  forces it has seen) offers to surrender: to a computer empire accepted at once, to a human a `surrender` proposal
+  (`log.surrenderOffered`, the proposal dialog and the Diplomacy panel; refused while a 2D battle between them waits,
+  `validateAcceptSurrender`). Not again for 60 days (`Empire.surrenderOfferedAt`, optional). Accepted, `annex` hands
+  every colony over as a seceding colony would (`log.surrendered` to all), and the loser is out at once. Victory is
+  checked before sight is worked out again (in `step` and `applyCommand`), so its fleets are gone from everyone's sight.
+- **Dominance victory** (`dominance.ts`, `DOMINANCE` in `data/endgame.ts`; `GameOptions.dominance`, on by default in the
+  new game dialog and the lobby, absent off; never in missions): daily before victory is checked (`dailyDominance`), an
+  empire with at least 65% of the people in all colonies (`dominantEmpire`, `populationShares`; two or more empires left)
+  starts a countdown (`GameState.dominance`, optional: empire and since when; `log.dominanceStarted`), dropped when it
+  falls below (`log.dominanceLost`); after 100 days that empire wins (`log.dominanceVictory`; victory for the player if
+  it is theirs, defeat otherwise; with several humans, `winner`). The top bar's `DominanceChip` (👑, the days left, in the
+  empire's colour) shows it.
 - An empire with no colonies left gets `eliminatedAt` (its tick). Everyone gets a
   `log.empireEliminated` entry, its remaining fleets disband (so they can't besiege or
   block anyone), and it can't give orders any more.
@@ -1439,6 +1463,10 @@ the defaults. Defaults are the same on every device.
   high-density screens such as tablets.
 - **Simulated fleet battles** and **Simulated ground battles** (both default off): see
   2D battles.
+- **Fight in 2D from** (`settings.tacticalMinShips`: all, 10, 20 or 40 ships; default all; shown only with Simulated
+  fleet battles off): a ship battle with fewer ships there (every side's in it, `battleShips` in `combat.ts`) is simulated
+  instead of waiting for 2D (`dailyCombat` / `step` take `tacticalMinShips`). A battle may still go 2D on a later day
+  once reinforcements make it big enough.
 - **Minimap** (default on; `settings.minimap`, also G in a game): see Interface → Minimap.
 - **Sound:** Volume, Music, Sound effects, Narration and Mute, and Read the story aloud (default on;
   `settings.narration`; see Sound).
@@ -1972,8 +2000,9 @@ inline in logic.
 
 ### Victory and defeat
 
-- **Victory:** every rival empire has lost all its colonies.
-- **Defeat:** you have lost all your colonies.
+- **Victory:** every rival empire has lost all its colonies (or surrendered), or, with Dominance victory, you have held
+  65% of the galaxy's people for 100 days.
+- **Defeat:** you have lost all your colonies, or a rival has held dominance for 100 days.
 - The end screen shows a summary: days played, systems owned, ships built and lost, and
   every empire's status.
 
@@ -2215,6 +2244,7 @@ src/
     commands.ts            // validateCommand, applyCommand
     step.ts                // step(state): movement; daily combat, economy, random events, unrest, AI (runAi)
     victory.ts             // checkVictory (elimination, outcome), empireSummary for the end screen
+    dominance.ts           // dominance victory: populationShares, dominantEmpire, dailyDominance (docs/ENDGAME.md)
     players.ts             // several humans: humansOf, difficultyOf, resultFor, handToAi
     save.ts                // versioned save format + validation
     rng.ts                 // seeded PRNG (mulberry32)
@@ -2249,6 +2279,7 @@ src/
       superweapons.ts      // ship limits, Planet Cracker, atomic bombs (the bomber is in combat.ts)
     diplomacy/
       relations.ts         // atWar, pairKey, relationOf (who fights whom), noteBattle, noteCapture
+      capitulation.ts      // surrender: hopeless, dailyCapitulation, annex (docs/ENDGAME.md)
       diplomacy.ts         // declareWar, proposePeace / answerProposal / makePeace, warWeariness, acceptsPeace,
                            // updateContacts (first contact)
       attitude.ts          // attitudeOf (an AI's attitude toward an empire, with reasons), attitudeWord

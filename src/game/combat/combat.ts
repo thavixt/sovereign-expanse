@@ -622,7 +622,7 @@ function repairShips(state: GameState): GameState {
 }
 
 /** The daily combat phase: battles everywhere, then defense regeneration and repairs. */
-export function dailyCombat(state: GameState, tacticalEmpire: EmpireId | null = null): GameState {
+export function dailyCombat(state: GameState, tacticalEmpire: EmpireId | null = null, tacticalMinShips = 0): GameState {
   const rng = new Rng(state.rng)
   let s = state
   const systems = new Set<SystemId>(Object.keys(state.battles) as SystemId[])
@@ -630,8 +630,8 @@ export function dailyCombat(state: GameState, tacticalEmpire: EmpireId | null = 
   // Fixed order (by system id) so the RNG draws are always the same.
   const pending: SystemId[] = []
   for (const systemId of [...systems].sort()) {
-    // The player fights ship battles in 2D (an option): leave this one for them.
-    if (tacticalEmpire && isShipBattle(s, systemId, tacticalEmpire)) {
+    // The player fights ship battles in 2D (an option): leave this one for them, if it is big enough (another option).
+    if (tacticalEmpire && isShipBattle(s, systemId, tacticalEmpire) && battleShips(s, systemId) >= tacticalMinShips) {
       pending.push(systemId)
       continue
     }
@@ -647,6 +647,13 @@ export function dailyCombat(state: GameState, tacticalEmpire: EmpireId | null = 
   s = regenerateDefenses(s)
   s = repairShips(s)
   return { ...s, rng: rng.state, ...(pending.length > 0 ? { pendingBattles: [...s.pendingBattles, ...pending] } : {}) }
+}
+
+/** The ships in a system's battle: those there of every side taking part (docs/ENDGAME.md: small ones may be simulated). */
+export function battleShips(state: GameState, systemId: SystemId): number {
+  let ships = 0
+  for (const side of presenceIn(state, systemId).values()) for (const fleet of side.fleets) ships += fleet.ships.length
+  return ships
 }
 
 /**

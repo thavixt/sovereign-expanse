@@ -6,8 +6,9 @@ import { attitudeOf } from './attitude'
 import { CONTENT_WAR_DAYS, EXHAUSTED_WAR_DAYS, MIN_WAR_DAYS, PEACE_ATTITUDE_MIN, TRADE_ATTITUDE, PEACE_STRENGTH_RATIO, PROPOSAL_DAYS, QUIET_WAR_DAYS, TRUCE_DAYS } from '../data/diplomacy'
 import { cantPay, charge, creditPrice, earn } from '../economy/money'
 import { TICKS_PER_DAY } from '../data/time'
-import { allied, diplomacyOn, isOutsider, pairKey, relationOf } from './relations'
+import { allied, atWar, diplomacyOn, isOutsider, pairKey, relationOf } from './relations'
 import { answerAllianceProposal, callToArms, refuseCallToArms } from './alliances'
+import { annex, validateAcceptSurrender } from './capitulation'
 import { logEvent } from '../state'
 import type { EmpireId, GameMessage, GameState, ProposalKind, Relation } from '../types'
 import { modifiersOf } from '../economy/modifiers'
@@ -83,7 +84,7 @@ export function validateProposePeace(state: GameState, empireId: EmpireId, targe
 export function validateAnswerProposal(state: GameState, empireId: EmpireId, proposalId: number): GameMessage | null {
   const proposal = state.proposals.find((p) => p.id === proposalId)
   if (!proposal || proposal.to !== empireId) return err('proposalGone')
-  return null
+  return proposal.kind === 'surrender' ? validateAcceptSurrender(state, proposal.from, proposal.to) : null
 }
 
 /** War between the two from now on. Declaring it on a signed peace breaks the treaty (remembered by everyone). Both are told. */
@@ -151,6 +152,7 @@ const PROPOSED_LOG: Record<ProposalKind, string> = {
   trade: 'log.tradeProposed',
   alliance: 'log.allianceProposed',
   joinWar: 'log.callToArms',
+  surrender: 'log.surrenderOffered',
 }
 
 /** An offer to a human (from a computer rival or another human), waiting in GameState.proposals. `against`: a call to arms' enemy. */
@@ -226,6 +228,8 @@ export function answerProposal(state: GameState, proposalId: number, accept: boo
   const proposal = state.proposals.find((p) => p.id === proposalId)!
   const s = { ...state, proposals: state.proposals.filter((p) => p.id !== proposalId) }
   if (proposal.kind === 'alliance' || proposal.kind === 'joinWar') return answerAllianceProposal(s, proposal, accept)
+  // A surrender: accepted, the proposer's colonies all go to the one it surrenders to (refused: the war goes on).
+  if (proposal.kind === 'surrender') return accept && atWar(s, proposal.from, proposal.to) ? annex(s, proposal.from, proposal.to) : s
   const relation = relationOf(s, proposal.from, proposal.to)
   if (proposal.kind === 'trade') {
     if (accept && relation?.status === 'peace' && !relation.trade) return signTrade(s, proposal.from, proposal.to)
@@ -242,6 +246,7 @@ function stillMeant(state: GameState, p: GameState['proposals'][number]): boolea
   if (p.kind === 'peace') return relation?.status === 'war'
   if (p.kind === 'trade') return relation?.status === 'peace' && !relation.trade
   if (p.kind === 'alliance') return relation?.status === 'peace' && relation.trade && !relation.alliance
+  if (p.kind === 'surrender') return atWar(state, p.from, p.to)
   // A call to arms: the caller still an ally, still at war with the attacker, the called not yet.
   return allied(state, p.from, p.to) && atWarWith(state, p.from, p.against!) && !atWarWith(state, p.to, p.against!) && state.empires[p.against!].eliminatedAt === null
 }

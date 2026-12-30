@@ -267,6 +267,8 @@ export interface Fleet {
 export interface Guard {
   post: SystemId
   retake: boolean
+  /** Attacking the area instead (docs/ENDGAME.md): it also besieges and takes enemy colonies there. Absent: defending. */
+  attack?: boolean
 }
 
 /** A patrol: the two systems a fleet sails between, and the one it is heading for now (0 or 1). */
@@ -330,6 +332,8 @@ export interface Empire {
   alertUntil: number | null
   /** The tick of its last random event (events.ts: none for EVENT_GAP_DAYS after one); absent: none yet. */
   lastEventAt?: number
+  /** The tick it last offered to surrender (diplomacy/capitulation.ts); absent: never. */
+  surrenderOfferedAt?: number
   /** Finished megaprojects on its planets (kept up to date by syncMegaprojects). */
   machines: MegaprojectId[]
   /** Its labs work on its megaproject site, if it has one, rather than on techs. */
@@ -364,6 +368,8 @@ export interface GameOptions {
   diplomacy?: boolean
   /** Megaprojects (megaprojects/); off unless switched on. */
   megaprojects?: boolean
+  /** Dominance victory (dominance.ts): holding most of the galaxy's people long enough wins; off unless switched on. */
+  dominance?: boolean
   /** The player's species (data/species.ts). Absent: every empire is of the default species, as before species. */
   species?: SpeciesId
   /** Volcanic, toxic, verdant and crystal worlds mixed into the galaxy (setup.ts); absent: only the classic types (missions, older saves, rule tests). */
@@ -543,6 +549,8 @@ export interface GameState {
   lostMegaprojects: MegaprojectId[]
   /** Colonies empires have lost and not got back: by planet and loser, who took it (or who it joined). */
   lostColonies?: Record<PlanetId, Partial<Record<EmpireId, EmpireId>>>
+  /** The empire holding most of the galaxy's people, and the tick it began to (dominance.ts); absent or null: none. */
+  dominance?: { empireId: EmpireId; since: number } | null
 }
 
 /** A megaproject being worked on at a planet (a site), or finished (a machine). */
@@ -603,7 +611,7 @@ export interface Relation {
   endgameNoticeAt?: number | null
 }
 
-export const PROPOSAL_KINDS = ['peace', 'trade', 'alliance', 'joinWar'] as const
+export const PROPOSAL_KINDS = ['peace', 'trade', 'alliance', 'joinWar', 'surrender'] as const
 /** Peace, a trade agreement, an alliance, or (to an ally) joining a war it was dragged into: a call to arms. */
 export type ProposalKind = (typeof PROPOSAL_KINDS)[number]
 

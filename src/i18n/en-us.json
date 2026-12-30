@@ -33,6 +33,8 @@
     "exitFullscreen": "Leave full screen",
     "megaprojects": "Megaprojects",
     "megaprojectsHint": "Game-changing projects, worked on in plain sight of everyone",
+    "dominance": "Dominance victory",
+    "dominanceHint": "Hold 65% of the galaxy's people for 100 days to win",
     "freeFlight": "Free flight",
     "freeFlightHint": "Fleets can cut across short gaps: straight to a charted system up to about two lanes away, half as fast as along a lane. Off: hyperlanes only.",
     "allResearch": "All research done (dev)",
@@ -470,6 +472,11 @@
     "allianceRefused": "{{empire}} turned down an alliance.",
     "allianceEnded": "The alliance with {{empire}} has ended.",
     "callToArms": "{{target}} declared war on our ally {{empire}}, who calls us to arms.",
+    "surrenderOffered": "{{empire}} has lost the war and offers to surrender to us.",
+    "surrendered": "{{empire}} has surrendered to {{target}}: every colony it held is theirs now.",
+    "dominanceStarted": "{{empire}} holds most of the galaxy's people. If it still does in {{days}} days, it rules the galaxy.",
+    "dominanceLost": "{{empire}} no longer holds most of the galaxy's people: the countdown is over.",
+    "dominanceVictory": "{{empire}} has held most of the galaxy's people long enough: it rules the galaxy.",
     "allyJoinedWar": "{{empire}} joined the war against {{target}} at the side of its ally {{ally}}.",
     "callRefused": "{{empire}} refused to join the war against {{target}}.",
     "giftSent": "We sent {{amount}} credits to {{empire}}.",
@@ -726,6 +733,10 @@
     "guardHint": "It looks after everything within {{range}} lanes of where it is (or is heading) on its own: it fights what it can beat, goes for repairs, and comes back",
     "guarding": "Defending around {{system}}",
     "stopGuard": "Stop defending",
+    "attackArea": "Attack area",
+    "attackHint": "It takes everything within {{range}} lanes of where it is (or is heading) on its own: it besieges the enemy colonies there it can beat, invades them with its own troops or bombards them with the Orbital Lances, fights enemy fleets it can beat, and goes for repairs",
+    "attacking": "Attacking around {{system}}",
+    "stopAttack": "Stop attacking",
     "retake": "Retake lost colonies",
     "retakeHint": "It also besieges and takes back colonies you lost in its area to empires you are at war with. It needs Troop Transports, or the Orbital Lances."
   },
@@ -791,6 +802,9 @@
     "overview": {
       "goalTitle": "Your goal",
       "goal": "Build an empire across the stars and take every rival empire's last colony. You win when no rival has a colony left, and lose if your own last colony falls.",
+      "endgameTitle": "Ending a decided game",
+      "dominance": "With Dominance victory (a new-game option, on unless you switch it off), an empire holding {{share}}% or more of the people in all the galaxy's colonies starts a countdown, shown as 👑 in the top bar: if it still holds that share {{days}} days later, it rules the galaxy and wins. Hold it yourself, or break a rival's hold before the countdown runs out.",
+      "surrender": "Late in a game, with at most {{count}} empires left, a computer rival that has clearly lost its war against you (it has lost colonies to you, has a fraction of your people, and its fleets are far weaker than yours) offers to surrender. Accept, and every colony it holds becomes yours, with its people and buildings: it is out of the game, and if it was your last rival, you have won.",
       "startTitle": "How you start",
       "start": "You begin on a medium terran homeworld with {{population}} million people, a Habitat Dome, a Mine, a Trade Hub and a Shipyard, plus {{credits}} credits, {{alloys}} alloys and one Scout.",
       "flowTitle": "How a game goes",
@@ -864,6 +878,8 @@
       "needs": "needs {{tech}}",
       "guardTitle": "Defending an area",
       "guard": "A fleet with warships can look after an area by itself: press Defend area in its panel. Its post is where it is (or is heading), and it guards everything within {{range}} lanes of that. It attacks enemy fleets you can see there if it is at least as strong, falls back from ones more than {{retreat}} times as strong, goes to a Shipyard for repairs below {{repair}}% hull, and otherwise waits at its post. With Retake lost colonies on, it also wins back colonies you lost there, by capture or revolt, to an empire you are at war with: give it Troop Transports enough to outnumber the people, or hold the Orbital Lances. Any other order ends it.",
+      "attackTitle": "Attacking an area",
+      "attack": "Attack area in a fleet's panel works like Defend area, but the fleet also goes after the enemy colonies within {{range}} lanes of its post (where it is, or is heading: send it toward the enemy first) that it is strong enough to besiege, nearest first. Once a colony is besieged it lands its own Troop Transports if they outnumber the defenders, or bombards it with the Orbital Lances; with neither it holds the siege until you send troops (\"Invade when troops suffice\" lands them by itself). It still fights enemy fleets it can beat, falls back from far stronger ones, goes for repairs, and with nothing left to take returns to its post. Any other order ends it.",
       "spaceTerrain": "Some systems hold a nebula or an asteroid field (in new custom and online games). A nebula hides what is inside it: only your colony or fleet in it sees it, sight doesn't reach past it, and a fleet inside sees only its own system, which makes it a place to hide. Asteroid fields give Mines in the system +{{mines}} alloys. Travel into or out of a nebula takes {{nebula}}× as long, into or out of an asteroid field {{asteroids}}× as long, and routes go round them when that is quicker.",
       "spaceTerrainBattles": "Battles in them change too. In a nebula, fleets that have been waiting there for a day or more ambush newcomers: they deal {{ambush}}× damage on the battle's first day (in a 2D battle, for its first {{seconds}} seconds, where weapon ranges are also {{range}}% shorter). In an asteroid field, ships take {{cover}}% of the damage (in a 2D battle, ships among the rocks take {{rockCover}}%), so battles there last longer."
     },
@@ -885,7 +901,7 @@
     },
     "combat": {
       "battlesTitle": "Battles",
-      "battles": "Without diplomacy, every empire is at war with every other; with it (a new-game option), only empires at war fight, and fleets of empires at peace share systems freely. Once a day, stopped fleets fight enemy fleets and enemy colonies in the same system. Fleets that meet an enemy fleet on a hyperlane stop there and fight it out in flight (if either side is armed). Each side deals its total attack (±{{spread}}%), split over the enemy's ships and planetary defense by their hull. Ships at 0 hull are destroyed. A side left with only ships that can't fight (scouts, colony ships, troop transports) facing enemy warships or space bases loses them all at once, in 2D battles too. Fleets can't slip past each other: a fleet passing through a system where an armed enemy fleet is (stopped there, or arriving at the same moment) is stopped there and has to fight. Each battle ends with a report in the event log. Battles between your ships and enemy ships in a system are yours to command in 2D (Space pauses, A auto-resolves, W withdraws), unless you switch on Simulated fleet battles in Options.",
+      "battles": "Without diplomacy, every empire is at war with every other; with it (a new-game option), only empires at war fight, and fleets of empires at peace share systems freely. Once a day, stopped fleets fight enemy fleets and enemy colonies in the same system. Fleets that meet an enemy fleet on a hyperlane stop there and fight it out in flight (if either side is armed). Each side deals its total attack (±{{spread}}%), split over the enemy's ships and planetary defense by their hull. Ships at 0 hull are destroyed. A side left with only ships that can't fight (scouts, colony ships, troop transports) facing enemy warships or space bases loses them all at once, in 2D battles too. Fleets can't slip past each other: a fleet passing through a system where an armed enemy fleet is (stopped there, or arriving at the same moment) is stopped there and has to fight. Each battle ends with a report in the event log. Battles between your ships and enemy ships in a system are yours to command in 2D (Space pauses, A auto-resolves, W withdraws), unless you switch on Simulated fleet battles in Options; with Fight in 2D from set there, only battles with at least that many ships (every side's together) wait for you, and smaller ones are simulated.",
       "defenseTitle": "Planetary defense",
       "defense": "Every colony has {{base}} defense, plus {{battery}} for each staffed Defense Battery, and shoots back at enemy ships. It recovers {{regen}} a day while no enemy fleet is in orbit.",
       "siegeTitle": "Sieges",
@@ -897,7 +913,7 @@
       "repairTitle": "Repairs",
       "repair": "Damaged ships repair {{rate}}% of their hull a day in a system with one of your Shipyards. With Field Repairs, ships stopped anywhere else repair {{field}}% a day while not in battle.",
       "endTitle": "Knocking empires out",
-      "end": "An empire that loses its last colony is out of the game, and its remaining fleets disband."
+      "end": "An empire that loses its last colony (or surrenders) is out of the game, and its remaining fleets disband."
     },
     "controls": {
       "action": "Action",
@@ -1147,6 +1163,10 @@
     "revealMapHint": "Ignore fog of war: see every system and fleet. Not saved.",
     "showFps": "Show FPS",
     "showFpsHint": "Frames per second and the slowest frame of each half second, in a game.",
+    "tacticalMinShips": "Fight in 2D from",
+    "tacticalMinShipsHint": "Smaller ship battles are simulated: only battles with at least this many ships (every side's together) wait for you to fight them in 2D.",
+    "tacticalMinShipsAll": "All",
+    "tacticalMinShipsCount": "{{count}}+",
     "sharpGraphics": "Sharp graphics",
     "sharpGraphicsHint": "Draw the map and battles at your screen's full sharpness. Turn it off if the game runs choppily on a tablet or phone: the map looks a little softer, but the device has far less to draw.",
     "simulatedFleetBattles": "Simulated fleet battles",
@@ -1237,6 +1257,8 @@
     "offersPeace_other": "They offer peace (for {{count}} more days).",
     "offersTrade_one": "They offer a trade agreement (for {{count}} more day).",
     "offersTrade_other": "They offer a trade agreement (for {{count}} more days).",
+    "offersSurrender_one": "They offer to surrender (for {{count}} more day).",
+    "offersSurrender_other": "They offer to surrender (for {{count}} more days).",
     "offersAlliance_one": "They offer an alliance (for {{count}} more day).",
     "offersAlliance_other": "They offer an alliance (for {{count}} more days).",
     "callsToArms_one": "{{enemy}} declared war on them: they call you to arms ({{count}} more day to answer; no answer ends the alliance).",
@@ -1291,6 +1313,12 @@
     "balanced": "Balanced",
     "peaceful": "Peaceful"
   },
+  "dominance": {
+    "days_one": "{{count}} day",
+    "days_other": "{{count}} days",
+    "oursTitle": "We hold {{share}}% of the galaxy's people. Keep at least {{needed}}% for {{days}} more days and we rule the galaxy.",
+    "theirsTitle": "{{empire}} holds {{share}}% of the galaxy's people. Unless it falls below {{needed}}% within {{days}} days, it rules the galaxy."
+  },
   "proposal": {
     "title": "An Offer of Peace",
     "peace": "offers to end our war. Peace would bring a truce in which neither side may declare war.",
@@ -1308,6 +1336,9 @@
     "joinWarTitle": "A Call to Arms",
     "joinWar": "is your ally, and {{enemy}} has declared war on them. Will you join the war? Refusing ends the alliance.",
     "acceptCall": "Join the war",
+    "surrenderTitle": "An Offer of Surrender",
+    "surrender": "has lost the war and offers to surrender. Accept, and every colony it still holds becomes yours, with its people and buildings: it is out of the game.",
+    "acceptSurrender": "Accept their surrender",
     "refuseCall": "Refuse (ends the alliance)"
   },
   "merchant": {
@@ -1500,7 +1531,8 @@
     "moveHint": "Right-click a system on the map to send them all there, or the dotted tip of a lane into uncharted space (shown beside a stopped fleet) to explore where it leads.",
     "merge": "Merge",
     "mergeHint": "Those stopped in the same system become one fleet",
-    "guardHint": "Each looks after everything within {{range}} lanes of where it is (or is heading) on its own"
+    "guardHint": "Each looks after everything within {{range}} lanes of where it is (or is heading) on its own",
+    "attackHint": "Each takes everything within {{range}} lanes of where it is (or is heading) on its own: it besieges and takes the enemy colonies there it can beat"
   },
   "sound": {
     "mute": "Mute sound (M)",

@@ -95,6 +95,15 @@ export default function FleetGroupPanel() {
               {t('fleet.guard')}
             </Button>
           )}
+          {armed.length > 0 && (
+            <Button
+              variant="outline" tone="red" size="sm"
+              title={t('fleetGroup.attackHint', { range: GUARD_RANGE })}
+              onClick={() => issueAll(armed.map((f) => ({ type: 'setGuard', empireId, fleetId: f.id, guard: { post: f.path.at(-1) ?? f.systemId, retake: true, attack: true } })))}
+            >
+              {t('fleet.attackArea')}
+            </Button>
+          )}
           {guards.length > 0 && (
             <Button variant="outline" size="sm" onClick={() => issueAll(guards.map((f) => ({ type: 'setGuard', empireId, fleetId: f.id, guard: null })))}>
               {t('fleet.stopGuard')}

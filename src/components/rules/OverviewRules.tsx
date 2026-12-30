@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import { AI_AGGRESSION } from '../../game/data/ai'
 import { HOMEWORLD_POPULATION, START_ALLOYS, START_CREDITS } from '../../game/data/empires'
+import { CAPITULATION, DOMINANCE } from '../../game/data/endgame'
 import { DEFAULT_SETTINGS } from '../../settings'
 import RulesSection from './RulesSection'
 
@@ -10,6 +11,10 @@ export default function OverviewRules() {
     <div className="space-y-5">
       <RulesSection title={t('rules.overview.goalTitle')}>
         <p>{t('rules.overview.goal')}</p>
+      </RulesSection>
+      <RulesSection title={t('rules.overview.endgameTitle')}>
+        <p>{t('rules.overview.dominance', { share: Math.round(DOMINANCE.share * 100), days: DOMINANCE.days })}</p>
+        <p>{t('rules.overview.surrender', { count: CAPITULATION.maxEmpires })}</p>
       </RulesSection>
       <RulesSection title={t('rules.overview.startTitle')}>
         <p>{t('rules.overview.start', { population: HOMEWORLD_POPULATION, credits: START_CREDITS, alloys: START_ALLOYS })}</p>

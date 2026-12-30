@@ -98,6 +98,7 @@ export function isGameState(s: unknown): s is GameState {
     (options.unrest === undefined || typeof options.unrest === 'boolean') &&
     (options.diplomacy === undefined || typeof options.diplomacy === 'boolean') &&
     (options.megaprojects === undefined || typeof options.megaprojects === 'boolean') &&
+    (options.dominance === undefined || typeof options.dominance === 'boolean') &&
     (options.newWorlds === undefined || typeof options.newWorlds === 'boolean') &&
     (options.spaceTerrain === undefined || typeof options.spaceTerrain === 'boolean') &&
     (options.freeFlight === undefined || typeof options.freeFlight === 'boolean') &&
@@ -182,6 +183,7 @@ export function isGameState(s: unknown): s is GameState {
     Object.entries(e.superweaponsBuilt).every(([ship, n]) => isOneOf(SHIP_TYPES)(ship) && isCount(n)) &&
     isCount(e.atomicBombs) &&
     (e.lastEventAt === undefined || isCount(e.lastEventAt)) &&
+    (e.surrenderOfferedAt === undefined || isCount(e.surrenderOfferedAt)) &&
     (e.eliminatedAt === null || isCount(e.eliminatedAt)) &&
     isObject(e.knowledge) &&
     Object.entries(e.knowledge).every(([id, k]) => isSystemId(id) && (k === 'explored' || k === 'visible')) &&
@@ -221,7 +223,7 @@ export function isGameState(s: unknown): s is GameState {
         f.patrol.systems.length === 2 &&
         (f.patrol.heading === 0 || f.patrol.heading === 1))) &&
     // Optional too.
-    (f.guard === undefined || f.guard === null || (isObject(f.guard) && isSystemId(f.guard.post) && typeof f.guard.retake === 'boolean')) &&
+    (f.guard === undefined || f.guard === null || (isObject(f.guard) && isSystemId(f.guard.post) && typeof f.guard.retake === 'boolean' && (f.guard.attack === undefined || typeof f.guard.attack === 'boolean'))) &&
     (f.bombarding === undefined || f.bombarding === null || isPlanetId(f.bombarding)) &&
     (f.arrivedAt === undefined || isCount(f.arrivedAt))
 
@@ -379,6 +381,7 @@ export function isGameState(s: unknown): s is GameState {
         (s.campaign.story === null || typeof s.campaign.story === 'string') &&
         isArrayOf(s.campaign.locks, isOneOf(CAMPAIGN_LOCKS)) &&
         (s.campaign.refs === undefined || (isObject(s.campaign.refs) && Object.values(s.campaign.refs).every((v) => typeof v === 'string'))))) &&
+    (s.dominance === undefined || s.dominance === null || (isObject(s.dominance) && isEmpireId(s.dominance.empireId) && isCount(s.dominance.since))) &&
     (s.lostColonies === undefined ||
       (isObject(s.lostColonies) &&
         Object.entries(s.lostColonies).every(

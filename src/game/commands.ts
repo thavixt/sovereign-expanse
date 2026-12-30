@@ -557,9 +557,10 @@ function apply(state: GameState, cmd: Command): GameState {
 /** Carries out a valid command; an invalid one leaves the state unchanged. */
 export function applyCommand(state: GameState, cmd: Command): GameState {
   if (validateCommand(state, cmd)) return state
-  const next = scuttleOrphanBases(syncMegaprojects(state, apply(state, cmd)))
+  // An invasion can take a rival's last colony (or a colony can be the player's last), and a surrender hands over all of
+  // them: an empire out of the game loses its fleets, before sight is worked out.
+  const next = checkVictory(scuttleOrphanBases(syncMegaprojects(state, apply(state, cmd))))
   // Sight is worked out again only when something it depends on changed (most orders change nothing of it).
   const seen = visibilityInputsChanged(state, next) ? updateVisibility(next) : next
-  // An invasion can take a rival's last colony (or a colony can be the player's last).
-  return checkCampaign(checkVictory(seen))
+  return checkCampaign(seen)
 }

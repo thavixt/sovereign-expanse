@@ -12,6 +12,7 @@ import CreditsBreakdown from './CreditsBreakdown'
 import MuteButton from './MuteButton'
 import RenameEmpireDialog from './RenameEmpireDialog'
 import MissionChip from './campaign/MissionChip'
+import DominanceChip from './DominanceChip'
 import TopBarMore from './TopBarMore'
 import { ALLOYS_ICON, RESEARCH_ICON, SHIP_ICON } from './icons'
 import Resource from './ui/Resource'
@@ -97,6 +98,7 @@ export default function TopBar() {
       </div>
       {renaming && <RenameEmpireDialog onClose={() => setRenameOpen(false)} />}
       <MissionChip />
+      <DominanceChip />
 
       <div className="flex items-center gap-2 text-sm tabular-nums lg:gap-5">
         {/* Below md only money and time fit: research, colonies, fleets and diplomacy are in the ⋯ list. */}

@@ -1,7 +1,7 @@
 import { useEffect, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useGameStore } from '../store/gameStore'
-import { AUTO_PAUSE_OPTIONS, AUTOSAVE_INTERVALS, VOLUME_STEP } from '../settings'
+import { AUTO_PAUSE_OPTIONS, AUTOSAVE_INTERVALS, TACTICAL_MIN_SHIPS, VOLUME_STEP } from '../settings'
 import { playSound } from '../audio/engine'
 import Slider from './ui/Slider'
 import { BUILD_MODES } from '../game/types'
@@ -186,6 +186,18 @@ export default function OptionsDialog() {
                   label={t('options.simulatedFleetBattles')}
                 />
               </OptionRow>
+              {/* Only with 2D fleet battles: the smallest battle fought in 2D. */}
+              {!settings.simulatedFleetBattles && (
+                <OptionRow id="opt-min-ships" title={t('options.tacticalMinShips')} hint={t('options.tacticalMinShipsHint')}>
+                  <div className="w-48 shrink-0" role="group" aria-labelledby="opt-min-ships">
+                    <SegmentedControl
+                      value={settings.tacticalMinShips}
+                      options={TACTICAL_MIN_SHIPS.map((n) => ({ value: n, label: n === 0 ? t('options.tacticalMinShipsAll') : t('options.tacticalMinShipsCount', { count: n }) }))}
+                      onChange={(n) => updateSettings({ tacticalMinShips: n })}
+                    />
+                  </div>
+                </OptionRow>
+              )}
               <OptionRow id="opt-ground" title={t('options.simulatedGroundBattles')} hint={t('options.simulatedGroundBattlesHint')}>
                 <Toggle
                   checked={settings.simulatedGroundBattles}

@@ -18,6 +18,8 @@ const DIPLOMACY = [
   'log.gift',
   'log.alliance',
   'log.callToArms',
+  'log.surrender',
+  'log.dominance',
   'log.callRefused',
   'log.allyJoinedWar',
   'log.firstContact',

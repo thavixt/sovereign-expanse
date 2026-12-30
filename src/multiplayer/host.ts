@@ -42,7 +42,7 @@ export type SeatLook = { color?: number; species?: SpeciesId; difficulty?: Diffi
 export type HostSeat = ({ kind: 'host' | 'ai' | 'open'; name: string } | { kind: 'guest'; name: string; userId: string; peerId: string | null }) & SeatLook
 
 /** A new lobby's galaxy and speed, until the host changes them. */
-export const DEFAULT_LOBBY: LobbyOptions = { galaxySize: 'small', seed: '', randomEvents: true, diplomacy: true, megaprojects: true, freeFlight: true, speed: 1 }
+export const DEFAULT_LOBBY: LobbyOptions = { galaxySize: 'small', seed: '', randomEvents: true, diplomacy: true, megaprojects: true, dominance: true, freeFlight: true, speed: 1 }
 
 /** Empires (seats) a galaxy of this size holds. */
 export const maxSeats = (galaxySize: LobbyOptions['galaxySize']): number => MAX_RIVALS_BY_SIZE[galaxySize] + 1
@@ -452,6 +452,7 @@ export function createHostSession(options: HostSessionOptions): HostSession {
         randomEvents: lobby.randomEvents,
         diplomacy: lobby.diplomacy,
         megaprojects: lobby.megaprojects,
+        dominance: lobby.dominance,
         newWorlds: true,
         spaceTerrain: true,
         freeFlight: lobby.freeFlight,

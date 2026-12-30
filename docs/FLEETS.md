@@ -104,6 +104,8 @@ with `moveFleet`, which would end the order.
 **Tests:** each of the five rules, fog of war, what ends it, retaking by troops and by lances,
 peace, 2D battles waiting, saves.
 
+Attacking an area, the same order that also takes enemy colonies, is in `docs/ENDGAME.md`.
+
 ## Files
 
 | File | Step | Change |

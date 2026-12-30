@@ -38,6 +38,9 @@ export default function FleetRules() {
       <RulesSection title={t('rules.fleets.guardTitle')}>
         <p>{t('rules.fleets.guard', { range: GUARD_RANGE, retreat: GUARD_RETREAT_RATIO, repair: GUARD_REPAIR.below * 100 })}</p>
       </RulesSection>
+      <RulesSection title={t('rules.fleets.attackTitle')}>
+        <p>{t('rules.fleets.attack', { range: GUARD_RANGE })}</p>
+      </RulesSection>
       <RulesSection title={t('rules.fleets.coloniseTitle')}>
         <p>{t('rules.fleets.colonise', { population: COLONY_START_POPULATION })}</p>
       </RulesSection>

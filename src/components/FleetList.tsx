@@ -98,7 +98,7 @@ export default function FleetList() {
                     )}
                   </span>
                   <span className="block truncate text-xs text-slate-400">
-                    {fleet.guard ? `${t('fleet.guarding', { system: nameOf(fleet.guard.post) })} · ${status(fleet)}` : patrol ? t('fleet.patrolling', { a: nameOf(patrol.systems[0]), b: nameOf(patrol.systems[1]) }) : status(fleet)}
+                    {fleet.guard ? `${t(fleet.guard.attack ? 'fleet.attacking' : 'fleet.guarding', { system: nameOf(fleet.guard.post) })} · ${status(fleet)}` : patrol ? t('fleet.patrolling', { a: nameOf(patrol.systems[0]), b: nameOf(patrol.systems[1]) }) : status(fleet)}
                   </span>
                   <span className="mt-0.5 flex flex-wrap gap-x-2 gap-y-0.5">
                     {counts.map(({ type, count }) => {

@@ -5,7 +5,7 @@
 //   --seed sim       seed prefix: the same prefix and code always play the same games
 //   --ref <commit>   play the rules of a git commit instead of the working tree
 //   --json <file>    also write the full results to a file
-//   --no-events, --no-diplomacy, --no-megaprojects, --no-species, --no-new-worlds, --free-flight
+//   --no-events, --no-diplomacy, --no-megaprojects, --no-dominance, --no-species, --no-new-worlds, --free-flight
 // Games run in parallel, one worker thread each.
 import { execFileSync } from 'node:child_process'
 import { existsSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
@@ -43,6 +43,7 @@ async function main() {
       'no-events': { type: 'boolean', default: false },
       'no-diplomacy': { type: 'boolean', default: false },
       'no-megaprojects': { type: 'boolean', default: false },
+      'no-dominance': { type: 'boolean', default: false },
       'no-species': { type: 'boolean', default: false },
       'no-new-worlds': { type: 'boolean', default: false },
       'free-flight': { type: 'boolean', default: false },
@@ -73,6 +74,7 @@ async function main() {
       randomEvents: !values['no-events'],
       diplomacy: !values['no-diplomacy'],
       megaprojects: !values['no-megaprojects'],
+      dominance: !values['no-dominance'],
       newWorlds: !values['no-new-worlds'],
       freeFlight: values['free-flight'],
       ...(values['no-species'] ? {} : { species: SPECIES[i % SPECIES.length] }),
@@ -180,11 +182,13 @@ async function playGame({ bundle, options, days }) {
   // The computer plays the player's empire too, so it gets the difficulty's production like the rest.
   const seat = s.empires[s.playerId]
   s = { ...s, empires: { ...s.empires, [seat.id]: { ...seat, isPlayer: false } } }
-  const counts = { battles: 0, pirateBattles: 0, captures: 0, surrenders: 0, secessions: 0, wars: 0, treaties: 0, trades: 0, alliances: 0, raids: 0, brokeDays: 0, thefts: 0, sabotages: 0, incitements: 0, failedMissions: 0, spiesCaught: 0 }
+  const counts = { battles: 0, pirateBattles: 0, captures: 0, surrenders: 0, capitulations: 0, secessions: 0, wars: 0, treaties: 0, trades: 0, alliances: 0, raids: 0, brokeDays: 0, thefts: 0, sabotages: 0, incitements: 0, failedMissions: 0, spiesCaught: 0 }
   // Log entries written once, for one empire, whenever the thing happens.
   const LOGGED = {
     'log.colonyCaptured': 'captures',
     'log.colonySurrendered': 'surrenders',
+    // Logged for every empire: counted for the victor's entry only (below).
+    'log.surrendered': 'capitulations',
     'log.colonySeceded': 'secessions',
     'log.event.pirateRaid': 'raids',
     'log.mission.stealResearch': 'thefts',
@@ -219,6 +223,7 @@ async function playGame({ bundle, options, days }) {
     for (const entry of s.log) {
       const count = LOGGED[entry.message.key]
       if (entry.id < before.nextId || !count) continue
+      if (count === 'capitulations' && entry.empireId !== entry.message.params.target) continue
       if (entry.message.key.startsWith('log.mission.')) spent += entry.message.params.cost
       counts[count]++
       if (count === 'captures') firstCapture ??= day
@@ -263,7 +268,8 @@ async function playGame({ bundle, options, days }) {
     options,
     endDay: Math.floor(s.tick / game.TICKS_PER_DAY),
     decided: s.outcome !== null,
-    winner: s.outcome ? (living(s)[0] ?? null) : null,
+    winner: s.outcome ? (dominanceWon(s) ? s.dominance.empireId : (living(s)[0] ?? null)) : null,
+    byDominance: s.outcome !== null && dominanceWon(s),
     firstCapture,
     ...counts,
     projectsStarted: sites.size,
@@ -290,12 +296,18 @@ function living(s) {
 /** The game ends when the player's empire is out. With several rivals left, one of them takes its seat and the game goes on. */
 function keepPlaying(s) {
   const left = living(s)
-  return s.outcome && left.length > 1 ? { ...s, playerId: left[0], outcome: null } : s
+  // A dominance victory ends the game for everyone; the player's empire falling doesn't.
+  return s.outcome && left.length > 1 && !dominanceWon(s) ? { ...s, playerId: left[0], outcome: null } : s
+}
+
+/** The game was just won by dominance (docs/ENDGAME.md). */
+function dominanceWon(s) {
+  return s.log.some((e) => e.tick === s.tick && e.message.key === 'log.dominanceVictory')
 }
 
 function printResults(results, source, days) {
   const alive = (r) => r.empires.filter((e) => e.eliminatedDay === null)
-  const COUNTS = ['battles', 'pirateBattles', 'captures', 'surrenders', 'secessions', 'wars', 'treaties', 'trades', 'alliances', 'raids', 'brokeDays', 'thefts', 'sabotages', 'incitements', 'failedMissions', 'spiesCaught']
+  const COUNTS = ['battles', 'pirateBattles', 'captures', 'surrenders', 'capitulations', 'secessions', 'wars', 'treaties', 'trades', 'alliances', 'raids', 'brokeDays', 'thefts', 'sabotages', 'incitements', 'failedMissions', 'spiesCaught']
   console.log(`${results.length} AI-vs-AI games of up to ${days} days, rules from: ${source}\n`)
   const games = results.map((r) => {
     const { seed, galaxySize, rivals, difficulty } = r.options
@@ -331,7 +343,7 @@ function printResults(results, source, days) {
   printSpecies(results)
   const decided = results.filter((r) => r.decided).length
   console.log(`
-Decided (one empire left): ${decided}/${results.length}.`)
+Decided (one empire left, or dominance): ${decided}/${results.length}, ${results.filter((r) => r.byDominance).length} of them by dominance.`)
   const won = firsts.filter((r) => r.decided)
   if (won.length > 0) console.log(`Won by the first to finish a megaproject: ${won.filter((r) => r.winner === r.firstFinisher).length}/${won.length}.`)
 }

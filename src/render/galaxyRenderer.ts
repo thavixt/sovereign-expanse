@@ -34,6 +34,8 @@ const LANE_COLOR = 0x64748b
 const STUB_TIP_COLOR = 0xa5b4c8
 /** The tips of lanes into uncharted space: right-click one to send a fleet to the system it leads to. */
 const SELECTION_COLOR = 0x7dd3fc
+/** The post of the selected fleet attacking an area (Defend area's and patrols' are PATROL_COLOR). */
+const ATTACK_COLOR = 0xf87171
 /** Free flight: the dotted lines to the systems the selected fleet could fly straight to. */
 const JUMP_COLOR = 0x7dd3fc
 const BATTLE_COLOR = 0xf87171
@@ -1113,9 +1115,11 @@ export class GalaxyRenderer {
     const g = this.selection
     const scale = this.bodyScale
     const width = 1.5 / this.camera.zoom
+    // An attacked area's post in red, others in amber.
+    const color = !pick && fleet?.guard?.attack ? ATTACK_COLOR : PATROL_COLOR
     for (const id of ends) {
       const s = game.systems[id]
-      g.circle(s.x, s.y, 21 * scale).stroke({ width: width * 1.4, color: PATROL_COLOR, alpha: 0.85 })
+      g.circle(s.x, s.y, 21 * scale).stroke({ width: width * 1.4, color, alpha: 0.85 })
     }
   }
 

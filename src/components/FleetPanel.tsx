@@ -104,7 +104,9 @@ export default function FleetPanel({ fleetId }: { fleetId: FleetId }) {
             {' · '}
             {t('fleet.speed', { speed })}
           </p>
-          {mine && fleet.guard && <p className="text-xs text-amber-300">{t('fleet.guarding', { system: placeName(fleet.guard.post) })}</p>}
+          {mine && fleet.guard && (
+            <p className={fleet.guard.attack ? 'text-xs text-red-300' : 'text-xs text-amber-300'}>{t(fleet.guard.attack ? 'fleet.attacking' : 'fleet.guarding', { system: placeName(fleet.guard.post) })}</p>
+          )}
           {mine && fleet.patrol && (
             <p className="text-xs text-amber-300">
               {t('fleet.patrolling', { a: placeName(fleet.patrol.systems[0]), b: placeName(fleet.patrol.systems[1]) })}
@@ -190,18 +192,27 @@ export default function FleetPanel({ fleetId }: { fleetId: FleetId }) {
               )}
               {guard ? (
                 <Button variant="outline" size="sm" onClick={() => issue({ type: 'setGuard', empireId, fleetId, guard: null })}>
-                  {t('fleet.stopGuard')}
+                  {t(guard.attack ? 'fleet.stopAttack' : 'fleet.stopGuard')}
                 </Button>
               ) : (
                 fleetAttack(fleet) > 0 && !base && (
-                  <Button
-                    variant="outline" tone="amber" size="sm"
-                    title={t('fleet.guardHint', { range: GUARD_RANGE })}
-                    data-hint="fleet-guard"
-                    onClick={() => issue({ type: 'setGuard', empireId, fleetId, guard: { post: destination ?? fleet.systemId, retake: true } })}
-                  >
-                    {t('fleet.guard')}
-                  </Button>
+                  <>
+                    <Button
+                      variant="outline" tone="amber" size="sm"
+                      title={t('fleet.guardHint', { range: GUARD_RANGE })}
+                      data-hint="fleet-guard"
+                      onClick={() => issue({ type: 'setGuard', empireId, fleetId, guard: { post: destination ?? fleet.systemId, retake: true } })}
+                    >
+                      {t('fleet.guard')}
+                    </Button>
+                    <Button
+                      variant="outline" tone="red" size="sm"
+                      title={t('fleet.attackHint', { range: GUARD_RANGE })}
+                      onClick={() => issue({ type: 'setGuard', empireId, fleetId, guard: { post: destination ?? fleet.systemId, retake: true, attack: true } })}
+                    >
+                      {t('fleet.attackArea')}
+                    </Button>
+                  </>
                 )
               )}
               {others.map((other) => (

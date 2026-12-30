@@ -1,6 +1,8 @@
 // Defending an area: a standing order for a fleet to guard its post and what is near it. Once
 // a day it decides for itself where to be: it fights what it can beat, falls back from what it
 // can't, goes for repairs, retakes lost colonies (an option), and otherwise returns to its post.
+// Attacking an area (Guard.attack, docs/ENDGAME.md) is the same order that also besieges and takes
+// the enemy colonies there that it can beat.
 // Like the AI, it knows only what its empire sees. It moves fleets directly: a move order would
 // end the standing order.
 import { colonyStrength, fleetsStrength, fleetStrength, isWarship } from '../ai/strength'
@@ -63,6 +65,20 @@ export function lostColonies(state: GameState, empireId: EmpireId): Planet[] {
   })
 }
 
+/** Enemy colonies an attacking fleet goes for: in charted systems of its area, of empires it is at war with. */
+function enemyColonies(state: GameState, fleet: Fleet, area: Set<SystemId>): Planet[] {
+  const knowledge = state.empires[fleet.owner].knowledge
+  return Object.values(state.planets).filter((p) => {
+    const owner = p.colony?.owner
+    return owner !== undefined && owner !== fleet.owner && area.has(p.systemId) && knowledge[p.systemId] !== undefined && atWar(state, fleet.owner, owner)
+  })
+}
+
+/** Whether an attacking fleet is strong enough to besiege the colony: its defense and the enemy fleets seen there. */
+function canBesiege(view: View, planet: Planet, strength: number): boolean {
+  return (view.enemies.get(planet.systemId) ?? 0) + colonyStrength(planet.colony!.defense) <= strength * GUARD_ATTACK_RATIO
+}
+
 /** Whether the fleet could take the colony: strong enough for what guards it, and with troops or lances for its people. */
 function canRetake(view: View, fleet: Fleet, planet: Planet, strength: number): boolean {
   const { state, empireId } = view
@@ -76,7 +92,7 @@ function canRetake(view: View, fleet: Fleet, planet: Planet, strength: number): 
 /** Where a defending fleet should be now (see docs/FLEETS.md for the rules, in this order). */
 function goalOf(view: View, fleet: Fleet): SystemId {
   const { state, enemies, own } = view
-  const { post, retake } = fleet.guard!
+  const { post, retake, attack } = fleet.guard!
   const empire = state.empires[fleet.owner]
   const strength = fleetStrength(state, fleet)
   const here = fleet.path[0] && fleet.progress > 0 ? fleet.path[0] : fleet.systemId
@@ -116,12 +132,23 @@ function goalOf(view: View, fleet: Fleet): SystemId {
     const lost = nearest(lostColonies(state, fleet.owner).filter((p) => area.has(p.systemId) && canRetake(view, fleet, p, strength)).map((p) => p.systemId))
     if (lost) return lost
   }
+
+  // Attacking: the enemy colonies in the area it can besiege, nearest first.
+  if (attack) {
+    const colony = nearest(enemyColonies(state, fleet, area).filter((p) => canBesiege(view, p, strength)).map((p) => p.systemId))
+    if (colony) return colony
+  }
   return beats(post) ? post : refuge()
 }
 
-/** At a lost colony that is besieged: land the troops if there are enough, or else bombard it. */
+/**
+ * At a colony it is there to take (a lost one, or attacking: any enemy one) that is besieged: land the troops if there
+ * are enough, or else bombard it. With neither it holds the siege.
+ */
 function takeColony(state: GameState, fleet: Fleet, groundEmpire: EmpireId | null): GameState {
-  for (const planet of lostColonies(state, fleet.owner)) {
+  const here = new Set([fleet.systemId])
+  const targets = [...lostColonies(state, fleet.owner), ...(fleet.guard?.attack ? enemyColonies(state, fleet, here) : [])]
+  for (const planet of targets) {
     if (planet.systemId !== fleet.systemId) continue
     if (invasionTroops(fleet, state.empires[fleet.owner]) > defendingTroops(state, planet)) {
       const tactical = groundEmpire !== null && (fleet.owner === groundEmpire || planet.colony?.owner === groundEmpire)
@@ -159,7 +186,7 @@ export function dailyGuards(state: GameState, groundEmpire: EmpireId | null = nu
     if (goal !== destination) {
       const route = routeTo(s, fleet, goal)
       if (route) s = withFleet(s, { ...fleet, ...route, bombarding: null })
-    } else if (isDocked(fleet) && fleet.guard.retake) s = takeColony(s, fleet, groundEmpire)
+    } else if (isDocked(fleet) && (fleet.guard.retake || fleet.guard.attack)) s = takeColony(s, fleet, groundEmpire)
   }
   return s
 }

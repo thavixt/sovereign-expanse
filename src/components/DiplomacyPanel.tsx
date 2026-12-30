@@ -28,7 +28,7 @@ import { cn } from './ui/cn'
  * the two is open); otherwise a dialog over the map.
  */
 /** Each kind of offer's Accept label. */
-const ACCEPT = { peace: 'proposal.accept', trade: 'proposal.acceptTrade', alliance: 'proposal.acceptAlliance', joinWar: 'proposal.acceptCall' } as const
+const ACCEPT = { peace: 'proposal.accept', trade: 'proposal.acceptTrade', alliance: 'proposal.acceptAlliance', joinWar: 'proposal.acceptCall', surrender: 'proposal.acceptSurrender' } as const
 
 export default function DiplomacyPanel({ card = false }: { card?: boolean }) {
   const { t } = useTranslation()
@@ -46,6 +46,7 @@ export default function DiplomacyPanel({ card = false }: { card?: boolean }) {
   const offerText = (offer: GameState['proposals'][number]) => {
     const count = days(offer.expiresAt - game.tick)
     if (offer.kind === 'joinWar') return t('diplomacy.callsToArms', { count, enemy: empireName(t, game.empires[offer.against!]) })
+    if (offer.kind === 'surrender') return t('diplomacy.offersSurrender', { count })
     return t(offer.kind === 'peace' ? 'diplomacy.offersPeace' : offer.kind === 'trade' ? 'diplomacy.offersTrade' : 'diplomacy.offersAlliance', { count })
   }
 
