@@ -3,8 +3,15 @@
 What changed in Sovereign Expanse, day by day, newest first. Made from the commit history after each push to master
 (`scripts/changelog.mjs`, run by `.github/workflows/changelog.yml`): new features, improvements and fixes.
 
+## 2026-12-30
+
+- New feature: The endgame: surrender, dominance victory, Attack area, 2D only for big battles
+
 ## 2026-12-29
 
+- New feature: Keys for every event popup's buttons
+- New feature: Lanes into uncharted space shown beside stopped fleets
+- New feature: Reveal map and Show FPS as dev-build options, not env variables
 - New feature: Double-click a system to open its planet view
 - New feature: No lanes into uncharted space on the map
 - New feature: Research tree five columns wide, tech cards as popups
@@ -16,6 +23,7 @@ What changed in Sovereign Expanse, day by day, newest first. Made from the commi
 - New feature: Drawn colony view: the planet view's surface drawn like the ground battle's
 - New feature: Diplomacy view for the map, switched by a button on the minimap
 - Improvement: Translation
+- Fix: Fleet selection box stays an upright rectangle on a tilted map
 
 ## 2026-12-28
 
