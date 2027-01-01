@@ -562,7 +562,9 @@ default, so 2D is the default):
     gantry round a half-built hull in the owner's ship shape, a turret. During the fight (stage 4, only for show): craters
     where shells land, burnt wrecks that smoke, tank tracks and hit buildings scorched and smoking, stamped onto a layer
     per battle (`surface/marks.ts`), weather by world over everything (`surface/weather.ts`: snow, ash and embers, haze,
-    sand, rain; from the battle's clock, still with reduced motion) and the star's light as a faint tint (`GroundBattle.star`).
+    sand, rain; from the battle's clock, still with reduced motion), then clouds high in the air and their shadows
+    (`surface/clouds.ts`: a seamless cloud pattern per planet from its seed and type, drawn twice, shadows offset from
+    the light, drifting with a wind of the planet's own; subtle, none over gas giants, coloured by the world's air) and the star's light as a faint tint (`GroundBattle.star`).
     One tank lands per transport (5 troops) on the edge away from the buildings; militia
     (up to 40 units, sharing the population's troops) garrison the buildings. A unit's hit
     points and damage scale with its troops. Defenders deal `DEFENDER_FIREPOWER` (8) ×
@@ -1862,7 +1864,8 @@ close together share one run), so pull before pushing again.
   its planet view (`openSystem`: the player's colony there first), right-click (long press) moves the selected fleet.
 - The planet surface is drawn on a 2D canvas by the ground battle's own code (`colonySurface` in
   `tactical/surface/terrain.ts`: the ground by planet type, terrain, roads, and buildings in the owner's architecture
-  and colour, queued ones faint, on square tiles), under an HTML/CSS grid of transparent tiles (Tailwind), not Pixi:
+  and colour, queued ones faint, on square tiles; the same clouds drift over it on a canvas of their own, `CloudLayer`, fading
+  out while a building is placed), under an HTML/CSS grid of transparent tiles (Tailwind), not Pixi:
   click handling, drag and drop and accessibility are easier in the DOM.
 
 ## Game design

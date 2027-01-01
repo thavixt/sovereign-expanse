@@ -11,6 +11,7 @@ import { Rng } from '../game/rng'
 import { battlefieldBackground } from './surface/terrain'
 import { drawMarks, drawSmoke, updateMarks } from './surface/marks'
 import { drawWeather } from './surface/weather'
+import { drawClouds, seedOf } from './surface/clouds'
 
 /** Reduced motion: smoke and weather hold still. */
 const stillMotion = () => typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
@@ -149,7 +150,10 @@ export function drawGroundBattle(
   // Smoke from wrecks and hit buildings, then the world's weather over everything (light: units stay readable).
   const still = stillMotion()
   drawSmoke(ctx, battle, still)
-  drawWeather(ctx, battle.planetType, still ? 0 : battle.time, { x: -view.offsetX / view.scale, y: -view.offsetY / view.scale, w: width / view.scale, h: height / view.scale })
+  const visible = { x: -view.offsetX / view.scale, y: -view.offsetY / view.scale, w: width / view.scale, h: height / view.scale }
+  drawWeather(ctx, battle.planetType, still ? 0 : battle.time, visible)
+  // Clouds high in the air, and their shadows on the ground (surface/clouds.ts): subtle, over everything.
+  drawClouds(ctx, seedOf(battle.seed), battle.planetType, still ? 0 : battle.time, visible, ARENA.height * 1.1)
   ctx.restore()
 
   if (box) {

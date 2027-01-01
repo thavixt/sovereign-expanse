@@ -1,4 +1,5 @@
 import { useDndContext } from '@dnd-kit/core'
+import CloudLayer from './CloudLayer'
 import { hasTurret, turretCount } from '../game/economy/turrets'
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -125,6 +126,8 @@ export default function SurfaceGrid({ planet, working, onTileClick, canDrop, pla
     <div>
       <div ref={boxRef} className="relative overflow-hidden rounded-lg border border-slate-700/70 bg-slate-950">
         <canvas ref={canvasRef} className="pointer-events-none absolute inset-0 block size-full" aria-hidden="true" />
+        {/* The atmosphere: clouds and their shadows drifting over the surface, gone while a building is being placed. */}
+        <CloudLayer seed={planet.id} type={planet.type} size={size} hidden={placingBattery || placing !== null} />
         <div className="relative grid" style={{ gridTemplateColumns: `repeat(${side}, minmax(0, 1fr))` }} onPointerLeave={() => setHovered(null)}>
         {planet.surface.map((tile, i) => {
           // A queued building on the tile (a queued turret is drawn at its corner, not as a building).
