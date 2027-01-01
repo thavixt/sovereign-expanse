@@ -77,6 +77,17 @@ still end a long game with tens of thousands in hand.
 - **Fortress** (the building `defenseBattery`, shown as Fortress; it was the Defense Battery): at most 5 a colony
   (`maxPerColony`), built or queued, like the one Shipyard; a colony over it in an older save keeps them but builds no
   more. The AI never wants more than 4.
+- **Anti-gravity tanks** (`GRAV` in `data/combat.ts`; design in `docs/superpowers/specs/2027-01-01-grav-tanks-design.md`):
+  the Grav Tanks research (Expansion, forking off Improved Drives, 1,000; `expansion` costs its own list in
+  `BRANCH_COSTS`, 120, 1,000, 300, 600, 1,000) unlocks the Grav Transport (`SHIPS.gravTransport`: 70 credits, 60 alloys,
+  12 days, hull 30, speed 0.25, upkeep 0.6; Spawning Pools halves its price too). It lands `GRAV.troopsShare` (0.8) of a
+  Troop Transport's troops for the species (`invasionTroops` sums both kinds; `isTransport`), invades alone or beside
+  Troop Transports, and survivors crew Grav Transports first, then Troop Transports, the healthiest first. In 2D one grav
+  tank (`GroundKind` `'gravTank'`) lands per Grav Transport after the tanks: `GRAV.speed` (1.3) × a tank's speed, not
+  slowed by rough ground, flying over buildings (`flies`: no steering round them, no `keepOut`, a move order ends on
+  one), shots still blocked by buildings, `GRAV.toughness` (0.7) × a tank's hit points (its troops count in full while it
+  stands, `groundResult`); drawn as its species' tank over a cyan lift field, leaving no tracks. The AI doesn't build
+  them. A silhouette per species in `tactical/shapes/`. Online: `PROTOCOL_VERSION` 6.
 - **Defense turrets** (`turrets.ts`, `TURRET` in `data/buildings.ts`; `buildTurret`; design in
   `docs/superpowers/specs/2027-01-01-defense-turrets-design.md`): after the Defense Turrets research (Military, after
   Composite Armor, 600), up to 4 at the corners of any building but a Fortress (`Tile.turrets`, a mask of corners 0
@@ -1969,6 +1980,7 @@ inline in logic.
   | Siege Monitor   | 80 / 90        | 18   | 100  | 14     | 0.2               | 1          | ×3 vs defense, ×0.5 ships |
   | Battleship      | 220 / 260      | 35   | 400  | 50     | 0.15              | 3          | Heaviest (research)       |
   | Troop Transport | 50 / 40        | 10   | 30   | 0      | 0.25              | 0.5        | Invades, consumed         |
+  | Grav Transport  | 70 / 60        | 12   | 30   | 0      | 0.25              | 0.6        | Lands a grav tank (res.)  |
   | Suicide Bomber  | 60 / 40        | 8    | 10   | 0      | 0.5               | 0.3        | Wipes out enemy ships (3) |
   | Planet Cracker  | 200 / 200      | 30   | 80   | 0      | 0.15              | 2          | Shatters a planet (3)     |
   | Space Base      | 150 / 200      | 25   | 350  | 24     | 0 (never moves)   | 1.5        | Guards its planet (3 each) |
@@ -2008,7 +2020,7 @@ inline in logic.
 
 - One active research project at a time, with a queue of techs to follow; research points
   accumulate on the project per day.
-- 21 base techs in four branches, each tier requiring the previous one in that branch, except three forks so no
+- 22 base techs in four branches, each tier requiring the previous one in that branch, except three forks so no
   branch is more than five steps deep (`TECH_REQUIRES` in `data/techs.ts`: Planetary Shields needs Hardened Hulls, Plasma
   Weapons Targeting Computers, Fleet Logistics Destroyer Design; costs still go by tier), and Battleship Design also
   needs Composite Armor (`TECH_ALSO_REQUIRES`, a line across on the tree)
@@ -2021,7 +2033,8 @@ inline in logic.
     Weapons (+25% attack more), Field Repairs (5% hull a day anywhere outside battle).
   - **Shipbuilding** (after Hardened Hulls): Destroyer Design, Cruiser Design, Battleship Design (also
     needs Composite Armor), Siege Monitors, Fleet Logistics (−25% ship upkeep), Orbital Platforms (the Space Base).
-  - **Expansion:** Improved Drives (+25% speed), Long-Range Sensors (+1 lane of sight),
+  - **Expansion:** Improved Drives (+25% speed), Grav Tanks (the Grav Transport; a fork off Improved Drives),
+    Long-Range Sensors (+1 lane of sight),
     Frontier Medicine (colonies start at population 2, +1% growth), Xenoterraforming
     (barren and ice habitability +0.2).
 - Costs rise by tier: 120, 300, 600, 1,000 (military goes on: 1,600, 2,400); shipbuilding
@@ -2410,7 +2423,9 @@ later ideas there). Espionage (`docs/ESPIONAGE.md`) is built.
 **Megaprojects** (`docs/MEGAPROJECTS.md`): all three stages are built.
 **Research upgrades** (`docs/RESEARCH.md`): upgrades and repeatables are built.
 <!-- 5. **Ship designer:** hulls with weapon / shield / engine slots, unlocked by research. -->
-3. **Ground combat with unit types** instead of one tank per transport.
+3. **Ground combat with unit types** instead of one tank per transport: begun. Built: Fortresses (at most 5), larger
+   surfaces in new games, defense turrets on buildings and anti-gravity tanks (the Grav Transport). Still an idea:
+   artillery, fighters.
 4. **Online multiplayer** (`docs/MULTIPLAYER.md`: built; testing on separate devices and networks remains): friends join a hosted game by
    link or code, peer to peer over Trystero as in Birdhouse; every device runs the same deterministic
    simulation in lockstep on the host's clock, at a speed fixed in the lobby, pausing with a ready vote.
