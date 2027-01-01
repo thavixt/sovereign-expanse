@@ -2,7 +2,7 @@
 // orders, laser shots and explosions.
 import { Rng, seedFromString } from '../game/rng'
 import type { EmpireId, ShipId } from '../game/types'
-import { ARENA, type Cloud, type Rock, type TacticalBattle } from './engine'
+import { ARENA, seen, type Cloud, type Rock, type TacticalBattle } from './engine'
 import { drawShip, SHIP_SIZE } from './shipShapes'
 import type { SpeciesId } from '../game/data/species'
 
@@ -96,7 +96,8 @@ export function drawBattle(
 
   // Ships: one lying hidden in a nebula's clouds is not seen by its enemies, and faint to its own side.
   for (const u of battle.units) {
-    const hidden = battle.hidden?.includes(u.id) ?? false
+    // Hidden unless it fired lately (then seen by all, drawn as usual).
+    const hidden = (battle.hidden?.includes(u.id) ?? false) && !seen(battle, u)
     if (hidden && u.owner !== battle.playerId) continue
     const color = colors.get(u.owner) ?? 0xffffff
     const size = SHIP_SIZE[u.type]

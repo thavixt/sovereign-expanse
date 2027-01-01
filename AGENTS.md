@@ -1930,8 +1930,8 @@ inline in logic.
     colonies unaffected). In 2D battles (`tactical/engine.ts`): a nebula's violet clouds, weapon ranges ×0.75
     (`NEBULA_RANGE`) and the ships lying in wait (`TacticalBattle.ambushers`) ×1.5 for the first 8 s (`AMBUSH`); they start
     hidden in dense clouds round where they stand (`TacticalBattle.clouds`, `hidden`): no enemy sees, targets or can click
-    them (their own side sees them faint) until they leave the clouds, then for good; firing doesn't reveal them, and ships
-    that see no enemy advance towards the middle. An asteroid field's rocks across the middle (`TacticalBattle.rocks`,
+    them (their own side sees them faint) until they leave the clouds, then for good; one that fires from the clouds is seen
+    for `REVEAL_SECONDS` (3) after each shot (`exposed`), then hides again; ships that see no enemy advance towards the middle. An asteroid field's rocks across the middle (`TacticalBattle.rocks`,
     each shaped from its id) drift slowly and turn (`ROCK_DRIFT`, `ROCK_SPIN`, bouncing inside `ROCK_BAND`), block movement
     (ships steer round them, `steer`, and are pushed out, `keepOut`) and lasers (`lineClear`: a ship without a clear line
     moves until it has one), and a ship right beside one (in its faint ring) takes ×0.5 (`ROCK_COVER`, `inCover`). A line

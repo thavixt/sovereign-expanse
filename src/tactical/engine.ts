@@ -45,6 +45,8 @@ const ROCK_LOOK_AHEAD = 90
 /** A nebula's hiding clouds reach this far past the outermost ship lying in wait, and are at least this wide. */
 const CLOUD_MARGIN = 80
 const CLOUD_MIN = 170
+/** A ship hidden in a nebula's clouds that fires is seen (and can be targeted) this many seconds after each shot. */
+export const REVEAL_SECONDS = 3
 export const ROCK_COVER = 0.5
 
 /** Unarmed ships keep at least this far from armed enemies. */
@@ -136,6 +138,8 @@ export interface TacticalBattle {
   clouds: Cloud[]
   /** Ships lying in wait still inside those clouds: no enemy sees or targets them until they leave (then for good). */
   hidden: ShipId[]
+  /** Hidden ships that fired lately: seen until this battle time (REVEAL_SECONDS after their last shot). */
+  exposed: Partial<Record<ShipId, number>>
   playerId: EmpireId
   /** Pairs of empires here at war with each other (`pairKey`): only they fight. */
   wars: string[]
@@ -236,7 +240,7 @@ export function createBattle(state: GameState, systemId: SystemId, me: EmpireId)
     const y = mine.reduce((sum, u) => sum + u.y, 0) / mine.length
     return { x, y, r: Math.max(CLOUD_MIN, ...mine.map((u) => dist(u, { x, y }) + CLOUD_MARGIN)) }
   })
-  return { systemId, playerId, terrain, rocks, ambushers: terrain === 'nebula' ? ambushers : [], clouds, hidden: lurking, wars, units, destroyed: [], shots: [], blasts: [], time: 0, ended: null }
+  return { systemId, playerId, terrain, rocks, ambushers: terrain === 'nebula' ? ambushers : [], clouds, hidden: lurking, exposed: {}, wars, units, destroyed: [], shots: [], blasts: [], time: 0, ended: null }
 }
 
 /** Whether a ship is among an asteroid field's rocks (in cover). */
@@ -244,8 +248,9 @@ export const inCover = (battle: Pick<TacticalBattle, 'rocks'>, unit: { x: number
 
 const isArmed = (u: Unit) => u.damage > 0
 const hostile = (battle: TacticalBattle, a: Unit, b: Unit) => a.owner !== b.owner && battle.wars.includes(pairKey(a.owner, b.owner))
-/** Whether an enemy can see (and so target) a ship: not while it hides in a nebula's clouds. */
-const seen = (battle: TacticalBattle, u: Unit) => !battle.hidden.includes(u.id)
+/** Whether an enemy can see (and so target) a ship: not while it hides in a nebula's clouds, unless it fired lately. */
+export const seen = (battle: Pick<TacticalBattle, 'hidden' | 'exposed' | 'time'>, u: { id: ShipId }): boolean =>
+  !battle.hidden.includes(u.id) || (battle.exposed[u.id] ?? -Infinity) > battle.time
 /** A ship's own radius when it runs into a rock. */
 const bodyOf = (u: Unit) => SHIP_SIZE[u.type] * 0.6
 
@@ -354,6 +359,8 @@ function fireVolley(battle: TacticalBattle, unit: Unit, byId: ReadonlyMap<ShipId
     const x1 = unit.x + mx * cos - my * sin
     const y1 = unit.y + mx * sin + my * cos
     battle.shots.push({ size: SHIP_SIZE[unit.type], x1, y1, x2: aim.x, y2: aim.y, owner: unit.owner, age: 0, volley: gun })
+    // Firing from the clouds gives it away, for a moment.
+    if (battle.hidden.includes(unit.id)) battle.exposed[unit.id] = battle.time + REVEAL_SECONDS
   }
 }
 

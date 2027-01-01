@@ -5,7 +5,7 @@ import { TICKS_PER_DAY } from '../../game/data/time'
 import { edit, newGame, stepMany } from '../../game/__tests__/helpers'
 import { stepMany as realStepMany } from '../../game/step'
 import type { EmpireId, FleetId, GameState, ShipId, ShipType, SystemId } from '../../game/types'
-import { ARENA, autoResolve, battleResult, createBattle, GUNS, orderAttack, orderMove, unitAt, updateBattle } from '../engine'
+import { ARENA, autoResolve, battleResult, createBattle, GUNS, orderAttack, orderMove, REVEAL_SECONDS, unitAt, updateBattle } from '../engine'
 import { SHIP_SIZE } from '../shipShapes'
 import { SHIP_TYPES } from '../../game/types'
 
@@ -281,6 +281,26 @@ describe('space terrain in 2D battles', () => {
     for (let i = 0; i < 10; i++) updateBattle(battle, 0.05)
     expect(b.hull).toBe(b.maxHull)
     expect(a.hull).toBe(a.maxHull)
+  })
+
+  it('a hidden ship that fires from the clouds is seen for a moment, then hides again', () => {
+    const battle = terrainClash('nebula', ['frigate'], ['frigate'])
+    const lurker = battle.units.find((u) => u.owner !== battle.playerId)!
+    const mine = battle.units.find((u) => u.owner === battle.playerId)!
+    // In range of each other, the player's ship just out of the clouds' way.
+    mine.x = lurker.x - 150
+    mine.y = lurker.y
+    mine.order = { kind: 'hold', x: mine.x, y: mine.y }
+    lurker.order = { kind: 'hold', x: lurker.x, y: lurker.y }
+    mine.cooldown = 1e9
+    lurker.cooldown = 0
+    updateBattle(battle, 0.05)
+    // It fired: seen, and pickable, for a moment.
+    expect(unitAt(battle, lurker.x, lurker.y)).toBe(lurker)
+    expect(battle.hidden).toContain(lurker.id)
+    lurker.cooldown = 1e9
+    for (let i = 0; i < Math.ceil((REVEAL_SECONDS + 0.2) / 0.05); i++) updateBattle(battle, 0.05)
+    expect(unitAt(battle, lurker.x, lurker.y)).toBeNull()
   })
 
   it('a nebula hides ships lying in wait until they leave its clouds', () => {
