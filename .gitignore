@@ -36,3 +36,6 @@ narration-samples
 .env.development
 # npm run shots (scripts/screenshots.mjs)
 screenshots/temp
+
+# Working plan for a session (not tracked)
+/PLAN.md
