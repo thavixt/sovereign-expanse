@@ -211,11 +211,29 @@ in both battle engines, or a new command):
 - **UI:** the research panel's sixth column (only with a species), and How to play → Species lists
   every species' pair.
 
-## Stage 4: Balance check
+## Stage 4: Balance check (done)
 
 `npm run simulate` reports wins, colonies and captures per species. Aim: over 40+ games with mixed
 species, none wins more than about 1.5× its share, and none loses most of its games. Tune the trait
 numbers until it holds.
+
+**Checked on 2027-01-01:** it holds without changes. 40 games of 1,500 days (`npm run simulate -- --games 40`);
+"share" counts each decided game as 1 ÷ its empires, and population share is an empire's share of its game's
+people times the number of empires (1.0 is fair):
+
+| Species   | wins / share | eliminated | population share | colonies |
+| --------- | -----------: | ---------: | ---------------: | -------: |
+| Concord   |    2 / 1.8   |         9% |             0.99 |      7.1 |
+| Brood     |    2 / 1.6   |         5% |             0.94 |      7.3 |
+| Lithari   |    2 / 2.1   |        12% |             1.07 |      7.7 |
+| Tidebound |    0 / 1.3   |        16% |             0.86 |      6.3 |
+| Choir     |    4 / 3.3   |         8% |             1.12 |      7.9 |
+
+Only 10 of the 40 games were decided, so wins are noisy; population share is the steadier measure. The Tidebound
+are the weakest and the Choir the strongest, both well inside the aim. A trial of Tidebound desert 0.3 → 0.4 came
+out worse for them (0.78, 20% eliminated) on the same seeds: a change that small is lost in the noise of 40
+games, where every game goes differently. Tuning further needs a bigger lever or many more games. To watch: the
+Tidebound's 4 troops a transport and barren 0.1.
 
 ## Files
 

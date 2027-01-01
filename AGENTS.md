@@ -780,7 +780,9 @@ Stages 1–3 of `docs/SPECIES.md`. Numbers in `data/species.ts` (`SPECIES`).
   refunds half) and Remnant Protocols (invaded colonies keep everyone). The research panel shows
   the pair as a sixth row; the AI has them in `AI_RESEARCH_ORDER`.
 - **Balance:** `npm run simulate` gives the first empire each species in turn and prints a table
-  per species. After tuning, 20 games of 1,200 days had every species surviving at similar rates.
+  per species. After tuning, 20 games of 1,200 days had every species surviving at similar rates. Stage 4's check (40
+  games of 1,500 days, in `docs/SPECIES.md`) holds unchanged: none above 1.3× its share of wins, none losing more than
+  16% of its empires; the Tidebound weakest (0.86 of a fair share of people), the Choir strongest (1.12).
 
 ### Research
 
@@ -2355,8 +2357,8 @@ Commented out lines are reserved for later consideration, skip for now.
 
 <!-- 2. **Sound and music**, especially cues for the events that pause the game. -->
 
-1. **Species and traits** (`docs/SPECIES.md`): stages 1–3 (species, traits, habitability, looks,
-   special research) are built; a balance pass (stage 4) is later. A campaign, one story across
+1. **Species and traits** (`docs/SPECIES.md`): stages 1–4 (species, traits, habitability, looks,
+   special research, a balance check) are built. A campaign, one story across
    all five species (`docs/CAMPAIGN.md`), is begun: the campaign screen and all five campaigns and the finale (25 missions). Simpler than planned in
    places: rivals' directives, closed systems and the machines' spread aren't built.
 2. **Diplomacy:** peace, war, trade agreements, alliances with AI empires (in progress:
