@@ -35,6 +35,16 @@ export const NEBULA_RANGE = 0.75
 export const AMBUSH = { damage: 1.5, seconds: 8 }
 /** In an asteroid field: how many rocks, and the share of damage a ship among them takes (cover). */
 const ROCKS = 10
+/** How fast rocks drift (battle units a second) and turn (radians a second, either way): slowly, cover opens and closes. */
+const ROCK_DRIFT = { min: 4, max: 10 } as const
+const ROCK_SPIN = 0.15
+/** The band of the battlefield the rocks drift in (shares of its width). */
+const ROCK_BAND = { from: 0.25, to: 0.75 } as const
+/** How far ahead a ship looks for a rock in its way. */
+const ROCK_LOOK_AHEAD = 90
+/** A nebula's hiding clouds reach this far past the outermost ship lying in wait, and are at least this wide. */
+const CLOUD_MARGIN = 80
+const CLOUD_MIN = 170
 export const ROCK_COVER = 0.5
 
 /** Unarmed ships keep at least this far from armed enemies. */
@@ -65,6 +75,8 @@ export interface Unit {
   guns: number
   mounts: readonly (readonly [number, number])[]
   volley: { target: ShipId; at: number; gun: number }[]
+  /** The rock it is going round, and on which side (kept, so it doesn't waver head-on). */
+  avoid?: { rock: number; side: number }
 }
 
 export interface Shot {
@@ -89,8 +101,24 @@ export interface Blast {
 
 export type BattleEnd = 'victory' | 'defeat' | 'draw'
 
-/** A rock of an asteroid field on the battlefield: ships among the rocks are in cover. */
+/**
+ * A rock of an asteroid field on the battlefield: ships can't pass through it and lasers can't pass it; ships right
+ * beside one are in cover. It drifts slowly (`vx`, `vy` units a second) and turns (`spin` radians a second); `id`
+ * keeps its shape as it moves.
+ */
 export interface Rock {
+  id: number
+  x: number
+  y: number
+  r: number
+  vx: number
+  vy: number
+  angle: number
+  spin: number
+}
+
+/** A dense cloud of a nebula, where ships lying in wait hide (see TacticalBattle.hidden). */
+export interface Cloud {
   x: number
   y: number
   r: number
@@ -104,6 +132,10 @@ export interface TacticalBattle {
   rocks: Rock[]
   /** Ships lying in wait in a nebula (stopped there a day or more): they strike first. */
   ambushers: ShipId[]
+  /** A nebula's dense clouds round where the ships lying in wait start. */
+  clouds: Cloud[]
+  /** Ships lying in wait still inside those clouds: no enemy sees or targets them until they leave (then for good). */
+  hidden: ShipId[]
   playerId: EmpireId
   /** Pairs of empires here at war with each other (`pairKey`): only they fight. */
   wars: string[]
@@ -190,9 +222,21 @@ export function createBattle(state: GameState, systemId: SystemId, me: EmpireId)
   const rng = new Rng(seedFromString(`${systemId}:rocks`))
   const rocks: Rock[] =
     terrain === 'asteroids'
-      ? Array.from({ length: ROCKS }, () => ({ x: rng.range(ARENA.width * 0.3, ARENA.width * 0.7), y: rng.range(70, ARENA.height - 70), r: rng.range(22, 46) }))
+      ? Array.from({ length: ROCKS }, (_, id) => {
+          const heading = rng.range(0, Math.PI * 2)
+          const speed = rng.range(ROCK_DRIFT.min, ROCK_DRIFT.max)
+          return { id, x: rng.range(ARENA.width * 0.3, ARENA.width * 0.7), y: rng.range(70, ARENA.height - 70), r: rng.range(22, 46), vx: Math.cos(heading) * speed, vy: Math.sin(heading) * speed, angle: rng.range(0, Math.PI * 2), spin: rng.range(-ROCK_SPIN, ROCK_SPIN) }
+        })
       : []
-  return { systemId, playerId, terrain, rocks, ambushers: terrain === 'nebula' ? ambushers : [], wars, units, destroyed: [], shots: [], blasts: [], time: 0, ended: null }
+  // A nebula: the ships lying in wait hide in dense clouds round where each side of them starts.
+  const lurking = terrain === 'nebula' ? ambushers.filter((id) => units.some((u) => u.id === id)) : []
+  const clouds: Cloud[] = [...new Set(units.filter((u) => lurking.includes(u.id)).map((u) => u.owner))].map((owner) => {
+    const mine = units.filter((u) => u.owner === owner && lurking.includes(u.id))
+    const x = mine.reduce((sum, u) => sum + u.x, 0) / mine.length
+    const y = mine.reduce((sum, u) => sum + u.y, 0) / mine.length
+    return { x, y, r: Math.max(CLOUD_MIN, ...mine.map((u) => dist(u, { x, y }) + CLOUD_MARGIN)) }
+  })
+  return { systemId, playerId, terrain, rocks, ambushers: terrain === 'nebula' ? ambushers : [], clouds, hidden: lurking, wars, units, destroyed: [], shots: [], blasts: [], time: 0, ended: null }
 }
 
 /** Whether a ship is among an asteroid field's rocks (in cover). */
@@ -200,26 +244,93 @@ export const inCover = (battle: Pick<TacticalBattle, 'rocks'>, unit: { x: number
 
 const isArmed = (u: Unit) => u.damage > 0
 const hostile = (battle: TacticalBattle, a: Unit, b: Unit) => a.owner !== b.owner && battle.wars.includes(pairKey(a.owner, b.owner))
+/** Whether an enemy can see (and so target) a ship: not while it hides in a nebula's clouds. */
+const seen = (battle: TacticalBattle, u: Unit) => !battle.hidden.includes(u.id)
+/** A ship's own radius when it runs into a rock. */
+const bodyOf = (u: Unit) => SHIP_SIZE[u.type] * 0.6
+
+/** Whether no rock stands between two points (a rock either end lies in doesn't count). */
+export function lineClear(battle: Pick<TacticalBattle, 'rocks'>, a: { x: number; y: number }, b: { x: number; y: number }): boolean {
+  const dx = b.x - a.x
+  const dy = b.y - a.y
+  const length2 = dx * dx + dy * dy
+  for (const rock of battle.rocks) {
+    if (dist(a, rock) < rock.r || dist(b, rock) < rock.r) continue
+    const t = length2 > 0 ? Math.max(0, Math.min(1, ((rock.x - a.x) * dx + (rock.y - a.y) * dy) / length2)) : 0
+    if (Math.hypot(a.x + dx * t - rock.x, a.y + dy * t - rock.y) < rock.r * 0.85) return false
+  }
+  return true
+}
 
 function nearestHostile(battle: TacticalBattle, unit: Unit, onlyArmed = false): Unit | null {
   let best: Unit | null = null
   let bestDist = Infinity
   for (const other of battle.units) {
-    if (!hostile(battle, unit, other) || (onlyArmed && !isArmed(other))) continue
+    if (!hostile(battle, unit, other) || !seen(battle, other) || (onlyArmed && !isArmed(other))) continue
     const d = dist(unit, other)
     if (d < bestDist) [best, bestDist] = [other, d]
   }
   return best
 }
 
-/** Moves a unit towards a point (or away from it, with a negative step), turning to face where it goes. */
-function steer(unit: Unit, x: number, y: number, step: number): void {
+/**
+ * Moves a unit towards a point (or away from it, with a negative step), turning to face where it goes; round the
+ * nearest rock in its way, along its edge, on the side it chose.
+ */
+function steer(unit: Unit, x: number, y: number, step: number, rocks: readonly Rock[] = []): void {
   const d = Math.hypot(x - unit.x, y - unit.y)
   if (d < 1e-6) return
-  const move = Math.min(Math.abs(step), d) * Math.sign(step)
-  unit.heading = Math.atan2(y - unit.y, x - unit.x) + (step < 0 ? Math.PI : 0)
-  unit.x += ((x - unit.x) / d) * move
-  unit.y += ((y - unit.y) / d) * move
+  const move = Math.min(Math.abs(step), d)
+  let dirX = ((x - unit.x) / d) * Math.sign(step)
+  let dirY = ((y - unit.y) / d) * Math.sign(step)
+  const body = bodyOf(unit)
+  let blocker: Rock | null = null
+  let blockerAt = Infinity
+  for (const rock of rocks) {
+    const along = (rock.x - unit.x) * dirX + (rock.y - unit.y) * dirY
+    if (along <= 0 || along > Math.min(step > 0 ? d : Infinity, ROCK_LOOK_AHEAD) + rock.r) continue
+    const off = Math.abs((rock.x - unit.x) * dirY - (rock.y - unit.y) * dirX)
+    if (off < rock.r + body && along < blockerAt) [blocker, blockerAt] = [rock, along]
+  }
+  if (blocker) {
+    const toX = blocker.x - unit.x
+    const toY = blocker.y - unit.y
+    if (unit.avoid?.rock !== blocker.id) unit.avoid = { rock: blocker.id, side: toX * dirY - toY * dirX >= 0 ? 1 : -1 }
+    const length = Math.hypot(toX, toY) || 1
+    dirX = (unit.avoid.side * toY) / length
+    dirY = (-unit.avoid.side * toX) / length
+  } else unit.avoid = undefined
+  unit.heading = Math.atan2(dirY, dirX)
+  unit.x += dirX * move
+  unit.y += dirY * move
+}
+
+/** Drifts and turns the rocks, each bouncing off the edges of the band it drifts in. */
+function driftRocks(battle: TacticalBattle, dt: number): void {
+  for (const rock of battle.rocks) {
+    rock.x += rock.vx * dt
+    rock.y += rock.vy * dt
+    rock.angle += rock.spin * dt
+    const [left, right] = [ARENA.width * ROCK_BAND.from + rock.r, ARENA.width * ROCK_BAND.to - rock.r]
+    const [top, bottom] = [rock.r + 30, ARENA.height - rock.r - 30]
+    if ((rock.x < left && rock.vx < 0) || (rock.x > right && rock.vx > 0)) rock.vx = -rock.vx
+    if ((rock.y < top && rock.vy < 0) || (rock.y > bottom && rock.vy > 0)) rock.vy = -rock.vy
+  }
+}
+
+/** Keeps a ship out of the rocks: pushed back to the edge of any it overlaps (a rock drifting into it shoves it aside). */
+function keepOut(battle: TacticalBattle, unit: Unit): void {
+  const body = bodyOf(unit)
+  for (const rock of battle.rocks) {
+    const d = dist(unit, rock)
+    const min = rock.r + body
+    if (d >= min) continue
+    if (d < 1e-6) unit.x = rock.x + min
+    else {
+      unit.x = rock.x + ((unit.x - rock.x) / d) * min
+      unit.y = rock.y + ((unit.y - rock.y) / d) * min
+    }
+  }
 }
 
 /**
@@ -232,7 +343,7 @@ function fireVolley(battle: TacticalBattle, unit: Unit, byId: ReadonlyMap<ShipId
   unit.volley = unit.volley.filter((v) => v.at > battle.time)
   for (const { target: id, gun } of due) {
     const aim = byId.get(id)
-    if (!aim || aim.hull <= 0 || dist(unit, aim) > unit.range * 1.1) continue
+    if (!aim || aim.hull <= 0 || dist(unit, aim) > unit.range * 1.1 || !lineClear(battle, unit, aim)) continue
     // A nebula's ambush at first; an asteroid field's cover for a target among the rocks.
     const ambush = battle.time < AMBUSH.seconds && battle.ambushers.includes(unit.id) ? AMBUSH.damage : 1
     const cover = inCover(battle, aim) ? ROCK_COVER : 1
@@ -250,6 +361,7 @@ function fireVolley(battle: TacticalBattle, unit: Unit, byId: ReadonlyMap<ShipId
 export function updateBattle(battle: TacticalBattle, dt: number): void {
   if (battle.ended) return
   battle.time += dt
+  driftRocks(battle, dt)
   const byId = new Map(battle.units.map((u) => [u.id, u]))
 
   for (const unit of battle.units) {
@@ -257,33 +369,37 @@ export function updateBattle(battle: TacticalBattle, dt: number): void {
     const order = unit.order
     // Who to shoot at: the ordered target, else the nearest enemy.
     let target: Unit | null = order?.kind === 'attack' ? (byId.get(order.target) ?? null) : null
-    if (target && !hostile(battle, unit, target)) target = null
+    if (target && (!hostile(battle, unit, target) || !seen(battle, target))) target = null
     if (order?.kind === 'attack' && !target) unit.order = null
     target ??= nearestHostile(battle, unit)
 
     if (order?.kind === 'move') {
-      steer(unit, order.x, order.y, step)
+      steer(unit, order.x, order.y, step, battle.rocks)
       if (dist(unit, order) < 4) unit.order = { kind: 'hold', x: order.x, y: order.y }
     } else if (order?.kind === 'hold') {
       // Stays put and fires at whatever comes in range.
     } else if (!isArmed(unit)) {
       // Unarmed ships keep out of reach.
       const threat = nearestHostile(battle, unit, true)
-      if (threat && dist(unit, threat) < FLEE_DISTANCE) steer(unit, threat.x, threat.y, -step)
-    } else if (target && dist(unit, target) > unit.range * 0.85) {
-      steer(unit, target.x, target.y, step)
+      if (threat && dist(unit, threat) < FLEE_DISTANCE) steer(unit, threat.x, threat.y, -step, battle.rocks)
+    } else if (target && (dist(unit, target) > unit.range * 0.85 || !lineClear(battle, unit, target))) {
+      // Closer while out of range, or round the rock in the way.
+      steer(unit, target.x, target.y, step, battle.rocks)
     } else if (target) {
       unit.heading = Math.atan2(target.y - unit.y, target.x - unit.x)
+    } else if (!isStationary(unit.type) && battle.units.some((u) => hostile(battle, unit, u)) && Math.abs(unit.x - ARENA.width / 2) > 40) {
+      // No enemy seen (they lie hidden in a nebula): on towards the middle.
+      steer(unit, ARENA.width / 2, unit.y, step, battle.rocks)
     }
 
     // A volley: at the target if in range, else at anything in range; each further gun at the next-nearest enemy in
     // range it isn't shooting yet (or the first target again), the guns a moment apart.
     unit.cooldown -= dt
     if (isArmed(unit) && unit.cooldown <= 0) {
-      const first = target && dist(unit, target) <= unit.range ? target : nearestInRange(battle, unit)
+      const first = target && dist(unit, target) <= unit.range && lineClear(battle, unit, target) ? target : nearestInRange(battle, unit)
       if (first) {
         const others = battle.units
-          .filter((u) => u !== first && hostile(battle, unit, u) && dist(unit, u) <= unit.range)
+          .filter((u) => u !== first && hostile(battle, unit, u) && seen(battle, u) && dist(unit, u) <= unit.range && lineClear(battle, unit, u))
           .sort((a, b) => dist(unit, a) - dist(unit, b))
         for (let gun = 0; gun < unit.guns; gun++) {
           const aim = gun === 0 ? first : (others[gun - 1] ?? first)
@@ -310,7 +426,10 @@ export function updateBattle(battle: TacticalBattle, dt: number): void {
     }
     a.x = Math.max(20, Math.min(ARENA.width - 20, a.x))
     a.y = Math.max(20, Math.min(ARENA.height - 20, a.y))
+    keepOut(battle, a)
   }
+  // Ships lying in wait that left the nebula's clouds are seen, for good.
+  if (battle.hidden.length > 0) battle.hidden = battle.hidden.filter((id) => byId.get(id) && battle.clouds.some((c) => dist(byId.get(id)!, c) < c.r))
 
   routDefenseless(battle)
 
@@ -332,9 +451,16 @@ export function updateBattle(battle: TacticalBattle, dt: number): void {
   battle.ended = endOf(battle)
 }
 
+/** The nearest enemy it can see, in range, with no rock in the way. */
 function nearestInRange(battle: TacticalBattle, unit: Unit): Unit | null {
-  const nearest = nearestHostile(battle, unit)
-  return nearest && dist(unit, nearest) <= unit.range ? nearest : null
+  let best: Unit | null = null
+  let bestDist = Infinity
+  for (const other of battle.units) {
+    if (!hostile(battle, unit, other) || !seen(battle, other)) continue
+    const d = dist(unit, other)
+    if (d <= unit.range && d < bestDist && lineClear(battle, unit, other)) [best, bestDist] = [other, d]
+  }
+  return best
 }
 
 /** Over when the player has no ships left, no enemy ships are left, or nobody can shoot. */
@@ -396,6 +522,7 @@ export function unitAt(battle: TacticalBattle, x: number, y: number): Unit | nul
   let best: Unit | null = null
   let bestDist = Infinity
   for (const u of battle.units) {
+    if (u.owner !== battle.playerId && !seen(battle, u)) continue
     const d = dist(u, { x, y })
     if (d <= SHIP_SIZE[u.type] + 8 && d < bestDist) [best, bestDist] = [u, d]
   }

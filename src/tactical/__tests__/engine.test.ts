@@ -5,7 +5,7 @@ import { TICKS_PER_DAY } from '../../game/data/time'
 import { edit, newGame, stepMany } from '../../game/__tests__/helpers'
 import { stepMany as realStepMany } from '../../game/step'
 import type { EmpireId, FleetId, GameState, ShipId, ShipType, SystemId } from '../../game/types'
-import { autoResolve, battleResult, createBattle, GUNS, orderAttack, orderMove, updateBattle } from '../engine'
+import { ARENA, autoResolve, battleResult, createBattle, GUNS, orderAttack, orderMove, unitAt, updateBattle } from '../engine'
 import { SHIP_SIZE } from '../shipShapes'
 import { SHIP_TYPES } from '../../game/types'
 
@@ -216,5 +216,91 @@ describe('guns per ship', () => {
     expect(new Set(starts).size).toBe(3)
     for (const sh of beams) expect(Math.hypot(sh.x1 - shooter.x, sh.y1 - shooter.y)).toBeLessThan(SHIP_SIZE.battleship * 1.1)
     expect(beams.map((sh) => sh.volley)).toEqual([0, 1, 2])
+  })
+})
+
+describe('space terrain in 2D battles', () => {
+  /** A clash in a system with `terrain` (and the rival's fleet there a day or more before the player's, in a nebula). */
+  function terrainClash(terrain: 'asteroids' | 'nebula', mine: ShipType[], theirs: ShipType[]) {
+    const { s, at } = clash(mine, theirs)
+    const withTerrain = edit(s, (d) => {
+      d.systems[at].terrain = terrain
+      d.fleets['theirs' as FleetId].arrivedAt = 0
+      d.fleets['mine' as FleetId].arrivedAt = d.tick
+    })
+    const later = { ...withTerrain, tick: withTerrain.tick + TICKS_PER_DAY * 2 }
+    const fresh = edit(later, (d) => void (d.fleets['mine' as FleetId].arrivedAt = d.tick))
+    return createBattle(fresh, at, s.playerId)
+  }
+
+  it('asteroids drift slowly and turn, staying in the middle of the battlefield', () => {
+    const battle = terrainClash('asteroids', ['frigate'], ['frigate'])
+    const before = battle.rocks.map((r) => ({ x: r.x, y: r.y, angle: r.angle }))
+    for (let i = 0; i < 300; i++) updateBattle(battle, 0.1)
+    battle.rocks.forEach((rock, i) => {
+      expect(rock.x !== before[i].x || rock.y !== before[i].y).toBe(true)
+      expect(rock.angle).not.toBe(before[i].angle)
+      expect(rock.x).toBeGreaterThan(ARENA.width * 0.2)
+      expect(rock.x).toBeLessThan(ARENA.width * 0.8)
+    })
+  })
+
+  it('asteroids block ships: they go round, never through', () => {
+    const battle = terrainClash('asteroids', ['frigate'], ['frigate'])
+    const rock = battle.rocks[0]
+    for (const r of battle.rocks) r.vx = r.vy = r.spin = 0
+    battle.rocks = [rock]
+    const ship = battle.units.find((u) => u.owner === battle.playerId)!
+    battle.units = [ship, battle.units.find((u) => u.owner !== battle.playerId)!]
+    battle.units[1].x = ARENA.width - 30
+    battle.units[1].y = 30
+    ship.x = rock.x - rock.r - 80
+    ship.y = rock.y
+    orderMove(battle, [ship.id], rock.x + rock.r + 80, rock.y)
+    let closest = Infinity
+    for (let i = 0; i < 200; i++) {
+      updateBattle(battle, 0.05)
+      closest = Math.min(closest, Math.hypot(ship.x - rock.x, ship.y - rock.y))
+    }
+    expect(closest).toBeGreaterThanOrEqual(rock.r)
+    expect(Math.hypot(ship.x - (rock.x + rock.r + 80), ship.y - rock.y)).toBeLessThan(20)
+  })
+
+  it('asteroids block shots: no hit through a rock', () => {
+    const battle = terrainClash('asteroids', ['cruiser'], ['cruiser'])
+    const rock = battle.rocks[0]
+    for (const r of battle.rocks) r.vx = r.vy = r.spin = 0
+    battle.rocks = [rock]
+    const [a, b] = [battle.units.find((u) => u.owner === battle.playerId)!, battle.units.find((u) => u.owner !== battle.playerId)!]
+    a.x = rock.x - rock.r - 60
+    b.x = rock.x + rock.r + 60
+    a.y = b.y = rock.y
+    a.order = { kind: 'hold', x: a.x, y: a.y }
+    b.order = { kind: 'hold', x: b.x, y: b.y }
+    a.cooldown = b.cooldown = 0
+    for (let i = 0; i < 10; i++) updateBattle(battle, 0.05)
+    expect(b.hull).toBe(b.maxHull)
+    expect(a.hull).toBe(a.maxHull)
+  })
+
+  it('a nebula hides ships lying in wait until they leave its clouds', () => {
+    const battle = terrainClash('nebula', ['frigate'], ['frigate'])
+    const lurker = battle.units.find((u) => u.owner !== battle.playerId)!
+    const mine = battle.units.find((u) => u.owner === battle.playerId)!
+    expect(battle.hidden).toContain(lurker.id)
+    // Hidden: nobody can pick it out, however close.
+    mine.x = lurker.x - 60
+    mine.y = lurker.y
+    expect(unitAt(battle, lurker.x, lurker.y)).toBeNull()
+    mine.cooldown = 0
+    lurker.cooldown = 1e9
+    updateBattle(battle, 0.05)
+    expect(lurker.hull).toBe(lurker.maxHull)
+    // Out of the clouds: seen for good.
+    lurker.x = ARENA.width / 2
+    lurker.y = ARENA.height / 2
+    battle.clouds = battle.clouds.map((c) => ({ ...c, x: ARENA.width - 60, y: 60, r: 40 }))
+    updateBattle(battle, 0.05)
+    expect(battle.hidden).not.toContain(lurker.id)
   })
 })

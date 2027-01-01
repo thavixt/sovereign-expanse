@@ -1928,10 +1928,14 @@ inline in logic.
     (hidden from the newcomers) deal ×1.5 (`nebulaAmbush`; `Fleet.arrivedAt`, optional, noted on stopping only in
     galaxies with space terrain; absent counts as there all along); in an asteroid field ships take ×0.75 (`asteroidCover`;
     colonies unaffected). In 2D battles (`tactical/engine.ts`): a nebula's violet clouds, weapon ranges ×0.75
-    (`NEBULA_RANGE`) and the ships lying in wait (`TacticalBattle.ambushers`) ×1.5 for the first 8 s (`AMBUSH`); an
-    asteroid field's rocks across the middle (`TacticalBattle.rocks`, shaped from the system's id), a ship among them (in
-    their faint rings) taking ×0.5 (`ROCK_COVER`, `inCover`); rocks don't block movement. A line under the battle's help
-    says which applies.
+    (`NEBULA_RANGE`) and the ships lying in wait (`TacticalBattle.ambushers`) ×1.5 for the first 8 s (`AMBUSH`); they start
+    hidden in dense clouds round where they stand (`TacticalBattle.clouds`, `hidden`): no enemy sees, targets or can click
+    them (their own side sees them faint) until they leave the clouds, then for good; firing doesn't reveal them, and ships
+    that see no enemy advance towards the middle. An asteroid field's rocks across the middle (`TacticalBattle.rocks`,
+    each shaped from its id) drift slowly and turn (`ROCK_DRIFT`, `ROCK_SPIN`, bouncing inside `ROCK_BAND`), block movement
+    (ships steer round them, `steer`, and are pushed out, `keepOut`) and lasers (`lineClear`: a ship without a clear line
+    moves until it has one), and a ship right beside one (in its faint ring) takes ×0.5 (`ROCK_COVER`, `inCover`). A line
+    under the battle's help says which applies.
   - **Travel:** a hop into or out of a nebula takes 2× as long, of an asteroid field 1.5× (`hopLength`, the slower
     end's), and with terrain on, routes are the quickest by time even without free flight (`findRoute`), so they go round
     slow systems when that is faster. Sensor and other ranges still count lanes.

@@ -2,7 +2,7 @@
 // orders, laser shots and explosions.
 import { Rng, seedFromString } from '../game/rng'
 import type { EmpireId, ShipId } from '../game/types'
-import { ARENA, type Rock, type TacticalBattle } from './engine'
+import { ARENA, type Cloud, type Rock, type TacticalBattle } from './engine'
 import { drawShip, SHIP_SIZE } from './shipShapes'
 import type { SpeciesId } from '../game/data/species'
 
@@ -66,6 +66,7 @@ export function drawBattle(
   }
   // A nebula's clouds, or an asteroid field's rocks.
   if (battle.terrain === 'nebula') drawNebula(ctx, battle.systemId)
+  for (const cloud of battle.clouds ?? []) drawCloud(ctx, cloud)
   for (const rock of battle.rocks) drawRock(ctx, rock, battle.systemId)
 
   // Orders of the selected ships.
@@ -93,11 +94,14 @@ export function drawBattle(
     ctx.stroke()
   }
 
-  // Ships.
+  // Ships: one lying hidden in a nebula's clouds is not seen by its enemies, and faint to its own side.
   for (const u of battle.units) {
+    const hidden = battle.hidden?.includes(u.id) ?? false
+    if (hidden && u.owner !== battle.playerId) continue
     const color = colors.get(u.owner) ?? 0xffffff
     const size = SHIP_SIZE[u.type]
     ctx.save()
+    if (hidden) ctx.globalAlpha = HIDDEN_ALPHA
     ctx.translate(u.x, u.y)
     if (selected.has(u.id)) {
       ctx.strokeStyle = 'rgba(255, 255, 255, 0.9)'
@@ -117,6 +121,7 @@ export function drawBattle(
     ctx.fillStyle = share > 0.5 ? '#4ade80' : share > 0.25 ? '#facc15' : '#f87171'
     ctx.fillRect(u.x - barWidth / 2, u.y - size - 9, barWidth * share, 3)
   }
+  ctx.globalAlpha = 1
 
   // Explosions.
   for (const blast of battle.blasts) {
@@ -141,6 +146,21 @@ export function drawBattle(
   return view
 }
 
+/** How faint the player's own ships hiding in a nebula's clouds are drawn. */
+const HIDDEN_ALPHA = 0.45
+
+/** A nebula's dense cloud, where ships lie hidden: a thick violet haze with a soft edge. */
+function drawCloud(ctx: CanvasRenderingContext2D, cloud: Cloud): void {
+  const haze = ctx.createRadialGradient(cloud.x, cloud.y, cloud.r * 0.2, cloud.x, cloud.y, cloud.r * 1.15)
+  haze.addColorStop(0, 'rgba(147, 51, 234, 0.34)')
+  haze.addColorStop(0.75, 'rgba(147, 51, 234, 0.2)')
+  haze.addColorStop(1, 'rgba(147, 51, 234, 0)')
+  ctx.fillStyle = haze
+  ctx.beginPath()
+  ctx.arc(cloud.x, cloud.y, cloud.r * 1.15, 0, Math.PI * 2)
+  ctx.fill()
+}
+
 /** A nebula over the battlefield: violet clouds, shaped from the system's id (its haze is why ranges are short there). */
 function drawNebula(ctx: CanvasRenderingContext2D, systemId: string): void {
   const rng = new Rng(seedFromString(`${systemId}:nebula`))
@@ -158,7 +178,12 @@ function drawNebula(ctx: CanvasRenderingContext2D, systemId: string): void {
 
 /** An asteroid: a lumpy grey rock, shaded, with a faint ring for the cover around it. */
 function drawRock(ctx: CanvasRenderingContext2D, rock: Rock, systemId: string): void {
-  const rng = new Rng(seedFromString(`${systemId}:${Math.round(rock.x)}:${Math.round(rock.y)}`))
+  // Its shape from its id (it keeps it as it drifts), turned by its angle.
+  const rng = new Rng(seedFromString(`${systemId}:rock:${rock.id}`))
+  ctx.save()
+  ctx.translate(rock.x, rock.y)
+  ctx.rotate(rock.angle)
+  ctx.translate(-rock.x, -rock.y)
   ctx.beginPath()
   ctx.arc(rock.x, rock.y, rock.r + 12, 0, Math.PI * 2)
   ctx.fillStyle = 'rgba(148, 163, 184, 0.05)'
@@ -194,4 +219,5 @@ function drawRock(ctx: CanvasRenderingContext2D, rock: Rock, systemId: string): 
     ctx.fillStyle = 'rgba(28, 25, 23, 0.55)'
     ctx.fill()
   }
+  ctx.restore()
 }

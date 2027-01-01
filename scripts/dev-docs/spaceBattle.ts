@@ -26,8 +26,8 @@ const RIGHT_COLOR = 0xef4444
 /** The places fought in: open space, and the two kinds of space terrain (see SPACE_TERRAIN). */
 const PLACES: { title: string; terrain: SpaceTerrain | undefined }[] = [
   { title: 'Open space', terrain: undefined },
-  { title: 'Nebula (shorter range; ships that waited there ambush)', terrain: 'nebula' },
-  { title: 'Asteroid field (cover among the rocks)', terrain: 'asteroids' },
+  { title: 'Nebula (shorter range; the right fleet lies hidden in its clouds until it leaves them)', terrain: 'nebula' },
+  { title: 'Asteroid field (drifting rocks block ships and lasers)', terrain: 'asteroids' },
 ]
 
 let left: SpeciesId = 'concord'
@@ -51,11 +51,12 @@ function sampleBattle(terrain: SpaceTerrain | undefined) {
     empires: { ...s.empires, [enemy]: { ...s.empires[enemy], species: right, color: RIGHT_COLOR } },
   }
   const [mine, a] = newShips(s, LEFT, me)
-  const [, b] = addFleet(a, me, system.id, mine)
+  const [myFleet, b] = addFleet(a, me, system.id, mine)
   const [theirs, c] = newShips(b, RIGHT, enemy)
   const [, d] = addFleet(c, enemy, system.id, theirs)
-  // The enemy's fleet arrived long ago: in a nebula it lies in wait.
-  return { battle: createBattle(d, system.id, me), me, enemy }
+  // The left fleet has just arrived; the right one was there all along: in a nebula it lies hidden in wait.
+  const arrived = { ...d, fleets: { ...d.fleets, [myFleet]: { ...d.fleets[myFleet], arrivedAt: d.tick } } }
+  return { battle: createBattle(arrived, system.id, me), me, enemy }
 }
 
 interface Live {
