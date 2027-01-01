@@ -5,8 +5,9 @@ import { TRADE_CREDITS, TRADE_PER_COLONY } from '../data/diplomacy'
 import { ADJACENCY, BUILDING_OUTPUT, BUILDING_UPKEEP, BUILDINGS } from '../data/buildings'
 import { SPACE_TERRAIN } from '../data/galaxy'
 import { PLANET_BONUS } from '../data/planets'
-import { ADMINISTRATION, AI_PRODUCTION, ALLOYS_PER_CREDIT, RUSH_COST_FACTOR, TAX_PER_POP } from '../data/economy'
+import { ADMINISTRATION, AI_PRODUCTION, ALLOYS_PER_CREDIT, RUSH_COST_FACTOR, TAX_PER_POP, TAX_RATES } from '../data/economy'
 import { developmentOf } from './development'
+import { endFestivals, taxRateOf } from './taxes'
 import { DEVELOPMENT } from '../data/economy'
 import { SPECIES, speciesOf } from '../data/species'
 import { BASE_MORALE, MORALE, MORALE_OUTPUT_PER_POINT } from '../data/morale'
@@ -23,7 +24,7 @@ import { inAWar } from '../diplomacy/relations'
 import { cantPay, charge, funds, fundsChange, paysInAlloys, priceFor } from './money'
 import { modifiersOf, shipUpkeep, type Modifiers } from './modifiers'
 import { addResearch, payWaitingResearch } from './research'
-import type { BuildingType, Colony, Empire, EmpireId, FleetId, GameState, Planet, PlanetId, PlanetType, RushQueue } from '../types'
+import type { BuildingType, Colony, Empire, EmpireId, FleetId, GameState, Planet, PlanetId, PlanetType, RushQueue, TaxRate } from '../types'
 
 /** Tiles (by index) whose buildings are switched off for the day, per planet. */
 export type IdledBuildings = ReadonlyMap<PlanetId, ReadonlySet<number>>
@@ -37,7 +38,10 @@ export interface ColonyReport {
   working: boolean[]
   /** Population cap. */
   housing: number
+  /** Tax levied at its rate. */
   tax: number
+  /** Paid for its festivals (TAX_RATES.festivals.cost a person), or 0. */
+  festivals: number
   /** Gross daily output of the buildings. */
   credits: number
   alloys: number
@@ -54,11 +58,16 @@ export interface MoraleFactor {
   reason: MoraleReason
   points: number
 }
-export type MoraleReason = 'capital' | 'roomy' | 'crowded' | 'unemployment' | 'defended' | 'enemyFleet' | 'besieged' | 'agitators' | 'sprawl' | 'wartime' | 'developed'
+export type MoraleReason = 'capital' | 'roomy' | 'crowded' | 'unemployment' | 'defended' | 'enemyFleet' | 'besieged' | 'agitators' | 'sprawl' | 'wartime' | 'developed' | TaxMorale
+/** The morale factor of each tax rate but normal. */
+export type TaxMorale = 'festivals' | 'lowTaxes' | 'highTaxes' | 'harshTaxes'
+const TAX_MORALE: Record<TaxRate, TaxMorale | null> = { festivals: 'festivals', low: 'lowTaxes', normal: null, high: 'highTaxes', harsh: 'harshTaxes' }
 
 export interface EmpireReport {
   population: number
   tax: number
+  /** Spent on festivals (tax rates). */
+  festivals: number
   /** From buildings. */
   production: { credits: number; alloys: number; research: number }
   buildingUpkeep: number
@@ -144,6 +153,9 @@ function moraleOf(
   const excess = coloniesOf(state, owner).length - ADMINISTRATION.freeColonies
   if (excess > 0) add('sprawl', Math.max(MORALE.sprawlMin, MORALE.sprawlPerColony * excess))
   add('developed', developmentOf(planet) * DEVELOPMENT.moralePerLevel)
+  const rate = taxRateOf(planet)
+  const taxReason = TAX_MORALE[rate]
+  if (taxReason) add(taxReason, TAX_RATES[rate].morale)
   // Some species hate war (the Aurel Concord).
   if (mods.warMorale !== 0 && inAWar(state, owner)) add('wartime', mods.warMorale)
   const morale = Math.max(mods.moraleFloor, Math.min(100, BASE_MORALE + factors.reduce((sum, f) => sum + f.points, 0)))
@@ -196,7 +208,8 @@ function computeColonyReport(state: GameState, planet: Planet, idled: ReadonlySe
     jobs: needWorkers.length,
     working,
     housing,
-    tax: colony.population * TAX_PER_POP,
+    tax: colony.population * TAX_PER_POP * TAX_RATES[taxRateOf(planet)].tax,
+    festivals: colony.population * TAX_RATES[taxRateOf(planet)].cost,
     credits: 0,
     alloys: 0,
     research: 0,
@@ -272,6 +285,7 @@ function computeEmpireReport(state: GameState, empireId: EmpireId, idled: IdledB
   const report: EmpireReport = {
     population: 0,
     tax: 0,
+    festivals: 0,
     production: { credits: 0, alloys: 0, research: 0 },
     buildingUpkeep: 0,
     shipUpkeep: 0,
@@ -286,6 +300,7 @@ function computeEmpireReport(state: GameState, empireId: EmpireId, idled: IdledB
     const c = colonyReport(state, planet, idled.get(planet.id))
     report.population += planet.colony!.population
     report.tax += c.tax
+    report.festivals += c.festivals
     report.production.credits += c.credits
     report.production.alloys += c.alloys
     report.production.research += c.research
@@ -298,7 +313,7 @@ function computeEmpireReport(state: GameState, empireId: EmpireId, idled: IdledB
   report.trade = tradeIncome(state, empireId)
   report.espionage = espionageCost(state, empireId)
   const net =
-    report.tax + report.production.credits + report.trade - report.buildingUpkeep - report.shipUpkeep - report.administration - report.espionage
+    report.tax + report.production.credits + report.trade - report.buildingUpkeep - report.shipUpkeep - report.administration - report.espionage - report.festivals
   const inAlloys = paysInAlloys(state.empires[empireId])
   report.credits = inAlloys ? 0 : net
   report.alloys = report.production.alloys + (inAlloys ? net * ALLOYS_PER_CREDIT : 0)
@@ -403,7 +418,7 @@ export function dailyEconomy(state: GameState): GameState {
   const rng = new Rng(state.rng)
   for (const empireId of state.empireOrder) {
     const wasBroke = funds(s.empires[empireId]) < 0
-    if (wasBroke) s = stopFunding(s, empireId)
+    if (wasBroke) s = endFestivals(stopFunding(s, empireId), empireId)
     const before = s.empires[empireId]
     const idled = wasBroke ? idleForBankruptcy(s, empireId, rng) : new Map<PlanetId, Set<number>>()
     const report = empireReport(s, empireId, idled)

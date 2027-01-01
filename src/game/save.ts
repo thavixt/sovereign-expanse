@@ -12,6 +12,7 @@ import { PLANET_SIZE_SIDE } from './data/planets'
 import {
   BUILDING_TYPES,
   BUILD_MODES,
+  TAX_LEVELS,
   PROPOSAL_KINDS,
   CAMPAIGN_LOCKS,
   DIFFICULTIES,
@@ -150,6 +151,7 @@ export function isGameState(s: unknown): s is GameState {
       isCount(c.unrest) &&
       (c.agitatedUntil === null || isCount(c.agitatedUntil)) &&
       (c.buildMode === undefined || isOneOf(BUILD_MODES)(c.buildMode)) &&
+      (c.taxRate === undefined || isOneOf(TAX_LEVELS)(c.taxRate)) &&
       (c.development === undefined || (Number.isInteger(c.development) && (c.development as number) >= 0 && (c.development as number) <= DEVELOPMENT.maxLevel))
     )
   }

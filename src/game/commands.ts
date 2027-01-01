@@ -4,6 +4,7 @@ import { batteryTroops, defendingTroops, groundBatteries, invade, invasionTroops
 import { renameEmpire, renamePlanet, validateRename, validateRenamePlanet } from './rename'
 import { handToAi, validateHandToAi } from './players'
 import { develop, validateDevelop } from './economy/development'
+import { setTaxRate } from './economy/taxes'
 import { bombardBlocker, orderBombard } from './combat/bombard'
 import { BUILDINGS } from './data/buildings'
 import { BASE_DEFENSE } from './data/combat'
@@ -40,7 +41,7 @@ import { startPatrol } from './fleets/patrol'
 import { baseLimitReached, basesDefend, isBase, scuttleOrphanBases } from './fleets/bases'
 import { countLimitedShip, dropAtomicBomb, firePlanetLaser, shipLimitReached } from './combat/superweapons'
 import { addFleet, fleetAttack, fleetsAt, hostileArmedFleetAt, isBesieged, isDocked, logEvent, withFleet, withoutFleet, withPlanet } from './state'
-import type { BuildingType, Colony, Command, Empire, Fleet, GameMessage, GameState, Planet, ShipId } from './types'
+import { TAX_LEVELS, type BuildingType, type Colony, type Command, type Empire, type Fleet, type GameMessage, type GameState, type Planet, type ShipId } from './types'
 import { checkVictory } from './victory'
 import { campaignChoose, campaignContinue, campaignSignal, checkCampaign, isLocked, missionOf } from './campaign/campaign'
 import { updateVisibility, visibilityInputsChanged } from './galaxy/visibility'
@@ -337,6 +338,11 @@ export function validateCommand(state: GameState, cmd: Command): GameMessage | n
       return validateGiveCredits(state, cmd.empireId, cmd.target, cmd.credits)
     case 'develop':
       return validateDevelop(state, cmd.empireId, cmd.planetId)
+    case 'setTaxRate': {
+      const planet = ownColony(state, cmd)
+      if (isMessage(planet)) return planet
+      return (TAX_LEVELS as readonly string[]).includes(cmd.rate) ? null : err('badOrder')
+    }
     case 'renameEmpire':
       return validateRename(state, cmd.empireId, cmd.name)
     case 'renamePlanet':
@@ -529,6 +535,8 @@ function apply(state: GameState, cmd: Command): GameState {
       return giveCredits(state, cmd.empireId, cmd.target, cmd.credits)
     case 'develop':
       return develop(state, cmd.empireId, cmd.planetId)
+    case 'setTaxRate':
+      return setTaxRate(state, state.planets[cmd.planetId], cmd.rate)
     case 'renameEmpire':
       return renameEmpire(state, cmd.empireId, cmd.name)
     case 'renamePlanet':

@@ -1,7 +1,18 @@
-import type { Difficulty } from '../types'
+import type { Difficulty, TaxRate } from '../types'
 
 /** Credits per unit of population per day. */
 export const TAX_PER_POP = 0.2
+/**
+ * Tax rates (taxes.ts): per colony, a multiplier on TAX_PER_POP, a cost in credits a person a day
+ * (festivals: where a long game's treasury can go) and morale points. Normal is the plain rule.
+ */
+export const TAX_RATES: Record<TaxRate, { tax: number; cost: number; morale: number }> = {
+  festivals: { tax: 0, cost: 0.3, morale: 15 },
+  low: { tax: 0.5, cost: 0, morale: 5 },
+  normal: { tax: 1, cost: 0, morale: 0 },
+  high: { tax: 1.5, cost: 0, morale: -10 },
+  harsh: { tax: 2, cost: 0, morale: -20 },
+}
 /** Daily population growth: this share of the current value… */
 export const GROWTH_RATE = 0.02
 /** …but at least this much. Over the cap, population shrinks by the same amount. */

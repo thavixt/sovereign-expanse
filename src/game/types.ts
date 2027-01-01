@@ -45,6 +45,9 @@ export type BuildingType = (typeof BUILDING_TYPES)[number]
 /** Who places a colony's buildings: its owner by hand, or the colony itself (see autoBuild.ts), for its economy or with Defense Batteries first. */
 export const BUILD_MODES = ['manual', 'economy', 'defense'] as const
 export type BuildMode = (typeof BUILD_MODES)[number]
+/** A colony's tax rate (see taxes.ts), from the gentlest to the harshest. */
+export const TAX_LEVELS = ['festivals', 'low', 'normal', 'high', 'harsh'] as const
+export type TaxRate = (typeof TAX_LEVELS)[number]
 
 export const SHIP_TYPES = [
   'scout',
@@ -199,6 +202,8 @@ export interface Colony {
   buildMode?: BuildMode
   /** Development level bought with credits (development.ts), raising its buildings' output; absent: 0. */
   development?: number
+  /** Its tax rate (taxes.ts); absent: normal, as in saves from before it. */
+  taxRate?: TaxRate
 }
 
 export interface Planet {
@@ -742,6 +747,8 @@ export type Command =
   | { type: 'setBuildMode'; empireId: EmpireId; planetId: PlanetId; mode: BuildMode }
   /** The colony's next development level, for credits (see development.ts). */
   | { type: 'develop'; empireId: EmpireId; planetId: PlanetId }
+  /** The colony's tax rate (see taxes.ts). */
+  | { type: 'setTaxRate'; empireId: EmpireId; planetId: PlanetId; rate: TaxRate }
   /** A new name for the empire, for credits (see rename.ts). */
   | { type: 'renameEmpire'; empireId: EmpireId; name: string }
   /** Names one of its colonies (an empty name: back to its system's name). */

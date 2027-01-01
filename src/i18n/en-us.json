@@ -96,7 +96,11 @@
     "sprawl": "Empire too large to govern well",
     "agitators": "Foreign agents are stirring up the people",
     "wartime": "The people hate this war",
-    "developed": "Developed"
+    "developed": "Developed",
+    "festivals": "Festivals",
+    "lowTaxes": "Low taxes",
+    "highTaxes": "High taxes",
+    "harshTaxes": "Harsh taxes"
   },
   "credits": {
     "title": "Credits per day",
@@ -530,6 +534,8 @@
     "invadersLanding": "Enemy troops are landing on {{planet}}!",
     "invasionRetreated": "Our troops pulled back from {{planet}} ({{troops}} landed against {{defenders}}). {{survivors}} made it back and crew {{transports}} Troop Transports.",
     "spiesUnpaid": "The treasury is empty: our spies are no longer paid.",
+    "festivalsEnded_one": "The treasury is empty: the festivals at one colony are called off, and normal taxes return.",
+    "festivalsEnded_other": "The treasury is empty: the festivals at {{count}} colonies are called off, and normal taxes return.",
     "intelGained": {
       "1": "Our spies have seen the books of {{empire}}: its finances and research are on the Diplomacy screen.",
       "2": "Our spies have mapped {{empire}}: we now see its colonies.",

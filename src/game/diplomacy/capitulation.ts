@@ -69,7 +69,7 @@ export function annex(state: GameState, loser: EmpireId, victor: EmpireId): Game
   let s = state
   for (const planet of Object.values(state.planets)) {
     if (planet.colony?.owner !== loser) continue
-    const colony = { ...planet.colony, owner: victor, construction: [], shipQueue: [], repeatShip: null, rallyPoint: null, defense: 0, unrest: 0, agitatedUntil: null, buildMode: 'manual' as const }
+    const colony = { ...planet.colony, owner: victor, construction: [], shipQueue: [], repeatShip: null, rallyPoint: null, defense: 0, unrest: 0, agitatedUntil: null, buildMode: 'manual' as const, taxRate: 'normal' as const }
     s = withPlanet(noteLostColony(rememberOrders(s, planet), planet, victor), { ...planet, colony })
   }
   for (const id of s.empireOrder) s = logEvent(s, id, { key: 'log.surrendered', params: { empire: loser, target: victor } })
