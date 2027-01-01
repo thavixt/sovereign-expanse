@@ -16,8 +16,8 @@ export const BRANCH_COSTS: Record<TechBranch, readonly number[]> = {
   // Defense Turrets ends the fork after Composite Armor (600), so every other tech keeps its cost.
   military: [120, 300, 600, 1000, 600, 1600, 2400],
   shipbuilding: SHIPBUILDING_COSTS,
-  // Grav Tanks forks off Improved Drives (1,000), so every other tech keeps its cost.
-  expansion: [120, 1000, 300, 600, 1000],
+  // Grav Tanks forks off Improved Drives, and the tank upgrades follow it on that lane, so every other tech keeps its cost.
+  expansion: [120, 1000, 600, 1000, 1600, 300, 600, 1000],
   superweapons: SUPERWEAPON_COSTS,
 }
 /**
@@ -104,6 +104,9 @@ export const TECH_TREE: Record<TechBranch, readonly TechId[]> = {
   expansion: [
     'improvedDrives',
     'gravTanks',
+    'tankPlating',
+    'heavyCannons',
+    'fireControl',
     'longRangeSensors',
     'frontierMedicine',
     'xenoterraforming'
@@ -236,6 +239,13 @@ export const TECH_EFFECTS = {
   bioRepairRate: 0.05,
   /** resonantLattice: Defense Batteries' defense multiplier. */
   batteryMultiplier: 1.5,
+  // The tank upgrades (Expansion, after Grav Tanks): tanks, grav tanks and defense turrets in ground battles.
+  /** tankPlating: hit points multiplier. heavyCannons: damage multiplier. fireControl: weapon range multiplier (2D only). */
+  groundHpMultiplier: 1.25,
+  groundDamageMultiplier: 1.25,
+  groundRangeMultiplier: 1.25,
+  /** tankPlating and heavyCannons each: an invader's troops count this many times over in a simulated invasion. */
+  groundTroopsMultiplier: 1.15,
   /** crystalHulls: a further ship hull multiplier, and repairs this many times as fast. */
   crystalHullMultiplier: 1.15,
   crystalRepairMultiplier: 2,

@@ -89,6 +89,12 @@ export interface Modifiers {
   reclaimShare: number
   /** Colonies it invades keep their whole population. */
   keepsCapturedPopulation: boolean
+  /** Ground battles (the tank upgrades): its tanks', grav tanks' and turrets' hit points, damage and range in 2D… */
+  groundHpMultiplier: number
+  groundDamageMultiplier: number
+  groundRangeMultiplier: number
+  /** …and how many times over its troops count in a simulated invasion. */
+  groundTroopsMultiplier: number
 }
 
 export const hasTech = (empire: HasTechs, tech: TechId): boolean => empire.techs.includes(tech)
@@ -183,6 +189,10 @@ function computeModifiers(empire: HasTechs): Modifiers {
     archiveShare: has('tidalArchives') ? e.archiveShare : 0,
     reclaimShare: has('reclamation') ? e.reclaimShare : 0,
     keepsCapturedPopulation: has('remnantProtocols'),
+    groundHpMultiplier: has('tankPlating') ? e.groundHpMultiplier : 1,
+    groundDamageMultiplier: has('heavyCannons') ? e.groundDamageMultiplier : 1,
+    groundRangeMultiplier: has('fireControl') ? e.groundRangeMultiplier : 1,
+    groundTroopsMultiplier: (has('tankPlating') ? e.groundTroopsMultiplier : 1) * (has('heavyCannons') ? e.groundTroopsMultiplier : 1),
   }
 }
 

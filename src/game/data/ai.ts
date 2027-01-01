@@ -121,6 +121,11 @@ export const AI_RESEARCH_ORDER: readonly TechId[] = [
   'planetaryShields',
   'compositeArmor',
   'defenseTurrets',
+  // The tank upgrades follow Grav Tanks (it builds no Grav Transports, but its tanks gain).
+  'gravTanks',
+  'tankPlating',
+  'heavyCannons',
+  'fireControl',
   'grandEmbassy',
   'bioShips',
   'crystalHulls',

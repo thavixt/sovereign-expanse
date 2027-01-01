@@ -81,6 +81,9 @@ export const GROUND_UNITS: Record<GroundKind, { range: number; speed: number; re
   turret: { range: 180, speed: 0, reload: 1.2, size: 8 },
 }
 
+/** A unit's weapon range (its own, with its owner's Fire Control). */
+const rangeOf = (unit: GroundUnit): number => unit.range ?? GROUND_UNITS[unit.kind].range
+
 /** Units that pass over rough ground and buildings: anti-gravity tanks. */
 export const flies = (unit: { kind: GroundKind }): boolean => unit.kind === 'gravTank'
 
@@ -120,6 +123,9 @@ export interface GroundUnit {
   tile?: number
   /** A defense turret's corner of its building (0 north-west to 3 south-east). */
   corner?: number
+  /** Weapon range (GROUND_UNITS' times its owner's Fire Control), and hit points per troop it counts as (for the result). */
+  range?: number
+  hpPerTroop?: number
   /** A Defense Battery's turrets: each one's share of its hit points (0: silenced), reload and aim. */
   turrets?: { hp: number; cooldown: number; aim: number }[]
   /** The building an invader is going round, and on which side (kept, so it doesn't waver head-on). */
@@ -224,20 +230,28 @@ export function createGroundBattle(state: GameState, fleetId: string, planetId: 
   const tiles = planet.surface.map((t) => ({ terrain: t.terrain, building: t.building }))
   const rng = new Rng(state.tick + planet.orbit * 7919)
   const units: GroundUnit[] = []
-  const unit = (id: string, unitSide: GroundSide, owner: EmpireId, kind: GroundKind, troops: number, x: number, y: number): GroundUnit => ({
-    id,
-    side: unitSide,
-    owner,
-    kind,
-    x,
-    y,
-    heading: 0,
-    hp: troops * HP_PER_TROOP,
-    maxHp: troops * HP_PER_TROOP,
-    damage: troops * DPS_PER_TROOP * GROUND_UNITS[kind].reload * (unitSide === 'defenders' ? DEFENDER_FIREPOWER : 1),
-    cooldown: GROUND_UNITS[kind].reload * rng.range(0.3, 1),
-    order: null,
-  })
+  const unit = (id: string, unitSide: GroundSide, owner: EmpireId, kind: GroundKind, troops: number, x: number, y: number): GroundUnit => {
+    // The tank upgrades: tanks, grav tanks and turrets of an empire that researched them.
+    const mods = modifiersOf(state.empires[owner])
+    const upgraded = kind === 'tank' || kind === 'gravTank' || kind === 'turret'
+    const hpPerTroop = HP_PER_TROOP * (upgraded ? mods.groundHpMultiplier : 1)
+    return {
+      id,
+      side: unitSide,
+      owner,
+      kind,
+      x,
+      y,
+      heading: 0,
+      hp: troops * hpPerTroop,
+      maxHp: troops * hpPerTroop,
+      hpPerTroop,
+      damage: troops * DPS_PER_TROOP * GROUND_UNITS[kind].reload * (unitSide === 'defenders' ? DEFENDER_FIREPOWER : 1) * (upgraded ? mods.groundDamageMultiplier : 1),
+      range: GROUND_UNITS[kind].range * (upgraded ? mods.groundRangeMultiplier : 1),
+      cooldown: GROUND_UNITS[kind].reload * rng.range(0.3, 1),
+      order: null,
+    }
+  }
 
   // Defenders: at the buildings, else anywhere buildable.
   const built = tiles.flatMap((t, i) => (t.building ? [i] : []))
@@ -292,7 +306,10 @@ export function createGroundBattle(state: GameState, fleetId: string, planetId: 
     const x = landX + (landX < ARENA.width / 2 ? -1 : 1) * column * 40
     const grav = kinds[i] === 'gravTank'
     const tank = unit(`a${i}`, 'invaders', fleet.owner, kinds[i], perTransport * (grav ? GRAV.troopsShare : 1), Math.max(20, Math.min(ARENA.width - 20, x)), y)
-    if (grav) tank.hp = tank.maxHp = tank.maxHp * GRAV.toughness
+    if (grav) {
+      tank.hp = tank.maxHp = tank.maxHp * GRAV.toughness
+      tank.hpPerTroop = tank.hpPerTroop! * GRAV.toughness
+    }
     tank.heading = landX < ARENA.width / 2 ? 0 : Math.PI
     units.push(tank)
   }
@@ -307,7 +324,7 @@ export function createGroundBattle(state: GameState, fleetId: string, planetId: 
 
 /** Whether `unit` can hit `target`: within its range, or for a Defense Battery within BATTERY_REACH tiles of its own. */
 function inReach(battle: GroundBattle, unit: GroundUnit, target: GroundUnit): boolean {
-  if (unit.kind !== 'battery') return dist(unit, target) <= GROUND_UNITS[unit.kind].range
+  if (unit.kind !== 'battery') return dist(unit, target) <= rangeOf(unit)
   const w = ARENA.width / battle.side
   const h = ARENA.height / battle.side
   return Math.hypot((target.x - unit.x) / w, (target.y - unit.y) / h) <= BATTERY_REACH
@@ -530,7 +547,7 @@ export function updateGroundBattle(battle: GroundBattle, dt: number): void {
       // To the building, until in range with a clear line; then it fires at nothing else until the building falls.
       const structure = battle.structures.find((st) => st.tile === order.tile)
       if (!structure) unit.order = null
-      else if (dist(unit, structure) > stats.range * 0.85 || !clearBetween(battle, unit, structure)) drive(battle, unit, structure.x, structure.y, dt)
+      else if (dist(unit, structure) > rangeOf(unit) * 0.85 || !clearBetween(battle, unit, structure)) drive(battle, unit, structure.x, structure.y, dt)
       else unit.heading = Math.atan2(structure.y - unit.y, structure.x - unit.x)
     } else if (order?.kind === 'move') {
       drive(battle, unit, order.x, order.y, dt)
@@ -543,13 +560,13 @@ export function updateGroundBattle(battle: GroundBattle, dt: number): void {
       // Closer while out of range, or without a clear line (it goes round what is in the way), or right up to a
       // battery whose turret it was told to pick off.
       const closeIn = order?.kind === 'attack' && order.turret !== undefined && target.turrets && !closeTo(battle, unit, target)
-      if (!waiting && (closeIn || dist(unit, target) > stats.range * 0.85 || !lineClear(battle, unit, target))) drive(battle, unit, target.x, target.y, dt)
+      if (!waiting && (closeIn || dist(unit, target) > rangeOf(unit) * 0.85 || !lineClear(battle, unit, target))) drive(battle, unit, target.x, target.y, dt)
       else if (!waiting) unit.heading = Math.atan2(target.y - unit.y, target.x - unit.x)
     }
 
     unit.cooldown -= dt
     const razing = order?.kind === 'raze' ? battle.structures.find((st) => st.tile === order.tile) : undefined
-    if (unit.cooldown <= 0 && razing && dist(unit, razing) <= stats.range && clearBetween(battle, unit, razing)) {
+    if (unit.cooldown <= 0 && razing && dist(unit, razing) <= rangeOf(unit) && clearBetween(battle, unit, razing)) {
       battle.shots.push({ x1: unit.x, y1: unit.y, x2: razing.x, y2: razing.y, kind: unit.kind, owner: unit.owner, age: 0 })
       if (unit.kind !== 'militia') battle.blasts.push({ x: razing.x, y: razing.y, size: 5, age: 0.4 })
       unit.cooldown = stats.reload
@@ -666,8 +683,8 @@ export function autoResolveGround(battle: GroundBattle, maxSeconds = 900): void 
  */
 export function groundResult(battle: GroundBattle): { troopsLeft: number; defendersLeft: number; buildingsLost: number[]; turretsLost: number[] } {
   const left = (side: GroundSide) =>
-    // Troops from hit points (an anti-gravity tank has GRAV.toughness of a tank's for its troops).
-    battle.units.filter((u) => u.side === side && u.kind !== 'battery').reduce((sum, u) => sum + Math.max(0, u.hp) / (flies(u) ? GRAV.toughness : 1), 0) / HP_PER_TROOP
+    // Troops from hit points (each unit's own per troop: grav tanks' toughness, the tank upgrades).
+    battle.units.filter((u) => u.side === side && u.kind !== 'battery').reduce((sum, u) => sum + Math.max(0, u.hp) / (u.hpPerTroop ?? HP_PER_TROOP), 0)
   const standing = battle.units.filter((u) => u.kind === 'battery').length
   const batteriesLost = battle.destroyed.flatMap((u) => (u.kind === 'battery' && u.tile !== undefined ? [u.tile] : []))
   // Defense turrets destroyed (tile × TURRET.corners + corner); a standing one counts in the defenders left by its hit points.

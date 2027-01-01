@@ -764,7 +764,9 @@ export const defendingTroops = (state: GameState, planet: Planet): number =>
  */
 export function invade(state: GameState, fleetId: FleetId, planetId: PlanetId): GameState {
   const planet = state.planets[planetId]
-  const troops = invasionTroops(state.fleets[fleetId], state.empires[state.fleets[fleetId].owner])
+  // The tank upgrades (Tank Plating, Heavy Cannons) make each troop count for more; survivors are still bodies.
+  const attacker = state.empires[state.fleets[fleetId].owner]
+  const troops = invasionTroops(state.fleets[fleetId], attacker) * modifiersOf(attacker).groundTroopsMultiplier
   const defenders = defendingTroops(state, planet)
   const won = troops > defenders
   const troopsLeft = won ? troops - defenders : 0

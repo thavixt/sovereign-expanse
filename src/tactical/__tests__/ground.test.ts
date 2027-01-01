@@ -505,3 +505,34 @@ describe('anti-gravity tanks', () => {
     expect(Math.hypot(tank.x - building.x, tank.y - building.y)).toBeGreaterThanOrEqual(building.r)
   })
 })
+
+describe('the tank upgrades', () => {
+  const UPGRADES = ['improvedDrives', 'gravTanks', 'tankPlating', 'heavyCannons', 'fireControl'] as const
+  const upgraded = (s: GameState, empire: string) =>
+    edit(s, (d) => void (d.empires[empire as keyof typeof d.empires].techs = [...d.empires[empire as keyof typeof d.empires].techs, ...UPGRADES]))
+
+  it('make troops count for more in a simulated invasion', () => {
+    // 2 transports (10 troops) against 12 defenders: lost without the upgrades, won with both (10 × 1.15² = 13.2).
+    const plain = landing(2, 12, [])
+    expect(run(plain.s, { type: 'invade', empireId: plain.s.playerId, fleetId: plain.fleetId, planetId: plain.planetId }).planets[plain.planetId].colony!.owner).toBe(plain.rival)
+    const s = upgraded(plain.s, plain.s.playerId)
+    const after = run(s, { type: 'invade', empireId: s.playerId, fleetId: plain.fleetId, planetId: plain.planetId })
+    expect(after.planets[plain.planetId].colony!.owner).toBe(s.playerId)
+  })
+
+  it('give tanks and turrets more hit points, damage and range in 2D, troops still counted in full', () => {
+    const l = landing(2, 4, [])
+    const place = (s: GameState) => edit(s, (d) => void (d.planets[l.planetId].surface[d.planets[l.planetId].surface.findIndex((t) => t.building === 'mine')].turrets = 1))
+    const battle = (s: GameState) => createGroundBattle(invadeIn2D(s, l.fleetId, l.planetId), l.fleetId, l.planetId, s.playerId)
+    const before = battle(place(l.s))
+    const after = battle(place(upgraded(upgraded(l.s, l.s.playerId), l.rival)))
+    for (const kind of ['tank', 'turret'] as const) {
+      const a = before.units.find((u) => u.kind === kind)!
+      const b = after.units.find((u) => u.kind === kind)!
+      expect(b.maxHp).toBeCloseTo(a.maxHp * 1.25)
+      expect(b.damage).toBeCloseTo(a.damage * 1.25)
+      expect(b.range).toBeCloseTo(a.range! * 1.25)
+    }
+    expect(groundResult(after).troopsLeft).toBeCloseTo(10)
+  })
+})

@@ -79,7 +79,7 @@ still end a long game with tens of thousands in hand.
   more. The AI never wants more than 4.
 - **Anti-gravity tanks** (`GRAV` in `data/combat.ts`; design in `docs/superpowers/specs/2027-01-01-grav-tanks-design.md`):
   the Grav Tanks research (Expansion, forking off Improved Drives, 1,000; `expansion` costs its own list in
-  `BRANCH_COSTS`, 120, 1,000, 300, 600, 1,000) unlocks the Grav Transport (`SHIPS.gravTransport`: 70 credits, 60 alloys,
+  `BRANCH_COSTS`, 120, 1,000, 600, 1,000, 1,600, 300, 600, 1,000) unlocks the Grav Transport (`SHIPS.gravTransport`: 70 credits, 60 alloys,
   12 days, hull 30, speed 0.25, upkeep 0.6; Spawning Pools halves its price too). It lands `GRAV.troopsShare` (0.8) of a
   Troop Transport's troops for the species (`invasionTroops` sums both kinds; `isTransport`), invades alone or beside
   Troop Transports, and survivors crew Grav Transports first, then Troop Transports, the healthiest first. In 2D one grav
@@ -88,6 +88,13 @@ still end a long game with tens of thousands in hand.
   one), shots still blocked by buildings, `GRAV.toughness` (0.7) × a tank's hit points (its troops count in full while it
   stands, `groundResult`); drawn as its species' tank over a cyan lift field, leaving no tracks. The AI doesn't build
   them. A silhouette per species in `tactical/shapes/`. Online: `PROTOCOL_VERSION` 6.
+- **Tank upgrades** (`TECH_EFFECTS.ground*`, `Modifiers.ground*Multiplier`): three Expansion techs after Grav Tanks, on its
+  lane: Tank Plating (600: +25% hit points), Heavy Cannons (1,000: +25% damage), Fire Control (1,600: +25% weapon range).
+  They apply to the researcher's tanks, grav tanks and defense turrets in 2D ground battles (`createGroundBattle`'s
+  `unit`; each unit keeps its `range` and `hpPerTroop`, so `groundResult` turns hit points back into full troops).
+  In a simulated invasion Tank Plating and Heavy Cannons each count the invader's troops ×1.15 (`groundTroopsMultiplier`,
+  in `invade`; survivors are still capped at the troops landed); range does nothing there, and turrets stay 1 troop. The
+  AI researches Grav Tanks and the three after Defense Turrets (`AI_RESEARCH_ORDER`).
 - **Defense turrets** (`turrets.ts`, `TURRET` in `data/buildings.ts`; `buildTurret`; design in
   `docs/superpowers/specs/2027-01-01-defense-turrets-design.md`): after the Defense Turrets research (Military, after
   Composite Armor, 600), up to 4 at the corners of any building but a Fortress (`Tile.turrets`, a mask of corners 0
@@ -2020,7 +2027,7 @@ inline in logic.
 
 - One active research project at a time, with a queue of techs to follow; research points
   accumulate on the project per day.
-- 22 base techs in four branches, each tier requiring the previous one in that branch, except three forks so no
+- 25 base techs in four branches, each tier requiring the previous one in that branch, except three forks so no
   branch is more than five steps deep (`TECH_REQUIRES` in `data/techs.ts`: Planetary Shields needs Hardened Hulls, Plasma
   Weapons Targeting Computers, Fleet Logistics Destroyer Design; costs still go by tier), and Battleship Design also
   needs Composite Armor (`TECH_ALSO_REQUIRES`, a line across on the tree)
@@ -2033,8 +2040,9 @@ inline in logic.
     Weapons (+25% attack more), Field Repairs (5% hull a day anywhere outside battle).
   - **Shipbuilding** (after Hardened Hulls): Destroyer Design, Cruiser Design, Battleship Design (also
     needs Composite Armor), Siege Monitors, Fleet Logistics (−25% ship upkeep), Orbital Platforms (the Space Base).
-  - **Expansion:** Improved Drives (+25% speed), Grav Tanks (the Grav Transport; a fork off Improved Drives),
-    Long-Range Sensors (+1 lane of sight),
+  - **Expansion:** Improved Drives (+25% speed), Grav Tanks (the Grav Transport; a fork off Improved Drives), then on
+    its lane Tank Plating, Heavy Cannons and Fire Control (ground troops' hit points, damage, range), Long-Range Sensors
+    (+1 lane of sight),
     Frontier Medicine (colonies start at population 2, +1% growth), Xenoterraforming
     (barren and ice habitability +0.2).
 - Costs rise by tier: 120, 300, 600, 1,000 (military goes on: 1,600, 2,400); shipbuilding
