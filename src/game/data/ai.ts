@@ -35,10 +35,11 @@ export const AI_MAX_COLONIES = 8
 export const AI_BATTERIES_WHEN_THREATENED = 2
 /**
  * Defense turrets at a threatened colony (after its Fortresses), one a turn: up to AI_TURRETS_PER_BUILDING on a building,
- * AI_TURRETS_PER_COLONY in all, on the buildings nearest the surface's left and right edges (where tanks land).
+ * and in all AI_TURRETS_PER_BUILDING_SHARE times the colony's buildings (12 buildings: 12), on the buildings nearest the
+ * surface's left and right edges (where tanks land).
  */
 export const AI_TURRETS_PER_BUILDING = 2
-export const AI_TURRETS_PER_COLONY = 6
+export const AI_TURRETS_PER_BUILDING_SHARE = 1
 /** Enemy fleets seen within this many lanes of a colony count as a threat to it. */
 export const AI_THREAT_RANGE = 2
 /** Sightings of enemy fleets are forgotten after this many days. */

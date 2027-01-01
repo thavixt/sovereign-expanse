@@ -8,8 +8,7 @@ import { deserializeGame, serializeGame } from '../save'
 import type { Command, GameState } from '../types'
 import { edit, homeworld, newGame, run, stepMany } from './helpers'
 import { contextFor } from '../ai/context'
-import { planTurrets } from '../ai/economy'
-import { AI_TURRETS_PER_COLONY } from '../data/ai'
+import { aiTurretCap, planTurrets } from '../ai/economy'
 
 const DAY = 10
 /** A new game whose player has Defense Turrets and money, and a Fortress on its homeworld. */
@@ -127,7 +126,9 @@ describe('the AI and defense turrets', () => {
     expect(homeworld(planTurrets(contextFor(base, id)), id).colony!.construction).toHaveLength(0)
   })
 
-  it('stops at AI_TURRETS_PER_COLONY, on the buildings nearest the landing edges', () => {
+  it('stops at AI_TURRETS_PER_BUILDING_SHARE of the colony’s buildings, on those nearest the landing edges', () => {
+    // 12 buildings allow 12 turrets.
+    expect(aiTurretCap(12)).toBe(12)
     const base = newGame({ largeSurfaces: true })
     const id = base.empireOrder[1]
     let s = edit(base, (d) => {
@@ -145,7 +146,7 @@ describe('the AI and defense turrets', () => {
     })
     const threatened = (st: GameState) => ({ ...contextFor(st, id), threatened: new Set([homeworld(st, id).systemId]) })
     // Many turns, each turret finished at once (the queue must be empty for the next).
-    for (let turn = 0; turn < 40; turn++) {
+    for (let turn = 0; turn < 120; turn++) {
       s = planTurrets(threatened(s))
       s = edit(s, (d) => {
         const home = homeworld(d, id)
@@ -156,7 +157,8 @@ describe('the AI and defense turrets', () => {
     const home = homeworld(s, id)
     const side = Math.sqrt(home.surface.length)
     const turreted = home.surface.map((t, i) => ({ n: turretCount(t), i })).filter((x) => x.n > 0)
-    expect(turreted.reduce((sum, x) => sum + x.n, 0)).toBe(AI_TURRETS_PER_COLONY)
+    const buildings = home.surface.filter((t) => t.building).length
+    expect(turreted.reduce((sum, x) => sum + x.n, 0)).toBe(aiTurretCap(buildings))
     // On the outermost columns it has buildings in.
     const edge = (i: number) => Math.min(i % side, side - 1 - (i % side))
     const untouched = home.surface.map((t, i) => (t.building && t.building !== 'defenseBattery' && !turretCount(t) ? edge(i) : Infinity))

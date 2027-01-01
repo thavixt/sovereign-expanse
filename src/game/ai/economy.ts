@@ -20,7 +20,7 @@ import {
   AI_SHIP_QUEUE_RICH,
   AI_TAXES,
   AI_TURRETS_PER_BUILDING,
-  AI_TURRETS_PER_COLONY,
+  AI_TURRETS_PER_BUILDING_SHARE,
   AI_BATTERIES_WHEN_THREATENED,
   AI_WARSHIP_MIX,
 } from '../data/ai'
@@ -90,9 +90,12 @@ export function planConstruction(ctx: AiContext): GameState {
   return s
 }
 
+/** The most defense turrets the AI puts up at a colony with this many buildings (AI_TURRETS_PER_BUILDING_SHARE each). */
+export const aiTurretCap = (buildings: number): number => Math.floor(buildings * AI_TURRETS_PER_BUILDING_SHARE)
+
 /**
  * Defense turrets at a threatened colony, once its Fortresses are up and nothing else is queued: one a turn, up to
- * AI_TURRETS_PER_COLONY, on the buildings nearest the surface's left and right edges (invaders land on one of them),
+ * aiTurretCap of its buildings, on the buildings nearest the surface's left and right edges (invaders land on one of them),
  * each up to AI_TURRETS_PER_BUILDING.
  */
 export function planTurrets(ctx: AiContext): GameState {
@@ -102,7 +105,7 @@ export function planTurrets(ctx: AiContext): GameState {
     const planet = s.planets[id]
     if (!planet.colony || planet.colony.owner !== ctx.empire.id || !ctx.threatened.has(planet.systemId) || planet.colony.construction.length > 0) continue
     if (planet.surface.filter((t) => t.building === 'defenseBattery').length < AI_BATTERIES_WHEN_THREATENED) continue
-    if (planet.surface.reduce((n, t) => n + turretCount(t), 0) >= AI_TURRETS_PER_COLONY) continue
+    if (planet.surface.reduce((n, t) => n + turretCount(t), 0) >= aiTurretCap(planet.surface.filter((t) => t.building).length)) continue
     if (!canAfford({ ...ctx, state: s }, TURRET)) break
     const side = Math.round(Math.sqrt(planet.surface.length))
     const edge = (i: number) => Math.min(i % side, side - 1 - (i % side))
