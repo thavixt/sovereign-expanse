@@ -251,66 +251,69 @@ export const SOUNDS = {
     space: 0.6,
   },
 
-  // 2D battles (see battleSounds.ts). Beams are made with FM (a bright, electric zap whose
-  // brightness falls away) over a crack of noise, with saturation for bite, and ring out in the
-  // reverb. Each hit has its own sound, at the target: a crunch, a thump and a ring of hull metal.
-  // A light beam: a sharp crack, a fast falling zap and a short buzzing tail.
+  // 2D battles (see battleSounds.ts). Beams are made with FM (a bright, electric zap whose brightness falls away)
+  // into a saturated beam, with a sub-bass push under every shot so even a light one has weight, and ring out in the
+  // reverb. Each hit has its own sound, at the target: a blast, a deep punch and a ring or groan of hull metal.
+  // A light beam (Frigates, Destroyers): a short dark transient, a zap falling into a saturated beam with a
+  // metallic edge, a sub-bass push under it, and a buzzing tail that rings out.
   laserLight: {
     voices: [
-      { wave: 'noise', attack: 0.001, decay: 0.03, gain: 0.45, filter: { type: 'highpass', freq: 3500 } },
-      { wave: 'sine', freq: 3600, to: 820, sweep: 0.05, attack: 0.001, decay: 0.12, gain: 0.55, fm: { ratio: 1.41, depth: 2.5, to: 0.3 }, drive: 2 },
-      { wave: 'sawtooth', freq: 820, to: 560, attack: 0.004, decay: 0.14, gain: 0.25, fm: { ratio: 0.5, depth: 0.6, to: 0.1 }, filter: { type: 'bandpass', freq: 2200, to: 700, q: 3 } },
+      { wave: 'noise', attack: 0.001, decay: 0.04, gain: 0.35, filter: { type: 'bandpass', freq: 2400, q: 0.9 } },
+      { wave: 'sine', freq: 2400, to: 420, sweep: 0.09, attack: 0.001, decay: 0.2, gain: 0.5, fm: { ratio: 1.41, depth: 2.4, to: 0.25 }, drive: 2 },
+      { wave: 'sawtooth', freq: 520, to: 150, sweep: 0.18, attack: 0.003, decay: 0.26, gain: 0.35, fm: { ratio: 2.01, depth: 1.2, to: 0.15 }, drive: 2, filter: { type: 'lowpass', freq: 3200, to: 500, q: 3 } },
+      { wave: 'sine', freq: 120, to: 45, sweep: 0.16, attack: 0.002, decay: 0.24, gain: 0.7, drive: 1.5 },
+      { wave: 'noise', delay: 0.02, attack: 0.015, decay: 0.18, gain: 0.07, filter: { type: 'bandpass', freq: 4200, to: 1600, q: 3 } },
     ],
-    volume: 0.15,
+    volume: 0.2,
     cooldown: 0.05,
     maxVoices: 4,
-    jitter: 0.06,
-    space: 0.3,
+    jitter: 0.07,
+    space: 0.4,
   },
-  // A big gun: a crack, a deep saturated beam with a metallic edge, a sub-bass punch and the
-  // sizzle of plasma after it, longer and lower than the light beam.
+  // A big gun (Cruisers and heavier): a thick crack, a deep saturated beam with a metallic edge sweeping down, a
+  // detuned growl, a long sub-bass punch and a plasma sizzle trailing off into the reverb.
   laserHeavy: {
     voices: [
-      { wave: 'noise', attack: 0.001, decay: 0.05, gain: 0.5, filter: { type: 'bandpass', freq: 2600, q: 0.8 } },
-      { wave: 'sawtooth', freq: 260, to: 80, sweep: 0.35, attack: 0.002, decay: 0.48, gain: 0.5, fm: { ratio: 2.01, depth: 3, to: 0.4 }, drive: 2.5, filter: { type: 'lowpass', freq: 4200, to: 380, q: 4 } },
-      { wave: 'square', freq: 130, to: 42, sweep: 0.35, detune: 12, attack: 0.004, decay: 0.42, gain: 0.3, filter: { type: 'lowpass', freq: 900, to: 180 } },
-      { wave: 'sine', freq: 95, to: 32, sweep: 0.3, attack: 0.002, decay: 0.42, gain: 0.9, drive: 1.5 },
-      { wave: 'noise', delay: 0.03, attack: 0.02, decay: 0.3, gain: 0.14, filter: { type: 'bandpass', freq: 5200, to: 1600, q: 3 } },
+      { wave: 'noise', attack: 0.001, decay: 0.07, gain: 0.55, drive: 2, filter: { type: 'bandpass', freq: 1800, q: 0.7 } },
+      { wave: 'sawtooth', freq: 220, to: 55, sweep: 0.5, attack: 0.002, decay: 0.7, gain: 0.55, fm: { ratio: 2.01, depth: 3.2, to: 0.35 }, drive: 3, filter: { type: 'lowpass', freq: 3800, to: 260, q: 4 } },
+      { wave: 'square', freq: 110, to: 34, sweep: 0.5, detune: 14, attack: 0.004, decay: 0.6, gain: 0.32, filter: { type: 'lowpass', freq: 800, to: 140 } },
+      { wave: 'sine', freq: 80, to: 24, sweep: 0.45, attack: 0.002, decay: 0.65, gain: 1, drive: 2 },
+      { wave: 'noise', delay: 0.04, attack: 0.03, decay: 0.5, gain: 0.13, filter: { type: 'bandpass', freq: 4600, to: 1200, q: 3 } },
     ],
-    volume: 0.22,
+    volume: 0.26,
     cooldown: 0.09,
     maxVoices: 3,
     jitter: 0.05,
-    space: 0.4,
+    space: 0.55,
   },
-  // A light beam striking a hull.
+  // A light beam striking a hull: a gritty burst, a solid bass punch and a short ring of metal.
   hitLight: {
     voices: [
-      { wave: 'noise', delay: 0.012, attack: 0.001, decay: 0.12, gain: 0.8, drive: 3, filter: { type: 'bandpass', freq: 1000, to: 300, q: 1 } },
-      { wave: 'sine', freq: 110, to: 34, delay: 0.012, attack: 0.001, decay: 0.16, gain: 0.85, drive: 2 },
-      { wave: 'sine', freq: 640, delay: 0.012, attack: 0.001, decay: 0.16, gain: 0.14, fm: { ratio: 1.414, depth: 1.5, to: 0 } },
+      { wave: 'noise', delay: 0.012, attack: 0.001, decay: 0.2, gain: 0.85, drive: 3, filter: { type: 'lowpass', freq: 1600, to: 160 } },
+      { wave: 'sine', freq: 95, to: 28, delay: 0.012, attack: 0.001, decay: 0.26, gain: 1, drive: 2.2 },
+      { wave: 'sine', freq: 520, delay: 0.012, attack: 0.001, decay: 0.22, gain: 0.14, fm: { ratio: 1.414, depth: 1.8, to: 0 } },
     ],
-    volume: 0.15,
+    volume: 0.19,
     cooldown: 0.06,
     maxVoices: 3,
     jitter: 0.07,
-    space: 0.3,
+    space: 0.4,
   },
-  // A heavy beam striking a hull: a gritty blast, a deep punch with a rumble, a low clang of
-  // metal and sparks.
+  // A heavy beam striking a hull: a thick saturated blast, a deep punch with a long rumble, a low groan of
+  // buckling metal and sparks scattering after it.
   hitHeavy: {
     voices: [
-      { wave: 'noise', delay: 0.02, attack: 0.001, decay: 0.34, gain: 1, drive: 4, filter: { type: 'lowpass', freq: 1500, to: 90 } },
-      { wave: 'sine', freq: 75, to: 20, delay: 0.02, attack: 0.001, decay: 0.48, gain: 1, drive: 2.5 },
-      { wave: 'square', freq: 48, to: 24, delay: 0.02, attack: 0.004, decay: 0.4, gain: 0.3, filter: { type: 'lowpass', freq: 200, to: 60 } },
-      { wave: 'sine', freq: 240, delay: 0.02, attack: 0.001, decay: 0.45, gain: 0.2, fm: { ratio: 1.73, depth: 3, to: 0.2 } },
-      { wave: 'noise', delay: 0.05, attack: 0.01, decay: 0.26, gain: 0.08, filter: { type: 'bandpass', freq: 2200, to: 900, q: 2 } },
+      { wave: 'noise', delay: 0.02, attack: 0.001, decay: 0.5, gain: 1, drive: 4, filter: { type: 'lowpass', freq: 1400, to: 60 } },
+      { wave: 'sine', freq: 65, to: 17, delay: 0.02, attack: 0.001, decay: 0.7, gain: 1, drive: 2.8 },
+      { wave: 'square', freq: 42, to: 20, delay: 0.02, attack: 0.004, decay: 0.6, gain: 0.32, filter: { type: 'lowpass', freq: 180, to: 50 } },
+      { wave: 'sawtooth', freq: 190, to: 110, delay: 0.03, attack: 0.02, decay: 0.55, gain: 0.12, fm: { ratio: 1.73, depth: 2.5, to: 0.3 }, filter: { type: 'lowpass', freq: 900, to: 300 } },
+      { wave: 'noise', delay: 0.06, attack: 0.01, decay: 0.35, gain: 0.08, filter: { type: 'bandpass', freq: 2400, to: 800, q: 2 } },
     ],
-    volume: 0.27,
+    volume: 0.3,
     cooldown: 0.08,
     maxVoices: 3,
     jitter: 0.05,
-    space: 0.5,
+    space: 0.6,
   },
   // Ground battles: energy weapons, no gunpowder. A tank's (or turret's) laser cannon: a bright zap falling fast
   // into a heavy saturated beam, a sub-bass thump under it, and a short plasma hiss, ringing out.
@@ -353,38 +356,38 @@ export const SOUNDS = {
     jitter: 0.08,
     space: 0.5,
   },
-  // A ship or tank blowing apart: a dull crack, a deep saturated roar, a sub-bass punch with a
-  // rumble under it, and low debris crackling after it.
+  // A ship or tank blowing apart: a dull crack, a deep saturated roar that rolls on, a sub-bass punch with a rumble
+  // under it, and debris crackling after it, filling the reverb.
   explosion: {
     voices: [
-      { wave: 'noise', attack: 0.001, decay: 0.06, gain: 0.5, filter: { type: 'bandpass', freq: 900, q: 0.8 } },
-      { wave: 'noise', attack: 0.003, decay: 1, gain: 1, drive: 3, filter: { type: 'lowpass', freq: 1000, to: 40 } },
-      { wave: 'sine', freq: 62, to: 18, attack: 0.002, decay: 0.9, gain: 1, drive: 2 },
-      { wave: 'square', freq: 44, to: 20, attack: 0.005, decay: 0.8, gain: 0.35, filter: { type: 'lowpass', freq: 220, to: 60 } },
-      { wave: 'noise', delay: 0.1, attack: 0.04, decay: 0.6, gain: 0.15, filter: { type: 'bandpass', freq: 1400, to: 500, q: 3 } },
+      { wave: 'noise', attack: 0.001, decay: 0.08, gain: 0.55, drive: 2, filter: { type: 'bandpass', freq: 800, q: 0.8 } },
+      { wave: 'noise', attack: 0.003, decay: 1.3, gain: 1, drive: 3.5, filter: { type: 'lowpass', freq: 1100, to: 32 } },
+      { wave: 'sine', freq: 58, to: 15, attack: 0.002, decay: 1.2, gain: 1, drive: 2.5 },
+      { wave: 'square', freq: 40, to: 18, attack: 0.005, decay: 1, gain: 0.38, filter: { type: 'lowpass', freq: 200, to: 50 } },
+      { wave: 'noise', delay: 0.12, attack: 0.05, decay: 0.8, gain: 0.16, filter: { type: 'bandpass', freq: 1300, to: 420, q: 3 } },
     ],
-    volume: 0.48,
+    volume: 0.52,
     cooldown: 0.05,
     maxVoices: 4,
     jitter: 0.06,
-    space: 0.5,
+    space: 0.6,
   },
-  // A capital ship's reactor going up: the same, heavier and longer, with the reactor's dying
-  // whine falling under it.
+  // A capital ship's reactor going up: the same, heavier and longer, the reactor's dying whine falling under it and
+  // a long rolling rumble.
   explosionBig: {
     voices: [
-      { wave: 'noise', attack: 0.001, decay: 0.1, gain: 0.6, filter: { type: 'bandpass', freq: 700, q: 0.8 } },
-      { wave: 'noise', attack: 0.005, decay: 2, gain: 1, drive: 4, filter: { type: 'lowpass', freq: 1200, to: 28 } },
-      { wave: 'sine', freq: 48, to: 14, attack: 0.003, decay: 1.8, gain: 1, drive: 2.5 },
-      { wave: 'square', freq: 34, to: 16, attack: 0.01, decay: 1.6, gain: 0.4, filter: { type: 'lowpass', freq: 180, to: 45 } },
-      { wave: 'sawtooth', freq: 480, to: 32, sweep: 1.5, attack: 0.01, decay: 1.5, gain: 0.16, fm: { ratio: 1.33, depth: 1, to: 0.1 }, filter: { type: 'lowpass', freq: 900, to: 80 } },
-      { wave: 'noise', delay: 0.18, attack: 0.06, decay: 1.2, gain: 0.14, filter: { type: 'bandpass', freq: 1100, to: 380, q: 3 } },
+      { wave: 'noise', attack: 0.001, decay: 0.12, gain: 0.65, drive: 2, filter: { type: 'bandpass', freq: 650, q: 0.8 } },
+      { wave: 'noise', attack: 0.005, decay: 2.6, gain: 1, drive: 4.5, filter: { type: 'lowpass', freq: 1200, to: 24 } },
+      { wave: 'sine', freq: 44, to: 12, attack: 0.003, decay: 2.3, gain: 1, drive: 3 },
+      { wave: 'square', freq: 32, to: 14, attack: 0.01, decay: 2, gain: 0.42, filter: { type: 'lowpass', freq: 170, to: 40 } },
+      { wave: 'sawtooth', freq: 460, to: 28, sweep: 1.8, attack: 0.01, decay: 1.8, gain: 0.16, fm: { ratio: 1.33, depth: 1, to: 0.1 }, filter: { type: 'lowpass', freq: 900, to: 70 } },
+      { wave: 'noise', delay: 0.2, attack: 0.08, decay: 1.6, gain: 0.15, filter: { type: 'bandpass', freq: 1000, to: 320, q: 3 } },
     ],
-    volume: 0.62,
+    volume: 0.66,
     cooldown: 0.1,
     maxVoices: 3,
     jitter: 0.05,
-    space: 0.65,
+    space: 0.7,
   },
   // Victory: a rising chord of warm, detuned synth brass. Defeat: the same falling, darker.
   victory: {
