@@ -523,7 +523,10 @@ default, so 2D is the default):
   - **The fight:** a real-time engine outside the deterministic simulation
     (`src/tactical/engine.ts`, drawn by `draw.ts`, shown by `TacticalBattleView`).
     Ships start in lines, armed ones in front. Each fires every second for 0.6 × its
-    daily attack (times its bonus against the target, see Counters), with a range (`RANGE`)
+    daily attack (times its bonus against the target, see Counters); big ships in a volley from several guns (`GUNS`:
+    Cruisers 2, Battleships 3, space bases 4), each gun at its own target in range (the ordered or nearest first, then the
+    next-nearest, else the first again) with its share of the shot, the beams `GUN_STAGGER` (0.08 s) apart from the
+    turrets drawn on the hull (`gunMounts`; later beams sound softer); with a range (`RANGE`)
     of 230 (frigate) to 300 (battleship) battlefield units,
     and moves at speed × 400 units/s. Unarmed ships keep away from armed enemies, and
     ships without orders engage the nearest enemy. As in the simulated rule, an empire left with only unarmed ships
