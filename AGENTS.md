@@ -85,7 +85,7 @@ still end a long game with tens of thousands in hand.
   12 days, hull 30, speed 0.25, upkeep 0.6; Spawning Pools halves its price too). It lands `GRAV.troopsShare` (0.8) of a
   Troop Transport's troops for the species (`invasionTroops` sums both kinds; `isTransport`), invades alone or beside
   Troop Transports, and survivors crew Grav Transports first, then Troop Transports, the healthiest first. In 2D one grav
-  tank (`GroundKind` `'gravTank'`) lands per Grav Transport after the tanks: `GRAV.speed` (1.3) × a tank's speed, not
+  tank (`GroundKind` `'gravTank'`) lands per Grav Transport after the tanks: `GRAV.speed` (1, was 1.3: too strong with the tank upgrades) × a tank's speed, not
   slowed by rough ground, flying over buildings (`flies`: no steering round them, no `keepOut`, a move order ends on
   one), shots still blocked by buildings, `GRAV.toughness` (0.7) × a tank's hit points (its troops count in full while it
   stands, `groundResult`); drawn as its species' tank over a cyan lift field, leaving no tracks. The AI doesn't build

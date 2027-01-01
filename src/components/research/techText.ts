@@ -32,7 +32,7 @@ export const TECH_EFFECT_PARAMS: Record<TechId, Record<string, number>> = {
   fleetLogistics: { value: -percent(TECH_EFFECTS.shipUpkeepMultiplier) },
   battleshipDesign: {},
   improvedDrives: { value: percent(TECH_EFFECTS.speedMultiplier) },
-  gravTanks: { speed: GRAV.speed, share: Math.round(GRAV.troopsShare * 100) },
+  gravTanks: { share: Math.round(GRAV.troopsShare * 100) },
   tankPlating: { value: percent(TECH_EFFECTS.groundHpMultiplier), troops: percent(TECH_EFFECTS.groundTroopsMultiplier) },
   heavyCannons: { value: percent(TECH_EFFECTS.groundDamageMultiplier), troops: percent(TECH_EFFECTS.groundTroopsMultiplier) },
   fireControl: { value: percent(TECH_EFFECTS.groundRangeMultiplier) },

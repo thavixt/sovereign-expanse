@@ -41,7 +41,8 @@ building the fleet: ordinary tanks to push through, grav tanks to go round and h
 - **Simulated invasions:** only the troop total matters (speed is no use there), so a grav transport is simply 0.8 of
   a troop transport.
 - **2D ground battles:** one grav tank lands per Grav Transport, beside the tanks (`GroundKind` `'gravTank'`):
-  - moves at `GRAV.speed` (1.3) × a tank's speed, and never slows on rough ground;
+  - moves at `GRAV.speed` (1.3) × a tank's speed, and never slows on rough ground; (later lowered to 1: its edge is the
+    terrain, and at 1.3 with the tank upgrades it was too strong)
   - passes over buildings: no steering round them (`avoid`), never pushed out of them (`keepOut`), and a move order
     into one ends on it, not at its edge;
   - shots are still blocked by buildings as for tanks (it flies low, it doesn't fire over walls);
