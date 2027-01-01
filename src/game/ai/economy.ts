@@ -18,6 +18,7 @@ import {
   AI_SCOUTS,
   AI_SHIP_QUEUE,
   AI_SHIP_QUEUE_RICH,
+  AI_TAXES,
   AI_WARSHIP_MIX,
 } from '../data/ai'
 import { BUILDINGS } from '../data/buildings'
@@ -27,13 +28,14 @@ import { basesAt } from '../fleets/bases'
 import { REPEATABLE_TECHS, TECHS } from '../data/techs'
 import { colonyReport, empireReport, rushCost } from '../economy/economy'
 import { developmentCost, developmentOf } from '../economy/development'
+import { taxRateOf } from '../economy/taxes'
 import { DEVELOPMENT } from '../data/economy'
 import { isBesieged } from '../state'
 import { offerOf } from '../events/merchants'
 import { dailyCost, funds, fundsChange, paysInAlloys, priceFor } from '../economy/money'
 import { hasTech, modifiersOf, shipUpkeep } from '../economy/modifiers'
 import { priceToStart, researchBlocker, techCost } from '../economy/research'
-import type { Empire, GameState, Planet, ShipType, TechId } from '../types'
+import type { Empire, GameState, Planet, ShipType, TaxRate, TechId } from '../types'
 import { act, canBombardTarget, colonyTargets, contextFor, frontier, type AiContext } from './context'
 import { chooseBuilding, freeTile } from '../economy/autoBuild'
 import { isWarship } from './strength'
@@ -235,6 +237,30 @@ export function planDevelopment(ctx: AiContext): GameState {
   const next = candidates[0]
   if (!next || funds(s.empires[ctx.empire.id]) - developmentCost(developmentOf(next)) < AI_DEVELOP_RESERVE) return s
   return act(s, { type: 'develop', empireId: ctx.empire.id, planetId: next.id })
+}
+
+/** Sets each colony's tax rate by its treasury and unrest (AI_TAXES). Never harsh. */
+export function planTaxes(ctx: AiContext): GameState {
+  let s = ctx.state
+  const id = ctx.empire.id
+  const money = funds(s.empires[id])
+  const report = empireReport(s, id)
+  const losing = (paysInAlloys(s.empires[id]) ? report.alloys : report.credits) < 0
+  for (const { id: planetId } of ctx.colonies) {
+    const planet = s.planets[planetId]
+    if (planet.colony?.owner !== id) continue
+    const now = taxRateOf(planet)
+    const rate: TaxRate =
+      money >= AI_TAXES.festivalsOn || (now === 'festivals' && money >= AI_TAXES.festivalsOff)
+        ? 'festivals'
+        : planet.colony.unrest > 0
+          ? money >= AI_RUSH_RESERVE ? 'festivals' : 'low'
+          : (money < AI_TAXES.highBelow && losing) || (now === 'high' && money < AI_TAXES.highUntil)
+            ? 'high'
+            : 'normal'
+    if (rate !== now) s = act(s, { type: 'setTaxRate', empireId: id, planetId, rate })
+  }
+  return s
 }
 
 export function planRush(ctx: AiContext): GameState {

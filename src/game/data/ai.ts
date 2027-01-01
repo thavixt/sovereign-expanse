@@ -78,6 +78,12 @@ export const AI_RUSH_RESERVE = 400
  * one a day. As much as AI_BOLD_CREDITS, so spending a treasury on it doesn't make the AI timid.
  */
 export const AI_DEVELOP_RESERVE = 3000
+/**
+ * Tax rates (taxes.ts): festivals at every colony from `festivalsOn` credits (above AI_DEVELOP_RESERVE, so developing
+ * comes first), kept until below `festivalsOff`; high taxes below `highBelow` while the day's credits are negative,
+ * kept until `highUntil`. A colony in unrest gets festivals while AI_RUSH_RESERVE is in hand, else low taxes.
+ */
+export const AI_TAXES = { festivalsOn: 5000, festivalsOff: 2500, highBelow: 100, highUntil: 400 } as const
 
 /** Bankrupt, it disbands ships until it makes enough to pay off its debt in this many days. */
 export const AI_DEBT_DAYS = 60
