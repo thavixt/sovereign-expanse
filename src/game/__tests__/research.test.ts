@@ -152,10 +152,10 @@ describe('tech effects', () => {
     expect(s.empires[s.playerId].techs).toContain('hardenedHulls')
     expect(s.fleets[scout.id].ships[0].hull).toBeCloseTo(5 * TECH_EFFECTS.hullMultiplier)
     expect(maxHull('frigate', s.empires[s.playerId])).toBeCloseTo(SHIPS.frigate.hull * TECH_EFFECTS.hullMultiplier)
-    s = run(s, { type: 'buildShip', empireId: s.playerId, planetId: homeworld(s).id, ship: 'scout' })
-    s = stepMany(s, DAY * SHIPS.scout.days)
+    s = run(s, { type: 'buildShip', empireId: s.playerId, planetId: homeworld(s).id, ship: 'frigate' })
+    s = stepMany(s, DAY * SHIPS.frigate.days)
     const built = playerFleets(s).find((f) => f.id !== scout.id)!
-    expect(built.ships[0].hull).toBeCloseTo(SHIPS.scout.hull * TECH_EFFECTS.hullMultiplier)
+    expect(built.ships[0].hull).toBeCloseTo(SHIPS.frigate.hull * TECH_EFFECTS.hullMultiplier)
   })
 
   it('Targeting Computers and Improved Drives raise attack and speed', () => {

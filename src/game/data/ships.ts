@@ -29,12 +29,15 @@ export interface ShipDef {
   damageVs: DamageVs
   /** A space base: never moves from the planet it was built at, and keeps a fleet of its own (see isBase). */
   stationary?: boolean
+  /** Never built at a Shipyard (the Scout: every empire starts with one, START_SHIPS, and that is all). */
+  notBuildable?: boolean
 }
 
 const PLAIN: DamageVs = { light: 1, heavy: 1, planet: 1 }
 
 export const SHIPS: Record<ShipType, ShipDef> = {
-  scout: { credits: 20, alloys: 10, days: 5, hull: 10, attack: 0, speed: 0.5, upkeep: 0.2, sensorRange: 2, requires: null, size: 'light', damageVs: PLAIN },
+  // Never built: every empire starts with one, for early scouting (START_SHIPS).
+  scout: { credits: 20, alloys: 10, days: 5, hull: 10, attack: 0, speed: 0.5, upkeep: 0.2, sensorRange: 2, requires: null, size: 'light', damageVs: PLAIN, notBuildable: true },
   colonyShip: { credits: 80, alloys: 60, days: 15, hull: 20, attack: 0, speed: 0.2, upkeep: 0.5, sensorRange: 1, requires: null, size: 'heavy', damageVs: PLAIN },
   // Cheap and many: its torpedoes hit big ships hardest.
   frigate: { credits: 40, alloys: 40, days: 10, hull: 40, attack: 8, speed: 0.3, upkeep: 0.5, sensorRange: 1, requires: null, size: 'light', damageVs: { light: 1, heavy: 1.5, planet: 1 } },
@@ -55,6 +58,9 @@ export const SHIPS: Record<ShipType, ShipDef> = {
 
 /** Space bases an empire may have at one planet: in orbit and queued at its Shipyard. */
 export const BASES_PER_PLANET = 3
+
+/** Whether a Shipyard can build this ship type (not the Scout). */
+export const isBuildable = (type: ShipType): boolean => SHIPS[type].notBuildable !== true
 
 /** A ship type that never moves (a space base). */
 export const isStationary = (type: ShipType): boolean => SHIPS[type].stationary === true

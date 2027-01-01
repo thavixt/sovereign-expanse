@@ -6,12 +6,12 @@ import { edit, homeworld, newGame, playerFleets, run, stepMany } from './helpers
 
 /** A game with something in every part of the state: queues, a moving fleet, log entries. */
 function playedGame(): GameState {
-  let s = newGame()
+  let s = edit(newGame(), (d) => void (d.empires[d.playerId].alloys = 500))
   const planetId = homeworld(s).id
   const tile = homeworld(s).surface.findIndex((t) => t.terrain === 'plain' && !t.building)
   s = run(s, { type: 'build', empireId: s.playerId, planetId, tile, building: 'researchLab' })
-  // A Scout launched in a few days; the Colony Ship stays queued.
-  s = run(s, { type: 'buildShip', empireId: s.playerId, planetId, ship: 'scout' })
+  // A Frigate launched in a few days; the Colony Ship stays queued.
+  s = run(s, { type: 'buildShip', empireId: s.playerId, planetId, ship: 'frigate' })
   s = run(s, { type: 'buildShip', empireId: s.playerId, planetId, ship: 'colonyShip' })
   const scout = playerFleets(s)[0]
   s = run(s, { type: 'moveFleet', empireId: s.playerId, fleetId: scout.id, to: s.systems[scout.systemId].neighbours[0] })

@@ -3,7 +3,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { shipsLeft } from '../game/combat/superweapons'
 import { baseLimitReached } from '../game/fleets/bases'
-import { SHIPS } from '../game/data/ships'
+import { SHIPS, isBuildable } from '../game/data/ships'
 import { priceFor } from '../game/economy/money'
 import { SHIP_TYPES, type Empire, type Planet, type ShipType } from '../game/types'
 import { planetName } from '../i18n/message'
@@ -38,7 +38,7 @@ export default function QuickShipOrder({ planet, empire, className }: Props) {
   const colony = planet.colony!
   const repeat = colony.repeatShip
   const name = planetName(game, planet)
-  const buildable = SHIP_TYPES.filter((ship) => (SHIPS[ship].requires === null || empire.techs.includes(SHIPS[ship].requires!)) && shipsLeft(empire, ship) > 0 && !baseLimitReached(game, planet, ship))
+  const buildable = SHIP_TYPES.filter((ship) => isBuildable(ship) && (SHIPS[ship].requires === null || empire.techs.includes(SHIPS[ship].requires!)) && shipsLeft(empire, ship) > 0 && !baseLimitReached(game, planet, ship))
 
   // What it shows when nothing is being picked: the ship being built (♾ if continuously, its days left, and how many
   // more wait), or that the shipyard is idle.

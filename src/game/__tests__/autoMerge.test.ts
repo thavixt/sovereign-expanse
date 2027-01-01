@@ -24,7 +24,7 @@ function meeting(): { s: GameState; scout: FleetId; there: SystemId } {
 }
 
 describe('new ships joining a fleet', () => {
-  /** The homeworld with fleets `ids` stopped above it, and a scout ordered at its Shipyard. */
+  /** The homeworld with fleets `ids` stopped above it, and a Frigate ordered at its Shipyard (10 days). */
   function yard(ids: string[]) {
     let s = edit(newGame(), (d) => {
       d.fleets = {}
@@ -34,8 +34,8 @@ describe('new ships joining a fleet', () => {
       }
     })
     const planetId = Object.values(s.planets).find((p) => p.colony?.owner === s.playerId)!.id
-    s = run(s, { type: 'buildShip', empireId: s.playerId, planetId, ship: 'scout' })
-    return { before: s, after: stepMany(s, 50) }
+    s = run(s, { type: 'buildShip', empireId: s.playerId, planetId, ship: 'frigate' })
+    return { before: s, after: stepMany(s, 100) }
   }
 
   it('join the last fleet in the list above their planet', () => {

@@ -73,8 +73,8 @@ describe('elimination and victory', () => {
 
   it('summarises an empire for the end screen', () => {
     let s = newGame()
-    s = run(s, { type: 'buildShip', empireId: s.playerId, planetId: homeworld(s).id, ship: 'scout' })
-    s = stepMany(s, TICKS_PER_DAY * 5)
+    s = run(s, { type: 'buildShip', empireId: s.playerId, planetId: homeworld(s).id, ship: 'frigate' })
+    s = stepMany(s, TICKS_PER_DAY * 10)
     expect(empireSummary(s, s.playerId)).toEqual({
       systems: 1,
       colonies: 1,

@@ -37,7 +37,7 @@ import { modifiersOf } from './economy/modifiers'
 import { cantStart, missingRequirement, queueResearch, researchBlocker, setResearch, unqueueResearch } from './economy/research'
 import { COLONISABLE } from './data/planets'
 import { rushCost } from './economy/economy'
-import { isStationary, SHIPS } from './data/ships'
+import { isBuildable, isStationary, SHIPS } from './data/ships'
 import { routeTo } from './fleets/movement'
 import { startPatrol } from './fleets/patrol'
 import { baseLimitReached, basesDefend, isBase, scuttleOrphanBases } from './fleets/bases'
@@ -123,6 +123,7 @@ export function validateCommand(state: GameState, cmd: Command): GameMessage | n
     case 'buildShip': {
       const planet = ownColony(state, cmd)
       if (isMessage(planet)) return planet
+      if (!isBuildable(cmd.ship)) return err('notBuildable')
       if (!planet.surface.some((t) => t.building === 'shipyard')) return err('noShipyard')
       const def = SHIPS[cmd.ship]
       if (def.requires && !empire.techs.includes(def.requires)) return err('needsTech', { tech: def.requires })
@@ -137,6 +138,7 @@ export function validateCommand(state: GameState, cmd: Command): GameMessage | n
       const planet = ownColony(state, cmd)
       if (isMessage(planet)) return planet
       if (cmd.ship === null) return null
+      if (!isBuildable(cmd.ship)) return err('notBuildable')
       if (!planet.surface.some((t) => t.building === 'shipyard')) return err('noShipyard')
       const def = SHIPS[cmd.ship]
       if (def.requires && !empire.techs.includes(def.requires)) return err('needsTech', { tech: def.requires })

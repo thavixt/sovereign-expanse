@@ -17,8 +17,6 @@ export const AI_ALLOYS_PER_CREDIT = 0.8
 /** Below this many credits a day it builds Trade Hubs first and no more warships. */
 export const AI_MIN_INCOME = 1.5
 
-/** Scouts it keeps while there is uncharted space. */
-export const AI_SCOUTS = 2
 /** Ships each Shipyard keeps queued. */
 export const AI_SHIP_QUEUE = 2
 /** …or this many with AI_RUSH_CREDITS in hand (more to rush). */

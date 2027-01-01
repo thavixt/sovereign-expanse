@@ -636,6 +636,7 @@
     "notOnline": "That can't be done in an online game.",
     "notYourEmpire": "That empire isn't yours to command.",
     "badOrder": "That order couldn't be carried out.",
+    "notBuildable": "That ship can't be built: every empire starts with its one Scout.",
     "noTurretHere": "Fortresses have turrets of their own.",
     "turretThere": "That corner already has a turret.",
     "unknownTech": "There is no such technology.",

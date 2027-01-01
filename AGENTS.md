@@ -68,7 +68,9 @@ still end a long game with tens of thousands in hand.
 ### Economy and colonies
 
 - **Start:** each empire also gets 200 credits, 100 alloys (`START_CREDITS`,
-  `START_ALLOYS`) and one Scout (`START_SHIPS`), all in `src/game/data/empires.ts`.
+  `START_ALLOYS`) and one Scout (`START_SHIPS`), all in `src/game/data/empires.ts`. Scouts can't be built (`SHIPS.scout.notBuildable`,
+  `isBuildable`; `error.notBuildable`): that one is for early scouting and exploration, and the shipyard doesn't list it.
+  In 8 AI games of 1,000 days the AI ended with 7.2 colonies an empire rather than 7.6.
 - **Paying:** buildings and ships are paid in full when queued. Cancelling refunds in
   full. Demolishing refunds nothing.
 - **Population** is fractional (shown with one decimal). Each whole unit staffs one
@@ -1442,7 +1444,7 @@ online tab (`OnlineRules`). Still to do: testing on separate devices and network
     its ship queues, then its construction queues, as long as `AI_RUSH_RESERVE` (400) is
     left. This runs every day, not just on its turns.
 - **Shipyards:** each keeps 2 ships queued (`AI_SHIP_QUEUE_RICH` (4) when rich). The
-  priority: warships if threatened, Scouts (2, while space is uncharted), Troop Transports
+  priority: warships if threatened, Troop Transports
   for the target (only once it has `minAttackShips` warships to escort them), one Colony
   Ship at a time, then warships up to `warships + warshipsPerColony × colonies`, plus one
   per `AI_CREDITS_PER_EXTRA_WARSHIP` (750) credits in hand, as long as it can pay their
@@ -1451,7 +1453,7 @@ online tab (`OnlineRules`). Still to do: testing on separate devices and network
   so its fleets are mixed; it researches every Military and Shipbuilding tech
   (`AI_RESEARCH_ORDER`).
 - **Fleets:**
-  - Scouts chart the nearest uncharted system. With nothing left to chart, they watch
+  - Scouts (only the one each empire starts with: Scouts can't be built) chart the nearest uncharted system. With nothing left to chart, they watch
     known enemy colonies from a neighbouring system, out of reach of planetary guns.
   - Colony ships settle the best known free planet (habitability × room, less for
     distance), one ship per target.
@@ -1981,7 +1983,7 @@ inline in logic.
 
   | Ship            | Cost (cr / al) | Days | Hull | Attack | Speed (lanes/day) | Upkeep/day | Role                      |
   | --------------- | -------------- | ---- | ---- | ------ | ----------------- | ---------- | ------------------------- |
-  | Scout           | 20 / 10        | 5    | 10   | 0      | 0.5               | 0.2        | Explores, sees further    |
+  | Scout           | (not built)    | –    | 10   | 0      | 0.5               | 0.2        | One per empire at start   |
   | Colony Ship     | 80 / 60        | 15   | 20   | 0      | 0.2               | 0.5        | Founds a colony, consumed |
   | Frigate         | 40 / 40        | 10   | 40   | 8      | 0.3               | 0.5        | Light; ×1.5 vs heavy      |
   | Destroyer       | 60 / 50        | 12   | 55   | 10     | 0.35              | 0.7        | Light; ×2 vs light (res.) |

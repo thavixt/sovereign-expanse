@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next'
-import { BASES_PER_PLANET, damageBonuses, isStationary, SHIPS } from '../game/data/ships'
+import { BASES_PER_PLANET, damageBonuses, isStationary, SHIPS, isBuildable } from '../game/data/ships'
 import { basesAt } from '../game/fleets/bases'
 import { usePanelGame } from '../store/panelGame'
 import { SHIP_TYPES, type Empire, type Planet, type ShipType } from '../game/types'
@@ -68,7 +68,7 @@ export default function ShipyardPanel({ planet, empire, working, editable }: Pro
           onScroll={(e) => (shipListScroll = e.currentTarget.scrollTop)}
           className="mb-2 grid max-h-120 grid-cols-1 gap-1 overflow-y-auto"
         >
-          {SHIP_TYPES.map((ship) => {
+          {SHIP_TYPES.filter(isBuildable).map((ship) => {
             const def = SHIPS[ship]
             const locked = def.requires !== null && !empire.techs.includes(def.requires)
             if (locked) {

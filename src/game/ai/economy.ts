@@ -15,7 +15,6 @@ import {
   AI_RESEARCH_RESERVE,
   AI_RUSH_CREDITS,
   AI_RUSH_RESERVE,
-  AI_SCOUTS,
   AI_SHIP_QUEUE,
   AI_SHIP_QUEUE_RICH,
   AI_TAXES,
@@ -42,7 +41,7 @@ import { dailyCost, funds, fundsChange, paysInAlloys, priceFor } from '../econom
 import { hasTech, modifiersOf, shipUpkeep } from '../economy/modifiers'
 import { priceToStart, researchBlocker, techCost } from '../economy/research'
 import type { Empire, GameState, Planet, ShipType, TaxRate, TechId } from '../types'
-import { act, canBombardTarget, colonyTargets, contextFor, frontier, type AiContext } from './context'
+import { act, canBombardTarget, colonyTargets, contextFor, type AiContext } from './context'
 import { chooseBuilding, freeTile } from '../economy/autoBuild'
 import { isWarship } from './strength'
 
@@ -168,7 +167,6 @@ function chooseShip(ctx: AiContext): ShipType | null {
   const canPayUpkeep = income - shipUpkeep(warship, empire) >= AI_MIN_INCOME / 2
 
   if (ctx.threatened.size > 0 && warships < warshipCap(ctx) && canPayUpkeep) return warship
-  if ((counts.scout ?? 0) < AI_SCOUTS && frontier(ctx).length > 0) return 'scout'
   // Troops for the attack come before more colonies, once there are warships to escort them.
   const escorted = warships >= AI_AGGRESSION[difficultyOf(state, empire.id)].minAttackShips
   if (escorted && (counts.troopTransport ?? 0) < transportsNeeded(ctx)) return 'troopTransport'

@@ -192,9 +192,9 @@ describe('shipbuilding', () => {
   it('builds queued ships at the Shipyard as new fleets', () => {
     let s = newGame()
     const planetId = homeworld(s).id
-    s = run(s, { type: 'buildShip', empireId: s.playerId, planetId, ship: 'scout' })
+    s = run(s, { type: 'buildShip', empireId: s.playerId, planetId, ship: 'troopTransport' })
     s = run(s, { type: 'buildShip', empireId: s.playerId, planetId, ship: 'frigate' })
-    s = stepMany(s, DAY * SHIPS.scout.days)
+    s = stepMany(s, DAY * SHIPS.troopTransport.days)
     expect(playerFleets(s)).toHaveLength(2)
     expect(s.empires[s.playerId].shipsBuilt).toBe(1)
     expect(s.log.some((e) => e.message.params?.planet === planetId)).toBe(false)
@@ -211,17 +211,17 @@ describe('shipbuilding', () => {
       d.empires[d.playerId].alloys = 1000
     })
     const planetId = homeworld(s).id
-    s = run(s, { type: 'setRepeatShip', empireId: s.playerId, planetId, ship: 'scout' })
-    expect(homeworld(s).colony!.repeatShip).toBe('scout')
+    s = run(s, { type: 'setRepeatShip', empireId: s.playerId, planetId, ship: 'frigate' })
+    expect(homeworld(s).colony!.repeatShip).toBe('frigate')
     const credits = s.empires[s.playerId].credits
-    // Day 1: an empty queue gets a scout (paid); every 5 days another is finished and the next queued.
+    // Day 1: an empty queue gets a Frigate (paid); every 10 days another is finished and the next queued.
     s = stepMany(s, DAY)
-    expect(homeworld(s).colony!.shipQueue.map((o) => o.ship)).toEqual(['scout'])
-    s = stepMany(s, DAY * SHIPS.scout.days * 3)
+    expect(homeworld(s).colony!.shipQueue.map((o) => o.ship)).toEqual(['frigate'])
+    s = stepMany(s, DAY * SHIPS.frigate.days * 3)
     expect(s.empires[s.playerId].shipsBuilt).toBe(3)
-    expect(s.empires[s.playerId].credits).toBeLessThan(credits - 3 * SHIPS.scout.credits + 50)
+    expect(s.empires[s.playerId].credits).toBeLessThan(credits - 3 * SHIPS.frigate.credits + 50)
     s = run(s, { type: 'setRepeatShip', empireId: s.playerId, planetId, ship: null })
-    s = stepMany(s, DAY * SHIPS.scout.days * 2)
+    s = stepMany(s, DAY * SHIPS.frigate.days * 2)
     expect(homeworld(s).colony!.shipQueue).toEqual([])
     expect(s.empires[s.playerId].shipsBuilt).toBe(4)
   })
@@ -242,7 +242,7 @@ describe('shipbuilding', () => {
     expect(() => run(s, { type: 'setRepeatShip', empireId: s.playerId, planetId, ship: 'cruiser' })).toThrow(/needsTech/)
     const tile = homeworld(s).surface.findIndex((t) => t.building === 'shipyard')
     const noYard = run(s, { type: 'demolish', empireId: s.playerId, planetId, tile })
-    expect(() => run(noYard, { type: 'setRepeatShip', empireId: s.playerId, planetId, ship: 'scout' })).toThrow(/noShipyard/)
+    expect(() => run(noYard, { type: 'setRepeatShip', empireId: s.playerId, planetId, ship: 'frigate' })).toThrow(/noShipyard/)
   })
 
   it('needs a Shipyard, and Cruiser Design for cruisers', () => {
@@ -251,7 +251,7 @@ describe('shipbuilding', () => {
     expect(() => run(s, { type: 'buildShip', empireId: s.playerId, planetId, ship: 'cruiser' })).toThrow(/needsTech/)
     const tile = homeworld(s).surface.findIndex((t) => t.building === 'shipyard')
     const noYard = run(s, { type: 'demolish', empireId: s.playerId, planetId, tile })
-    expect(() => run(noYard, { type: 'buildShip', empireId: s.playerId, planetId, ship: 'scout' })).toThrow(/noShipyard/)
+    expect(() => run(noYard, { type: 'buildShip', empireId: s.playerId, planetId, ship: 'frigate' })).toThrow(/noShipyard/)
   })
 })
 
@@ -326,7 +326,7 @@ describe('determinism', () => {
       let s = newGame()
       const planetId = homeworld(s).id
       s = run(s, { type: 'build', empireId: s.playerId, planetId, tile: freeTile(s), building: 'researchLab' })
-      s = run(s, { type: 'buildShip', empireId: s.playerId, planetId, ship: 'scout' })
+      s = run(s, { type: 'buildShip', empireId: s.playerId, planetId, ship: 'frigate' })
       const scout = playerFleets(s)[0]
       s = run(s, { type: 'moveFleet', empireId: s.playerId, fleetId: scout.id, to: s.systems[scout.systemId].neighbours[0] })
       return stepMany(s, 600)
@@ -352,15 +352,15 @@ describe('rally points', () => {
     const target = s.systems[neighbour].planetIds[0]
     s = run(s, { type: 'setRallyPoint', empireId: s.playerId, planetId: home.id, target })
     expect(homeworld(s).colony!.rallyPoint).toBe(target)
-    s = run(s, { type: 'buildShip', empireId: s.playerId, planetId: home.id, ship: 'scout' })
-    s = stepMany(s, DAY * SHIPS.scout.days)
-    const scout = playerFleets(s).find((f) => f.ships.some((sh) => sh.type === 'scout') && f.path.length > 0)!
-    expect(scout.path.at(-1)).toBe(neighbour)
+    s = run(s, { type: 'buildShip', empireId: s.playerId, planetId: home.id, ship: 'frigate' })
+    s = stepMany(s, DAY * SHIPS.frigate.days)
+    const sent = playerFleets(s).find((f) => f.ships.some((sh) => sh.type === 'frigate') && f.path.length > 0)!
+    expect(sent.path.at(-1)).toBe(neighbour)
     // Turned off: the next ship stays at the Shipyard.
     s = run(s, { type: 'setRallyPoint', empireId: s.playerId, planetId: home.id, target: null })
     const before = new Set(Object.keys(s.fleets))
-    s = run(s, { type: 'buildShip', empireId: s.playerId, planetId: home.id, ship: 'scout' })
-    s = stepMany(s, DAY * SHIPS.scout.days)
+    s = run(s, { type: 'buildShip', empireId: s.playerId, planetId: home.id, ship: 'frigate' })
+    s = stepMany(s, DAY * SHIPS.frigate.days)
     const fresh = playerFleets(s).filter((f) => !before.has(f.id))
     expect(fresh).toHaveLength(1)
     expect(fresh[0]).toMatchObject({ systemId: home.systemId, path: [] })
@@ -493,5 +493,15 @@ describe('morale', () => {
       for (const p of free) p.colony = { owner: d.playerId, population: 1, construction: [], shipQueue: [], repeatShip: null, rallyPoint: null, defense: 10, unrest: 0, agitatedUntil: null }
     })
     expect(morale(sprawl).moraleFactors).toContainEqual({ reason: 'sprawl', points: (ADMINISTRATION.freeColonies + 3 - ADMINISTRATION.freeColonies) * MORALE.sprawlPerColony })
+  })
+})
+
+describe('scouts', () => {
+  it('are never built: every empire starts with one, and that is all', () => {
+    const s = newGame()
+    const planetId = homeworld(s).id
+    expect(validateCommand(s, { type: 'buildShip', empireId: s.playerId, planetId, ship: 'scout' })?.key).toBe('error.notBuildable')
+    expect(validateCommand(s, { type: 'setRepeatShip', empireId: s.playerId, planetId, ship: 'scout' })?.key).toBe('error.notBuildable')
+    expect(Object.values(s.fleets).filter((f) => f.owner === s.playerId && f.ships.some((sh) => sh.type === 'scout'))).toHaveLength(1)
   })
 })
