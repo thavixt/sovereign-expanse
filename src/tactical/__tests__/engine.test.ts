@@ -5,7 +5,7 @@ import { TICKS_PER_DAY } from '../../game/data/time'
 import { edit, newGame, stepMany } from '../../game/__tests__/helpers'
 import { stepMany as realStepMany } from '../../game/step'
 import type { EmpireId, FleetId, GameState, ShipId, ShipType, SystemId } from '../../game/types'
-import { autoResolve, battleResult, createBattle, orderAttack, orderMove, updateBattle } from '../engine'
+import { autoResolve, battleResult, createBattle, GUNS, orderAttack, orderMove, updateBattle } from '../engine'
 import { SHIP_SIZE } from '../shipShapes'
 import { SHIP_TYPES } from '../../game/types'
 
@@ -164,5 +164,57 @@ describe('space bases in 2D battles', () => {
     const battle = createBattle(s, at, s.playerId)
     updateBattle(battle, 0.1)
     expect(battle.ended).toBe('defeat')
+  })
+})
+
+describe('guns per ship', () => {
+  /** One ship of the player's facing `count` rival Frigates, all in range of it, with its first volley about to fire. */
+  function volley(type: ShipType, count: number) {
+    const { s, at } = clash([type], Array.from({ length: count }, () => 'frigate' as const))
+    const battle = createBattle(s, at, s.playerId)
+    const shooter = battle.units.find((u) => u.owner === s.playerId)!
+    const targets = battle.units.filter((u) => u.owner !== s.playerId)
+    // Close together, well in range; only the shooter fires.
+    targets.forEach((u, i) => {
+      u.x = shooter.x + 120
+      u.y = shooter.y + (i - (count - 1) / 2) * 40
+      u.cooldown = 1e9
+    })
+    shooter.cooldown = 0
+    const before = targets.map((u) => u.hull)
+    // Long enough for a whole staggered volley, not for a second one; every beam seen (each fades after a moment).
+    const seen = new Set<(typeof battle.shots)[number]>()
+    for (let i = 0; i < 5; i++) {
+      updateBattle(battle, 0.05)
+      for (const sh of battle.shots) seen.add(sh)
+    }
+    const hit = targets.filter((u, i) => u.hull < before[i]).length
+    const dealt = targets.reduce((sum, u, i) => sum + before[i] - u.hull, 0)
+    return { battle, shooter, hit, dealt, shots: seen.size, beams: [...seen] }
+  }
+
+  it('give a Battleship 3, a Cruiser 2 and a Frigate 1, each at its own target', () => {
+    expect(GUNS.battleship).toBe(3)
+    expect(GUNS.cruiser).toBe(2)
+    expect(volley('battleship', 5).hit).toBe(3)
+    expect(volley('cruiser', 5).hit).toBe(2)
+    expect(volley('frigate', 5).hit).toBe(1)
+  })
+
+  it('split the shot between the guns: the same firepower, spread', () => {
+    const one = volley('battleship', 1)
+    const three = volley('battleship', 5)
+    // Against one target all three beams hit it; spread over three, the same total.
+    expect(one.hit).toBe(1)
+    expect(one.shots).toBe(3)
+    expect(three.dealt).toBeCloseTo(one.dealt)
+  })
+
+  it('fire from the turrets, one after another', () => {
+    const { beams, shooter } = volley('battleship', 3)
+    const starts = beams.map((sh) => `${Math.round(sh.x1)},${Math.round(sh.y1)}`)
+    expect(new Set(starts).size).toBe(3)
+    for (const sh of beams) expect(Math.hypot(sh.x1 - shooter.x, sh.y1 - shooter.y)).toBeLessThan(SHIP_SIZE.battleship * 1.1)
+    expect(beams.map((sh) => sh.volley)).toEqual([0, 1, 2])
   })
 })

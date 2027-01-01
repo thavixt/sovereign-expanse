@@ -31,6 +31,16 @@ export const SHIP_SIZE: Record<ShipType, number> = {
 /** Each species' ships (a ship keeps its type's size whatever its species, so a battle still reads at a glance). */
 const SHAPES: Record<SpeciesId, ShapeSet> = { concord: CONCORD, brood: BROOD, lithari: LITHARI, tidebound: TIDEBOUND, choir: CHOIR }
 
+/**
+ * Where a ship's `count` guns sit (the largest of its drawn mounts, front to back), in battle units from its centre with
+ * its nose towards +x; the centre for guns it has no mount for.
+ */
+export function gunMounts(type: ShipType, species: SpeciesId = DEFAULT_SPECIES, count = 1): Point[] {
+  const size = SHIP_SIZE[type]
+  const mounts = [...(SHAPES[species][type].mounts ?? [])].sort((a, b) => b[2] - a[2]).slice(0, count).sort((a, b) => b[0] - a[0])
+  return Array.from({ length: count }, (_, i): Point => (mounts[i] ? [mounts[i][0] * size, mounts[i][1] * size] : [0, 0]))
+}
+
 /** Engine glows by species: the hot core and the halo, as r, g, b. */
 const GLOW: Record<SpeciesId, readonly [string, string]> = {
   concord: ['224, 242, 254', '125, 211, 252'],

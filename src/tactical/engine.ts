@@ -9,7 +9,7 @@ import { fleetsAt } from '../game/state'
 import type { EmpireId, GameState, ShipId, ShipType, SpaceTerrain, SystemId } from '../game/types'
 import { Rng, seedFromString } from '../game/rng'
 import { TICKS_PER_DAY } from '../game/data/time'
-import { SHIP_SIZE } from './shipShapes'
+import { gunMounts, SHIP_SIZE } from './shipShapes'
 
 /** The battlefield, in its own units (the view scales it to the screen). */
 export const ARENA = { width: 1200, height: 720 } as const
@@ -21,6 +21,13 @@ const FIRE_INTERVAL = 1
 /** Damage per shot, as a share of the ship's daily attack in the simulated battles. */
 const DAMAGE_PER_SHOT = 0.6
 /** Weapon range by ship type (unarmed ships have none). */
+/**
+ * Guns a ship fires each volley, each at its own target in range (the nearest ones, the ordered one first), its shot's
+ * damage split between them: big ships spread their fire. One for the rest.
+ */
+export const GUNS: Partial<Record<ShipType, number>> = { cruiser: 2, battleship: 3, spaceBase: 4 }
+/** Seconds between a volley's guns firing (a ripple, not one flash). */
+export const GUN_STAGGER = 0.08
 export const RANGE: Partial<Record<ShipType, number>> = { frigate: 230, destroyer: 240, cruiser: 270, monitor: 250, battleship: 300, spaceBase: 680 }
 /** In a nebula: weapon ranges shrink to this share (sensors are blind there)… */
 export const NEBULA_RANGE = 0.75
@@ -54,6 +61,10 @@ export interface Unit {
   cooldown: number
   /** The player's order; computer-steered units (and idle player units) have none. */
   order: Order | null
+  /** Its guns (GUNS), where they sit on the hull (gunMounts), and the beams of a volley still to fire (battle time). */
+  guns: number
+  mounts: readonly (readonly [number, number])[]
+  volley: { target: ShipId; at: number; gun: number }[]
 }
 
 export interface Shot {
@@ -65,6 +76,8 @@ export interface Shot {
   y2: number
   owner: EmpireId
   age: number
+  /** Which gun of its volley fired it (0: the first; the rest sound softer). */
+  volley?: number
 }
 
 export interface Blast {
@@ -148,6 +161,9 @@ export function createBattle(state: GameState, systemId: SystemId, me: EmpireId)
       speed: battleSpeed(ship.type, empire) * SPEED_SCALE,
       cooldown: FIRE_INTERVAL * (0.3 + 0.7 * (i % 3) / 3),
       order: null,
+      guns: GUNS[ship.type] ?? 1,
+      mounts: gunMounts(ship.type, empire.species, GUNS[ship.type] ?? 1),
+      volley: [],
     })
     sorted.forEach((ship, i) => {
       const column = Math.floor(i / perColumn)
@@ -206,6 +222,30 @@ function steer(unit: Unit, x: number, y: number, step: number): void {
   unit.y += ((y - unit.y) / d) * move
 }
 
+/**
+ * Fires the beams of a unit's volley whose moment has come, from their guns on the hull, each with its share of the
+ * shot (a target gone or out of reach by then: the beam is lost).
+ */
+function fireVolley(battle: TacticalBattle, unit: Unit, byId: ReadonlyMap<ShipId, Unit>): void {
+  if (unit.volley.length === 0) return
+  const due = unit.volley.filter((v) => v.at <= battle.time)
+  unit.volley = unit.volley.filter((v) => v.at > battle.time)
+  for (const { target: id, gun } of due) {
+    const aim = byId.get(id)
+    if (!aim || aim.hull <= 0 || dist(unit, aim) > unit.range * 1.1) continue
+    // A nebula's ambush at first; an asteroid field's cover for a target among the rocks.
+    const ambush = battle.time < AMBUSH.seconds && battle.ambushers.includes(unit.id) ? AMBUSH.damage : 1
+    const cover = inCover(battle, aim) ? ROCK_COVER : 1
+    aim.hull -= (unit.damage / unit.guns) * damageAgainst(unit.type, aim.type) * ambush * cover
+    const [mx, my] = unit.mounts[gun] ?? [0, 0]
+    const cos = Math.cos(unit.heading)
+    const sin = Math.sin(unit.heading)
+    const x1 = unit.x + mx * cos - my * sin
+    const y1 = unit.y + mx * sin + my * cos
+    battle.shots.push({ size: SHIP_SIZE[unit.type], x1, y1, x2: aim.x, y2: aim.y, owner: unit.owner, age: 0, volley: gun })
+  }
+}
+
 /** Advances the battle by `dt` seconds. */
 export function updateBattle(battle: TacticalBattle, dt: number): void {
   if (battle.ended) return
@@ -236,19 +276,23 @@ export function updateBattle(battle: TacticalBattle, dt: number): void {
       unit.heading = Math.atan2(target.y - unit.y, target.x - unit.x)
     }
 
-    // Fire at the target if in range, else at anything in range.
+    // A volley: at the target if in range, else at anything in range; each further gun at the next-nearest enemy in
+    // range it isn't shooting yet (or the first target again), the guns a moment apart.
     unit.cooldown -= dt
     if (isArmed(unit) && unit.cooldown <= 0) {
-      const inRange = target && dist(unit, target) <= unit.range ? target : nearestInRange(battle, unit)
-      if (inRange) {
-        // A nebula's ambush at first; an asteroid field's cover for a target among the rocks.
-        const ambush = battle.time < AMBUSH.seconds && battle.ambushers.includes(unit.id) ? AMBUSH.damage : 1
-        const cover = inCover(battle, inRange) ? ROCK_COVER : 1
-        inRange.hull -= unit.damage * damageAgainst(unit.type, inRange.type) * ambush * cover
-        battle.shots.push({ size: SHIP_SIZE[unit.type], x1: unit.x, y1: unit.y, x2: inRange.x, y2: inRange.y, owner: unit.owner, age: 0 })
+      const first = target && dist(unit, target) <= unit.range ? target : nearestInRange(battle, unit)
+      if (first) {
+        const others = battle.units
+          .filter((u) => u !== first && hostile(battle, unit, u) && dist(unit, u) <= unit.range)
+          .sort((a, b) => dist(unit, a) - dist(unit, b))
+        for (let gun = 0; gun < unit.guns; gun++) {
+          const aim = gun === 0 ? first : (others[gun - 1] ?? first)
+          unit.volley.push({ target: aim.id, at: battle.time + gun * GUN_STAGGER, gun })
+        }
         unit.cooldown = FIRE_INTERVAL
       }
     }
+    fireVolley(battle, unit, byId)
   }
 
   // Keep ships apart and inside the battlefield (space bases never move: the others make way).

@@ -5,6 +5,8 @@ import { playSound } from './engine'
 import type { SoundId } from './sounds'
 import { ARENA, type BattleEnd } from '../tactical/engine'
 
+/** How loud a volley's later guns are against its first. */
+const VOLLEY_ECHO = 0.5
 /** Ships at least this big (SHIP_SIZE) fire heavy lasers and explode loudly. */
 const HEAVY_SIZE = 16
 
@@ -14,6 +16,8 @@ interface Shooting {
   x2: number
   /** Ship battles: the shooter's size. */
   size?: number
+  /** Ship battles: which gun of a big ship's volley fired it (after the first, softer: a broadside, not three times as loud). */
+  volley?: number
   /** Ground battles: the shooter's kind (tanks, grav tanks and turrets fire laser cannon; Fortresses heavy lasers). */
   kind?: 'tank' | 'gravTank' | 'militia' | 'battery' | 'turret'
 }
@@ -59,9 +63,10 @@ export function battleSounds() {
       for (const shot of battle.shots) {
         if (heard.has(shot)) continue
         heard.add(shot)
-        playSound(shotSound(shot), { pan: panOf(shot.x1), pitch: shotPitch(shot) })
+        const volume = shot.volley ? VOLLEY_ECHO : 1
+        playSound(shotSound(shot), { pan: panOf(shot.x1), pitch: shotPitch(shot), volume })
         const hit = hitSound(shot)
-        if (hit) playSound(hit, { pan: panOf(shot.x2), pitch: shotPitch(shot) })
+        if (hit) playSound(hit, { pan: panOf(shot.x2), pitch: shotPitch(shot), volume })
       }
       for (const wreck of battle.destroyed.slice(wrecks)) {
         playSound(wreck.size >= HEAVY_SIZE ? 'explosionBig' : 'explosion', { pan: panOf(wreck.x) })
