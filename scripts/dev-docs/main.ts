@@ -1,10 +1,11 @@
 // The dev gallery page (bundled by scripts/dev-pages.mjs): tabs for the docs, the campaign, its
-// cinematics, the effects, the ships, the fleets (their map icons), the ground battles' battlefield, the species, the research tree and the sounds. The tab shown is kept in the address
-// (#docs, #campaign, #cinematics, #effects, #ships, #fleets, #ground, #species, #research, #sounds; a tab may add more after a
+// cinematics, the effects, the ships, the fleets (their map icons), a space battle, the ground battles' battlefield, the species, the research tree and the sounds. The tab shown is kept in the address
+// (#docs, #campaign, #cinematics, #effects, #ships, #fleets, #space, #ground, #species, #research, #sounds; a tab may add more after a
 // slash, as #docs/readme does), so a reload after a change stays on it.
 import { mountShips } from './ships'
 import { mountFleets } from './fleets'
 import { mountGround } from './ground'
+import { mountSpaceBattle } from './spaceBattle'
 import { mountSounds } from './sounds'
 import { mountSpecies } from './species'
 import { mountResearch } from './research'
@@ -21,6 +22,7 @@ const TABS = [
   { id: 'research', title: 'Research', mount: mountResearch },
   { id: 'ships', title: 'Ships', mount: mountShips },
   { id: 'fleets', title: 'Fleets', mount: mountFleets },
+  { id: 'space', title: 'Space battle', mount: mountSpaceBattle },
   { id: 'ground', title: 'Ground', mount: mountGround },
   { id: 'species', title: 'Species', mount: mountSpecies },
   { id: 'sounds', title: 'Sounds and music', mount: mountSounds },

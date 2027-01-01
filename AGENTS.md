@@ -1748,7 +1748,7 @@ Same base as the sibling project `../birdhouse`, plus PixiJS for the map:
 | `npm run lint`         | oxlint                                                                                                      |
 | `npm run preview`      | Serve the production build (HTTPS)                                                                          |
 | `npm run test`         | vitest: every `__tests__/*.test.ts` under `src/`                                                            |
-| `npm run dev:pages`    | Only the dev gallery: docs, campaign, cinematics, effects, ships, fleets, ground, species, research, sounds |
+| `npm run dev:pages`    | Only the dev gallery: docs, campaign, cinematics, effects, ships, fleets, space battle, ground, species, research, sounds |
 | `npm run simulate`     | Plays AI-vs-AI games and prints balance statistics                                                          |
 | `npm run narration`    | Records the story's narration with Kokoro (changed paragraphs)                                              |
 | `npm run online:proof` | Two headless browsers play online over the real network (dev server)                                        |
@@ -1757,9 +1757,11 @@ Same base as the sibling project `../birdhouse`, plus PixiJS for the map:
 Requires Node.js v26.
 
 The dev gallery (`scripts/dev-pages.mjs`, one page with a tab each for the docs, the campaign, its
-cinematics, effects, ships, fleets (their map icons), ground (the ground battles' battlefield on each planet type,
+cinematics, effects, ships, fleets (their map icons), space battle (a pre-made 2D ship battle of two mixed fleets in
+open space, a nebula and an asteroid field, `scripts/dev-docs/spaceBattle.ts`: Fight fights them out live, Sound plays the
+first one's sounds for tuning), ground (the ground battles' battlefield on each planet type,
 `scripts/dev-docs/ground.ts`), species, the research tree and sounds, kept in the address as `#docs` / `#campaign` /
-`#cinematics` / `#effects` / `#ships` / `#fleets` / `#ground` / `#species` / `#research` / `#sounds`; served by `dev-page.mjs`) runs a small Vite dev server of its
+`#cinematics` / `#effects` / `#ships` / `#fleets` / `#space` / `#ground` / `#species` / `#research` / `#sounds`; served by `dev-page.mjs`) runs a small Vite dev server of its
 own (from port 5180, with a cache of its own, `node_modules/.vite-dev-pages`) and prints its address;
 it reloads by itself when a file it uses changes. `npm run dev` starts it beside the game's server.
 With `--file` (`npm run dev:pages -- --file`) it writes a standalone HTML file instead
