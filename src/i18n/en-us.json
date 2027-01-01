@@ -34,7 +34,7 @@
     "megaprojects": "Megaprojects",
     "megaprojectsHint": "Game-changing projects, worked on in plain sight of everyone",
     "dominance": "Dominance victory",
-    "dominanceHint": "Hold 65% of the galaxy's people for 100 days to win",
+    "dominanceHint": "Hold {{share}}% of the galaxy's people for {{days}} days to win",
     "freeFlight": "Free flight",
     "freeFlightHint": "Fleets can cut across short gaps: straight to a charted system up to about two lanes away, half as fast as along a lane. Off: hyperlanes only.",
     "allResearch": "All research done (dev)",

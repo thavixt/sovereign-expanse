@@ -1391,9 +1391,9 @@ online tab (`OnlineRules`). Still to do: testing on separate devices and network
   checked before sight is worked out again (in `step` and `applyCommand`), so its fleets are gone from everyone's sight.
 - **Dominance victory** (`dominance.ts`, `DOMINANCE` in `data/endgame.ts`; `GameOptions.dominance`, on by default in the
   new game dialog and the lobby, absent off; never in missions): daily before victory is checked (`dailyDominance`), an
-  empire with at least 65% of the people in all colonies (`dominantEmpire`, `populationShares`; two or more empires left)
+  empire with at least 75% of the people in all colonies (`dominantEmpire`, `populationShares`; two or more empires left)
   starts a countdown (`GameState.dominance`, optional: empire and since when; `log.dominanceStarted`), dropped when it
-  falls below (`log.dominanceLost`); after 100 days that empire wins (`log.dominanceVictory`; victory for the player if
+  falls below (`log.dominanceLost`); after 120 days that empire wins (`log.dominanceVictory`; victory for the player if
   it is theirs, defeat otherwise; with several humans, `winner`). The top bar's `DominanceChip` (👑, the days left, in the
   empire's colour) shows it.
 - An empire with no colonies left gets `eliminatedAt` (its tick). Everyone gets a
@@ -2068,8 +2068,8 @@ inline in logic.
 ### Victory and defeat
 
 - **Victory:** every rival empire has lost all its colonies (or surrendered), or, with Dominance victory, you have held
-  65% of the galaxy's people for 100 days.
-- **Defeat:** you have lost all your colonies, or a rival has held dominance for 100 days.
+  75% of the galaxy's people for 120 days.
+- **Defeat:** you have lost all your colonies, or a rival has held dominance for 120 days.
 - The end screen shows a summary: days played, systems owned, ships built and lost, and
   every empire's status.
 

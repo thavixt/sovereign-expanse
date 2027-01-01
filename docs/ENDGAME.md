@@ -46,11 +46,11 @@ sweep of the last colonies.
 
 - **Switch:** a new-game option, **Dominance victory** (`GameOptions.dominance`, on by default in the new game dialog and
   Play online; absent means off, so older saves and rule tests are unchanged). Never in campaign missions.
-- **Dominant:** an empire with at least `DOMINANCE.share` (65%) of the people in every colony in the galaxy, with at
+- **Dominant:** an empire with at least `DOMINANCE.share` (75%) of the people in every colony in the galaxy, with at
   least two empires left.
 - **The countdown** (`dailyDominance` in `dominance.ts`, daily before victory is checked; `GameState.dominance`,
   optional: the empire and since when): it starts when an empire becomes dominant (`log.dominanceStarted` to everyone,
-  with the days) and is dropped when it no longer is (`log.dominanceLost`). After `DOMINANCE.days` (100) days of it,
+  with the days) and is dropped when it no longer is (`log.dominanceLost`). After `DOMINANCE.days` (120) days of it,
   that empire wins: victory for the player if it is theirs, defeat otherwise (with several humans, the winner is that
   empire).
 - **Shown:** a 👑 chip in the top bar while a countdown runs, in the dominant empire's colour, with the days left and
@@ -99,4 +99,5 @@ A standing order for a fleet to take everything in an area, the attacking counte
 8 AI games of 1,500 days (`npm run simulate`), with surrender and dominance: at a 70% share no game was won by
 dominance (shares in stalemates stay between 20% and 75%), so it is 65%. At 65%, 2 of 8 games ended by dominance (a
 tiny galaxy on day 390, a medium one on day 1,480) and 1 surrender happened (in a game of three, it left two). Games
-of three or four empires still mostly stall; surrender only comes in once three or fewer are left.
+of three or four empires still mostly stall; surrender only comes in once three or fewer are left. Later raised to 75%
+for 120 days (`29ff787`), so dominance is a clear win rather than a stalemate's end.

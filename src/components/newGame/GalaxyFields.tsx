@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import { DOMINANCE } from '../../game/data/endgame'
 import { useTranslation } from 'react-i18next'
 import { SYSTEM_COUNT } from '../../game/data/galaxy'
 import { GALAXY_SIZES, type GalaxySize } from '../../game/types'
@@ -72,7 +73,7 @@ export default function GalaxyFields({
         <ToggleRow title={t('start.randomEvents')} hint={t('start.randomEventsHint')} checked={randomEvents} onChange={(on) => onChange({ randomEvents: on })} />
         <ToggleRow title={t('start.diplomacy')} hint={t('start.diplomacyHint')} checked={diplomacy} onChange={(on) => onChange({ diplomacy: on })} />
         <ToggleRow title={t('start.megaprojects')} hint={t('start.megaprojectsHint')} checked={megaprojects} onChange={(on) => onChange({ megaprojects: on })} />
-        <ToggleRow title={t('start.dominance')} hint={t('start.dominanceHint')} checked={dominance} onChange={(on) => onChange({ dominance: on })} />
+        <ToggleRow title={t('start.dominance')} hint={t('start.dominanceHint', { share: Math.round(DOMINANCE.share * 100), days: DOMINANCE.days })} checked={dominance} onChange={(on) => onChange({ dominance: on })} />
         <ToggleRow title={t('start.freeFlight')} hint={t('start.freeFlightHint')} checked={freeFlight} onChange={(on) => onChange({ freeFlight: on })} />
       </div>
     </div>
