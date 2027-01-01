@@ -94,7 +94,8 @@ still end a long game with tens of thousands in hand.
   drawn at the corners in the colony view, queued ones faint (`Battlefield.turrets`); the tile line counts them. **AI**
   (`planTurrets`, after construction on its turns): at a threatened colony with its Fortresses up and nothing queued, one
   turret a turn on the building with the fewest, until each has `AI_TURRETS_PER_BUILDING` (2). Online:
-  `PROTOCOL_VERSION` 5.
+  `PROTOCOL_VERSION` 5. In 16 AI games of 1,200 days (large surfaces) against the commit before: captures 0.98 → 0.86 per
+  100 days, battles alike.
 - **Staffing order:** the oldest buildings get workers first (`Tile.builtAt`, then tile
   index), so the newest go unstaffed. A new colony's Shipyard often has no worker at
   first: ships can be queued, but they don't progress (the shipyard panel says so).
