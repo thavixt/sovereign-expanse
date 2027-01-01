@@ -19,8 +19,8 @@ interface Props {
   cover?: 'covered' | 'preview' | null
   /** While a building is placed: it would get its adjacency bonus here. */
   bonusSpot?: boolean
-  /** Omitted for planets the player can't build on: the tile is then inert. */
-  onClick?: () => void
+  /** Omitted for planets the player can't build on: the tile is then inert. Given the corner clicked (0 north-west to 3 south-east), for turrets. */
+  onClick?: (corner: number) => void
   onHover: () => void
   /** Whether dropping a dragged tool here would work. */
   canDrop?: (tool: Exclude<SurfaceTool, null>, tile: number) => boolean
@@ -45,7 +45,16 @@ export default function SurfaceTile({ index, description, idle, bonus, queued, c
       title={description}
       aria-label={description}
       disabled={!onClick}
-      onClick={onClick}
+      onClick={
+        onClick &&
+        ((e) => {
+          // The quarter of the tile clicked: where a turret goes (a keyboard click has no point: the first corner).
+          const r = e.currentTarget.getBoundingClientRect()
+          const right = e.clientX - r.left > r.width / 2
+          const low = e.clientY - r.top > r.height / 2
+          onClick(e.detail === 0 ? 0 : (right ? 1 : 0) + (low ? 2 : 0))
+        })
+      }
       onPointerEnter={(e) => e.pointerType === 'mouse' && onHover()}
       className={cn('relative flex aspect-square items-center justify-center overflow-hidden border border-transparent transition enabled:hover:bg-white/10 disabled:cursor-default', queued && 'border-dashed border-sky-400/60', dropClass)}
     >

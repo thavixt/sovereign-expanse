@@ -77,6 +77,24 @@ still end a long game with tens of thousands in hand.
 - **Fortress** (the building `defenseBattery`, shown as Fortress; it was the Defense Battery): at most 5 a colony
   (`maxPerColony`), built or queued, like the one Shipyard; a colony over it in an older save keeps them but builds no
   more. The AI never wants more than 4.
+- **Defense turrets** (`turrets.ts`, `TURRET` in `data/buildings.ts`; `buildTurret`; design in
+  `docs/superpowers/specs/2027-01-01-defense-turrets-design.md`): after the Defense Turrets research (Military, after
+  Composite Armor, 600), up to 4 at the corners of any building but a Fortress (`Tile.turrets`, a mask of corners 0
+  north-west to 3 south-east; optional, so older saves load). A turret is queued like a building (`ConstructionOrder`
+  with `building: 'turret'` and `corner`; `orderDef` prices it for refunds and rushing): 15 credits, 10 alloys, 4 days,
+  no worker, 0.1 credits a day upkeep (in `ColonyReport.upkeep`). It goes with its building (`clearTile` wherever a
+  building is removed: demolished, razed, struck, sabotaged, bombed; a turret queued on a demolished building is
+  refunded, one finishing on a building gone is refunded too) and stays when the colony changes hands. **Invasions:**
+  each counts as `TURRET.troops` (1) defender (`groundTurrets`, `defendingTroops`); a simulated invasion destroys the
+  share of them the troops broke (all on a win); in 2D each is a unit of kind `'turret'` at its corner (`turretPoint`
+  with offset 1), an immobile tank (`isStationary`, a tank's range and reload, a 1-troop defender's hit points and
+  damage), drawn as a small gun that aims; destroyed ones (and those on a razed building) come back in the result's
+  `turretsLost` (tile × 4 + corner, validated like `buildingsLost`). **Planet view:** the Turret tool in the build
+  palette; a click puts one at the corner clicked if free (`SurfaceTile` reports the quarter), else the first free;
+  drawn at the corners in the colony view, queued ones faint (`Battlefield.turrets`); the tile line counts them. **AI**
+  (`planTurrets`, after construction on its turns): at a threatened colony with its Fortresses up and nothing queued, one
+  turret a turn on the building with the fewest, until each has `AI_TURRETS_PER_BUILDING` (2). Online:
+  `PROTOCOL_VERSION` 5.
 - **Staffing order:** the oldest buildings get workers first (`Tile.builtAt`, then tile
   index), so the newest go unstaffed. A new colony's Shipyard often has no worker at
   first: ships can be queued, but they don't progress (the shipyard panel says so).
@@ -843,8 +861,8 @@ Stages 1–3 of `docs/SPECIES.md`. Numbers in `data/species.ts` (`SPECIES`).
 - **Shipbuilding branch** (`SHIPBUILDING_COSTS`, opens after Hardened Hulls,
   `BRANCH_REQUIRES`), by tier: Destroyer Design (300), Cruiser Design (600), Battleship Design (1,000; also needs
   Composite Armor), Siege Monitors (1,000), Fleet Logistics (1,600; a fork off Destroyer Design), Orbital Platforms (3,000,
-  the Space Base; its last base tech, which its upgrades and Hull Refinement need). Military has six tiers (`TIER_COSTS` has six entries; economy and
-  expansion use the first four). Costs per branch are in `BRANCH_COSTS`.
+  the Space Base; its last base tech, which its upgrades and Hull Refinement need). Military has seven techs, costed by their own list in `BRANCH_COSTS`
+  (120, 300, 600, 1,000, 600 for Defense Turrets, 1,600, 2,400); economy and expansion use the first four of `TIER_COSTS`.
 - **Displays** that show game numbers use the viewing empire's modifiers: the build
   palette's effects, habitability in the planet view, the fleet panel's hull. The How to
   play rules show the base numbers, plus a Research tab listing the tree.
@@ -1925,6 +1943,7 @@ inline in logic.
   | Research Lab    | 50 / 20        | 12   | +2 research                         |
   | Shipyard        | 80 / 40        | 20   | Builds ships; max 1 per colony      |
   | Fortress        | 60 / 40        | 15   | +20 planetary defense; fights invasions; max 5 per colony |
+  | Defense turret  | 15 / 10        | 4    | At a building's corner (up to 4, not a Fortress's); fights invasions; research |
 
 - Buildings can be demolished (no refund). Upkeep: 0.5 credits per building per day.
 - **Bankruptcy:** if credits go below 0, buildings switch off until the day's balance is
@@ -1988,7 +2007,7 @@ inline in logic.
 
 - One active research project at a time, with a queue of techs to follow; research points
   accumulate on the project per day.
-- 20 base techs in four branches, each tier requiring the previous one in that branch, except three forks so no
+- 21 base techs in four branches, each tier requiring the previous one in that branch, except three forks so no
   branch is more than five steps deep (`TECH_REQUIRES` in `data/techs.ts`: Planetary Shields needs Hardened Hulls, Plasma
   Weapons Targeting Computers, Fleet Logistics Destroyer Design; costs still go by tier), and Battleship Design also
   needs Composite Armor (`TECH_ALSO_REQUIRES`, a line across on the tree)
@@ -1996,7 +2015,8 @@ inline in logic.
   - **Economy:** Efficient Mining (mines +0.5 alloys), Orbital Trade (trade hubs +1 credit),
     Arcology Design (Habitat Domes +2 cap), Automated Labs (labs need no workers).
   - **Military:** Hardened Hulls (+20% hull), Targeting Computers (+20% attack),
-    Planetary Shields (+50% planetary defense), Composite Armor (+25% hull more), Plasma
+    Planetary Shields (+50% planetary defense), Composite Armor (+25% hull more), Defense Turrets (turrets on
+    buildings, after Composite Armor), Plasma
     Weapons (+25% attack more), Field Repairs (5% hull a day anywhere outside battle).
   - **Shipbuilding** (after Hardened Hulls): Destroyer Design, Cruiser Design, Battleship Design (also
     needs Composite Armor), Siege Monitors, Fleet Logistics (−25% ship upkeep), Orbital Platforms (the Space Base).

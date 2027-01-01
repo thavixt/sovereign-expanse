@@ -35,7 +35,7 @@ import { cn } from './ui/cn'
 
 /** A planet's surface and, for the player's colonies, building and shipbuilding. */
 /** The building a tool places (none for Demolish or no tool). */
-const placingBuilding = (tool: SurfaceTool): BuildingType | null => (tool && tool !== 'demolish' ? tool : null)
+const placingBuilding = (tool: SurfaceTool): BuildingType | null => (tool && tool !== 'demolish' && tool !== 'turret' ? tool : null)
 
 export default function PlanetView({ planetId }: { planetId: PlanetId }) {
   const { t } = useTranslation()
@@ -67,15 +67,20 @@ export default function PlanetView({ planetId }: { planetId: PlanetId }) {
   const buildable = planet.surface.filter((tile) => tile.terrain !== 'rough').length
   const shipyardTile = planet.surface.findIndex((tile) => tile.building === 'shipyard')
   // A building the colony already has as many of as it may (a second Shipyard) can't stay picked.
-  const activeTool: SurfaceTool = tool && tool !== 'demolish' && atBuildingLimit(planet, tool) ? null : tool
+  const activeTool: SurfaceTool = tool && tool !== 'demolish' && tool !== 'turret' && atBuildingLimit(planet, tool) ? null : tool
 
   /** The order a tool gives on a tile (null: nothing to do, e.g. demolishing an empty tile). */
-  const commandFor = (use: Exclude<SurfaceTool, null>, tile: number): Command | null => {
+  const commandFor = (use: Exclude<SurfaceTool, null>, tile: number, corner?: number): Command | null => {
+    if (use === 'turret') {
+      // The corner clicked if it is free, else the first free one (a drop has no corner).
+      const free = [corner ?? 0, 0, 1, 2, 3].find((c) => validateCommand(game, { type: 'buildTurret', empireId: me, planetId, tile, corner: c }) === null)
+      return { type: 'buildTurret', empireId: me, planetId, tile, corner: free ?? corner ?? 0 }
+    }
     if (use !== 'demolish') return { type: 'build', empireId: me, planetId, tile, building: use }
     return planet.surface[tile].building ? { type: 'demolish', empireId: me, planetId, tile } : null
   }
-  const applyTool = (use: SurfaceTool, tile: number) => {
-    const command = use && commandFor(use, tile)
+  const applyTool = (use: SurfaceTool, tile: number, corner?: number) => {
+    const command = use && commandFor(use, tile, corner)
     if (command) issue(command)
   }
   const canDrop = (use: Exclude<SurfaceTool, null>, tile: number) => {
@@ -158,7 +163,7 @@ export default function PlanetView({ planetId }: { planetId: PlanetId }) {
                 <SurfaceGrid
                   planet={planet}
                   working={report?.working ?? null}
-                  onTileClick={mine ? (tile) => applyTool(activeTool, tile) : undefined}
+                  onTileClick={mine ? (tile, corner) => applyTool(activeTool, tile, corner) : undefined}
                   canDrop={mine ? canDrop : undefined}
                   placingBattery={mine && (activeTool === 'defenseBattery' || dragging === 'defenseBattery')}
                   placing={mine ? placingBuilding(dragging ?? activeTool) : null}

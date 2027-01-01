@@ -1,4 +1,5 @@
 import { useDndContext } from '@dnd-kit/core'
+import { hasTurret, turretCount } from '../game/economy/turrets'
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ADJACENCY } from '../game/data/buildings'
@@ -17,7 +18,7 @@ interface Props {
   /** Per tile: true if its building is working today (from colonyReport). */
   working: boolean[] | null
   /** Called when a tile is clicked; omitted for planets the player can't build on. */
-  onTileClick?: (tile: number) => void
+  onTileClick?: (tile: number, corner: number) => void
   /** Whether a tool dragged from the build palette could be dropped on a tile. */
   canDrop?: (tool: Exclude<SurfaceTool, null>, tile: number) => boolean
   /** A Defense Battery is being placed (picked or dragged): the grid shades the ground batteries cover. */
@@ -58,7 +59,12 @@ export default function SurfaceGrid({ planet, working, onTileClick, canDrop, pla
     return () => observer.disconnect()
   }, [])
   const { color: ownerColor, species: ownerSpecies } = owner
-  const plannedKey = queue.map((o) => `${o.tile}:${o.building}`).join(',')
+  const plannedKey = queue.filter((o) => o.building !== 'turret').map((o) => `${o.tile}:${o.building}`).join(',')
+  // Defense turrets, built (tile:corner:0) and queued (tile:corner:1).
+  const turretKey = [
+    ...planet.surface.flatMap((t, i) => [0, 1, 2, 3].filter((c) => hasTurret(t, c)).map((c) => `${i}:${c}:0`)),
+    ...queue.filter((o) => o.building === 'turret').map((o) => `${o.tile}:${o.corner ?? 0}:1`),
+  ].join(',')
   useEffect(() => {
     const canvas = canvasRef.current
     if (!canvas || size <= 0) return
@@ -66,8 +72,12 @@ export default function SurfaceGrid({ planet, working, onTileClick, canDrop, pla
       const [tile, building] = entry.split(':')
       return { tile: Number(tile), building: building as NonNullable<Planet['surface'][number]['building']> }
     }) : []
-    colonySurface(canvas, { planetType: planet.type, star, seed: planet.id, side, tiles: planet.surface, planned }, size, renderResolution(), { color: ownerColor, species: ownerSpecies })
-  }, [planet.surface, planet.type, planet.id, plannedKey, side, size, star, ownerColor, ownerSpecies, sharp])
+    const turrets = turretKey ? turretKey.split(',').map((entry) => {
+      const [tile, corner, planned] = entry.split(':').map(Number)
+      return { tile, corner, planned: planned === 1 }
+    }) : []
+    colonySurface(canvas, { planetType: planet.type, star, seed: planet.id, side, tiles: planet.surface, planned, turrets }, size, renderResolution(), { color: ownerColor, species: ownerSpecies })
+  }, [planet.surface, planet.type, planet.id, plannedKey, turretKey, side, size, star, ownerColor, ownerSpecies, sharp])
   const [described, setDescribed] = useState<number | null>(null)
   // The tile under the mouse (or a dragged tool), for the reach a battery placed there would have.
   const [hovered, setHovered] = useState<number | null>(null)
@@ -103,7 +113,8 @@ export default function SurfaceGrid({ planet, working, onTileClick, canDrop, pla
     const queued = queue.find((o) => o.tile === i)
     if (tile.building) {
       if (working && !working[i]) return t('planet.unstaffed', { building: t(`building.${tile.building}`) })
-      const text = t('planet.tileWithBuilding', { building: t(`building.${tile.building}`), terrain })
+      const turrets = turretCount(tile)
+      const text = `${t('planet.tileWithBuilding', { building: t(`building.${tile.building}`), terrain })}${turrets > 0 ? ` ${t('planet.turretsHere', { count: turrets })}` : ''}`
       const rule = ADJACENCY[tile.building]
       return rule && hasAdjacencyBonus(planet, i) ? `${text} ${t('planet.adjacencyActive', { next: t(`building.${rule.next}`) })}` : text
     }
@@ -131,9 +142,9 @@ export default function SurfaceGrid({ planet, working, onTileClick, canDrop, pla
               bonusSpot={bonusSpots.has(i)}
               onClick={
                 onTileClick &&
-                (() => {
+                ((corner: number) => {
                   setDescribed(i)
-                  onTileClick(i)
+                  onTileClick(i, corner)
                 })
               }
               onHover={() => {

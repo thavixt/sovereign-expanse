@@ -19,6 +19,8 @@ import {
   AI_SHIP_QUEUE,
   AI_SHIP_QUEUE_RICH,
   AI_TAXES,
+  AI_TURRETS_PER_BUILDING,
+  AI_BATTERIES_WHEN_THREATENED,
   AI_WARSHIP_MIX,
 } from '../data/ai'
 import { BUILDINGS } from '../data/buildings'
@@ -29,6 +31,9 @@ import { REPEATABLE_TECHS, TECHS } from '../data/techs'
 import { colonyReport, empireReport, rushCost } from '../economy/economy'
 import { developmentCost, developmentOf } from '../economy/development'
 import { taxRateOf } from '../economy/taxes'
+import { hasTurret, turretCount } from '../economy/turrets'
+import { TURRET } from '../data/buildings'
+import { validateCommand } from '../commands'
 import { DEVELOPMENT } from '../data/economy'
 import { isBesieged } from '../state'
 import { offerOf } from '../events/merchants'
@@ -80,6 +85,30 @@ export function planConstruction(ctx: AiContext): GameState {
     const tile = freeTile(current, building)
     if (tile === null) continue
     s = act(s, { type: 'build', empireId: ctx.empire.id, planetId: planet.id, tile, building })
+  }
+  return s
+}
+
+/**
+ * Defense turrets at a threatened colony, once its Fortresses are up and nothing else is queued: one a turn, on the
+ * building with the fewest, until each has AI_TURRETS_PER_BUILDING.
+ */
+export function planTurrets(ctx: AiContext): GameState {
+  let s = ctx.state
+  if (!ctx.empire.techs.includes('defenseTurrets')) return s
+  for (const { id } of ctx.colonies) {
+    const planet = s.planets[id]
+    if (!planet.colony || planet.colony.owner !== ctx.empire.id || !ctx.threatened.has(planet.systemId) || planet.colony.construction.length > 0) continue
+    if (planet.surface.filter((t) => t.building === 'defenseBattery').length < AI_BATTERIES_WHEN_THREATENED) continue
+    if (!canAfford({ ...ctx, state: s }, TURRET)) break
+    const tile = planet.surface
+      .map((t, i) => ({ t, i }))
+      .filter(({ t }) => t.building && t.building !== 'defenseBattery' && turretCount(t) < AI_TURRETS_PER_BUILDING)
+      .sort((a, b) => turretCount(a.t) - turretCount(b.t) || a.i - b.i)[0]
+    if (!tile) continue
+    const corner = [0, 1, 2, 3].find((c) => !hasTurret(tile.t, c))!
+    const order = { type: 'buildTurret' as const, empireId: ctx.empire.id, planetId: id, tile: tile.i, corner }
+    if (validateCommand(s, order) === null) s = act(s, order)
   }
   return s
 }

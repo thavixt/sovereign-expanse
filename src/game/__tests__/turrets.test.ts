@@ -7,6 +7,8 @@ import { captureColony } from '../combat/bombard'
 import { deserializeGame, serializeGame } from '../save'
 import type { Command, GameState } from '../types'
 import { edit, homeworld, newGame, run, stepMany } from './helpers'
+import { contextFor } from '../ai/context'
+import { planTurrets } from '../ai/economy'
 
 const DAY = 10
 /** A new game whose player has Defense Turrets and money, and a Fortress on its homeworld. */
@@ -98,5 +100,29 @@ describe('defense turrets', () => {
     expect(homeworld(deserializeGame(serializeGame(done))!).surface[tileOf(s, 'mine')].turrets).toBe(2)
     const bad = edit(done, (d) => void (homeworld(d).surface[tileOf(d, 'mine')].turrets = 16))
     expect(deserializeGame(serializeGame(bad))).toBeNull()
+  })
+})
+
+describe('the AI and defense turrets', () => {
+  it('puts turrets on the buildings of a threatened colony with its Fortresses up, one a turn, two a building', () => {
+    const base = newGame()
+    const id = base.empireOrder[1]
+    let s = edit(base, (d) => {
+      const e = d.empires[id]
+      e.techs = [...e.techs, 'hardenedHulls', 'planetaryShields', 'compositeArmor', 'defenseTurrets']
+      e.credits = 5000
+      e.alloys = 5000
+      const home = homeworld(d, id)
+      const free = home.surface.map((t, i) => (t.terrain !== 'rough' && !t.building ? i : -1)).filter((i) => i >= 0)
+      for (const i of free.slice(0, 2)) home.surface[i].building = 'defenseBattery'
+    })
+    const threatened = (st: GameState) => ({ ...contextFor(st, id), threatened: new Set([homeworld(st, id).systemId]) })
+    s = planTurrets(threatened(s))
+    const queue = homeworld(s, id).colony!.construction
+    expect(queue).toHaveLength(1)
+    expect(queue[0]).toMatchObject({ building: 'turret' })
+    expect(homeworld(s, id).surface[queue[0].tile].building).not.toBe('defenseBattery')
+    // Not threatened: nothing.
+    expect(homeworld(planTurrets(contextFor(base, id)), id).colony!.construction).toHaveLength(0)
   })
 })

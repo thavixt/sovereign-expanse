@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next'
-import { ADJACENCY, BUILDING_OUTPUT, BUILDINGS } from '../game/data/buildings'
+import { ADJACENCY, BUILDING_OUTPUT, BUILDINGS, TURRET } from '../game/data/buildings'
 import { priceFor } from '../game/economy/money'
 import { modifiersOf } from '../game/economy/modifiers'
 import { BUILDING_TYPES, type BuildingType, type Empire, type Planet } from '../game/types'
@@ -11,8 +11,8 @@ import { isLocked } from '../game/campaign/campaign'
 import { useGameStore } from '../store/gameStore'
 import { cn } from './ui/cn'
 
-/** What a click on a tile (or a drop on one) does: place a building, or demolish one. */
-export type SurfaceTool = BuildingType | 'demolish' | null
+/** What a click on a tile (or a drop on one) does: place a building, a defense turret at a building's corner, or demolish one. */
+export type SurfaceTool = BuildingType | 'turret' | 'demolish' | null
 
 /** Effect numbers for the empire, its techs included (e.g. Efficient Mining raises Mines). */
 function effectParams(empire: Empire): Record<BuildingType, Record<string, number>> {
@@ -76,6 +76,23 @@ export default function BuildPalette({ empire, planet, tool, onToolChange }: Pro
           )
         })}
       </ul>
+      {empire.techs.includes('defenseTurrets') && (
+        <DraggableTool
+          tool="turret"
+          selected={tool === 'turret'}
+          onClick={() => onToolChange(tool === 'turret' ? null : 'turret')}
+          className={cn('mt-1 flex w-full cursor-grab items-center gap-2.5 rounded-lg border px-2.5 py-1.5 text-left transition', tool === 'turret' ? 'border-sky-400 bg-sky-500/15' : 'border-slate-700 hover:border-slate-500')}
+        >
+          <span className="text-xl">{BUILDING_ICON.turret}</span>
+          <span className="min-w-0 flex-1">
+            <span className="flex items-baseline justify-between gap-2">
+              <span className="text-sm font-medium">{t('building.turret')}</span>
+              <Cost {...priceFor(empire, TURRET)} days={TURRET.days} have={empire} />
+            </span>
+            <span className="block text-xs text-slate-400">{t('planet.effect.turret', { max: TURRET.corners })}</span>
+          </span>
+        </DraggableTool>
+      )}
       <DraggableTool
         tool="demolish"
         selected={tool === 'demolish'}
@@ -84,7 +101,7 @@ export default function BuildPalette({ empire, planet, tool, onToolChange }: Pro
       >
         {t('planet.demolish')}
       </DraggableTool>
-      <p className="mt-2 text-xs text-slate-500">{tool === 'demolish' ? t('planet.pickDemolish') : t('planet.pickBuilding')}</p>
+      <p className="mt-2 text-xs text-slate-500">{tool === 'demolish' ? t('planet.pickDemolish') : tool === 'turret' ? t('planet.pickTurret') : t('planet.pickBuilding')}</p>
     </div>
   )
 }

@@ -29,7 +29,7 @@ import Button from '../ui/Button'
 import { cn } from '../ui/cn'
 
 interface Snapshot {
-  sides: { side: GroundSide; units: number; batteries: number; troops: number }[]
+  sides: { side: GroundSide; units: number; batteries: number; turrets: number; troops: number }[]
   ended: BattleEnd | null
   /** The share of its troops the invader loses by retreating (rolled when it landed). */
   retreatLoss: number
@@ -39,11 +39,12 @@ function snapshotOf(battle: GroundBattle): Snapshot {
   const { troopsLeft, defendersLeft } = groundResult(battle)
   return {
     sides: [
-      { side: 'invaders', units: battle.units.filter((u) => u.side === 'invaders').length, batteries: 0, troops: troopsLeft },
+      { side: 'invaders', units: battle.units.filter((u) => u.side === 'invaders').length, batteries: 0, turrets: 0, troops: troopsLeft },
       {
         side: 'defenders',
-        units: battle.units.filter((u) => u.side === 'defenders' && u.kind !== 'battery').length,
+        units: battle.units.filter((u) => u.side === 'defenders' && u.kind !== 'battery' && u.kind !== 'turret').length,
         batteries: battle.units.filter((u) => u.kind === 'battery').length,
+        turrets: battle.units.filter((u) => u.kind === 'turret').length,
         troops: defendersLeft,
       },
     ],
@@ -260,13 +261,14 @@ export default function GroundBattleView({ invasion }: { invasion: PendingInvasi
           🪖 {t('ground.title', { planet: planetName(game, planet) })}
         </h2>
         <ul className="flex flex-wrap gap-4 text-sm">
-          {snapshot.sides.map(({ side, units, batteries, troops }) => (
+          {snapshot.sides.map(({ side, units, batteries, turrets, troops }) => (
             <li key={side} className="flex items-center gap-1.5">
               <span className="size-2.5 rounded-full" style={{ backgroundColor: cssColor(ownerOf(side).color) }} />
               {empireName(t, ownerOf(side))}
               <span className="text-slate-400 tabular-nums">
                 {t(side === 'invaders' ? 'ground.tanks' : 'ground.militia', { count: units })}
-                {batteries > 0 && ` · ${t('ground.batteries', { count: batteries })}`} · {t('ground.troops', { count: Math.ceil(troops) })}
+                {batteries > 0 && ` · ${t('ground.batteries', { count: batteries })}`}
+                {turrets > 0 && ` · ${t('ground.turrets', { count: turrets })}`} · {t('ground.troops', { count: Math.ceil(troops) })}
               </span>
             </li>
           ))}

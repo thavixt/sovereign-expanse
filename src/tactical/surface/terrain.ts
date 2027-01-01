@@ -33,6 +33,8 @@ export interface Battlefield {
   ruins?: readonly number[]
   /** Buildings queued but not built yet (the planet view): drawn faint on their tiles. */
   planned?: readonly { tile: number; building: BuildingType }[]
+  /** Defense turrets (the planet view; in a battle they are units): at a corner of a tile's building, queued ones faint. */
+  turrets?: readonly { tile: number; corner: number; planned: boolean }[]
 }
 
 /** The area a surface is painted in, in its own units: the battle's arena, or a square for the planet view. */
@@ -430,6 +432,38 @@ function paint(ctx: CanvasRenderingContext2D, field: Battlefield, area: Rect, ow
   ctx.save()
   ctx.globalAlpha = PLANNED_ALPHA
   for (const { tile, building } of field.planned ?? []) drawBuilding(ctx, buildingRng, building, (tile % field.side) * w + w / 2, Math.floor(tile / field.side) * h + h / 2, buildingSize, owner.color, owner.species)
+  ctx.restore()
+  // Defense turrets at their buildings' corners, queued ones faint.
+  for (const { tile, corner, planned } of field.turrets ?? []) {
+    const k = buildingSize / 2
+    const x = (tile % field.side) * w + w / 2 + (corner % 2 ? k : -k)
+    const y = Math.floor(tile / field.side) * h + h / 2 + (corner < 2 ? -k : k)
+    paintTurret(ctx, x, y, Math.min(w, h) * 0.09, owner.color, planned ? PLANNED_ALPHA : 1)
+  }
+}
+
+/** A defense turret seen from above: a dark octagon ringed in its owner's colour, a short barrel pointing out. */
+function paintTurret(ctx: CanvasRenderingContext2D, x: number, y: number, r: number, color: number, alpha: number): void {
+  const hex = `#${color.toString(16).padStart(6, '0')}`
+  ctx.save()
+  ctx.globalAlpha = alpha
+  ctx.translate(x, y)
+  ctx.fillStyle = 'rgba(15, 23, 42, 0.92)'
+  ctx.strokeStyle = hex
+  ctx.lineWidth = Math.max(1, r * 0.25)
+  ctx.beginPath()
+  for (let i = 0; i < 8; i++) {
+    const a = (Math.PI / 4) * i + Math.PI / 8
+    if (i === 0) ctx.moveTo(Math.cos(a) * r, Math.sin(a) * r)
+    else ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r)
+  }
+  ctx.closePath()
+  ctx.fill()
+  ctx.stroke()
+  ctx.fillStyle = hex
+  ctx.beginPath()
+  ctx.arc(0, 0, r * 0.45, 0, Math.PI * 2)
+  ctx.fill()
   ctx.restore()
 }
 
