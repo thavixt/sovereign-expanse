@@ -5,6 +5,7 @@ the commit history after each push to master (`scripts/changelog.mjs`, run by `.
 
 - **2027-01-02**
   - New features
+    - The changelog lists each day's new features, improvements and fixes
     - A ship firing from a nebula's clouds is seen for a moment
 - **2027-01-01**
   - New features
