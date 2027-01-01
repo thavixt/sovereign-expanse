@@ -561,6 +561,7 @@
     "surrendered": "{{empire}} has surrendered to {{target}}: every colony it held is theirs now.",
     "dominanceStarted": "{{empire}} holds most of the galaxy's people. If it still does in {{days}} days, it rules the galaxy.",
     "dominanceLost": "{{empire}} no longer holds most of the galaxy's people: the countdown is over.",
+    "dominanceNear": "{{empire}} still holds most of the galaxy's people: in {{days}} days it rules the galaxy.",
     "dominanceVictory": "{{empire}} has held most of the galaxy's people long enough: it rules the galaxy.",
     "allyJoinedWar": "{{empire}} joined the war against {{target}} at the side of its ally {{ally}}.",
     "callRefused": "{{empire}} refused to join the war against {{target}}.",
@@ -1285,7 +1286,8 @@
       "agentsStruck": "Foreign agents strike, or are caught",
       "megaproject": "A megaproject is started, nearly done or finished",
       "consideringWar": "A rival is considering war on you, or ending your alliance (and show it)",
-      "empireEliminated": "An empire is out of the game (and show it)"
+      "empireEliminated": "An empire is out of the game (and show it)",
+      "dominance": "Someone nears dominance victory: its countdown starts or is nearly over (and show it)"
     },
     "simulatedGroundBattlesHint": "On: invasions are decided at once by troop numbers. Off: when you invade, or a rival invades one of your colonies, the game pauses and you command the battle on the planet's surface in 2D: tanks against militia.",
     "sound": "Sound",
@@ -1739,6 +1741,22 @@
       "high": "{{tax}} credits a day in tax: morale {{morale}}.",
       "harsh": "{{tax}} credits a day in tax: morale {{morale}}. Low morale can end in unrest."
     }
+  },
+  "dominanceNotice": {
+    "title": "The race for dominance has begun",
+    "nearTitle": "Dominance is close",
+    "you": "You",
+    "hold": "holds {{share}}% of the people in the galaxy's colonies.",
+    "holdYou": "hold {{share}}% of the people in the galaxy's colonies.",
+    "bar": "{{share}}% of the galaxy's people, against the {{line}}% line",
+    "line": "The line: {{line}}%",
+    "what": "Dominance victory: an empire that holds {{line}}% or more of the people in every colony of the galaxy for {{days}} days in a row rules the galaxy, and the game ends. The countdown has begun; it stops the moment that share falls below the line.",
+    "daysLeft_one": "{{count}} day left.",
+    "daysLeft_other": "{{count}} days left.",
+    "advice": "If it still holds {{line}}% when the time runs out, it wins and you lose. Break it: take its colonies (each one moves its people to you), or grow your own worlds, until its share falls below the line.",
+    "adviceYou": "Keep your share at {{line}}% or more until the time runs out and the galaxy is yours. Your rivals will try to take colonies from you: hold your worlds, and keep them growing.",
+    "continue": "Continue",
+    "close": "Close (the game stays paused)"
   },
   "eliminated": {
     "title": "An empire has fallen",

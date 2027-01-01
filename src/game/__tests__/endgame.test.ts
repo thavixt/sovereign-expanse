@@ -107,6 +107,20 @@ describe('dominance victory', () => {
     expect(won.outcome).toMatchObject({ result: 'victory' })
   })
 
+  it('lasts 180 days, and warns everyone once when DOMINANCE.warningDays are left', () => {
+    expect(DOMINANCE.days).toBe(180)
+    const { s } = dominant()
+    const started = dailyDominance(s)
+    const near = (days: number) => dailyDominance({ ...started, tick: started.tick + (DOMINANCE.days - days) * DAY })
+    const warned = near(DOMINANCE.warningDays)
+    const entries = warned.log.filter((e) => e.message.key === 'log.dominanceNear')
+    expect(entries.map((e) => e.empireId).sort()).toEqual([...warned.empireOrder].sort())
+    expect(entries[0].message.params).toEqual({ empire: s.playerId, days: DOMINANCE.warningDays })
+    // Not the day before, nor after.
+    expect(near(DOMINANCE.warningDays + 1).log.some((e) => e.message.key === 'log.dominanceNear')).toBe(false)
+    expect(near(DOMINANCE.warningDays - 1).log.some((e) => e.message.key === 'log.dominanceNear')).toBe(false)
+  })
+
   it('is a defeat when a rival holds on', () => {
     const { s, rival } = dominant()
     const theirs = edit(s, (d) => {

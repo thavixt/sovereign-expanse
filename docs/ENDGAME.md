@@ -50,7 +50,7 @@ sweep of the last colonies.
   least two empires left.
 - **The countdown** (`dailyDominance` in `dominance.ts`, daily before victory is checked; `GameState.dominance`,
   optional: the empire and since when): it starts when an empire becomes dominant (`log.dominanceStarted` to everyone,
-  with the days) and is dropped when it no longer is (`log.dominanceLost`). After `DOMINANCE.days` (120) days of it,
+  with the days) and is dropped when it no longer is (`log.dominanceLost`). With `DOMINANCE.warningDays` (30) days left everyone is warned (`log.dominanceNear`). After `DOMINANCE.days` (180) days of it,
   that empire wins: victory for the player if it is theirs, defeat otherwise (with several humans, the winner is that
   empire).
 - **Shown:** a 👑 chip in the top bar while a countdown runs, in the dominant empire's colour, with the days left and
@@ -100,4 +100,5 @@ A standing order for a fleet to take everything in an area, the attacking counte
 dominance (shares in stalemates stay between 20% and 75%), so it is 65%. At 65%, 2 of 8 games ended by dominance (a
 tiny galaxy on day 390, a medium one on day 1,480) and 1 surrender happened (in a game of three, it left two). Games
 of three or four empires still mostly stall; surrender only comes in once three or fewer are left. Later raised to 75%
-for 120 days (`29ff787`), so dominance is a clear win rather than a stalemate's end.
+for 120 days (`29ff787`), so dominance is a clear win rather than a stalemate's end, then to 180 days with a dialog when
+the countdown starts and when 30 days are left.

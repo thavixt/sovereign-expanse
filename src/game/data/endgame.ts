@@ -17,5 +17,7 @@ export const DOMINANCE = {
   /** The share of all the people in the galaxy's colonies that makes an empire dominant. */
   share: 0.75,
   /** Days it must stay dominant to win. */
-  days: 120,
+  days: 180,
+  /** Everyone is warned when this many days are left. */
+  warningDays: 30,
 } as const

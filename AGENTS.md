@@ -1400,9 +1400,12 @@ online tab (`OnlineRules`). Still to do: testing on separate devices and network
   new game dialog and the lobby, absent off; never in missions): daily before victory is checked (`dailyDominance`), an
   empire with at least 75% of the people in all colonies (`dominantEmpire`, `populationShares`; two or more empires left)
   starts a countdown (`GameState.dominance`, optional: empire and since when; `log.dominanceStarted`), dropped when it
-  falls below (`log.dominanceLost`); after 120 days that empire wins (`log.dominanceVictory`; victory for the player if
+  falls below (`log.dominanceLost`); with 30 days left everyone is warned (`log.dominanceNear`, `DOMINANCE.warningDays`); after 180 days that empire wins (`log.dominanceVictory`; victory for the player if
   it is theirs, defeat otherwise; with several humans, `winner`). The top bar's `DominanceChip` (👑, the days left, in the
-  empire's colour) shows it.
+  empire's colour) shows it. The start and the warning pause the game (auto-pause option "Someone nears dominance victory",
+  on by default) and open `DominanceDialog` (`dominanceNoticeId` in the store): who holds the people and their share
+  against the line, what dominance victory is (at the start), the days left, and what to do: hold on if it is the
+  player's, break it if it is a rival's; Continue or Space resumes, ✕ stays paused.
 - An empire with no colonies left gets `eliminatedAt` (its tick). Everyone gets a
   `log.empireEliminated` entry (for the player, with the auto-pause option for it on, the game pauses and
   `EliminatedDialog` announces it: who, lost its last colony or surrendered to whom, how many empires are left; Continue or
@@ -2087,8 +2090,8 @@ inline in logic.
 ### Victory and defeat
 
 - **Victory:** every rival empire has lost all its colonies (or surrendered), or, with Dominance victory, you have held
-  75% of the galaxy's people for 120 days.
-- **Defeat:** you have lost all your colonies, or a rival has held dominance for 120 days.
+  75% of the galaxy's people for 180 days.
+- **Defeat:** you have lost all your colonies, or a rival has held dominance for 180 days.
 - The end screen shows a summary: days played, systems owned, ships built and lost, and
   every empire's status.
 

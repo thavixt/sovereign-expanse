@@ -34,7 +34,7 @@ export function dominanceDaysLeft(state: GameState): number | null {
 
 /**
  * Daily, before victory is checked: starts the countdown when an empire becomes dominant, drops it when it no longer
- * is, and ends the game once it has run out. Off without the option and in campaign missions.
+ * is, warns everyone when DOMINANCE.warningDays are left, and ends the game once it has run out. Off without the option and in campaign missions.
  */
 export function dailyDominance(state: GameState): GameState {
   if (!state.options.dominance || state.campaign || state.outcome) return state
@@ -50,9 +50,16 @@ export function dailyDominance(state: GameState): GameState {
     for (const id of s.empireOrder) s = logEvent(s, id, { key: 'log.dominanceStarted', params: { empire: leader, days: DOMINANCE.days } })
     return s
   }
-  if (!s.dominance || dominanceDaysLeft(s)! > 0) return s
+  const countdown = s.dominance
+  if (!countdown) return s
+  const left = dominanceDaysLeft(s)!
+  // Nearly there: everyone is warned, once (the day the countdown reaches it).
+  if (left === DOMINANCE.warningDays) {
+    for (const id of s.empireOrder) s = logEvent(s, id, { key: 'log.dominanceNear', params: { empire: countdown.empireId, days: left } })
+  }
+  if (left > 0) return s
   // The countdown has run out: the dominant empire wins.
-  const winner = s.dominance.empireId
+  const winner = countdown.empireId
   for (const id of s.empireOrder) s = logEvent(s, id, { key: 'log.dominanceVictory', params: { empire: winner } })
   if (severalHumans(s)) return { ...s, outcome: { result: winner === s.playerId ? 'victory' : 'defeat', tick: s.tick, winner } }
   return { ...s, outcome: { result: winner === s.playerId ? 'victory' : 'defeat', tick: s.tick } }

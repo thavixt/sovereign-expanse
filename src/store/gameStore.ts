@@ -115,6 +115,8 @@ export interface GameStore extends FleetSelection {
   warWarningId: number | null
   /** The log entry announcing an empire out of the game (EliminatedDialog), or null. */
   eliminatedId: number | null
+  /** The log entry of a dominance countdown starting or nearly over (DominanceDialog), or null. */
+  dominanceNoticeId: number | null
   /** The player's new colonies waiting for their build mode to be chosen (in BuildModeDialog), oldest first. */
   buildModeQueue: PlanetId[]
   /** Picking the two systems of a patrol on the map: the fleet, and the first system once picked (null: not picking). */
@@ -182,6 +184,8 @@ export interface GameStore extends FleetSelection {
   closeWarWarning: (resume: boolean) => void
   /** Closes the announcement of an empire out of the game; `resume`: time runs again. */
   closeEliminated: (resume: boolean) => void
+  /** Closes the dominance notice; `resume`: time runs again. */
+  closeDominanceNotice: (resume: boolean) => void
   /** Closes the offer dialog (the offer stays open in the diplomacy panel); `resume`: time runs again. */
   closeProposal: (resume: boolean) => void
   /** Ends the waiting 2D battle with its result; `withdraw` also sends the player's surviving ships away. */
@@ -407,7 +411,7 @@ function endGame(game: GameState, before: GameState, me: EmpireId): Partial<Game
   const blasts = game.log.filter((e) => e.id >= before.nextId && e.empireId === me && FX_OF_LOG[e.message.key])
   const wait = Math.max(0, ...blasts.map((e) => FX_DURATION[FX_OF_LOG[e.message.key]] * 1000))
   if (wait > 0) setTimeout(() => useGameStore.getState().game === game && useGameStore.setState({ endScreenOpen: true }), wait)
-  return { speed: 0, endScreenOpen: wait === 0, selectedPlanetId: null, openReportId: null, researchOpen: false, diplomacyOpen: false, overviewOpen: false, bombTargetingOpen: false, randomEventId: null, proposalId: null, warWarningId: null, eliminatedId: null }
+  return { speed: 0, endScreenOpen: wait === 0, selectedPlanetId: null, openReportId: null, researchOpen: false, diplomacyOpen: false, overviewOpen: false, bombTargetingOpen: false, randomEventId: null, proposalId: null, warWarningId: null, eliminatedId: null, dominanceNoticeId: null }
 }
 
 /** Store state for showing `game` from the start (commanding `me`, the player's empire offline): paused, home system selected and centred. */
@@ -436,6 +440,7 @@ function openGame(game: GameState, me: EmpireId = game.playerId): Partial<GameSt
     proposalId: null,
     warWarningId: null,
     eliminatedId: null,
+    dominanceNoticeId: null,
     buildModeQueue: [],
     patrolPick: null,
   }
@@ -481,6 +486,7 @@ export const useGameStore = create<GameStore>()((set, get) => ({
   proposalId: null,
   warWarningId: null,
   eliminatedId: null,
+  dominanceNoticeId: null,
   buildModeQueue: [],
   patrolPick: null,
   settings: loadSettings(),
@@ -525,6 +531,7 @@ export const useGameStore = create<GameStore>()((set, get) => ({
       proposalId: null,
       warWarningId: null,
     eliminatedId: null,
+    dominanceNoticeId: null,
       buildModeQueue: [],
       patrolPick: null,
     })
@@ -562,6 +569,8 @@ export const useGameStore = create<GameStore>()((set, get) => ({
     const warWarning = settings.autoPause.consideringWar ? (newPlayerEntry(game, next, 'log.consideringWar', me) ?? newPlayerEntry(game, next, 'log.allianceEnding', me)) : null
     // (An option) an empire out of the game pauses it and opens its announcement.
     const eliminated = settings.autoPause.empireEliminated ? newElimination(game, next, me) : null
+    // (An option) a dominance countdown starting or nearly over pauses it and opens its notice.
+    const dominance = settings.autoPause.dominance ? (newPlayerEntry(game, next, 'log.dominanceNear', me) ?? newPlayerEntry(game, next, 'log.dominanceStarted', me)) : null
     // (An option) a rival's offer pauses the game and opens its dialog.
     const proposal = settings.autoPause.proposal ? next.proposals.find((p) => p.to === me && !game.proposals.some((q) => q.id === p.id)) : undefined
     // Selected fleets can disappear (colony ship used up, destroyed in battle).
@@ -573,6 +582,7 @@ export const useGameStore = create<GameStore>()((set, get) => ({
       ...(randomEvent !== null ? { randomEventId: randomEvent } : {}),
       ...(warWarning !== null ? { warWarningId: warWarning } : {}),
       ...(eliminated !== null ? { eliminatedId: eliminated } : {}),
+      ...(dominance !== null ? { dominanceNoticeId: dominance } : {}),
       ...(proposal ? { proposalId: proposal.id } : {}),
       ...(gameJustEnded(game, next) ? endGame(next, game, me) : {}),
       ...refreshSelection(get(), next, merged),
@@ -746,6 +756,11 @@ export const useGameStore = create<GameStore>()((set, get) => ({
     const canRun = resume && game !== null && !game.outcome && !isWaiting(game) && !get().online
     set({ warWarningId: null, ...(canRun ? { speed: resumeSpeed } : {}) })
   },
+  closeDominanceNotice: (resume) => {
+    const { game, resumeSpeed } = get()
+    const canRun = resume && game !== null && !game.outcome && !isWaiting(game) && !get().online
+    set({ dominanceNoticeId: null, ...(canRun ? { speed: resumeSpeed } : {}) })
+  },
   closeEliminated: (resume) => {
     const { game, resumeSpeed } = get()
     const canRun = resume && game !== null && !game.outcome && !isWaiting(game) && !get().online
@@ -813,6 +828,7 @@ export const useGameStore = create<GameStore>()((set, get) => ({
     else if (s.proposalId !== null) s.closeProposal(true)
     else if (s.warWarningId !== null) s.closeWarWarning(true)
     else if (s.eliminatedId !== null) s.closeEliminated(true)
+    else if (s.dominanceNoticeId !== null) s.closeDominanceNotice(true)
     else if (s.patrolPick) s.cancelPatrolPick()
     else if (s.bombTargetingOpen) s.setBombTargetingOpen(false)
     else if (s.researchOpen) s.setResearchOpen(false)
@@ -856,10 +872,12 @@ export const useGameStore = create<GameStore>()((set, get) => ({
     const randomEvent = settings.autoPause.randomEvent ? newRandomEvent(game, next, me) : null
     const warWarning = settings.autoPause.consideringWar ? (newPlayerEntry(game, next, 'log.consideringWar', me) ?? newPlayerEntry(game, next, 'log.allianceEnding', me)) : null
     const eliminated = settings.autoPause.empireEliminated ? newElimination(game, next, me) : null
+    const dominance = settings.autoPause.dominance ? (newPlayerEntry(game, next, 'log.dominanceNear', me) ?? newPlayerEntry(game, next, 'log.dominanceStarted', me)) : null
     const proposal = settings.autoPause.proposal ? next.proposals.find((p) => p.to === me && !game.proposals.some((q) => q.id === p.id)) : undefined
     set({
       game: next,
       ...(eliminated !== null ? { eliminatedId: eliminated } : {}),
+      ...(dominance !== null ? { dominanceNoticeId: dominance } : {}),
       ...(ask.length > 0 ? { buildModeQueue: [...get().buildModeQueue, ...ask] } : {}),
       ...(bombsArrived ? { bombTargetingOpen: true, researchOpen: false } : {}),
       ...(randomEvent !== null ? { randomEventId: randomEvent } : {}),
