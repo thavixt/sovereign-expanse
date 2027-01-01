@@ -1760,7 +1760,7 @@ The dev gallery (`scripts/dev-pages.mjs`, one page with a tab each for the docs,
 cinematics, effects, ships, fleets (their map icons), space battle (a pre-made 2D ship battle of two mixed fleets in
 open space, a nebula and an asteroid field, `scripts/dev-docs/spaceBattle.ts`: Fight fights them out live, Sound plays the
 first one's sounds for tuning), ground (the ground battles' battlefield on each planet type,
-`scripts/dev-docs/ground.ts`), species, the research tree and sounds, kept in the address as `#docs` / `#campaign` /
+`scripts/dev-docs/ground.ts`; Fight fights them out live, Sound plays the first one's sounds), species, the research tree and sounds, kept in the address as `#docs` / `#campaign` /
 `#cinematics` / `#effects` / `#ships` / `#fleets` / `#space` / `#ground` / `#species` / `#research` / `#sounds`; served by `dev-page.mjs`) runs a small Vite dev server of its
 own (from port 5180, with a cache of its own, `node_modules/.vite-dev-pages`) and prints its address;
 it reloads by itself when a file it uses changes. `npm run dev` starts it beside the game's server.

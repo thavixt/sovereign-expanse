@@ -8,7 +8,10 @@ import { Rng, seedFromString } from '../../src/game/rng'
 import { addFleet, newShips } from '../../src/game/state'
 import { PLANET_TYPES, type BuildingType, type EmpireId, type GameState, type PlanetType, type Tile } from '../../src/game/types'
 import en from '../../src/i18n/en-us.json'
-import { createGroundBattle, updateGroundBattle, type GroundBattle } from '../../src/tactical/ground'
+import { createGroundBattle, GROUND_UNITS, updateGroundBattle, type GroundBattle } from '../../src/tactical/ground'
+import { battleSounds } from '../../src/audio/battleSounds'
+import { setVolumes, unlockAudio } from '../../src/audio/engine'
+import { DEFAULT_SETTINGS } from '../../src/settings'
 import { drawGroundBattle } from '../../src/tactical/groundDraw'
 import { drawBuilding } from '../../src/tactical/surface/buildings'
 import { BUILDING_TYPES } from '../../src/game/types'
@@ -65,11 +68,12 @@ function sampleBattle(type: PlanetType) {
   return { battle: createGroundBattle(withFleet, fleetId, planet.id, me), me, defender }
 }
 
-function card(type: PlanetType): HTMLElement {
+function card(type: PlanetType, index: number): HTMLElement {
   const el = document.createElement('div')
   el.className = 'card'
   const title = document.createElement('h3')
-  title.textContent = en.planetType[type]
+  // The first battle is the one heard with Sound (all of them at once would be a wash).
+  title.textContent = index === 0 ? `${en.planetType[type]}: the one heard with Sound` : en.planetType[type]
   el.append(title)
 
   const width = 520
@@ -85,7 +89,12 @@ function card(type: PlanetType): HTMLElement {
   const { battle, me, defender } = sampleBattle(type)
   const colors = new Map<EmpireId, number>([[me, INVADER.color], [defender, color]])
   const kinds = new Map<EmpireId, SpeciesId>([[me, INVADER.species], [defender, species]])
-  const live: Live = { battle, draw: (b) => drawGroundBattle(ctx, width, height, b, colors, kinds, new Set(), null), restart: () => sampleBattle(type).battle }
+  const live: Live = {
+    battle,
+    draw: (b) => drawGroundBattle(ctx, width, height, b, colors, kinds, new Set(), null),
+    restart: () => sampleBattle(type).battle,
+    ...(index === 0 ? { sounds: battleSounds() } : {}),
+  }
   live.draw(battle)
   lives.push(live)
   el.append(canvas)
@@ -97,10 +106,13 @@ interface Live {
   battle: GroundBattle
   draw: (battle: GroundBattle) => void
   restart: () => GroundBattle
+  /** The first card's: its sounds while Sound is on. */
+  sounds?: ReturnType<typeof battleSounds>
   endedAt?: number
 }
 let lives: Live[] = []
 let fighting = false
+let withSound = false
 let last = 0
 
 function fight(now: number) {
@@ -110,12 +122,14 @@ function fight(now: number) {
   for (const live of lives) {
     live.battle.allOut = true
     updateGroundBattle(live.battle, dt)
+    if (withSound && live.sounds) live.sounds.update({ shots: live.battle.shots, destroyed: live.battle.destroyed.map((u) => ({ x: u.x, size: GROUND_UNITS[u.kind].size })), ended: live.battle.ended })
     // Over: a few seconds to look at it, then a fresh one.
     if (live.battle.ended) {
       live.endedAt ??= now
       if (now - live.endedAt > 4000) {
         live.battle = live.restart()
         live.endedAt = undefined
+        if (live.sounds) live.sounds = battleSounds()
       }
     }
     live.draw(live.battle)
@@ -165,7 +179,7 @@ function render() {
   const grid = document.createElement('div')
   grid.className = 'grid'
   grid.append(buildingSheet())
-  for (const type of LIVABLE) grid.append(card(type))
+  LIVABLE.forEach((type, i) => grid.append(card(type, i)))
   gallery.append(grid)
 }
 
@@ -191,6 +205,16 @@ function controls(bar: HTMLElement) {
   fightLabel.title = 'Fight every battle out live: marks, smoke and weather'
   fightLabel.append(box, ' Fight')
   bar.append(fightLabel)
+  // Sound: the first battle's, as the game makes it (browsers allow it only after a click).
+  setVolumes({ master: DEFAULT_SETTINGS.masterVolume / 100, music: DEFAULT_SETTINGS.musicVolume / 100, effects: DEFAULT_SETTINGS.effectsVolume / 100, muted: false })
+  document.addEventListener('pointerdown', unlockAudio, true)
+  const soundBox = document.createElement('input')
+  soundBox.type = 'checkbox'
+  soundBox.onchange = () => (withSound = soundBox.checked)
+  const soundLabel = document.createElement('label')
+  soundLabel.title = 'Play the first battle’s sounds while it is fought'
+  soundLabel.append(soundBox, ' Sound')
+  bar.append(soundLabel)
   for (const c of COLORS) {
     const b = document.createElement('button')
     b.style.background = `#${c.toString(16).padStart(6, '0')}`
