@@ -110,12 +110,12 @@ describe('battle sounds', () => {
     const { battleSounds } = await import('../battleSounds')
     const sounds = battleSounds()
     const shot = { x1: 0, x2: 900, size: 12 }
-    const shots = [shot, { x1: 1200, x2: 100, size: 28 }, { x1: 600, x2: 700, kind: 'tank' as const }, { x1: 500, x2: 600, kind: 'militia' as const }]
+    const shots = [shot, { x1: 1200, x2: 100, size: 28 }, { x1: 600, x2: 700, kind: 'tank' as const }, { x1: 500, x2: 600, kind: 'militia' as const }, { x1: 400, x2: 500, kind: 'battery' as const }]
     sounds.update({ shots, destroyed: [], ended: null })
     sounds.update({ shots, destroyed: [{ x: 10, size: 28 }], ended: null })
     sounds.update({ shots: [], destroyed: [{ x: 10, size: 28 }], ended: 'victory' })
     sounds.update({ shots: [], destroyed: [{ x: 10, size: 28 }], ended: 'victory' })
-    expect(play.mock.calls.map(([id]) => id)).toEqual(['laserLight', 'hitLight', 'laserHeavy', 'hitHeavy', 'cannon', 'hitLight', 'rifle', 'explosionBig', 'victory'])
+    expect(play.mock.calls.map(([id]) => id)).toEqual(['laserLight', 'hitLight', 'laserHeavy', 'hitHeavy', 'groundLaser', 'groundImpact', 'groundBlaster', 'laserHeavy', 'hitHeavy', 'explosionBig', 'victory'])
     // Panned by where it happened: shots at the shooter, hits at the target.
     expect(play.mock.calls[0][1]?.pan).toBeLessThan(0)
     expect(play.mock.calls[1][1]?.pan).toBeGreaterThan(0)

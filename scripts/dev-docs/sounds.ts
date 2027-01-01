@@ -12,7 +12,7 @@ const GROUPS: [string, SoundId[]][] = [
   ['Events', ['alert', 'danger', 'loss', 'success', 'research', 'news', 'spy', 'megaproject']],
   ['Orders', ['engage', 'arrive', 'build', 'rush', 'invade']],
   ['Superweapons', ['nuke', 'shatter', 'bomberBlast']],
-  ['2D battles', ['laserLight', 'laserHeavy', 'hitLight', 'hitHeavy', 'cannon', 'rifle', 'explosion', 'explosionBig', 'victory', 'defeat']],
+  ['2D battles', ['laserLight', 'laserHeavy', 'hitLight', 'hitHeavy', 'groundLaser', 'groundBlaster', 'groundImpact', 'explosion', 'explosionBig', 'victory', 'defeat']],
 ]
 
 const PIECES: [PieceId, string][] = [
@@ -101,7 +101,7 @@ export function mountSounds(controls: HTMLElement, gallery: HTMLElement) {
       { className: 'grid' },
       barrage('Ship battle', ['laserLight', 'laserLight', 'hitLight', 'laserHeavy', 'hitHeavy', 'explosion'], 25, 4),
       barrage('Big ship battle', ['laserLight', 'hitLight', 'laserHeavy', 'laserHeavy', 'hitHeavy', 'explosionBig', 'explosion'], 60, 4),
-      barrage('Ground battle', ['rifle', 'rifle', 'rifle', 'cannon', 'hitLight', 'explosion'], 40, 4),
+      barrage('Ground battle', ['groundBlaster', 'groundBlaster', 'groundBlaster', 'groundLaser', 'groundImpact', 'laserHeavy', 'explosion'], 40, 4),
     ),
   )
 

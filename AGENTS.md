@@ -1575,7 +1575,8 @@ audio files). The one exception is the story's narration, recorded ahead of time
     building, cancelling, rushing, invading (superweapons sound with their blast, from the log).
   - 2D battles (`battleSounds.ts`, fed each frame by the battle views): lasers by ship size
     (`laserLight`, `laserHeavy` from `SHIP_SIZE` 16) and their hits at the target (`hitLight`,
-    `hitHeavy`, also for tank shells), tank cannon, militia rifles, explosions,
+    `hitHeavy`); in ground battles energy weapons, no gunpowder: tanks', grav tanks' and turrets' laser cannon
+    (`groundLaser`) and their blasts (`groundImpact`), militia blasters (`groundBlaster`, sparse), Fortresses' heavy lasers; explosions,
     panned by position, then victory or defeat. Simulated battles have only their log sounds.
 - **Music** (`compose.ts` writes the notes, `music.ts` plays them): pieces made of a chord
   progression and melodies picked by a seeded generator, played by instruments made in code

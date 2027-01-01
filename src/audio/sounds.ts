@@ -312,34 +312,46 @@ export const SOUNDS = {
     jitter: 0.05,
     space: 0.5,
   },
-  // A tank's plasma cannon: a crack, a saturated boom and an electric zap.
-  cannon: {
+  // Ground battles: energy weapons, no gunpowder. A tank's (or turret's) laser cannon: a bright zap falling fast
+  // into a heavy saturated beam, a sub-bass thump under it, and a short plasma hiss, ringing out.
+  groundLaser: {
     voices: [
-      { wave: 'noise', attack: 0.001, decay: 0.03, gain: 0.5, filter: { type: 'highpass', freq: 2200 } },
-      { wave: 'noise', attack: 0.002, decay: 0.26, gain: 0.9, drive: 3, filter: { type: 'lowpass', freq: 1800, to: 150 } },
-      { wave: 'sine', freq: 140, to: 42, attack: 0.002, decay: 0.24, gain: 0.8, drive: 2 },
-      { wave: 'sawtooth', freq: 1500, to: 220, sweep: 0.08, attack: 0.002, decay: 0.12, gain: 0.3, fm: { ratio: 0.5, depth: 2, to: 0 }, filter: { type: 'bandpass', freq: 1600, q: 2 } },
+      { wave: 'sine', freq: 1600, to: 260, sweep: 0.12, attack: 0.002, decay: 0.2, gain: 0.55, fm: { ratio: 1.5, depth: 2.2, to: 0.2 }, drive: 1.5 },
+      { wave: 'sawtooth', freq: 340, to: 95, sweep: 0.22, attack: 0.003, decay: 0.3, gain: 0.4, fm: { ratio: 2.01, depth: 1.5, to: 0.2 }, drive: 2, filter: { type: 'lowpass', freq: 2600, to: 320, q: 3 } },
+      { wave: 'sine', freq: 90, to: 38, sweep: 0.2, attack: 0.002, decay: 0.28, gain: 0.8, drive: 1.5 },
+      { wave: 'noise', delay: 0.02, attack: 0.02, decay: 0.2, gain: 0.08, filter: { type: 'bandpass', freq: 3800, to: 1400, q: 3 } },
     ],
-    volume: 0.28,
-    cooldown: 0.06,
+    volume: 0.2,
+    cooldown: 0.07,
     maxVoices: 4,
-    jitter: 0.08,
-    space: 0.25,
+    jitter: 0.07,
+    space: 0.45,
   },
-  // Militia pulse rifles: a gunshot (a saturated crack, the bang's body and a small thump) with
-  // a faint electric zip on top.
-  rifle: {
+  // Militia blasters: a lighter, higher bolt, short and clean (no crack), kept sparse: dozens fire at once.
+  groundBlaster: {
     voices: [
-      { wave: 'noise', attack: 0.001, decay: 0.035, gain: 0.9, drive: 4, filter: { type: 'highpass', freq: 1200 } },
-      { wave: 'noise', attack: 0.001, decay: 0.14, gain: 0.8, drive: 3, filter: { type: 'lowpass', freq: 2600, to: 280 } },
-      { wave: 'sine', freq: 160, to: 50, attack: 0.001, decay: 0.09, gain: 0.7, drive: 2 },
-      { wave: 'square', freq: 2200, to: 900, sweep: 0.03, attack: 0.001, decay: 0.05, gain: 0.18, fm: { ratio: 1.5, depth: 1.5, to: 0 }, filter: { type: 'bandpass', freq: 1800, q: 1.5 } },
+      { wave: 'sine', freq: 2400, to: 620, sweep: 0.08, attack: 0.001, decay: 0.11, gain: 0.5, fm: { ratio: 1.41, depth: 1.8, to: 0.1 } },
+      { wave: 'triangle', freq: 700, to: 300, sweep: 0.1, attack: 0.002, decay: 0.12, gain: 0.3, filter: { type: 'lowpass', freq: 2200, to: 600 } },
+      { wave: 'sine', freq: 140, to: 70, attack: 0.001, decay: 0.08, gain: 0.35 },
     ],
-    volume: 0.16,
-    cooldown: 0.035,
-    maxVoices: 4,
-    jitter: 0.1,
-    space: 0.25,
+    volume: 0.1,
+    cooldown: 0.09,
+    maxVoices: 3,
+    jitter: 0.12,
+    space: 0.35,
+  },
+  // A laser bolt bursting on the ground or a target: a muffled plasma blast, a deep punch and a short rumble.
+  groundImpact: {
+    voices: [
+      { wave: 'noise', delay: 0.015, attack: 0.002, decay: 0.32, gain: 0.9, drive: 2.5, filter: { type: 'lowpass', freq: 1100, to: 70 } },
+      { wave: 'sine', freq: 85, to: 26, delay: 0.015, attack: 0.002, decay: 0.38, gain: 0.9, drive: 2 },
+      { wave: 'square', freq: 52, to: 26, delay: 0.015, attack: 0.005, decay: 0.3, gain: 0.2, filter: { type: 'lowpass', freq: 220, to: 60 } },
+    ],
+    volume: 0.2,
+    cooldown: 0.07,
+    maxVoices: 3,
+    jitter: 0.08,
+    space: 0.5,
   },
   // A ship or tank blowing apart: a dull crack, a deep saturated roar, a sub-bass punch with a
   // rumble under it, and low debris crackling after it.

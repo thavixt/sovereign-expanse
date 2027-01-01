@@ -14,7 +14,7 @@ interface Shooting {
   x2: number
   /** Ship battles: the shooter's size. */
   size?: number
-  /** Ground battles: the shooter's kind (turrets and batteries fire cannon, like tanks). */
+  /** Ground battles: the shooter's kind (tanks, grav tanks and turrets fire laser cannon; Fortresses heavy lasers). */
   kind?: 'tank' | 'gravTank' | 'militia' | 'battery' | 'turret'
 }
 
@@ -35,13 +35,13 @@ export interface BattleSoundInput {
 const panOf = (x: number) => Math.max(-0.8, Math.min(0.8, (x / ARENA.width) * 2 - 1))
 
 const shotSound = (shot: Shooting): SoundId => {
-  if (shot.kind) return shot.kind === 'militia' ? 'rifle' : 'cannon'
+  if (shot.kind) return shot.kind === 'militia' ? 'groundBlaster' : shot.kind === 'battery' ? 'laserHeavy' : 'groundLaser'
   return (shot.size ?? 0) >= HEAVY_SIZE ? 'laserHeavy' : 'laserLight'
 }
 
-/** The sound of a shot striking its target: ships' beams and tanks' shells (rifles are too many). */
+/** The sound of a shot striking its target: ships' beams and the ground's heavy guns (militia bolts are too many). */
 const hitSound = (shot: Shooting): SoundId | null => {
-  if (shot.kind) return shot.kind === 'militia' ? null : 'hitLight'
+  if (shot.kind) return shot.kind === 'militia' ? null : shot.kind === 'battery' ? 'hitHeavy' : 'groundImpact'
   return (shot.size ?? 0) >= HEAVY_SIZE ? 'hitHeavy' : 'hitLight'
 }
 
