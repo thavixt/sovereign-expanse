@@ -1399,7 +1399,10 @@ online tab (`OnlineRules`). Still to do: testing on separate devices and network
   it is theirs, defeat otherwise; with several humans, `winner`). The top bar's `DominanceChip` (👑, the days left, in the
   empire's colour) shows it.
 - An empire with no colonies left gets `eliminatedAt` (its tick). Everyone gets a
-  `log.empireEliminated` entry, its remaining fleets disband (so they can't besiege or
+  `log.empireEliminated` entry (for the player, with the auto-pause option for it on, the game pauses and
+  `EliminatedDialog` announces it: who, lost its last colony or surrendered to whom, how many empires are left; Continue or
+  Space resumes, ✕ stays paused; `eliminatedId` in the store, set by `newElimination` after time runs, an online frame or
+  an order; never for the player's own defeat or once the game is over, where the end screen tells it), its remaining fleets disband (so they can't besiege or
   block anyone), and it can't give orders any more.
 - The game ends with `outcome: { result, tick }`: defeat when the player is eliminated
   (this wins over rivals falling at the same moment), victory when every rival is. There is no allied victory:
@@ -1538,7 +1541,8 @@ the defaults. Defaults are the same on every device.
   a rival declares war (`log.warDeclared`), a rival is considering war or ending your alliance (`log.consideringWar`,
   `log.allianceEnding`, which also open its dialog), foreign agents strike or are caught (`log.agentsStruck.*`,
   `log.spiesCaught`), a rival offers peace, trade or an alliance, or calls you to arms (`log.peaceProposed`,
-  `log.tradeProposed`, `log.allianceProposed`, `log.callToArms`, which also open its dialog), a random event happens (`log.event.*`, which also opens its dialog: see Random events).
+  `log.tradeProposed`, `log.allianceProposed`, `log.callToArms`, which also open its dialog), a random event happens (`log.event.*`, which also opens its dialog: see Random events), an empire is out of the game
+  (`log.empireEliminated`, which also opens its announcement).
   The store's `shouldAutoPause` pauses when the player gets one of them.
 
 ### Sound

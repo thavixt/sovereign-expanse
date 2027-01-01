@@ -1284,7 +1284,8 @@
       "proposal": "A rival offers peace, trade or an alliance, or calls you to arms (and show the offer)",
       "agentsStruck": "Foreign agents strike, or are caught",
       "megaproject": "A megaproject is started, nearly done or finished",
-      "consideringWar": "A rival is considering war on you, or ending your alliance (and show it)"
+      "consideringWar": "A rival is considering war on you, or ending your alliance (and show it)",
+      "empireEliminated": "An empire is out of the game (and show it)"
     },
     "simulatedGroundBattlesHint": "On: invasions are decided at once by troop numbers. Off: when you invade, or a rival invades one of your colonies, the game pauses and you command the battle on the planet's surface in 2D: tanks against militia.",
     "sound": "Sound",
@@ -1738,6 +1739,15 @@
       "high": "{{tax}} credits a day in tax: morale {{morale}}.",
       "harsh": "{{tax}} credits a day in tax: morale {{morale}}. Low morale can end in unrest."
     }
+  },
+  "eliminated": {
+    "title": "An empire has fallen",
+    "fell": "has lost its last colony and is out of the game. Its fleets disband.",
+    "surrendered": "has surrendered, and every colony it held now belongs to",
+    "left_one": "{{count}} empire is left in the galaxy.",
+    "left_other": "{{count}} empires are left in the galaxy.",
+    "continue": "Continue",
+    "close": "Close (the game stays paused)"
   },
   "buildMode": {
     "title": "Strategy",

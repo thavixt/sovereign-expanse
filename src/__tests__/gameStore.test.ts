@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { newColonyModes, newPlayerEntry, newRandomEvent, ownOrders, shouldAutoPause, useGameStore } from '../store/gameStore'
+import { newColonyModes, newElimination, newPlayerEntry, newRandomEvent, ownOrders, shouldAutoPause, useGameStore } from '../store/gameStore'
 import { logEvent } from '../game/state'
 import type { EmpireId, GameState, PlanetId } from '../game/types'
 import { DEFAULT_SETTINGS } from '../settings'
@@ -396,5 +396,23 @@ describe('online: what the store does after each frame', () => {
     expect(useGameStore.getState().randomEventId).toBe(next.log.at(-1)!.id)
     useGameStore.getState().closeRandomEvent(true)
     expect(useGameStore.getState()).toMatchObject({ randomEventId: null, speed: 0 })
+  })
+})
+
+describe('an empire out of the game', () => {
+  it('opens the announcement for a rival that falls, not for our own defeat or once the game is over', () => {
+    useGameStore.getState().newGame({ ...options, rivals: 2 })
+    const before = useGameStore.getState().game!
+    const me = before.playerId
+    const rival = before.empireOrder[1]
+    const fallen = (s: GameState, id: EmpireId) => s.empireOrder.reduce((acc, e) => logEvent(acc, e, { key: 'log.empireEliminated', params: { empire: id } }), s)
+    const after = fallen(before, rival)
+    expect(newElimination(before, after, me)).toBe(after.log.filter((e) => e.empireId === me).at(-1)!.id)
+    expect(newElimination(before, fallen(before, me), me)).toBeNull()
+    expect(newElimination(before, { ...after, outcome: { result: 'victory', tick: after.tick } }, me)).toBeNull()
+    // Issuing an order that ends a rival opens it too; Space (closeTopPanel) closes it.
+    useGameStore.setState({ game: after, eliminatedId: newElimination(before, after, me) })
+    expect(useGameStore.getState().closeTopPanel()).toBe(true)
+    expect(useGameStore.getState().eliminatedId).toBeNull()
   })
 })

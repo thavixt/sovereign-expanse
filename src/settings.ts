@@ -16,7 +16,7 @@ export const TACTICAL_MIN_SHIPS = [0, 10, 20, 40] as const
 export type TacticalMinShips = (typeof TACTICAL_MIN_SHIPS)[number]
 
 /** Events that can pause the game for the player, each with its own option. */
-export const AUTO_PAUSE_OPTIONS = ['enemyFleetArrived', 'battleStarted', 'colonyBesieged', 'colonyLost', 'techResearched', 'randomEvent', 'warDeclared', 'consideringWar', 'proposal', 'agentsStruck', 'megaproject'] as const
+export const AUTO_PAUSE_OPTIONS = ['enemyFleetArrived', 'battleStarted', 'colonyBesieged', 'colonyLost', 'techResearched', 'randomEvent', 'warDeclared', 'consideringWar', 'proposal', 'agentsStruck', 'megaproject', 'empireEliminated'] as const
 export type AutoPauseOption = (typeof AUTO_PAUSE_OPTIONS)[number]
 
 /** The log entries behind each auto-pause option. */
@@ -32,6 +32,7 @@ export const AUTO_PAUSE_EVENTS: Record<AutoPauseOption, readonly string[]> = {
   proposal: ['log.peaceProposed', 'log.tradeProposed', 'log.allianceProposed', 'log.callToArms', 'log.surrenderOffered'],
   agentsStruck: [...AGENTS_STRUCK.map((outcome) => `log.agentsStruck.${outcome}`), 'log.spiesCaught'],
   megaproject: ['log.megaproject.started', 'log.megaproject.nearlyDone', 'log.megaproject.finished'],
+  empireEliminated: ['log.empireEliminated'],
 }
 
 export interface Settings {
@@ -90,7 +91,7 @@ export const DEFAULT_SETTINGS: Settings = {
   simulatedFleetBattles: false,
   simulatedGroundBattles: false,
   tacticalMinShips: 0,
-  autoPause: { enemyFleetArrived: true, battleStarted: true, colonyBesieged: true, colonyLost: true, techResearched: true, randomEvent: true, warDeclared: true, consideringWar: true, proposal: true, agentsStruck: true, megaproject: true },
+  autoPause: { enemyFleetArrived: true, battleStarted: true, colonyBesieged: true, colonyLost: true, techResearched: true, randomEvent: true, warDeclared: true, consideringWar: true, proposal: true, agentsStruck: true, megaproject: true, empireEliminated: true },
   sharpGraphics: true,
   minimap: true,
   battleSpeed: 1,
