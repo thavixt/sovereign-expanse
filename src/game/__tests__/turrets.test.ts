@@ -9,6 +9,7 @@ import type { Command, GameState } from '../types'
 import { edit, homeworld, newGame, run, stepMany } from './helpers'
 import { contextFor } from '../ai/context'
 import { planTurrets } from '../ai/economy'
+import { AI_TURRETS_PER_COLONY } from '../data/ai'
 
 const DAY = 10
 /** A new game whose player has Defense Turrets and money, and a Fortress on its homeworld. */
@@ -124,5 +125,41 @@ describe('the AI and defense turrets', () => {
     expect(homeworld(s, id).surface[queue[0].tile].building).not.toBe('defenseBattery')
     // Not threatened: nothing.
     expect(homeworld(planTurrets(contextFor(base, id)), id).colony!.construction).toHaveLength(0)
+  })
+
+  it('stops at AI_TURRETS_PER_COLONY, on the buildings nearest the landing edges', () => {
+    const base = newGame({ largeSurfaces: true })
+    const id = base.empireOrder[1]
+    let s = edit(base, (d) => {
+      const e = d.empires[id]
+      e.techs = [...e.techs, 'hardenedHulls', 'planetaryShields', 'compositeArmor', 'defenseTurrets']
+      e.credits = 100_000
+      e.alloys = 100_000
+      // A built-up colony: every free tile a Mine, two of them Fortresses.
+      const home = homeworld(d, id)
+      home.surface.forEach((t) => {
+        if (t.terrain !== 'rough' && !t.building) t.building = 'mine'
+      })
+      const mines = home.surface.map((t, i) => (t.building === 'mine' ? i : -1)).filter((i) => i >= 0)
+      for (const i of mines.slice(0, 2)) home.surface[i].building = 'defenseBattery'
+    })
+    const threatened = (st: GameState) => ({ ...contextFor(st, id), threatened: new Set([homeworld(st, id).systemId]) })
+    // Many turns, each turret finished at once (the queue must be empty for the next).
+    for (let turn = 0; turn < 40; turn++) {
+      s = planTurrets(threatened(s))
+      s = edit(s, (d) => {
+        const home = homeworld(d, id)
+        for (const o of home.colony!.construction) home.surface[o.tile].turrets = (home.surface[o.tile].turrets ?? 0) | (1 << o.corner!)
+        home.colony!.construction = []
+      })
+    }
+    const home = homeworld(s, id)
+    const side = Math.sqrt(home.surface.length)
+    const turreted = home.surface.map((t, i) => ({ n: turretCount(t), i })).filter((x) => x.n > 0)
+    expect(turreted.reduce((sum, x) => sum + x.n, 0)).toBe(AI_TURRETS_PER_COLONY)
+    // On the outermost columns it has buildings in.
+    const edge = (i: number) => Math.min(i % side, side - 1 - (i % side))
+    const untouched = home.surface.map((t, i) => (t.building && t.building !== 'defenseBattery' && !turretCount(t) ? edge(i) : Infinity))
+    expect(Math.max(...turreted.map((x) => edge(x.i)))).toBeLessThanOrEqual(Math.min(...untouched))
   })
 })

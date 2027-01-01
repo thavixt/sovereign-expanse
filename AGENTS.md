@@ -111,7 +111,8 @@ still end a long game with tens of thousands in hand.
   palette; a click puts one at the corner clicked if free (`SurfaceTile` reports the quarter), else the first free;
   drawn at the corners in the colony view, queued ones faint (`Battlefield.turrets`); the tile line counts them. **AI**
   (`planTurrets`, after construction on its turns): at a threatened colony with its Fortresses up and nothing queued, one
-  turret a turn on the building with the fewest, until each has `AI_TURRETS_PER_BUILDING` (2). Online:
+  turret a turn, at most `AI_TURRETS_PER_COLONY` (6) in all and `AI_TURRETS_PER_BUILDING` (2) on a building, on the
+  buildings nearest the surface's left and right edges (where invaders land), one building's pair before the next. Online:
   `PROTOCOL_VERSION` 5. In 16 AI games of 1,200 days (large surfaces) against the commit before: captures 0.98 → 0.86 per
   100 days, battles alike.
 - **Staffing order:** the oldest buildings get workers first (`Tile.builtAt`, then tile
