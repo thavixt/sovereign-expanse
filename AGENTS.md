@@ -173,8 +173,8 @@ still end a long game with tens of thousands in hand.
   once on colonies founded or taken, and on the homeworld a new game starts with (`startingColonyModes`;
   solo and online, not in missions); with ask, a founded colony pauses the game and waits in
   `buildModeQueue` for `BuildModeDialog` (a choice resumes; its tick makes the choice the new
-  default; ✕ or Space leaves it manual). The planet view has a switch (`BuildModeControl`), and the
-  system panel tags such colonies.
+  default; ✕ or Space leaves it manual). The planet view has a Strategy drop-down (`BuildModeControl`; the build
+  mode is shown as the colony's strategy), beside Taxes above the colony's details, and the system panel tags such colonies.
 - **Development** (`development.ts`, `DEVELOPMENT` in `data/economy.ts`; `develop`): a colony's
   `Colony.development` (optional; absent means 0, so older saves load) rises a level at a time, up to
   5, for `developmentCost`: 500 × 2^level credits (500, 1,000, 2,000, 4,000, 8,000: 15,500 in all;

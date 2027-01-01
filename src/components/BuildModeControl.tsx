@@ -1,11 +1,11 @@
 import { useTranslation } from 'react-i18next'
 import { AUTO_BUILD } from '../game/data/economy'
-import { BUILD_MODES, type Planet } from '../game/types'
+import { BUILD_MODES, type BuildMode, type Planet } from '../game/types'
 import { useGameStore } from '../store/gameStore'
-import SegmentedControl from './ui/SegmentedControl'
+import Select from './ui/Select'
 import { isLocked } from '../game/campaign/campaign'
 
-/** Who places a colony's buildings (in its planet view): the player, or the colony itself. */
+/** A colony's strategy (in its planet view): who places its buildings, the player or the colony itself. */
 export default function BuildModeControl({ planet }: { planet: Planet }) {
   const { t } = useTranslation()
   const { issue } = useGameStore.getState()
@@ -15,15 +15,22 @@ export default function BuildModeControl({ planet }: { planet: Planet }) {
   const mode = colony.buildMode ?? 'manual'
   if (locked) return null
   return (
-    <div className="mb-3" role="group" aria-labelledby="build-mode-title" data-hint="build-mode">
-      <p id="build-mode-title" className="mb-1 text-xs font-semibold tracking-wider text-slate-500 uppercase">
+    <div className="mb-3" data-hint="build-mode">
+      <label htmlFor="build-mode" className="mb-1 block text-xs font-semibold tracking-wider text-slate-500 uppercase">
         {t('buildMode.title')}
-      </p>
-      <SegmentedControl
+      </label>
+      <Select
+        id="build-mode"
+        block
         value={mode}
-        options={BUILD_MODES.map((m) => ({ value: m, label: t(`buildMode.${m}`) }))}
-        onChange={(m) => issue({ type: 'setBuildMode', empireId: colony.owner, planetId: planet.id, mode: m })}
-      />
+        onChange={(e) => issue({ type: 'setBuildMode', empireId: colony.owner, planetId: planet.id, mode: e.target.value as BuildMode })}
+      >
+        {BUILD_MODES.map((m) => (
+          <option key={m} value={m}>
+            {t(`buildMode.${m}`)}
+          </option>
+        ))}
+      </Select>
       <p className="mt-1 text-xs text-slate-400">{t(`buildMode.hint.${mode}`, { count: AUTO_BUILD.defenseBatteries })}</p>
     </div>
   )

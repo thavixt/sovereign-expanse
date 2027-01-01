@@ -188,6 +188,13 @@ export default function PlanetView({ planetId }: { planetId: PlanetId }) {
                     {shipyardTile >= 0 && <ShipQueue planet={planet} editable={mine} />}
                   </div>
                 )}
+                {colony && mine && (
+                  // Strategy and taxes, side by side over the colony's details.
+                  <div className="-mb-1 grid gap-x-4 sm:grid-cols-2">
+                    <BuildModeControl planet={planet} />
+                    <TaxRateControl planet={planet} />
+                  </div>
+                )}
                 {colony && report && owner && (
                   <div className="grid grid-cols-1 gap-x-6 gap-y-1 rounded-lg bg-slate-800/50 p-3 sm:grid-cols-2">
                     <div className={stat}>
@@ -264,8 +271,6 @@ export default function PlanetView({ planetId }: { planetId: PlanetId }) {
                   )}
                   {mine ? (
                     <section>
-                      <BuildModeControl planet={planet} />
-                      <TaxRateControl planet={planet} />
                       <h3 className="mb-2 text-xs font-semibold tracking-wider text-slate-500 uppercase">{t('planet.build')}</h3>
                       <BuildPalette empire={owner} planet={planet} tool={activeTool} onToolChange={setTool} />
                     </section>
