@@ -280,7 +280,7 @@
     "workersValue": "{{workers}} for {{jobs}} jobs",
     "output": "Output per day",
     "build": "Build",
-    "demolish": "Demolish",
+    "demolish": "Demolish building",
     "pickBuilding": "Drag a building onto a free tile, or pick one and then tap tiles.",
     "pickTurret": "Tap near a building's corner to put a turret there (not on Fortresses), or drag Defense turret onto a building.",
     "pickDemolish": "Tap buildings to demolish them (no refund), or drag Demolish onto one.",
@@ -310,7 +310,7 @@
       "researchLab": "+{{value}} research",
       "shipyard": "Builds ships, one per colony",
       "defenseBattery": "+{{value}} planetary defense",
-    "turret": "At a building's corner (up to {{max}}), fights invaders; not on Fortresses"
+      "turret": "At a building's corner (up to {{max}}), fights invaders; not on Fortresses"
     },
     "defense": "Planetary defense",
     "defenseValue": "{{value}} / {{max}}",

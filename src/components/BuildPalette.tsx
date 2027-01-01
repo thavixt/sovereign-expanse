@@ -42,6 +42,14 @@ export default function BuildPalette({ empire, planet, tool, onToolChange }: Pro
   const researchLocked = useGameStore((s) => (s.game ? isLocked(s.game, 'research') : false))
   return (
     <div>
+      <DraggableTool
+        tool="demolish"
+        selected={tool === 'demolish'}
+        onClick={() => onToolChange(tool === 'demolish' ? null : 'demolish')}
+        className={cn('mb-2 w-full cursor-grab rounded-lg border px-2.5 py-1.5 text-sm transition', tool === 'demolish' ? 'border-red-400 bg-red-500/15 text-red-200' : 'border-slate-700 text-slate-400 hover:border-red-400/60 hover:text-red-200')}
+      >
+        {t('planet.demolish')}
+      </DraggableTool>
       <ul className="space-y-1">
         {BUILDING_TYPES.filter((b) => b !== 'researchLab' || !researchLocked).map((b) => {
           const def = BUILDINGS[b]
@@ -93,14 +101,6 @@ export default function BuildPalette({ empire, planet, tool, onToolChange }: Pro
           </span>
         </DraggableTool>
       )}
-      <DraggableTool
-        tool="demolish"
-        selected={tool === 'demolish'}
-        onClick={() => onToolChange(tool === 'demolish' ? null : 'demolish')}
-        className={cn('mt-2 w-full cursor-grab rounded-lg border px-2.5 py-1.5 text-sm transition', tool === 'demolish' ? 'border-red-400 bg-red-500/15 text-red-200' : 'border-slate-700 text-slate-400 hover:border-red-400/60 hover:text-red-200')}
-      >
-        {t('planet.demolish')}
-      </DraggableTool>
       <p className="mt-2 text-xs text-slate-500">{tool === 'demolish' ? t('planet.pickDemolish') : tool === 'turret' ? t('planet.pickTurret') : t('planet.pickBuilding')}</p>
     </div>
   )
