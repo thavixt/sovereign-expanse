@@ -16,7 +16,7 @@ export const BUILDINGS: Record<BuildingType, BuildingDef> = {
   tradeHub: { credits: 40, alloys: 15, days: 8, workers: 1, maxPerColony: Infinity },
   researchLab: { credits: 50, alloys: 20, days: 12, workers: 1, maxPerColony: Infinity },
   shipyard: { credits: 80, alloys: 40, days: 20, workers: 1, maxPerColony: 1 },
-  defenseBattery: { credits: 60, alloys: 40, days: 15, workers: 1, maxPerColony: Infinity },
+  defenseBattery: { credits: 60, alloys: 40, days: 15, workers: 1, maxPerColony: 5 },
 }
 
 /** Daily output of one staffed building (before research bonuses). */

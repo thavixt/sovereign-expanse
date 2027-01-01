@@ -36,7 +36,7 @@ time breaks away and joins another empire. The player sees it coming and can act
 - **Typical cases:**
   - A built-out colony is crowded (−15) and, with Habitat Domes, has idle workers (−10):
     25 morale before sprawl. With sprawl −11 or worse (a large empire), it is in unrest.
-  - A staffed Defense Battery (+5) or room to grow (+5 instead of −15) lifts it out.
+  - A staffed Fortress (+5) or room to grow (+5 instead of −15) lifts it out.
   - (Tuned from 20 after AI games: at 20 every mid-sized empire was in unrest and up to 23
     colonies seceded per game; at 15 it is 0–3.)
   - Those remedies are visible and cheap.
@@ -59,7 +59,7 @@ time breaks away and joins another empire. The player sees it coming and can act
 - **Elimination:** losing a last colony this way eliminates the empire as usual. The
   homeworld can't secede, but a captured homeworld no longer protects its old owner.
 
-**AI:** a colony of its own with unrest gets a Defense Battery first (if it has none),
+**AI:** a colony of its own with unrest gets a Fortress first (if it has none),
 otherwise a Habitat Dome. This is a new top priority in its construction choice.
 
 **UI:**

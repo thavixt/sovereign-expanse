@@ -90,7 +90,7 @@
     "roomy": "Room to grow",
     "crowded": "Overcrowded",
     "unemployment": "People without work",
-    "defended": "Protected by Defense Batteries",
+    "defended": "Protected by Fortresses",
     "enemyFleet": "Enemy warships in orbit",
     "besieged": "Under siege",
     "sprawl": "Empire too large to govern well",
@@ -248,7 +248,7 @@
     "tradeHub": "Trade Hub",
     "researchLab": "Research Lab",
     "shipyard": "Shipyard",
-    "defenseBattery": "Defense Battery"
+    "defenseBattery": "Fortress"
   },
   "planet": {
     "rename": "Name this colony",
@@ -269,7 +269,7 @@
     "unrest_one": "Unrest: {{count}} day. After {{days}} days the colony may break away.",
     "unrest_other": "Unrest: {{count}} days. After {{days}} days the colony may break away.",
     "unrestSecession": "Unrest: {{count}} days. The colony may break away any day now!",
-    "unrestHint": "Unrest grows while morale is below {{morale}}. A staffed Defense Battery, room to grow or one of your warships in orbit helps.",
+    "unrestHint": "Unrest grows while morale is below {{morale}}. A staffed Fortress, room to grow or one of your warships in orbit helps.",
     "legend": "Legend",
     "population": "Population",
     "populationValue": "{{pop}} / {{cap}}M",
@@ -317,7 +317,7 @@
     "daysShort_one": "{{count}} day",
     "daysShort_other": "{{count}} days",
     "tileHint": "Tap or point at a tile to see what is on it.",
-    "batteryReach": "Red: ground your batteries fire on against invaders; outlined: what one here would cover.",
+    "batteryReach": "Red: ground your fortresses fire on against invaders; outlined: what one here would cover.",
     "shipButtonHint": "Tap or click a ship to build one, ×5 to queue five, ♾ to build it continuously (again to stop). With a keyboard: Ctrl-click for five, Shift-click for continuous.",
     "buildFive": "Queue five {{ship}}s (as many as you can pay for)",
     "buildContinuously": "Build {{ship}}s continuously (again to stop)",
@@ -856,7 +856,7 @@
       "terrainTitle": "Terrain",
       "terrain": "Plain tiles take any building, ore deposits make better mines, and rough ground can't be built on.",
       "buildTitle": "Buildings",
-      "build": "Open a planet from the system panel, pick a building and click a free tile. Each colony builds one thing at a time from its queue. Cancelling refunds the full cost; demolishing refunds nothing. A colony can also place its own buildings: switch it from Manual to Economy (labs, mines, trade hubs and domes as it grows, and Defense Batteries when enemies come near) or Defense ({{batteries}} Defense Batteries first) at the top of its build palette. Such colonies build one thing at a time, leave you at least {{credits}} credits and {{alloys}} alloys, and never build Shipyards. When you found a colony, the game asks which you want, unless you chose a default (Options → New colonies).",
+      "build": "Open a planet from the system panel, pick a building and click a free tile. Each colony builds one thing at a time from its queue. Cancelling refunds the full cost; demolishing refunds nothing. A colony can also place its own buildings: switch it from Manual to Economy (labs, mines, trade hubs and domes as it grows, and Fortresses when enemies come near) or Defense ({{batteries}} Fortresses first) at the top of its build palette. Such colonies build one thing at a time, leave you at least {{credits}} credits and {{alloys}} alloys, and never build Shipyards. When you found a colony, the game asks which you want, unless you chose a default (Options → New colonies).",
       "tableBuilding": "Building",
       "tableCost": "Cost",
       "tableDays": "Days",
@@ -865,7 +865,7 @@
       "adjacency": "Some buildings work better side by side (diagonals don't count). A building with at least one such neighbour gets its bonus once, marked ✦ on the surface:",
       "adjacencyItem": "{{building}}: +{{bonus}} next to a {{next}}",
       "moraleTitle": "Morale",
-      "morale": "Every colony has a morale from 0 to 100, starting at {{base}}. Being the capital, room to grow and Defense Batteries raise it; overcrowding, people without work, enemy warships in orbit, sieges and an empire too large to govern lower it. Morale scales what the colony's buildings produce, from {{low}}% at 0 to {{high}}% at 100 (defense isn't affected). Open its line in the planet view to see why a colony feels as it does.",
+      "morale": "Every colony has a morale from 0 to 100, starting at {{base}}. Being the capital, room to grow and Fortresses raise it; overcrowding, people without work, enemy warships in orbit, sieges and an empire too large to govern lower it. Morale scales what the colony's buildings produce, from {{low}}% at 0 to {{high}}% at 100 (defense isn't affected). Open its line in the planet view to see why a colony feels as it does.",
       "unrest": "A colony whose morale stays below {{morale}} falls into unrest (you are warned after {{warning}} days). After {{days}} days of unrest it may break away and join another empire: one with warships in its system, or else the nearest. Your homeworld never breaks away, and your own warships in orbit hold a colony. Unrest is part of random events."
     },
     "fleets": {
@@ -912,11 +912,11 @@
       "battlesTitle": "Battles",
       "battles": "Without diplomacy, every empire is at war with every other; with it (a new-game option), only empires at war fight, and fleets of empires at peace share systems freely. Once a day, stopped fleets fight enemy fleets and enemy colonies in the same system. Fleets that meet an enemy fleet on a hyperlane stop there and fight it out in flight (if either side is armed). Each side deals its total attack (±{{spread}}%), split over the enemy's ships and planetary defense by their hull. Ships at 0 hull are destroyed. A side left with only ships that can't fight (scouts, colony ships, troop transports) facing enemy warships or space bases loses them all at once, in 2D battles too. Fleets can't slip past each other: a fleet passing through a system where an armed enemy fleet is (stopped there, or arriving at the same moment) is stopped there and has to fight. Each battle ends with a report in the event log. Battles between your ships and enemy ships in a system are yours to command in 2D (Space pauses, A auto-resolves, W withdraws), unless you switch on Simulated fleet battles in Options; with Fight in 2D from set there, only battles with at least that many ships (every side's together) wait for you, and smaller ones are simulated.",
       "defenseTitle": "Planetary defense",
-      "defense": "Every colony has {{base}} defense, plus {{battery}} for each staffed Defense Battery, and shoots back at enemy ships. It recovers {{regen}} a day while no enemy fleet is in orbit.",
+      "defense": "Every colony has {{base}} defense, plus {{battery}} for each staffed Fortress, and shoots back at enemy ships. It recovers {{regen}} a day while no enemy fleet is in orbit.",
       "siegeTitle": "Sieges",
       "siege": "A colony whose defense is down to 0 with an enemy fleet in orbit is besieged: it produces nothing, doesn't grow and doesn't build.",
       "invadeTitle": "Invasion",
-      "invade": "Bring Troop Transports to a besieged enemy colony and choose Invade (its space bases must be destroyed first). Each transport lands {{troops}} troops. If the troops outnumber the defenders, the colony is yours, with its buildings and half its people. The defenders are its population, plus {{battery}} for each staffed Defense Battery: batteries fight on the ground too, and every one an invasion destroys is gone from the colony (a won invasion destroys them all, a failed one some). The invaders lose one troop per defender, so the bigger their edge, the more survive: every {{troops}} survivors crew one of the transports again, which stays with the fleet. If the defenders hold, the troops and their transports are lost, though the fighting still costs the defenders population. With the Simulated ground battles option off, you fight each invasion yourself on the planet's surface: one tank lands per transport, the population turns out as militia, and defenders fighting from cover hit hard, so bring more troops than they have. Each staffed Defense Battery is a turret on its own tile, firing at invaders on its tile and the eight around it until tanks destroy it, so where you place them decides what ground they hold (the planet view shades it while you place one). Each has four manned turrets sharing its strength: shot at from afar, the building loses them all together, while an attacker right next to it can silence them one at a time. Buildings are solid: tanks have to go round them and can't fire through them, while militia take cover inside; batteries are tall enough to fire over everything. The invader can also raze any other building (right-click it): none is as tough as a battery, and a razed building is gone for good, so a landing can wreck a colony and retreat. Retreating always costs the rearguard: a share of the troops still standing (10–35%, different each invasion, shown on the button). With the Invade when troops suffice option on, fleets do this on their own once their troops outnumber the defenders. Take back a colony you lost and its old shipyard orders return: the ship queue (paid for again, as far as you can afford), continuous production and rally point.",
+      "invade": "Bring Troop Transports to a besieged enemy colony and choose Invade (its space bases must be destroyed first). Each transport lands {{troops}} troops. If the troops outnumber the defenders, the colony is yours, with its buildings and half its people. The defenders are its population, plus {{battery}} for each staffed Fortress: fortresses fight on the ground too, and every one an invasion destroys is gone from the colony (a won invasion destroys them all, a failed one some). The invaders lose one troop per defender, so the bigger their edge, the more survive: every {{troops}} survivors crew one of the transports again, which stays with the fleet. If the defenders hold, the troops and their transports are lost, though the fighting still costs the defenders population. With the Simulated ground battles option off, you fight each invasion yourself on the planet's surface: one tank lands per transport, the population turns out as militia, and defenders fighting from cover hit hard, so bring more troops than they have. Each staffed Fortress is a turret on its own tile, firing at invaders on its tile and the eight around it until tanks destroy it, so where you place them decides what ground they hold (the planet view shades it while you place one). Each has four manned turrets sharing its strength: shot at from afar, the building loses them all together, while an attacker right next to it can silence them one at a time. Buildings are solid: tanks have to go round them and can't fire through them, while militia take cover inside; fortresses are tall enough to fire over everything. The invader can also raze any other building (right-click it): none is as tough as a fortress, and a razed building is gone for good, so a landing can wreck a colony and retreat. Retreating always costs the rearguard: a share of the troops still standing (10–35%, different each invasion, shown on the button). With the Invade when troops suffice option on, fleets do this on their own once their troops outnumber the defenders. Take back a colony you lost and its old shipyard orders return: the ship queue (paid for again, as far as you can afford), continuous production and rally point.",
       "countersTitle": "Fleet composition",
       "counters": "Every ship is light or heavy (see the ship table under Fleets). Some ships hit one kind of target harder: Frigates deal ×{{frigate}} damage to heavy ships, Destroyers ×{{destroyer}} to light ships, and Siege Monitors ×{{monitor}} to planetary defense and space bases but only ×{{monitorShips}} to other ships. A mixed fleet has an answer to whatever it meets. The same holds in 2D battles.",
       "repairTitle": "Repairs",
@@ -998,7 +998,7 @@
       "battleSelect": "Select your ships or units",
       "battleSelectHow": "Click, or drag a box; Shift adds to the selection (on a touch screen, tap your own to add or remove them)",
       "battleOrders": "Move or attack",
-      "battleOrdersHow": "Right-click the ground, or an enemy to attack it (on a touch screen, tap). In an invasion, right-click one of a Defense Battery's four turrets to pick it off from close range, or the building to shoot it from afar; as the invader, right-click any other building to raze it",
+      "battleOrdersHow": "Right-click the ground, or an enemy to attack it (on a touch screen, tap). In an invasion, right-click one of a Fortress's four turrets to pick it off from close range, or the building to shoot it from afar; as the invader, right-click any other building to raze it",
       "battleSpeed": "Battle speed",
       "battleSpeedHow": "1 / 2 (1× or 2×)",
       "battlePause": "Pause the battle",
@@ -1078,7 +1078,7 @@
     "grandEmbassy": "Every rival at peace with you likes you +{{value}} more.",
     "spawningPools": "Troop Transports cost {{value}}% less.",
     "bioShips": "Your ships heal {{value}}% of their hull a day anywhere, even in battle.",
-    "resonantLattice": "Defense Batteries give +{{value}}% defense.",
+    "resonantLattice": "Fortresses give +{{value}}% defense.",
     "crystalHulls": "Ship hull +{{value}}% (ships already built too), and they repair {{repair}}× as fast.",
     "tidalArchives": "A finished tech puts {{value}}% of its cost towards your next project.",
     "oceanSeeding": "Desert and ice worlds: +{{value}} points of habitability.",
@@ -1432,12 +1432,12 @@
     "tanks_other": "{{count}} tanks",
     "militia_one": "{{count}} militia unit",
     "militia_other": "{{count}} militia units",
-    "batteries_one": "{{count}} battery",
-    "batteries_other": "{{count}} batteries",
+    "batteries_one": "{{count}} fortress",
+    "batteries_other": "{{count}} fortresses",
     "troops_one": "{{count}} troop",
     "troops_other": "{{count}} troops",
-    "hintInvader": "Your tanks have landed. Click or drag to select, right-click to move or attack (on a touch screen, tap your units to add or remove them, then tap where to go or an enemy). Rough ground slows units down. Defenders hold their posts until you come close. Buildings block your tanks and their shots, but militia can hide inside them; right-click one to raze it, gone for good. Defense Batteries are tall: their four turrets fire over everything near their tile. Shoot the building from afar (every turret keeps firing until it falls), or drive up close and right-click a turret to silence it alone, under fire from the rest. A destroyed battery stays destroyed. Retreat takes the survivors back aboard.",
-    "hintDefender": "Enemy tanks have landed. Click or drag to select your militia, right-click to move or attack (on a touch screen, tap your militia to add or remove them, then tap where to go or an enemy). Rough ground slows units down. Buildings block the tanks and their shots, and your militia can take cover inside them. Your Defense Batteries fire over everything at tanks near their tile. Hold out: if any defenders remain, the colony stays yours.",
+    "hintInvader": "Your tanks have landed. Click or drag to select, right-click to move or attack (on a touch screen, tap your units to add or remove them, then tap where to go or an enemy). Rough ground slows units down. Defenders hold their posts until you come close. Buildings block your tanks and their shots, but militia can hide inside them; right-click one to raze it, gone for good. Fortresses are tall: their four turrets fire over everything near their tile. Shoot the building from afar (every turret keeps firing until it falls), or drive up close and right-click a turret to silence it alone, under fire from the rest. A destroyed fortress stays destroyed. Retreat takes the survivors back aboard.",
+    "hintDefender": "Enemy tanks have landed. Click or drag to select your militia, right-click to move or attack (on a touch screen, tap your militia to add or remove them, then tap where to go or an enemy). Rough ground slows units down. Buildings block the tanks and their shots, and your militia can take cover inside them. Your Fortresses fire over everything at tanks near their tile. Hold out: if any defenders remain, the colony stays yours.",
     "outcome": {
       "invaders": {
         "victory": "{{planet}} is ours!",
@@ -1652,8 +1652,8 @@
     "defense": "Defense",
     "hint": {
       "manual": "You place every building yourself.",
-      "economy": "The colony places some buildings automatically, one at a time: labs, mines, trade hubs and domes as it grows, and Defense Batteries when enemies come near.",
-      "defense": "Like Economy, but it puts up {{count}} Defense Batteries first."
+      "economy": "The colony places some buildings automatically, one at a time: labs, mines, trade hubs and domes as it grows, and Fortresses when enemies come near.",
+      "defense": "Like Economy, but it puts up {{count}} Fortresses first."
     },
     "dialogTitle": "New colony: {{planet}}",
     "question": "Who should place its buildings? You can change it any time in its planet view.",
@@ -1861,7 +1861,7 @@
         "invade": "Take the control world"
       },
       "hint": {
-        "buildTransports": "Troop Transports carry your troops: eight Brood to each. The control world is full, about twenty people, and its Defense Batteries fight on the ground too, so it takes four transports to outnumber them. Queue them at your homeworld's Shipyard.",
+        "buildTransports": "Troop Transports carry your troops: eight Brood to each. The control world is full, about twenty people, and its Fortresses fight on the ground too, so it takes four transports to outnumber them. Queue them at your homeworld's Shipyard.",
         "siege": "Send your Frigates to the Warden's world (it is charted on your map) and leave the transports behind for now. Beat its guard ships, then stay in orbit: your ships wear its defense down to 0, and then it is besieged. If your Frigates can't win, build more first.",
         "invade": "Bring the transports into orbit, select their fleet and press Invade in the fleet panel. You command the landing: your tanks against its militia. Invade shows your troops against its defenders."
       }
@@ -1884,7 +1884,7 @@
         "rallyPoint": "Open your homeworld and, under its Shipyard, choose your forward colony in “Send new ships to”. Every ship built there will fly to the front on its own.",
         "buildMode": "Open a colony and switch it to Economy or Defense at the top of its planet view: it then places its own buildings, so you can think about the war.",
         "breakGuard": "One guard fleet blocks the way, another waits at the outpost. Send several fleets at once: Shift-click them on the map or in the Fleets list (L), or Shift-drag a box around them, then right-click where they should go.",
-        "takeOutpost": "Wear the outpost's defense down to 0, then bring Troop Transports: eight Brood to each. Its world is full of people, and its Defense Batteries fight on the ground too, so check your troops against its defenders on the Invade button, and bring enough."
+        "takeOutpost": "Wear the outpost's defense down to 0, then bring Troop Transports: eight Brood to each. Its world is full of people, and its Fortresses fight on the ground too, so check your troops against its defenders on the Invade button, and bring enough."
       }
     },
     "lowTide": {
@@ -1994,7 +1994,7 @@
       "fail": "Don't lose Nauleth's ship"
     },
     "deepRoots": {
-      "summary": "The Witness wakes to raiders at the door. Dig in: batteries side by side, and hold all three colonies.",
+      "summary": "The Witness wakes to raiders at the door. Dig in: fortresses side by side, and hold all three colonies.",
       "empire": "The Lithari",
       "rival": "The Thorn Brood",
       "story": {
@@ -2002,14 +2002,14 @@
         "debriefing": "They broke on us, as I said they would. Kesh is quieter now, and has started to listen when I speak, which is the first sign of wisdom in the young and usually the last one I see for some time.\n\nNauleth is still here. She has been patient in the way that short-lived people are patient, which is to say urgently. While our guns were cooling she asked me again what I saw on that night, and I found that I did not have an answer ready. A thousand years is a long time to keep a door shut. The hinges stiffen.\n\nI told her I would tell her when the war at our border is over. It is not over. And Kesh brings word that it is about to become two."
       },
       "goal": {
-        "pairBatteries": "Build two Defense Batteries side by side",
+        "pairBatteries": "Build two Fortresses side by side",
         "defenseMode": "Set a colony to the Defense build mode",
         "holdOut": "Hold off both raider waves"
       },
       "hint": {
-        "pairBatteries": "A Defense Battery next to another Defense Battery adds 10 more defense (✦ on the surface). Place two on neighbouring tiles of one world.",
-        "defenseMode": "In a colony's planet view, switch its build mode to Defense: it puts up batteries first, then builds the rest on its own.",
-        "holdOut": "Raiders come on day 60 and day 120, and go for your weakest colony. Batteries slow them down; your Frigates finish them. A colony besieged must be freed within 10 days."
+        "pairBatteries": "A Fortress next to another Fortress adds 10 more defense (✦ on the surface). Place two on neighbouring tiles of one world.",
+        "defenseMode": "In a colony's planet view, switch its build mode to Defense: it puts up fortresses first, then builds the rest on its own.",
+        "holdOut": "Raiders come on day 60 and day 120, and go for your weakest colony. Fortresses slow them down; your Frigates finish them. A colony besieged must be freed within 10 days."
       },
       "fail": "Don't let a colony stay besieged for 10 days"
     },
@@ -2080,14 +2080,14 @@
         "memory2": "Then the rulers went in.\n\nNot all at once. One world, and then ten, and then a thousand. They walked into the halls and sat down in the chairs, and the music grew louder with every one of them, until it was all there was. Their bodies stayed outside, in rows, empty and smiling, and the cities went on around them for a while as if nothing had changed.\n\nWe asked them what they were doing. They answered with one voice, from every world at once. They said: we are living forever.",
         "memory3": "And then, one night, the music stopped.\n\nEvery world. Every hall. Every chair. The lights went out across the whole sky in the space of a breath, and the silence came down through the stone into our roots, and it was colder than anything I have felt before or since.\n\nThat was the Quieting. Not a war. Not a plague. A door, closed from the inside.",
         "memory4": "We waited a thousand years for that door to open again. We stopped expecting it after the first hundred, and after the second we stopped speaking of it, and after the fifth most of us stopped speaking at all.\n\nThese ships at our worlds are the minds that went in, or pieces of them. Something has woken them. Something calls them home, to a hall at the heart of the galaxy where the rest of them still sleep. I do not know what it wants with us. I know that I will not let it have us. I have watched one silence fall. I will not watch another.",
-        "debriefing": "The last wave broke on our batteries and drew back into the dark. The line held. Stone holds. Kesh wept, which Lithari do not do, and I did not tell it to stop.\n\nAs they withdrew, one of their ships stopped, alone, just beyond the reach of our guns. It did not fire. It spoke, on a frequency nobody has used in a thousand years, in a language I had almost forgotten that I knew.\n\nIt said my name. Then it said: I remember you. You were the one who listened to the music from outside. I am Cantor-Seven, and I do not want to go home."
+        "debriefing": "The last wave broke on our fortresses and drew back into the dark. The line held. Stone holds. Kesh wept, which Lithari do not do, and I did not tell it to stop.\n\nAs they withdrew, one of their ships stopped, alone, just beyond the reach of our guns. It did not fire. It spoke, on a frequency nobody has used in a thousand years, in a language I had almost forgotten that I knew.\n\nIt said my name. Then it said: I remember you. You were the one who listened to the music from outside. I am Cantor-Seven, and I do not want to go home."
       },
       "goal": {
-        "fortify": "Put a Defense Battery on every colony",
+        "fortify": "Put a Fortress on every colony",
         "holdLine": "Hold the line until the Choir pulls back"
       },
       "hint": {
-        "fortify": "Every world needs a gun of its own: the Choir go for the weakest. Your Resonant Lattice makes batteries half as strong again.",
+        "fortify": "Every world needs a gun of its own: the Choir go for the weakest. Your Resonant Lattice makes fortresses half as strong again.",
         "holdLine": "Four assaults, each heavier, on days 30, 80, 130 and 180. Your ships are slow: keep fleets spread near your colonies, build Cruisers between waves, and repair at a Shipyard. A colony besieged must be freed within 10 days."
       },
       "fail": "Don't let a colony stay besieged for 10 days"

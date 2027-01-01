@@ -12,7 +12,7 @@ The game is playable from start to finish, and still under active development.
 
 | | |
 | --- | --- |
-| ![A fleet battle in 2D, with battleships trading fire](screenshots/fleet-battle.jpg) | ![An invasion fought on a colony's surface: tanks against militia and the turrets of its Defense Batteries](screenshots/ground-battle.jpg) |
+| ![A fleet battle in 2D, with battleships trading fire](screenshots/fleet-battle.jpg) | ![An invasion fought on a colony's surface: tanks against militia and the turrets of its Fortresses](screenshots/ground-battle.jpg) |
 | *Command your fleets in battle* | *Invade planets with ground forces* |
 | ![Diplomacy beside the map: a trading partner, a rival at war, and spy networks](screenshots/diplomacy-and-spies.jpg) | ![Starting a new game: your species, name and colour, and the galaxy](screenshots/start-screen.jpg) |
 | *Deal with, and spy on rivals* | *Set up a new galaxy every time* |

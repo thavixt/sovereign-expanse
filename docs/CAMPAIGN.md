@@ -161,7 +161,7 @@ come later.
 
 ### 3. Lithari: What the Stone Remembers
 
-1. **Deep Roots** (~8 min). The Witness wakes. Build Defense Batteries (adjacency bonuses, the
+1. **Deep Roots** (~8 min). The Witness wakes. Build Fortresses (adjacency bonuses, the
    Defense build mode) and hold three colonies through two waves of attacks. (Built: raiders on days
    60 and 120; goals two batteries side by side, the Defense build mode, both waves gone; a colony
    besieged loses it.)

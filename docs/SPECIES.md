@@ -93,7 +93,7 @@ of them are simpler: see Stage 3.)
 | --- | --- | --- |
 | Aurel Concord | **Free Ports:** merchants call twice as often and sell ships 25% cheaper | **Grand Embassy:** a rival at peace with it 300+ days won't declare war on it unless provoked |
 | Thorn Brood | **Spawning Pools:** Troop Transports cost half | **Bio-Ships:** its ships heal 5% a day everywhere, in battle too |
-| Lithari | **Resonant Lattice:** Defense Batteries +50% | **Crystal Hulls:** a ship survives its first fatal hit in each battle at 1 hull |
+| Lithari | **Resonant Lattice:** Fortresses +50% | **Crystal Hulls:** a ship survives its first fatal hit in each battle at 1 hull |
 | Tidebound | **Tidal Archives:** a finished tech gives 20% of its cost towards the next | **Ocean Seeding:** turns a desert planet it holds into an ocean planet (once per 200 days) |
 | Ashen Choir | **Reclamation:** demolishing gives back half the price | **Remnant Protocols:** captured colonies keep their whole population, and their morale doesn't drop |
 
@@ -199,7 +199,7 @@ in both battle engines, or a new command):
 | --- | --- | --- |
 | Aurel Concord | **Free Ports:** merchants call twice as often and sell ships 25% cheaper | **Grand Embassy:** +20 attitude from every rival at peace with it (was: no war after 300 days of peace) |
 | Thorn Brood | **Spawning Pools:** Troop Transports cost half | **Bio-Ships:** its ships heal 5% a day anywhere, in battle too |
-| Lithari | **Resonant Lattice:** Defense Batteries +50% | **Crystal Hulls:** ship hull +15% (ships already built too) and repairs twice as fast (was: survive the first fatal hit) |
+| Lithari | **Resonant Lattice:** Fortresses +50% | **Crystal Hulls:** ship hull +15% (ships already built too) and repairs twice as fast (was: survive the first fatal hit) |
 | Tidebound | **Tidal Archives:** a finished tech puts 20% of its cost towards the next project | **Ocean Seeding:** +0.3 habitability on desert and ice (was: turning a desert planet into an ocean one) |
 | Ashen Choir | **Reclamation:** demolishing gives back half the price | **Remnant Protocols:** colonies it invades keep their whole population |
 

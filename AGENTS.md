@@ -74,6 +74,9 @@ still end a long game with tens of thousands in hand.
 - **Population** is fractional (shown with one decimal). Each whole unit staffs one
   building. Over the cap (e.g. after demolishing a dome), population shrinks by the
   growth amount until it fits again.
+- **Fortress** (the building `defenseBattery`, shown as Fortress; it was the Defense Battery): at most 5 a colony
+  (`maxPerColony`), built or queued, like the one Shipyard; a colony over it in an older save keeps them but builds no
+  more. The AI never wants more than 4.
 - **Staffing order:** the oldest buildings get workers first (`Tile.builtAt`, then tile
   index), so the newest go unstaffed. A new colony's Shipyard often has no worker at
   first: ships can be queued, but they don't progress (the shipyard panel says so).
@@ -124,7 +127,7 @@ still end a long game with tens of thousands in hand.
   AI uses too), placed by `freeTile`, if its empire keeps `AUTO_BUILD`'s reserve (150 credits, 50
   alloys) after paying. Unlike the AI it never builds Shipyards, and it judges threats by what its
   empire sees now (`threatenedNow`: armed enemies within `AI_THREAT_RANGE` lanes in sight), not by
-  a memory. `defense` first puts up 4 Defense Batteries (while there are workers for them). The
+  a memory. `defense` first puts up 4 Fortresses (while there are workers for them). The
   player can still place buildings by hand; demolished ones may be built again. Captured colonies
   start manual, and seceding ones go back to manual. The store gives new colonies the option "New
   colonies" (`settings.newColonyBuildMode`: ask, or a mode; `newColonyModes`): a mode is set at
@@ -182,13 +185,13 @@ still end a long game with tens of thousands in hand.
   `neighbourTiles` in `economy.ts`): a working building with at least one finished building
   of the right type sharing a side gets its bonus once: Mine +0.5 alloys next to a Mine, Trade
   Hub +1 credit next to a Habitat Dome, Research Lab +1 next to a Research Lab, Defense
-  Battery +10 defense next to a Defense Battery. The surface marks such tiles ✦, the tile
+  Battery +10 defense next to a Fortress. The surface marks such tiles ✦, the tile
   line names the neighbour, and the build palette lists the rule. The AI places buildings
   where they get the bonus when it can.
 - **Morale** (`moraleOf` in `economy.ts`, numbers in `data/morale.ts`): each colony has a
   morale of 0–100 worked out from its conditions every time (no state): base 50, capital
   +10, room to grow (population ≤ 80% of the cap) +5 or crowded (at the cap) −15, 2+ idle
-  workers −10, a staffed Defense Battery +5, foreign agitators −15 (see Espionage), an armed enemy fleet in orbit −10 or besieged
+  workers −10, a staffed Fortress +5, foreign agitators −15 (see Espionage), an armed enemy fleet in orbit −10 or besieged
   −25, −2 per colony beyond the 5 free ones (down to −20), and +2 per development level. Building output (not
   defense, not tax) is multiplied by `moraleOutput`: 1 + (morale − 50) × 0.005, so ×0.75
   to ×1.25. `ColonyReport.morale` / `moraleFactors`; the planet view lists the reasons.
@@ -280,7 +283,7 @@ still end a long game with tens of thousands in hand.
   a warning that counts as "A colony is lost" for auto-pause, and `log.colonyDefected`).
   The planet view shows the player's unrest under morale. In AI games it is rare (0–4
   secessions in 1,500 days; at 20, built-out colonies of mid-sized empires were all in
-  unrest, with up to 23 secessions), since the AI answers unrest with a Defense Battery, then a
+  unrest, with up to 23 secessions), since the AI answers unrest with a Fortress, then a
   Habitat Dome. The plan for more events is in `docs/EVENTS.md`.
 
 ### Fleets and sight
@@ -431,7 +434,7 @@ still end a long game with tens of thousands in hand.
   are plain. The 2D engine multiplies each shot the same way. The shipyard and the How to play
   ship table show each ship's class and bonuses (`damageBonuses`).
 - **Defense:** a colony starts at `BASE_DEFENSE` (10). Its maximum is 10 + 20 per staffed
-  Defense Battery + 5 per development level. It regains 5 per day while no enemy fleet (armed or not) is docked in
+  Fortress + 5 per development level. It regains 5 per day while no enemy fleet (armed or not) is docked in
   its system.
 - **Sieges:** a colony is besieged while its defense is 0 and an enemy fleet is in the
   system (`isBesieged` in `state.ts`). A besieged colony produces nothing (tax and upkeep
@@ -445,7 +448,7 @@ still end a long game with tens of thousands in hand.
   `params.report`, and clicking it in the event log opens the report.
 - **Invasion** (`invade` command): every Troop Transport in the fleet lands 5 troops.
   Troops win only with _more_ than the defenders (`defendingTroops`): population × 1, plus
-  `BATTERY_TROOPS` (4, ×1.5 with Resonant Lattice) for each staffed Defense Battery (`groundBatteries`). A
+  `BATTERY_TROOPS` (4, ×1.5 with Resonant Lattice) for each staffed Fortress (`groundBatteries`). A
   captured colony keeps its buildings and half its population, loses its queues (kept for its old owner in case
   they retake it), and starts at 0 defense.
   - **Batteries destroyed** are gone from the colony, whoever holds it after (`settleInvasion`): a won simulated
@@ -524,7 +527,7 @@ default, so 2D is the default):
     points and damage scale with its troops. Defenders deal `DEFENDER_FIREPOWER` (8) ×
     damage, tuned so results stay close to the simulated rule. They hold their posts until
     an invader comes near any of them, then the whole garrison turns out. Rough ground
-    halves speed. Each staffed Defense Battery (stage 5 of `docs/GROUND.md`) is a turret on its own tile
+    halves speed. Each staffed Fortress (stage 5 of `docs/GROUND.md`) is a turret on its own tile
     (drawn every frame, its barrel on its target; `liveTiles` keeps it out of the still background): it never
     moves, fires at the nearest invader within `BATTERY_REACH` (1.5) tiles of its tile's centre (its tile and the
     eight around it, `batteryCover`), and fights until destroyed, so placing batteries decides what ground they
@@ -534,7 +537,7 @@ default, so 2D is the default):
     (0.56) of the tile's shorter side across): invaders steer round them (along the edge of the nearest one in their
     way, keeping the side they chose, `avoid`) and are pushed out of them (`keepOut`); a move order into one ends at
     its edge. Defenders garrison them and pass freely. They block shots too (`lineClear`: a building holding either
-    end doesn't count), except shots from or at a Defense Battery (tall), and a unit without a clear line moves on
+    end doesn't count), except shots from or at a Fortress (tall), and a unit without a clear line moves on
     until it has one; each shot goes to its target or else the nearest enemy in sight (`nearestInSight`). A destroyed
     battery is gone and stops blocking. Not yet balanced against the simulated rule (left for playtesting).
     **Turrets:** each battery has `TURRETS` (4) manned turrets at its corners (`GroundUnit.turrets`, `turretPoint`),
@@ -1056,7 +1059,7 @@ No Shots Fired, The Envoys, The Gathering Storm and the finale, The Quieting). R
   panel, the Mine, the Habitat Dome, the speed buttons, the Colony Ship, the Frigate, the Troop Transport,
   Colonise, Invade, the Fleets button, the rally point, the build mode switch, the
   Research Lab, the research counter, the research panel's Queue buttons, the Diplomacy button,
-  Patrol…, Defend area, the Defense Battery, the Aegis's and the Deep-Space Array's Start, Bombard, the Planet Cracker). The end screen becomes Mission
+  Patrol…, Defend area, the Fortress, the Aegis's and the Deep-Space Array's Start, Bombard, the Planet Cracker). The end screen becomes Mission
   complete / failed, with Try again, Campaign, and after a win Next (the next mission, if built).
 - **Progress** (`loadCampaignProgress`, `markMissionDone` in `persistence.ts`;
   `sovereign-expanse.campaign`): missions won and the difficulty, kept apart from the saved game. A
@@ -1080,7 +1083,7 @@ No Shots Fired, The Envoys, The Gathering Storm and the finale, The Quieting). R
   five in one fleet, destroy the sentinels (in 2D unless Simulated fleet battles is on).
 - **The Cage:** a small galaxy; 300 credits, 250 alloys and 6 Frigates (`CAGE_START`); the control
   world is the dormant Warden's homeworld (`controlWorld`), charted for the player, full of people (at
-  its cap, 21, so it doesn't grow), with Defense Batteries placed apart (no adjacency) and Frigates in
+  its cap, 21, so it doesn't grow), with Fortresses placed apart (no adjacency) and Frigates in
   orbit, which its Shipyard repairs (`CAGE_WARDEN`: 2 / 3 / 4 Frigates, 1 / 2 / 2 batteries); goals:
   have `CAGE_TRANSPORTS` (4) Troop Transports (32 Brood troops against 21 people and up to 2 batteries, 29 defenders), besiege the control world, take it
   (the landing in 2D unless Simulated ground battles is on). On hard the six Frigates need help.
@@ -1118,7 +1121,7 @@ No Shots Fired, The Envoys, The Gathering Storm and the finale, The Quieting). R
 - **Deep Roots** (the Lithari's first, after their prologue; speaker: the Witness): a small galaxy,
   the Brood dormant; three colonies and 4 Frigates (`DEEP_ROOTS`). Its `update` sends two raider waves
   (`sendRaid` in `pirates.ts`: a pirate raid of given ships at the first raid system, with the usual
-  raid orders) on days 60 and 120 (3 and 5 Frigates on normal). Goals: two Defense Batteries side
+  raid orders) on days 60 and 120 (3 and 5 Frigates on normal). Goals: two Fortresses side
   by side, a colony in the Defense build mode, both waves gone; a colony besieged for
   `SIEGE_GRACE_DAYS` (10; `noteSieges` keeps since when in refs) loses it.
 - **Slow Fire:** diplomacy on; at war since the start with the Aurel Concord (balanced) and the Brood
@@ -1145,7 +1148,7 @@ No Shots Fired, The Envoys, The Gathering Storm and the finale, The Quieting). R
   125 and 175 (`beats`: an interlude each, the game waiting for it), and sends four Choir assaults on
   days 30, 80, 130 and 180: raids under the Choir's own flag (`sendRaid` with an owner: the raid
   orders move them, the Choir's AI sleeps; `log.raidSighted` / `raidPlunder` / `raidLeft` name it).
-  Goals: a Defense Battery on every colony, every assault gone; a colony besieged for 10 days loses
+  Goals: a Fortress on every colony, every assault gone; a colony besieged for 10 days loses
   it. (A defender sending its fleet to each assault's target holds on hard.)
 - **Waking** (the Choir's first, after their prologue; speaker: Cantor-Seven): superweapons locked; a
   dead homeworld with 2 people and a Research Lab (`WAKING`), a dormant Loyal Choir far away. Goals:
@@ -1387,8 +1390,8 @@ online tab (`OnlineRules`). Still to do: testing on separate devices and network
     while keeping `AI_RESEARCH_RESERVE` (150 credits, 80 alloys); otherwise it tries again daily. Chosen again the day one is
     finished.
   - It builds one building per colony at a time (`chooseBuilding` in `economy/autoBuild.ts`, shared
-    with the player's build modes), in this priority: Defense Batteries when
-    an enemy is near; for a colony in unrest, a Defense Battery if it has none, else a
+    with the player's build modes), in this priority: Fortresses when
+    an enemy is near; for a colony in unrest, a Fortress if it has none, else a
     Habitat Dome if crowded; a Trade Hub when income is thin; a Research Lab per colony; Trade
     Hub or Mine by whichever of credits and alloys is short (`AI_ALLOYS_PER_CREDIT`); more
     Shipyards at big colonies once it has 3+ colonies (2 in all, `AI_SHIPYARDS_RICH` (4)
@@ -1916,7 +1919,7 @@ inline in logic.
   | Trade Hub       | 40 / 15        | 8    | +3 credits                          |
   | Research Lab    | 50 / 20        | 12   | +2 research                         |
   | Shipyard        | 80 / 40        | 20   | Builds ships; max 1 per colony      |
-  | Defense Battery | 60 / 40        | 15   | +20 planetary defense; fights invasions |
+  | Fortress        | 60 / 40        | 15   | +20 planetary defense; fights invasions; max 5 per colony |
 
 - Buildings can be demolished (no refund). Upkeep: 0.5 credits per building per day.
 - **Bankruptcy:** if credits go below 0, buildings switch off until the day's balance is
@@ -1968,10 +1971,10 @@ inline in logic.
   a system with your Shipyard (5% elsewhere with Field Repairs).
 - **In 2D:** by default the player commands their own ship battles and invasions in real
   time (see 2D battles); the options switch them to the simulated rules.
-- **Planetary defense** = 10 base + Defense Batteries. Once it is 0, the planet is
+- **Planetary defense** = 10 base + Fortresses. Once it is 0, the planet is
   **besieged**: production stops and Troop Transports can invade (once its space bases are destroyed).
 - **Invasion:** each Troop Transport lands 5 troops; the planet defends with
-  population × 1, plus 4 for each staffed Defense Battery, which fight on the ground too (from their own tile, in
+  population × 1, plus 4 for each staffed Fortress, which fight on the ground too (from their own tile, in
   2D) and are destroyed for good when beaten. If troops win, the colony (with its buildings) changes owner and loses
   half its population. Defense regenerates 5 per day when no enemy fleet is present.
 - Every battle produces a `BattleReport` (participants, losses, outcome) shown in the log.
@@ -2110,7 +2113,7 @@ inline in logic.
   such as a second Shipyard, is disabled: `atBuildingLimit`); construction queue; ship build queue if it
   has a Shipyard (both with a ⚡ rush button on their head item); population, jobs,
   defense, morale (tap to list its reasons) and output; ✦ marks buildings with their
-  adjacency bonus. While a Defense Battery is picked or dragged, the grid shades in red the ground the colony's
+  adjacency bonus. While a Fortress is picked or dragged, the grid shades in red the ground the colony's
   batteries (built or queued) fire on in an invasion, and outlines what one on the tile pointed at would cover
   (`batteryCover`; `placingBattery` on `SurfaceGrid`). While a building with an adjacency bonus is picked or dragged, the free tiles beside the building it
   needs (built or queued) are outlined in amber with ✦, and the line under the grid says what they give (`placing` on

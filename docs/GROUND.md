@@ -79,7 +79,7 @@ background uses. The Ground tab shows a sheet of every building by species.
    | Trade Hub       | A landing pad with cargo containers     |
    | Research Lab    | A building with a dish                  |
    | Shipyard        | A gantry with a half-built hull         |
-   | Defense Battery | A turret on a bunker                    |
+   | Fortress | A turret on a bunker                    |
 
 7. **Architecture by species,** as the ships already have: organic hives for the Thorn Brood, stone and crystal for
    the Lithari, domes over water for the Tidebound, machine blocks for the Ashen Choir, ports and towers for the Aurel
@@ -101,7 +101,7 @@ tab's Fight switch fights every battle out live.
    sand gusts on desert worlds, rain on ocean and verdant ones; the light tinted by the system's star. Light enough
    never to hide a unit, and still frames with reduced motion.
 
-## Stage 5: Defense Batteries that fire (a rule change; built)
+## Stage 5: Fortresses that fire (a rule change; built)
 
 Built with the player's choices: a battery is the building itself, a turret on its tile with a reach of 1.5 tiles (its
 tile and the eight around it), and tanks can destroy it, for good: a battery destroyed in an invasion is gone from the
@@ -122,7 +122,7 @@ Then raids: the invader can raze any other building (right-click it; hit points 
 automatically), gone from the colony for good, Shipyards included, and retreating costs a rearguard of 10–35% of the
 troops standing, rolled for each invasion and shown on the button. A landing can wreck a colony and get out.
 
-10. **A staffed Defense Battery shoots at invaders in range,** from its tile, for as long as the battle lasts (it can't
+10. **A staffed Fortress shoots at invaders in range,** from its tile, for as long as the battle lasts (it can't
     be destroyed, but stops when no defender is left). This makes batteries matter in an invasion, not only in orbit.
     - **The simulated rule must match:** a simulated invasion (`invade` in `combat.ts`) gets an equivalent (for
       example, each staffed battery adds defenders' strength), so the 2D and simulated results stay close, as

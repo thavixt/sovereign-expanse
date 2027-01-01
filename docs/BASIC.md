@@ -29,11 +29,11 @@ rules as they are now, which have moved on in places (noted below).
 ## Colonies (roadmap #5)
 
 - **Adjacency bonuses:** Mine next to a Mine +0.5 alloys, Trade Hub next to a Habitat Dome +1
-  credit, Research Lab next to a Research Lab +1 research, Defense Battery next to a Defense
+  credit, Research Lab next to a Research Lab +1 research, Fortress next to a Defense
   Battery +10 defense. Each building gets its bonus once. The surface marks these buildings
   ✦, and the build palette lists the rules. The AI places its buildings to get them.
 - **Planet morale (0–100):** worked out from the capital, room to grow or overcrowding,
-  people without work, Defense Batteries, enemy fleets, sieges and empire size. It scales
+  people without work, Fortresses, enemy fleets, sieges and empire size. It scales
   building output from ×0.75 to ×1.25. The planet view shows it, with the reasons on tap.
 - **Random events:** about one every 50 days per empire from day 30: trade windfall, alloy
   cache, research breakthrough, settlers, ore discovery, derelict Frigate, epidemic, meteor

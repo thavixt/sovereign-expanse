@@ -132,6 +132,23 @@ describe('construction', () => {
     expect(homeworld(s).colony!.construction).toEqual([])
   })
 
+  it('allows at most 5 Fortresses (Defense Batteries) a colony, built or queued', () => {
+    let s = edit(newGame(), (d) => {
+      d.empires[d.playerId].credits = 10_000
+      d.empires[d.playerId].alloys = 10_000
+      const free = homeworld(d).surface.filter((t) => t.terrain !== 'rough' && !t.building)
+      for (const t of free.slice(0, 3)) t.building = 'defenseBattery'
+    })
+    const planetId = homeworld(s).id
+    const open = (st: GameState) =>
+      homeworld(st).surface.findIndex((t, i) => t.terrain !== 'rough' && !t.building && !homeworld(st).colony!.construction.some((o) => o.tile === i))
+    const fortress = (): Command => ({ type: 'build', empireId: s.playerId, planetId, tile: open(s), building: 'defenseBattery' })
+    s = run(s, fortress())
+    s = run(s, fortress())
+    expect(atBuildingLimit(homeworld(s), 'defenseBattery')).toBe(true)
+    expect(validateCommand(s, fortress())?.key).toBe('error.maxPerColony')
+  })
+
   it('rejects invalid builds', () => {
     const s = newGame()
     const planetId = homeworld(s).id
