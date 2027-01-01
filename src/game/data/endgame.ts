@@ -15,7 +15,7 @@ export const CAPITULATION = {
 /** Dominance victory (dominance.ts). */
 export const DOMINANCE = {
   /** The share of all the people in the galaxy's colonies that makes an empire dominant. */
-  share: 0.65,
+  share: 0.75,
   /** Days it must stay dominant to win. */
-  days: 100,
+  days: 120,
 } as const
