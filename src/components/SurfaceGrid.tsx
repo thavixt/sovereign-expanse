@@ -2,7 +2,6 @@ import { useDndContext } from '@dnd-kit/core'
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ADJACENCY } from '../game/data/buildings'
-import { PLANET_SIZE_SIDE } from '../game/data/planets'
 import { hasAdjacencyBonus, neighbourTiles } from '../game/economy/economy'
 import { batteryCover } from '../game/combat/combat'
 import type { BuildingType, Planet, StarType } from '../game/types'
@@ -43,7 +42,7 @@ const NO_OWNER: Owner = { color: 0x94a3b8 }
  */
 export default function SurfaceGrid({ planet, working, onTileClick, canDrop, placingBattery = false, placing = null, owner = NO_OWNER, star }: Props) {
   const { t } = useTranslation()
-  const side = PLANET_SIZE_SIDE[planet.size]
+  const side = Math.round(Math.sqrt(planet.surface.length))
   const queue = planet.colony?.construction ?? []
   const sharp = useGameStore((s) => s.settings.sharpGraphics)
   // The drawing: as wide as the grid (it is square), drawn again when the surface, the queue, the owner or the size changes.

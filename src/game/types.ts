@@ -379,6 +379,8 @@ export interface GameOptions {
   species?: SpeciesId
   /** Volcanic, toxic, verdant and crystal worlds mixed into the galaxy (setup.ts); absent: only the classic types (missions, older saves, rule tests). */
   newWorlds?: boolean
+  /** Bigger planet surfaces (LARGE_SURFACE_SIDE); set by the new game dialog and the lobby, absent in missions, older saves and rule tests. */
+  largeSurfaces?: boolean
   /** Nebulae and asteroid fields (data/galaxy.ts, SPACE_TERRAIN); set by the new game dialog and the lobby, absent in missions, older saves and rule tests. */
   spaceTerrain?: boolean
   /** Free flight (movement.ts, FREE_FLIGHT): fleets may fly straight to a charted system nearby with no lane to it, slowly; absent: lanes only. */

@@ -455,6 +455,7 @@ export function createHostSession(options: HostSessionOptions): HostSession {
         dominance: lobby.dominance,
         newWorlds: true,
         spaceTerrain: true,
+        largeSurfaces: true,
         freeFlight: lobby.freeFlight,
         ...(players[0].species ? { species: players[0].species } : {}),
         players,

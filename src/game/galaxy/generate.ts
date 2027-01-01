@@ -8,7 +8,7 @@ import {
   STAR_WEIGHTS,
   SYSTEM_COUNT,
 } from '../data/galaxy'
-import { PLANET_SIZE_SIDE, PLANET_SIZE_WEIGHTS, PLANET_TYPE_WEIGHTS, TERRAIN_WEIGHTS } from '../data/planets'
+import { PLANET_SIZE_WEIGHTS, PLANET_TYPE_WEIGHTS, surfaceSide, TERRAIN_WEIGHTS } from '../data/planets'
 import type { Rng } from '../rng'
 import type { GalaxySize, Lane, Planet, PlanetId, PlanetSize, PlanetType, StarSystem, SystemId, Tile } from '../types'
 import { buildLanes, type Point } from './lanes'
@@ -49,9 +49,10 @@ export function placeStars(rng: Rng, count: number): Point[] {
   return points
 }
 
-export function generateSurface(rng: Rng, type: PlanetType, size: PlanetSize): Tile[] {
+/** `large`: GameOptions.largeSurfaces (LARGE_SURFACE_SIDE). */
+export function generateSurface(rng: Rng, type: PlanetType, size: PlanetSize, large = false): Tile[] {
   if (type === 'gas') return []
-  const side = PLANET_SIZE_SIDE[size]
+  const side = surfaceSide(size, large)
   return Array.from({ length: side * side }, () => ({ terrain: rng.weighted(TERRAIN_WEIGHTS[type]), building: null, builtAt: 0 }))
 }
 
@@ -60,7 +61,7 @@ function orbitZone(orbit: number, planetCount: number): keyof typeof PLANET_TYPE
   return position < 1 / 3 ? 'inner' : position < 2 / 3 ? 'middle' : 'outer'
 }
 
-export function generateGalaxy(rng: Rng, size: GalaxySize): Galaxy {
+export function generateGalaxy(rng: Rng, size: GalaxySize, largeSurfaces = false): Galaxy {
   const points = placeStars(rng, SYSTEM_COUNT[size])
   const names = uniqueNames(rng, points.length)
   const edges = buildLanes(points, rng)
@@ -81,7 +82,7 @@ export function generateGalaxy(rng: Rng, size: GalaxySize): Galaxy {
         orbit,
         type,
         size: planetSize,
-        surface: generateSurface(rng, type, planetSize),
+        surface: generateSurface(rng, type, planetSize, largeSurfaces),
         colony: null,
         ruin: null,
       }

@@ -38,6 +38,7 @@ const newGame = () => {
     diplomacy: true,
     megaprojects: true,
     species: 'concord',
+    largeSurfaces: true,
   })
 }
 

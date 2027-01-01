@@ -76,11 +76,11 @@ export function pickHomeSystems(rng: Rng, galaxy: Galaxy, count: number): System
 }
 
 /** A medium surface (terran, or the species' own type) with room to grow and the homeworld buildings already placed. */
-export function homeworldSurface(rng: Rng, type: Exclude<PlanetType, 'gas'> = 'terran'): Tile[] {
-  let surface = generateSurface(rng, type, 'medium')
+export function homeworldSurface(rng: Rng, type: Exclude<PlanetType, 'gas'> = 'terran', large = false): Tile[] {
+  let surface = generateSurface(rng, type, 'medium', large)
   const count = (s: Tile[], t: Tile['terrain']) => s.filter((tile) => tile.terrain === t).length
   for (let i = 0; i < 50 && (count(surface, 'plain') < HOMEWORLD_MIN_PLAIN || count(surface, 'ore') < 1); i++) {
-    surface = generateSurface(rng, type, 'medium')
+    surface = generateSurface(rng, type, 'medium', large)
   }
   if (count(surface, 'ore') < 1) surface[0] = { terrain: 'ore', building: null, builtAt: 0 }
 
@@ -181,7 +181,7 @@ function speciesFor(options: GameOptions, count: number): (SpeciesId | undefined
  * (NEW_WORLD_ODDS), with a new surface to match, drawn from a stream of their own so the rest of the galaxy (and
  * every game without the option, missions included) is as before. Changes `planets` in place.
  */
-function mixInNewWorlds(planets: Record<string, Planet>, seed: string): void {
+function mixInNewWorlds(planets: Record<string, Planet>, seed: string, largeSurfaces = false): void {
   const rng = new Rng(seedFromString(`${seed}:worlds`))
   for (const id of Object.keys(planets).sort()) {
     const planet = planets[id]
@@ -190,7 +190,7 @@ function mixInNewWorlds(planets: Record<string, Planet>, seed: string): void {
     for (const [type, odds] of Object.entries(NEW_WORLD_ODDS) as [keyof typeof NEW_WORLD_ODDS, number][]) {
       roll -= odds
       if (roll < 0) {
-        planets[id] = { ...planet, type, surface: generateSurface(rng, type, planet.size) }
+        planets[id] = { ...planet, type, surface: generateSurface(rng, type, planet.size, largeSurfaces) }
         break
       }
     }
@@ -233,7 +233,7 @@ function withAllResearch(empire: Empire): Empire {
 export function createGame(rawOptions: GameOptions): GameState {
   const options = normalizeOptions(rawOptions)
   const rng = new Rng(seedFromString(options.seed))
-  const galaxy = generateGalaxy(rng, options.galaxySize)
+  const galaxy = generateGalaxy(rng, options.galaxySize, options.largeSurfaces)
   // The humans' seats (one, the player, unless `players` lists several), then the AI empires.
   const seats: HumanSeat[] = options.players ?? [{ name: options.empireName, color: options.empireColor }]
   const humans = seats.length
@@ -298,12 +298,12 @@ export function createGame(rawOptions: GameOptions): GameState {
       ...planets[pid],
       type: own ? SPECIES[own].homeworld : 'terran',
       size: 'medium',
-      surface: homeworldSurface(rng, own ? SPECIES[own].homeworld : 'terran'),
+      surface: homeworldSurface(rng, own ? SPECIES[own].homeworld : 'terran', options.largeSurfaces),
       colony: { owner: id, population: HOMEWORLD_POPULATION, construction: [], shipQueue: [], repeatShip: null, rallyPoint: null, defense: BASE_DEFENSE, unrest: 0, agitatedUntil: null },
     }
     planets[pid] = homeworld
   })
-  if (options.newWorlds) mixInNewWorlds(planets, options.seed)
+  if (options.newWorlds) mixInNewWorlds(planets, options.seed, options.largeSurfaces)
   const systems = options.spaceTerrain ? mixInSpaceTerrain(galaxy.systems, new Set(homes), options.seed) : galaxy.systems
   if (options.allResearch) for (const id of empireOrder) if (empires[id].isPlayer) empires[id] = withAllResearch(empires[id])
   // (A dev switch) rich from the start.

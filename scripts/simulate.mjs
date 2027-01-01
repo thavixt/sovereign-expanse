@@ -5,7 +5,7 @@
 //   --seed sim       seed prefix: the same prefix and code always play the same games
 //   --ref <commit>   play the rules of a git commit instead of the working tree
 //   --json <file>    also write the full results to a file
-//   --no-events, --no-diplomacy, --no-megaprojects, --no-dominance, --no-species, --no-new-worlds, --free-flight
+//   --no-events, --no-diplomacy, --no-megaprojects, --no-dominance, --no-species, --no-new-worlds, --no-large-surfaces, --free-flight
 // Games run in parallel, one worker thread each.
 import { execFileSync } from 'node:child_process'
 import { existsSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
@@ -46,6 +46,7 @@ async function main() {
       'no-dominance': { type: 'boolean', default: false },
       'no-species': { type: 'boolean', default: false },
       'no-new-worlds': { type: 'boolean', default: false },
+      'no-large-surfaces': { type: 'boolean', default: false },
       'free-flight': { type: 'boolean', default: false },
     },
   })
@@ -76,6 +77,7 @@ async function main() {
       megaprojects: !values['no-megaprojects'],
       dominance: !values['no-dominance'],
       newWorlds: !values['no-new-worlds'],
+      largeSurfaces: !values['no-large-surfaces'],
       freeFlight: values['free-flight'],
       ...(values['no-species'] ? {} : { species: SPECIES[i % SPECIES.length] }),
     },

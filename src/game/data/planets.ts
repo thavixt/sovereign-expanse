@@ -2,6 +2,13 @@ import type { BuildingType, ClassicPlanetType, NewWorldType, PlanetSize, PlanetT
 
 /** Width (and height) of the surface grid. */
 export const PLANET_SIZE_SIDE: Record<PlanetSize, number> = { small: 4, medium: 5, large: 6 }
+/**
+ * With `GameOptions.largeSurfaces` (new custom and online games): about twice the area of PLANET_SIZE_SIDE, so
+ * buildings, Fortresses and rough ground can shape the ground a colony is fought over. Missions keep the classic sizes.
+ */
+export const LARGE_SURFACE_SIDE: Record<PlanetSize, number> = { small: 6, medium: 7, large: 8 }
+/** The side of a planet's square surface. */
+export const surfaceSide = (size: PlanetSize, large = false): number => (large ? LARGE_SURFACE_SIDE : PLANET_SIZE_SIDE)[size]
 
 export const PLANET_SIZE_WEIGHTS: Record<PlanetSize, number> = { small: 4, medium: 4, large: 2 }
 

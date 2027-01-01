@@ -8,7 +8,7 @@ import { MAX_RIVALS_BY_SIZE, MIN_RIVALS, PLANET_NAME_MAX } from './data/empires'
 import { MEGAPROJECT_IDS } from './data/megaprojects'
 import { SPECIES_IDS } from './data/species'
 import { MISSIONS } from './campaign/missions'
-import { PLANET_SIZE_SIDE } from './data/planets'
+import { LARGE_SURFACE_SIDE, PLANET_SIZE_SIDE } from './data/planets'
 import {
   BUILDING_TYPES,
   BUILD_MODES,
@@ -101,6 +101,7 @@ export function isGameState(s: unknown): s is GameState {
     (options.megaprojects === undefined || typeof options.megaprojects === 'boolean') &&
     (options.dominance === undefined || typeof options.dominance === 'boolean') &&
     (options.newWorlds === undefined || typeof options.newWorlds === 'boolean') &&
+    (options.largeSurfaces === undefined || typeof options.largeSurfaces === 'boolean') &&
     (options.spaceTerrain === undefined || typeof options.spaceTerrain === 'boolean') &&
     (options.freeFlight === undefined || typeof options.freeFlight === 'boolean') &&
     (options.allResearch === undefined || typeof options.allResearch === 'boolean') &&
@@ -124,13 +125,17 @@ export function isGameState(s: unknown): s is GameState {
 
   const validPlanet = (p: Obj) => {
     if (!isSystemId(p.systemId) || !isCount(p.orbit) || !isOneOf(PLANET_TYPES)(p.type) || !isOneOf(PLANET_SIZES)(p.size)) return false
-    const side = PLANET_SIZE_SIDE[p.size as keyof typeof PLANET_SIZE_SIDE]
+    // Classic or large surfaces (GameOptions.largeSurfaces).
+    const size = p.size as keyof typeof PLANET_SIZE_SIDE
+    const sides = [PLANET_SIZE_SIDE[size], LARGE_SURFACE_SIDE[size]]
     // A shattered planet has no surface left, and no colony.
     if (!(p.ruin === null || p.ruin === 'irradiated' || p.ruin === 'shattered')) return false
     // A name its owner gave it (absent in older saves).
     if (p.name !== undefined && !(isString(p.name) && p.name.length > 0 && p.name.length <= PLANET_NAME_MAX)) return false
-    const tiles = p.type === 'gas' || p.ruin === 'shattered' ? 0 : side * side
-    if (!isArrayOf(p.surface, validTile) || p.surface.length !== tiles) return false
+    const empty = p.type === 'gas' || p.ruin === 'shattered'
+    if (!isArrayOf(p.surface, validTile)) return false
+    const tiles = (p.surface as unknown[]).length
+    if (empty ? tiles !== 0 : !sides.some((side) => tiles === side * side)) return false
     if (p.colony === null) return true
     if (p.ruin !== null) return false
     const c = p.colony

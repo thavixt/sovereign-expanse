@@ -40,7 +40,7 @@ describe('save format', () => {
   })
 
   it('stays small enough for localStorage, even for a galactic map', () => {
-    const text = serializeGame(stepMany(newGame({ galaxySize: 'galactic' }), 100))
+    const text = serializeGame(stepMany(newGame({ galaxySize: 'galactic', largeSurfaces: true, newWorlds: true, spaceTerrain: true }), 100))
     expect(text.length).toBeLessThan(1024 * 1024)
   })
 

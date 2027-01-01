@@ -1850,7 +1850,12 @@ inline in logic.
   verdant crowded with rough growth. Bonuses (`PLANET_BONUS`, `planetBonus` in `economy.ts`): Mines +0.5 alloys on
   volcanic, Habitat Domes +1 housing on verdant, Research Labs +1 on crystal; toxic has none, but only the Ashen Choir
   (0.65) lives there well (0.1–0.3 for the rest). The planet view and How to play name the bonus.
-  Sizes: small (4×4 grid), medium (5×5), large (6×6).
+  Sizes: small (4×4 grid), medium (5×5), large (6×6); in new custom and online games (`GameOptions.largeSurfaces`, set
+  by the new game dialog and the lobby; absent in missions, older saves and rule tests) about twice the area, small 6×6,
+  medium 7×7, large 8×8 (`LARGE_SURFACE_SIDE`, `surfaceSide`), so room for layouts that shape a ground battle. The
+  population cap (habitability × buildable tiles) doubles with it, and so does what a colony can build: not rebalanced
+  yet, to be judged in play. Saves of either size load (`save.ts` accepts both sides); the planet view and the ground
+  battle take the side from the surface itself. `npm run simulate` uses them (`--no-large-surfaces` for the classic).
 - Habitability by type (max population per buildable tile): terran 1.0, ocean 0.8,
   desert 0.6, ice 0.4, barren 0.2, volcanic 0.3, toxic 0.1, verdant 0.8, crystal 0.3 (each species has its own
   table, `SPECIES[…].habitability`: the Lithari like crystal 1.0 and volcanic 0.8, the Concord, the Brood and the
