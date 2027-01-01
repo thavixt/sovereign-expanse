@@ -2178,6 +2178,9 @@ inline in logic.
   `demolish` command as a click. The target is the tile under the pointer or finger
   (`pointerWithin`), and the dragged label follows the pointer (`followPointer` in
   `dragPointer.ts`): centred on a mouse, just above a finger so it isn't hidden.
+- **Shipyard list** (in the planet view): each ship's tooltip (`shipTooltip` in `shipText.ts`, texts in `shipInfo.*`) says
+  what it is for, what it is good and bad at, and its hull, attack, speed, sight and upkeep for the empire (techs
+  included); a test checks every ship type has its texts.
 - **Fleet panel:** ships in the selected fleet, orders, split/merge, invade, patrol.
 - **Colonies** (`ColonyOverview`; O, or Colonies 🪐 in the top bar; `overviewOpen` in the store): every
   colony of the player's in a table kept to what is read at a glance, the homeworld first: population and cap, its tax

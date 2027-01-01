@@ -41,6 +41,8 @@ describe('en-us dictionary', () => {
       ['building', BUILDING_TYPES],
       ['planet.effect', BUILDING_TYPES],
       ['ship', SHIP_TYPES],
+      // Each ship's tooltip in the shipyard (shipText.ts): its role, strengths and weaknesses.
+      ...(['role', 'strong', 'weak'] as const).map((part): [string, readonly string[]] => [`shipInfo`, SHIP_TYPES.map((t) => `${t}.${part}`)]),
       ['tech', TECH_IDS],
       ['galaxySize', GALAXY_SIZES],
       ['difficulty', DIFFICULTIES],

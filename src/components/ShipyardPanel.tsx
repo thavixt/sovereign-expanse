@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next'
+import { shipTooltip } from './shipText'
 import { BASES_PER_PLANET, damageBonuses, isStationary, SHIPS, isBuildable } from '../game/data/ships'
 import { basesAt } from '../game/fleets/bases'
 import { usePanelGame } from '../store/panelGame'
@@ -82,7 +83,7 @@ export default function ShipyardPanel({ planet, empire, working, editable }: Pro
                 <Button
                   disabled={locked || left === 0}
                   onClick={(e) => onShipClick(ship, e)}
-                  title={locked ? t('planet.locked', { tech: t(`tech.${def.requires}`) }) : t('planet.shipButtonHint')}
+                  title={locked ? t('planet.locked', { tech: t(`tech.${def.requires}`) }) : shipTooltip(t, ship, empire)}
                   className={cn('relative flex min-w-0 flex-1 items-center gap-2 rounded-lg border px-2 py-1.5 text-left transition enabled:hover:border-sky-400 disabled:opacity-45', repeat === ship ? 'border-violet-400 bg-violet-500/10' : 'border-slate-700')}
                 >
                   {repeat === ship && (

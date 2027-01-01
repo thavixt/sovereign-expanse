@@ -372,6 +372,75 @@
     "planetCracker": "Planet Cracker",
     "spaceBase": "Space Base"
   },
+  "shipInfo": {
+    "strong": "Strong:",
+    "weak": "Weak:",
+    "stats": "Hull {{hull}} · attack {{attack}} a day · {{speed}} · {{sight}} · upkeep {{upkeep}} a day",
+    "sight_one": "sees {{count}} lane",
+    "sight_other": "sees {{count}} lanes",
+    "speed": "{{value}} lanes a day",
+    "neverMoves": "never moves",
+    "scout": {
+      "role": "your empire's one scout, for charting space early on.",
+      "strong": "fast, and sees two lanes around it.",
+      "weak": "unarmed and fragile, and it can't be replaced."
+    },
+    "colonyShip": {
+      "role": "founds a colony on a free world, and is used up doing it.",
+      "strong": "the only way to settle new worlds.",
+      "weak": "unarmed, slow and a big target: warships catching it alone destroy it at once."
+    },
+    "frigate": {
+      "role": "a cheap, light warship, quick to build in numbers.",
+      "strong": "its torpedoes deal ×1.5 damage to heavy ships: swarms of them wear down Cruisers and Battleships.",
+      "weak": "a thin hull and little firepower of its own; Destroyers shred it."
+    },
+    "destroyer": {
+      "role": "a light escort with quick guns.",
+      "strong": "×2 damage to light ships: Frigates, transports, bombers.",
+      "weak": "little punch against heavy ships."
+    },
+    "cruiser": {
+      "role": "a heavy warship, the backbone of a fleet.",
+      "strong": "a solid hull and good firepower against anything.",
+      "weak": "slow, and Frigates deal ×1.5 damage to it."
+    },
+    "monitor": {
+      "role": "a siege ship with heavy guns for planets.",
+      "strong": "×3 damage to planetary defense and space bases: breaks a colony's guns fast.",
+      "weak": "only ×0.5 damage to ships, and slow: it needs warships beside it."
+    },
+    "battleship": {
+      "role": "the heaviest warship.",
+      "strong": "a huge hull and the strongest guns of any ship.",
+      "weak": "expensive, slow to build and to fly, and Frigates deal ×1.5 damage to it."
+    },
+    "troopTransport": {
+      "role": "lands troops to invade a besieged colony, and is used up doing it.",
+      "strong": "how colonies are taken: each lands a full tank of troops.",
+      "weak": "unarmed: warships catching transports alone destroy them at once."
+    },
+    "gravTransport": {
+      "role": "lands an anti-gravity tank to invade a besieged colony, and is used up doing it.",
+      "strong": "its tank is fast and flies over rough ground and buildings, round a colony's defenses.",
+      "weak": "fewer troops than a Troop Transport, a fragile tank, and unarmed in space."
+    },
+    "suicideBomber": {
+      "role": "a superweapon: it blows itself up in a battle.",
+      "strong": "when it goes off, every enemy ship in the battle is destroyed.",
+      "weak": "three a game, used up, and only goes off in a battle against ships."
+    },
+    "planetCracker": {
+      "role": "a superweapon: it shatters a planet for good.",
+      "strong": "destroys any world but your own colonies, colony and all.",
+      "weak": "three a game, slow, unarmed, and used up."
+    },
+    "spaceBase": {
+      "role": "a fortress in orbit that guards its planet.",
+      "strong": "a tough hull, long-ranged guns, and no invasion while it stands.",
+      "weak": "never moves, Siege Monitors deal ×3 damage to it, and it is lost with its colony."
+    }
+  },
   "shipClass": {
     "light": "Light",
     "heavy": "Heavy",
