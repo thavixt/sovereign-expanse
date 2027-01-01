@@ -1,7 +1,8 @@
 // Battles, sieges, repairs and invasion. Battles are fought once per game day (see step.ts)
 // in every system where one empire can hurt another it is at war with (relations.ts; with
 // diplomacy off, every empire is at war with every other). Fleets only fight while docked; fleets passing through are not intercepted.
-import { clearTile } from '../economy/turrets'
+import { clearTile, hasTurret } from '../economy/turrets'
+import { TURRET } from '../data/buildings'
 import { PIRATE_BOUNTY } from '../data/pirates'
 import {
   BASE_DEFENSE,
@@ -739,9 +740,15 @@ export const batteryTroops = (state: GameState, planet: Planet): number =>
 /** The colony's population that defends it, in troops. */
 export const militiaTroops = (planet: Planet): number => (planet.colony ? planet.colony.population * DEFENDERS_PER_POP : 0)
 
-/** Troops defending a colony: its population, and its staffed Defense Batteries. */
+/** The colony's defense turrets, each as tile × TURRET.corners + corner (in that order). They need no worker. */
+export function groundTurrets(planet: Planet): number[] {
+  if (!planet.colony) return []
+  return planet.surface.flatMap((t, i) => (t.turrets ? Array.from({ length: TURRET.corners }, (_, c) => c).filter((c) => hasTurret(t, c)).map((c) => i * TURRET.corners + c) : []))
+}
+
+/** Troops defending a colony: its population, its staffed Defense Batteries and its defense turrets. */
 export const defendingTroops = (state: GameState, planet: Planet): number =>
-  militiaTroops(planet) + groundBatteries(state, planet).length * batteryTroops(state, planet)
+  militiaTroops(planet) + groundBatteries(state, planet).length * batteryTroops(state, planet) + groundTurrets(planet).length * TURRET.troops
 
 /**
  * Lands every Troop Transport of the fleet on the planet (already validated: besieged
@@ -760,7 +767,10 @@ export function invade(state: GameState, fleetId: FleetId, planetId: PlanetId): 
   const batteries = groundBatteries(state, planet)
   const broken = defenders > 0 ? 1 - defendersLeft / defenders : 1
   const batteriesLost = batteries.slice(0, Math.floor(batteries.length * broken + 1e-9))
-  return settleInvasion(state, fleetId, planetId, troopsLeft, defendersLeft, batteriesLost)
+  // Turrets likewise.
+  const turrets = groundTurrets(planet)
+  const turretsLost = turrets.slice(0, Math.floor(turrets.length * broken + 1e-9))
+  return settleInvasion(state, fleetId, planetId, troopsLeft, defendersLeft, batteriesLost, turretsLost)
 }
 
 /** Puts an invasion aside to be fought on the ground in 2D (see resolveInvasion). */
@@ -776,10 +786,17 @@ export function startGroundBattle(state: GameState, fleetId: FleetId, planetId: 
  * The 2D ground battle's result: the troops and defenders left standing (batteries in troops), and the buildings
  * destroyed (batteries, and any the invader set out to raze).
  */
-export function resolveInvasion(state: GameState, planetId: PlanetId, troopsLeft: number, defendersLeft: number, buildingsLost: readonly number[] = []): GameState {
+export function resolveInvasion(
+  state: GameState,
+  planetId: PlanetId,
+  troopsLeft: number,
+  defendersLeft: number,
+  buildingsLost: readonly number[] = [],
+  turretsLost: readonly number[] = [],
+): GameState {
   const pending = state.pendingInvasions.find((p) => p.planetId === planetId)!
   const s = { ...state, pendingInvasions: state.pendingInvasions.filter((p) => p !== pending) }
-  return settleInvasion(s, pending.fleetId, planetId, troopsLeft, defendersLeft, buildingsLost)
+  return settleInvasion(s, pending.fleetId, planetId, troopsLeft, defendersLeft, buildingsLost, turretsLost)
 }
 
 /**
@@ -789,13 +806,35 @@ export function resolveInvasion(state: GameState, planetId: PlanetId, troopsLeft
  * any the invader razed) are gone from the colony, whoever holds it after; both sides are told how many. If the invaders lose or retreat, the colony loses the population that
  * fell defending it (the defenders left, less the batteries still standing).
  */
-function settleInvasion(state: GameState, fleetId: FleetId, planetId: PlanetId, troopsLeft: number, defendersLeft: number, buildingsLost: readonly number[]): GameState {
+function settleInvasion(
+  state: GameState,
+  fleetId: FleetId,
+  planetId: PlanetId,
+  troopsLeft: number,
+  defendersLeft: number,
+  buildingsLost: readonly number[],
+  turretsLost: readonly number[] = [],
+): GameState {
   const fleet = state.fleets[fleetId]
   const before = state.planets[planetId]
   const defenders = defendingTroops(state, before)
-  const standing = groundBatteries(state, before).filter((i) => !buildingsLost.includes(i)).length * batteryTroops(state, before)
   const lost = new Set(buildingsLost.filter((i) => before.surface[i]?.building))
-  const planet: Planet = lost.size === 0 ? before : { ...before, surface: before.surface.map((t, i) => (lost.has(i) ? clearTile(t) : t)) }
+  // Turrets destroyed, and those on a building that fell (they go with it).
+  const turretGone = (t: number) => turretsLost.includes(t) || lost.has(Math.floor(t / TURRET.corners))
+  const turrets = groundTurrets(before)
+  const standing =
+    groundBatteries(state, before).filter((i) => !buildingsLost.includes(i)).length * batteryTroops(state, before) +
+    turrets.filter((t) => !turretGone(t)).length * TURRET.troops
+  const shotDown = turrets.filter((t) => turretsLost.includes(t) && !lost.has(Math.floor(t / TURRET.corners)))
+  const surface = before.surface.map((t, i) => {
+    if (lost.has(i)) return clearTile(t)
+    const gone = shotDown.filter((x) => Math.floor(x / TURRET.corners) === i).reduce((mask, x) => mask | (1 << x % TURRET.corners), 0)
+    if (gone === 0) return t
+    const left = (t.turrets ?? 0) & ~gone
+    const { turrets: _old, ...rest } = t
+    return left === 0 ? rest : { ...rest, turrets: left }
+  })
+  const planet: Planet = lost.size === 0 && shotDown.length === 0 ? before : { ...before, surface }
   const colony = planet.colony!
   const attacker = fleet.owner
   const defender = colony.owner
@@ -809,7 +848,10 @@ function settleInvasion(state: GameState, fleetId: FleetId, planetId: PlanetId, 
   let s = ships.length > 0 ? withFleet(state, { ...fleet, ships }) : withoutFleet(state, fleet.id)
   if (planet !== before) {
     s = withPlanet(s, planet)
-    for (const empireId of [attacker, defender]) s = logEvent(s, empireId, { key: 'log.buildingsDestroyed', params: { planet: planetId, count: lost.size } }, planet.systemId)
+    for (const empireId of [attacker, defender]) {
+      if (lost.size > 0) s = logEvent(s, empireId, { key: 'log.buildingsDestroyed', params: { planet: planetId, count: lost.size } }, planet.systemId)
+      if (shotDown.length > 0) s = logEvent(s, empireId, { key: 'log.turretsDestroyed', params: { planet: planetId, count: shotDown.length } }, planet.systemId)
+    }
   }
   const params = { planet: planetId, troops, defenders: Math.floor(defenders), survivors, transports: crews }
 

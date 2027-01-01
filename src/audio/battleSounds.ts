@@ -14,8 +14,8 @@ interface Shooting {
   x2: number
   /** Ship battles: the shooter's size. */
   size?: number
-  /** Ground battles: tank or militia. */
-  kind?: 'tank' | 'militia' | 'battery'
+  /** Ground battles: the shooter's kind (turrets and batteries fire cannon, like tanks). */
+  kind?: 'tank' | 'militia' | 'battery' | 'turret'
 }
 
 interface Wreck {

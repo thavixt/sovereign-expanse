@@ -203,8 +203,8 @@ export default function GroundBattleView({ invasion }: { invasion: PendingInvasi
         // Once it is over, Space continues (the result's button); before, it pauses.
         if (battle.ended) {
           if (!e.repeat && !useGameStore.getState().optionsOpen) {
-            const { troopsLeft, defendersLeft, buildingsLost } = groundResult(battle)
-            useGameStore.getState().resolveInvasion(troopsLeft, defendersLeft, buildingsLost)
+            const { troopsLeft, defendersLeft, buildingsLost, turretsLost } = groundResult(battle)
+            useGameStore.getState().resolveInvasion(troopsLeft, defendersLeft, buildingsLost, turretsLost)
           }
         } else setPaused((p) => !p)
       }
@@ -216,8 +216,8 @@ export default function GroundBattleView({ invasion }: { invasion: PendingInvasi
         autoResolveGround(battle)
         setSnapshot(snapshotOf(battle))
       } else if (key && e.code === 'KeyW' && battle.playerSide === 'invaders') {
-        const { troopsLeft, defendersLeft, buildingsLost } = retreatResult(battle)
-        useGameStore.getState().resolveInvasion(troopsLeft, defendersLeft, buildingsLost)
+        const { troopsLeft, defendersLeft, buildingsLost, turretsLost } = retreatResult(battle)
+        useGameStore.getState().resolveInvasion(troopsLeft, defendersLeft, buildingsLost, turretsLost)
       }
     }
     canvas.addEventListener('pointerdown', onDown)
@@ -246,8 +246,8 @@ export default function GroundBattleView({ invasion }: { invasion: PendingInvasi
   // The battle's result for the game: as it ended, or (retreating) less the rearguard.
   const finish = (retreat: boolean) => {
     if (battleRef.current) {
-      const { troopsLeft, defendersLeft, buildingsLost } = retreat ? retreatResult(battleRef.current) : groundResult(battleRef.current)
-      resolveInvasion(troopsLeft, defendersLeft, buildingsLost)
+      const { troopsLeft, defendersLeft, buildingsLost, turretsLost } = retreat ? retreatResult(battleRef.current) : groundResult(battleRef.current)
+      resolveInvasion(troopsLeft, defendersLeft, buildingsLost, turretsLost)
     }
   }
   const retreatPercent = Math.round(snapshot.retreatLoss * 100)

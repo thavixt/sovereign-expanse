@@ -1,6 +1,6 @@
 // Player and AI orders. validateCommand explains why an order can't be carried out;
 // applyCommand carries it out, or returns the state unchanged if it is invalid.
-import { batteryTroops, defendingTroops, groundBatteries, invade, invasionTroops, resolveInvasion, resolveShipBattle, startGroundBattle } from './combat/combat'
+import { batteryTroops, defendingTroops, groundBatteries, groundTurrets, invade, invasionTroops, resolveInvasion, resolveShipBattle, startGroundBattle } from './combat/combat'
 import { renameEmpire, renamePlanet, validateRename, validateRenamePlanet } from './rename'
 import { handToAi, validateHandToAi } from './players'
 import { develop, validateDevelop } from './economy/development'
@@ -255,8 +255,13 @@ export function validateCommand(state: GameState, cmd: Command): GameMessage | n
       // Buildings destroyed: the colony's own, each once; the batteries still standing are part of the defenders left.
       const lost = cmd.buildingsLost ?? []
       if (!Array.isArray(lost) || new Set(lost).size !== lost.length || lost.some((i) => !planet.surface[i]?.building)) return err('invalidBattleResult')
+      // Turrets destroyed: the colony's own (tile × TURRET.corners + corner), each once; those standing are defenders left too.
+      const turretsLost = cmd.turretsLost ?? []
+      const turrets = groundTurrets(planet)
+      if (!Array.isArray(turretsLost) || new Set(turretsLost).size !== turretsLost.length || turretsLost.some((t) => !turrets.includes(t))) return err('invalidBattleResult')
       const standing = groundBatteries(state, planet).filter((i) => !lost.includes(i)).length
-      if (cmd.defendersLeft < standing * batteryTroops(state, planet) - 1e-6) return err('invalidBattleResult')
+      const turretsStanding = turrets.filter((t) => !turretsLost.includes(t) && !lost.includes(Math.floor(t / TURRET.corners))).length
+      if (cmd.defendersLeft < standing * batteryTroops(state, planet) + turretsStanding * TURRET.troops - 1e-6) return err('invalidBattleResult')
       return null
     }
     case 'bombard': {
@@ -496,7 +501,7 @@ function apply(state: GameState, cmd: Command): GameState {
     case 'invade':
       return cmd.tactical ? startGroundBattle(state, cmd.fleetId, cmd.planetId) : invade(state, cmd.fleetId, cmd.planetId)
     case 'resolveInvasion':
-      return resolveInvasion(state, cmd.planetId, cmd.troopsLeft, cmd.defendersLeft, cmd.buildingsLost)
+      return resolveInvasion(state, cmd.planetId, cmd.troopsLeft, cmd.defendersLeft, cmd.buildingsLost, cmd.turretsLost)
     case 'bombard':
       // Given by hand, it is an order like any other: it ends defending an area.
       return orderBombard(state, { ...state.fleets[cmd.fleetId], guard: null }, cmd.planetId)

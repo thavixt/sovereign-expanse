@@ -3,7 +3,8 @@
 // from the population. Like the ship battle (engine.ts) it runs in the UI, outside the
 // game's deterministic simulation; what is left of both sides goes back to the game as a
 // 'resolveInvasion' command. For speed it updates its own objects in place.
-import { batteryTroops, groundBatteries, invasionTroops, militiaTroops } from '../game/combat/combat'
+import { batteryTroops, groundBatteries, groundTurrets, invasionTroops, militiaTroops } from '../game/combat/combat'
+import { TURRET } from '../game/data/buildings'
 import { BATTERY_REACH } from '../game/data/combat'
 import { modifiersOf } from '../game/economy/modifiers'
 import { Rng } from '../game/rng'
@@ -64,7 +65,7 @@ export const RETREAT_LOSS = { min: 0.1, max: 0.35 } as const
 /** How near (battle units) a click must be to a turret to target it rather than the building. */
 const TURRET_HIT = 9
 
-export type GroundKind = 'tank' | 'militia' | 'battery'
+export type GroundKind = 'tank' | 'militia' | 'battery' | 'turret'
 export type GroundSide = 'invaders' | 'defenders'
 
 /** Per kind: weapon range, speed (units/s), seconds between shots, and size on screen. */
@@ -73,7 +74,12 @@ export const GROUND_UNITS: Record<GroundKind, { range: number; speed: number; re
   militia: { range: 160, speed: 40, reload: 0.8, size: 6 },
   // A Defense Battery stays on its tile; its reach is BATTERY_REACH tiles (see inReach), not a range in units.
   battery: { range: 0, speed: 0, reload: 1.5, size: 16 },
+  // A defense turret at a building's corner: an immobile tank (turrets.ts).
+  turret: { range: 180, speed: 0, reload: 1.2, size: 8 },
 }
+
+/** Units that never move: Fortresses (batteries) and defense turrets. */
+export const isStationary = (unit: { kind: GroundKind }): boolean => unit.kind === 'battery' || unit.kind === 'turret'
 
 /**
  * A Defense Battery against militia of the troops it counts as (BATTERY_TROOPS): hit points and damage as multiples of
@@ -104,8 +110,10 @@ export interface GroundUnit {
   cooldown: number
   /** The player's order; computer-steered units (and idle player units) have none. */
   order: GroundOrder | null
-  /** A Defense Battery's tile. */
+  /** A Defense Battery's or a defense turret's tile. */
   tile?: number
+  /** A defense turret's corner of its building (0 north-west to 3 south-east). */
+  corner?: number
   /** A Defense Battery's turrets: each one's share of its hit points (0: silenced), reload and aim. */
   turrets?: { hp: number; cooldown: number; aim: number }[]
   /** The building an invader is going round, and on which side (kept, so it doesn't waver head-on). */
@@ -249,6 +257,16 @@ export function createGroundBattle(state: GameState, fleetId: string, planetId: 
     battery.turrets = Array.from({ length: TURRETS }, () => ({ hp: battery.maxHp / TURRETS, cooldown: battery.cooldown * rng.range(0.5, 1.5), aim: battery.heading }))
     units.push(battery)
   }
+  // Defense turrets: immobile tanks at their buildings' corners.
+  for (const id of groundTurrets(planet)) {
+    const tile = Math.floor(id / TURRET.corners)
+    const corner = id % TURRET.corners
+    const at = turretPoint({ side }, tileCentre({ side }, tile), corner, 1)
+    const gun = unit(`t${id}`, 'defenders', defender, 'turret', TURRET.troops, at.x, at.y)
+    gun.tile = tile
+    gun.corner = corner
+    units.push(gun)
+  }
 
   // Invaders: on the edge (left or right) away from where the buildings are.
   const meanX = posts.reduce((sum, i) => sum + tileCentre({ side }, i).x, 0) / posts.length
@@ -321,10 +339,13 @@ function nearestEnemy(battle: GroundBattle, unit: GroundUnit): GroundUnit | null
   return best
 }
 
-/** Where turret `i` of a battery stands (it is drawn there too). */
-export function turretPoint(battle: Pick<GroundBattle, 'side'>, battery: { x: number; y: number }, i: number): { x: number; y: number } {
+/**
+ * Where turret `i` of a battery stands (it is drawn there too); with `offset` 1, a defense turret at corner `i` of
+ * the building at that point.
+ */
+export function turretPoint(battle: Pick<GroundBattle, 'side'>, battery: { x: number; y: number }, i: number, offset = TURRET_OFFSET): { x: number; y: number } {
   const half = ((Math.min(ARENA.width, ARENA.height) / battle.side) * 0.62) / 2
-  const k = half * TURRET_OFFSET
+  const k = half * offset
   return { x: battery.x + (i % 2 ? k : -k), y: battery.y + (i < 2 ? -k : k) }
 }
 
@@ -383,6 +404,8 @@ function raze(battle: GroundBattle, structure: GroundStructure): void {
   battle.obstacles = battle.obstacles.filter((o) => o.tile !== structure.tile)
   battle.ruins.push(structure.tile)
   battle.blasts.push({ x: structure.x, y: structure.y, size: 18, age: 0 })
+  // Its defense turrets fall with it.
+  for (const u of battle.units) if (u.kind === 'turret' && u.tile === structure.tile) u.hp = 0
 }
 
 /** The nearest enemy it can fire at now (within reach, a clear line), if any. */
@@ -544,8 +567,8 @@ export function updateGroundBattle(battle: GroundBattle, dt: number): void {
 
   // Keep units apart and on the battlefield.
   for (const a of battle.units) {
-    // Batteries stand where they were built; others give way to them.
-    if (a.kind === 'battery') continue
+    // Batteries and turrets stand where they were built; others give way to them.
+    if (isStationary(a)) continue
     for (const b of battle.units) {
       if (a === b) continue
       const d = dist(a, b)
@@ -589,7 +612,7 @@ function groundEndOf(battle: GroundBattle): BattleEnd | null {
 
 /** Player orders: move to a point (spread around it), or attack an enemy unit. */
 export function orderGroundMove(battle: GroundBattle, ids: readonly string[], x: number, y: number): void {
-  const units = battle.units.filter((u) => ids.includes(u.id) && u.side === battle.playerSide && u.kind !== 'battery')
+  const units = battle.units.filter((u) => ids.includes(u.id) && u.side === battle.playerSide && !isStationary(u))
   const cols = Math.ceil(Math.sqrt(units.length))
   units.forEach((u, i) => {
     const dx = ((i % cols) - (cols - 1) / 2) * 30
@@ -601,7 +624,7 @@ export function orderGroundMove(battle: GroundBattle, ids: readonly string[], x:
 /** Player orders: raze the building on a tile (the invader only). */
 export function orderGroundRaze(battle: GroundBattle, ids: readonly string[], tile: number): void {
   if (battle.playerSide !== 'invaders' || !battle.structures.some((st) => st.tile === tile)) return
-  for (const u of battle.units) if (ids.includes(u.id) && u.side === 'invaders') u.order = { kind: 'raze', tile }
+  for (const u of battle.units) if (ids.includes(u.id) && u.side === 'invaders' && !isStationary(u)) u.order = { kind: 'raze', tile }
 }
 
 /** The building that can be razed under a battlefield point, if any (its tile). */
@@ -612,7 +635,7 @@ export function groundStructureAt(battle: GroundBattle, x: number, y: number): n
 
 export function orderGroundAttack(battle: GroundBattle, ids: readonly string[], target: string, turret?: number): void {
   for (const u of battle.units) {
-    if (ids.includes(u.id) && u.side === battle.playerSide && u.kind !== 'battery') u.order = turret === undefined ? { kind: 'attack', target } : { kind: 'attack', target, turret }
+    if (ids.includes(u.id) && u.side === battle.playerSide && !isStationary(u)) u.order = turret === undefined ? { kind: 'attack', target } : { kind: 'attack', target, turret }
   }
 }
 
@@ -628,12 +651,14 @@ export function autoResolveGround(battle: GroundBattle, maxSeconds = 900): void 
  * What the game needs to settle the invasion: the troops left on each side (a battery still standing counts in full),
  * and the Defense Batteries destroyed (their tiles).
  */
-export function groundResult(battle: GroundBattle): { troopsLeft: number; defendersLeft: number; buildingsLost: number[] } {
+export function groundResult(battle: GroundBattle): { troopsLeft: number; defendersLeft: number; buildingsLost: number[]; turretsLost: number[] } {
   const left = (side: GroundSide) =>
     battle.units.filter((u) => u.side === side && u.kind !== 'battery').reduce((sum, u) => sum + Math.max(0, u.hp), 0) / HP_PER_TROOP
   const standing = battle.units.filter((u) => u.kind === 'battery').length
   const batteriesLost = battle.destroyed.flatMap((u) => (u.kind === 'battery' && u.tile !== undefined ? [u.tile] : []))
-  return { troopsLeft: left('invaders'), defendersLeft: left('defenders') + standing * battle.batteryTroops, buildingsLost: [...batteriesLost, ...battle.ruins] }
+  // Defense turrets destroyed (tile × TURRET.corners + corner); a standing one counts in the defenders left by its hit points.
+  const turretsLost = battle.destroyed.flatMap((u) => (u.kind === 'turret' && u.tile !== undefined && u.corner !== undefined ? [u.tile * TURRET.corners + u.corner] : []))
+  return { troopsLeft: left('invaders'), defendersLeft: left('defenders') + standing * battle.batteryTroops, buildingsLost: [...batteriesLost, ...battle.ruins], turretsLost }
 }
 
 /** The result of retreating now: the same, less the rearguard (`retreatLoss` of the troops standing). */

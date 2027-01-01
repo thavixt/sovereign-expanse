@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { BATTERY_TROOPS } from '../../game/data/combat'
+import { TURRET } from '../../game/data/buildings'
 import { batteryCover, defendingTroops, groundBatteries } from '../../game/combat/combat'
 import { validateCommand } from '../../game/commands'
 import { SHIPS } from '../../game/data/ships'
@@ -115,7 +116,7 @@ describe('the ground battle engine', () => {
     expect(battle.star).toBe(s.systems[s.planets[planetId].systemId].star)
     expect(battle.units.filter((u) => u.kind === 'tank')).toHaveLength(3)
     expect(battle.units.filter((u) => u.kind === 'militia')).toHaveLength(7)
-    expect(groundResult(battle)).toEqual({ troopsLeft: 15, defendersLeft: expect.closeTo(6.5, 6), buildingsLost: [] })
+    expect(groundResult(battle)).toEqual({ troopsLeft: 15, defendersLeft: expect.closeTo(6.5, 6), buildingsLost: [], turretsLost: [] })
   })
 
   it('lets the bigger force win, with losses', () => {
@@ -403,5 +404,55 @@ describe('razing buildings and retreating', () => {
     const defending = { ...battle, playerSide: 'defenders' as const, units: battle.units.map((u) => ({ ...u })) }
     orderGroundRaze(defending, defending.units.map((u) => u.id), battle.structures[0].tile)
     expect(defending.units.some((u) => u.order?.kind === 'raze')).toBe(false)
+  })
+})
+
+describe('defense turrets in invasions', () => {
+  /** The rival's homeworld with turrets: two on its Mine (corners 0 and 3). */
+  function turreted(transports: number, population: number) {
+    const l = landing(transports, population)
+    const s = edit(l.s, (d) => {
+      const home = d.planets[l.planetId]
+      home.surface[home.surface.findIndex((t) => t.building === 'mine')].turrets = 0b1001
+    })
+    const mine = s.planets[l.planetId].surface.findIndex((t) => t.building === 'mine')
+    return { ...l, s, mine, turrets: [mine * 4, mine * 4 + 3] }
+  }
+
+  it('count as defenders, one troop each', () => {
+    const plain = landing(4, 4)
+    const { s, planetId } = turreted(4, 4)
+    expect(defendingTroops(s, s.planets[planetId])).toBeCloseTo(defendingTroops(plain.s, plain.s.planets[planetId]) + 2 * TURRET.troops)
+  })
+
+  it('all fall in a won simulated invasion', () => {
+    const { s, planetId, fleetId, mine } = turreted(6, 4)
+    const after = run(s, { type: 'invade', empireId: s.playerId, fleetId, planetId })
+    expect(after.planets[planetId].colony!.owner).toBe(s.playerId)
+    expect(after.planets[planetId].surface[mine].turrets ?? 0).toBe(0)
+  })
+
+  it('stand at their corners in 2D, never moving', () => {
+    const { s, planetId, fleetId, mine } = turreted(4, 4)
+    const battle = createGroundBattle(invadeIn2D(s, fleetId, planetId), fleetId, planetId, s.playerId)
+    const guns = battle.units.filter((u) => u.kind === 'turret')
+    expect(guns.map((u) => [u.tile, u.corner])).toEqual([[mine, 0], [mine, 3]])
+    const at = new Map(guns.map((u) => [u.id, [u.x, u.y]]))
+    orderGroundMove(battle, guns.map((u) => u.id), 10, 10)
+    for (let i = 0; i < 30; i++) updateGroundBattle(battle, 0.1)
+    for (const u of battle.units.filter((x) => x.kind === 'turret')) expect([u.x, u.y]).toEqual(at.get(u.id))
+  })
+
+  it('lost in 2D are gone from the colony; a result naming turrets it has not is refused', () => {
+    const { s, planetId, fleetId, mine, turrets } = turreted(4, 10)
+    const pending = invadeIn2D(s, fleetId, planetId)
+    const result = (turretsLost: number[], defendersLeft = 8) =>
+      ({ type: 'resolveInvasion', empireId: s.playerId, planetId, troopsLeft: 5, defendersLeft, turretsLost }) as const
+    expect(validateCommand(pending, result([mine * 4 + 1]))?.key).toBe('error.invalidBattleResult')
+    expect(validateCommand(pending, result([turrets[0], turrets[0]]))?.key).toBe('error.invalidBattleResult')
+    // One turret still standing counts among the defenders left.
+    expect(validateCommand(pending, result([turrets[0]], 0.5))?.key).toBe('error.invalidBattleResult')
+    const after = run(pending, result([turrets[0]]))
+    expect(after.planets[planetId].surface[mine].turrets).toBe(1 << 3)
   })
 })

@@ -519,6 +519,8 @@
     "invasionRepelled": "Invaders were repelled from {{planet}}.",
     "buildingsDestroyed_one": "{{count}} building on {{planet}} was destroyed in the fighting.",
     "buildingsDestroyed_other": "{{count}} buildings on {{planet}} were destroyed in the fighting.",
+    "turretsDestroyed_one": "{{count}} defense turret on {{planet}} was destroyed in the fighting.",
+    "turretsDestroyed_other": "{{count}} defense turrets on {{planet}} were destroyed in the fighting.",
     "viewReport": "View battle report",
     "empireEliminated": "{{empire}} has lost its last colony and is out of the game. Its fleets disband.",
     "handedToAi": "{{empire}} is now ruled by the computer.",

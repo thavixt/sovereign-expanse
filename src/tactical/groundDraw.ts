@@ -103,7 +103,9 @@ export function drawGroundBattle(
       ctx.arc(0, 0, size + 5, 0, Math.PI * 2)
       ctx.stroke()
     }
-    if (u.kind !== 'battery') {
+    if (u.kind === 'turret') {
+      drawTurret(ctx, u.heading, size, color)
+    } else if (u.kind !== 'battery') {
       ctx.rotate(u.heading)
       drawGroundUnit(ctx, u.kind, size, color, species.get(u.owner))
     }
@@ -139,4 +141,32 @@ export function drawGroundBattle(
     ctx.strokeRect(x, y, Math.abs(box.x2 - box.x1), Math.abs(box.y2 - box.y1))
   }
   return view
+}
+
+/**
+ * A defense turret (turrets.ts) at the origin: a squat octagonal base in its owner's colour, and a barrel turned to
+ * `heading` (it never moves, only aims).
+ */
+function drawTurret(ctx: CanvasRenderingContext2D, heading: number, size: number, color: number): void {
+  const hex = `#${color.toString(16).padStart(6, '0')}`
+  ctx.fillStyle = 'rgba(15, 23, 42, 0.9)'
+  ctx.strokeStyle = hex
+  ctx.lineWidth = 1.5
+  ctx.beginPath()
+  for (let i = 0; i < 8; i++) {
+    const a = (Math.PI / 4) * i + Math.PI / 8
+    const x = Math.cos(a) * size
+    const y = Math.sin(a) * size
+    if (i === 0) ctx.moveTo(x, y)
+    else ctx.lineTo(x, y)
+  }
+  ctx.closePath()
+  ctx.fill()
+  ctx.stroke()
+  ctx.rotate(heading)
+  ctx.fillStyle = hex
+  ctx.fillRect(0, -size * 0.22, size * 1.5, size * 0.44)
+  ctx.beginPath()
+  ctx.arc(0, 0, size * 0.5, 0, Math.PI * 2)
+  ctx.fill()
 }
