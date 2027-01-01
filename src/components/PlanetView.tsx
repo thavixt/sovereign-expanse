@@ -170,24 +170,6 @@ export default function PlanetView({ planetId }: { planetId: PlanetId }) {
                   owner={owner ? { color: owner.color, species: owner.species } : undefined}
                   star={game.systems[planet.systemId].star}
                 />
-                {colony && (
-                  <div className="grid gap-4 sm:grid-cols-2">
-                    <section>
-                      <h3 className="mb-2 text-xs font-semibold tracking-wider text-slate-500 uppercase">{t('planet.construction')}</h3>
-                      <CompactQueue
-                        items={colony.construction.map((o) => ({
-                          icon: BUILDING_ICON[o.building],
-                          name: t(`building.${o.building}`),
-                          daysLeft: o.daysLeft,
-                          progress: 1 - o.daysLeft / orderDef(o).days,
-                        }))}
-                        onCancel={mine ? (index) => issue({ type: 'cancelConstruction', empireId: me, planetId, index }) : undefined}
-                        rush={mine ? rushControl(game, me, planet, 'construction') : undefined}
-                      />
-                    </section>
-                    {shipyardTile >= 0 && <ShipQueue planet={planet} editable={mine} />}
-                  </div>
-                )}
                 {colony && mine && (
                   // Strategy and taxes, side by side over the colony's details.
                   <div className="-mb-1 grid gap-x-4 sm:grid-cols-2">
@@ -269,16 +251,35 @@ export default function PlanetView({ planetId }: { planetId: PlanetId }) {
                       <MerchantOfferCard offer={offer} />
                     </section>
                   )}
-                  {mine ? (
+                  {/* Each column starts with its queue: construction over the build palette, ships over the shipyard. */}
+                  <div className="space-y-4">
                     <section>
-                      <h3 className="mb-2 text-xs font-semibold tracking-wider text-slate-500 uppercase">{t('planet.build')}</h3>
-                      <BuildPalette empire={owner} planet={planet} tool={activeTool} onToolChange={setTool} />
+                      <h3 className="mb-2 text-xs font-semibold tracking-wider text-slate-500 uppercase">{t('planet.construction')}</h3>
+                      <CompactQueue
+                        items={colony.construction.map((o) => ({
+                          icon: BUILDING_ICON[o.building],
+                          name: t(`building.${o.building}`),
+                          daysLeft: o.daysLeft,
+                          progress: 1 - o.daysLeft / orderDef(o).days,
+                        }))}
+                        onCancel={mine ? (index) => issue({ type: 'cancelConstruction', empireId: me, planetId, index }) : undefined}
+                        rush={mine ? rushControl(game, me, planet, 'construction') : undefined}
+                      />
                     </section>
-                  ) : (
-                    <p className="text-sm text-slate-500">{t('planet.notYours')}</p>
-                  )}
+                    {mine ? (
+                      <section>
+                        <h3 className="mb-2 text-xs font-semibold tracking-wider text-slate-500 uppercase">{t('planet.build')}</h3>
+                        <BuildPalette empire={owner} planet={planet} tool={activeTool} onToolChange={setTool} />
+                      </section>
+                    ) : (
+                      <p className="text-sm text-slate-500">{t('planet.notYours')}</p>
+                    )}
+                  </div>
                   {shipyardTile >= 0 && report && (
-                    <ShipyardPanel planet={planet} empire={owner} working={report.working[shipyardTile]} editable={mine} />
+                    <div className="space-y-4">
+                      <ShipQueue planet={planet} editable={mine} />
+                      <ShipyardPanel planet={planet} empire={owner} working={report.working[shipyardTile]} editable={mine} />
+                    </div>
                   )}
                 </div>
               )}

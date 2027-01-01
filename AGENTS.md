@@ -2159,8 +2159,8 @@ inline in logic.
   what the drawing doesn't: drop targets, a battery's reach, ✦, unstaffed buildings (dimmed, a red mark), the
   construction under way (dashed, a progress bar); the build palette, whose buildings (and Demolish) are
   dragged onto tiles or picked and then clicked (one the colony already has as many of as it may, built or queued,
-  such as a second Shipyard, is disabled: `atBuildingLimit`); construction queue; ship build queue if it
-  has a Shipyard (both with a ⚡ rush button on their head item); population, jobs,
+  such as a second Shipyard, is disabled: `atBuildingLimit`); the construction queue atop the build palette, and the ship build queue atop the shipyard if it
+  has one (both with a ⚡ rush button on their head item); strategy and taxes over the details; population, jobs,
   defense, morale (tap to list its reasons) and output; ✦ marks buildings with their
   adjacency bonus. While a Fortress is picked or dragged, the grid shades in red the ground the colony's
   batteries (built or queued) fire on in an invasion, and outlines what one on the tile pointed at would cover
@@ -2379,7 +2379,7 @@ src/
                            // ground.ts + groundDraw.ts + groundUnits.ts (invasions)
   components/              // React UI: GameScreen, GalaxyCanvas, TopBar, SystemPanel, FleetPanel, FleetGroupPanel,
                            // PlanetView (SurfaceGrid + SurfaceTile, BuildPalette + DraggableTool, ShipyardPanel,
-                           // ShipQueue, RallyPointPicker; CompactQueue for both queues, under the grid;
+                           // ShipQueue, RallyPointPicker; CompactQueue for both queues, atop the build palette and the shipyard;
                            // rush.ts: rush buttons), CreditsBreakdown (top bar), EventLog, BattleReportView, EndScreen,
                            // FleetList, Minimap, ColonyOverview, Notice, OptionsDialog, AtomicBombDialog, RandomEventDialog, FpsCounter, StartScreen,
                            // ContinueCard, StarfieldBackground, newGame/ (NewGameDialog, EmpireFields, GalaxyFields), online/ (PlayOnlineDialog, LobbyScreen, OnlineTimeControls, PauseBar, FallenDialog, OnlineMenuSection, OnlineSaveCards, seats.ts, DevMultiplayerDebug), PatrolPickBanner, MerchantOfferCard, icons.ts, ui/, rules/ (How to play),
