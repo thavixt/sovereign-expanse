@@ -2,18 +2,15 @@ import { usePanelGame } from '../store/panelGame'
 import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { isLocked } from '../game/campaign/campaign'
-import { maxDefense } from '../game/combat/combat'
 import { colonyReport } from '../game/economy/economy'
-import { developmentOf } from '../game/economy/development'
 import { taxRateOf } from '../game/economy/taxes'
 import { taxRateHint } from './taxText'
-import { DEVELOPMENT } from '../game/data/economy'
 import { coloniesOf, isBesieged } from '../game/state'
 import { BUILD_MODES, TAX_LEVELS, type BuildMode, type Command, type Planet, type PlanetId, type TaxRate } from '../game/types'
 import QuickShipOrder from './QuickShipOrder'
 import { planetName } from '../i18n/message'
 import { useGameStore, useMe } from '../store/gameStore'
-import { ALLOYS_ICON, BUILDING_ICON, CREDITS_ICON, RESEARCH_ICON, SHIP_ICON } from './icons'
+import { SHIP_ICON } from './icons'
 import CloseButton from './ui/CloseButton'
 import Button from './ui/Button'
 import Select from './ui/Select'
@@ -23,7 +20,7 @@ import { cn } from './ui/cn'
 const MORALE_LOW = 30
 const MORALE_OK = 50
 
-type SortKey = 'name' | 'population' | 'morale' | 'workers' | 'defense' | 'development'
+type SortKey = 'name' | 'population' | 'morale' | 'workers'
 
 interface Row {
   planet: Planet
@@ -35,22 +32,16 @@ interface Row {
   unrest: number
   /** Workers beyond the jobs (positive: idle) or short of them (negative: buildings unstaffed). */
   spare: number
-  credits: number
-  alloys: number
-  research: number
-  defense: number
-  defenseMax: number
   besieged: boolean
   shipyard: boolean
-  development: number
 }
 
 /**
- * Every colony of the player's in one table (O, or Colonies in the top bar): population, morale and
- * unrest, workers, output, defense, what its construction queue and shipyard are doing (idle ones
- * stand out) and its build mode. Columns sort; a row's name opens its planet view (over this list,
- * which is still there when it closes). Ticked colonies get one build mode at once. On phones and
- * tablets held upright (below lg) each colony is a card, sorted from a list (the table would scroll sideways).
+ * Every colony of the player's in one table (O, or Colonies in the top bar), kept to what is read at a glance:
+ * population, taxes, morale and unrest, idle workers, the shipyard (a quick order) and its strategy (build mode).
+ * Columns sort; a row's name opens its planet view (over this list, which is still there when it closes). Ticked
+ * colonies get one tax rate or strategy at once. On phones and tablets held upright (below lg) each colony is a card,
+ * sorted from a list (the table would scroll sideways).
  */
 export default function ColonyOverview() {
   const { t } = useTranslation()
@@ -76,18 +67,12 @@ export default function ColonyOverview() {
       morale: report.morale,
       unrest: colony.unrest,
       spare: report.workers - report.jobs,
-      credits: report.credits,
-      alloys: report.alloys,
-      research: report.research,
-      defense: colony.defense,
-      defenseMax: maxDefense(game, planet),
       besieged: isBesieged(game, planet),
       shipyard: planet.surface.some((tile) => tile.building === 'shipyard'),
-      development: developmentOf(planet),
     }
   })
   const value = (row: Row): number | string =>
-    sort.key === 'name' ? row.name : sort.key === 'population' ? row.population : sort.key === 'morale' ? row.morale : sort.key === 'workers' ? row.spare : sort.key === 'development' ? row.development : row.defense
+    sort.key === 'name' ? row.name : sort.key === 'population' ? row.population : sort.key === 'morale' ? row.morale : row.spare
   rows.sort((a, b) => {
     // The homeworld heads the list by name; otherwise by the column, then by name.
     if (sort.key === 'name' && a.home !== b.home) return a.home ? -1 : 1
@@ -109,8 +94,7 @@ export default function ColonyOverview() {
     issueAll(planets.map((r): Command => ({ type: 'setTaxRate', empireId: me, planetId: r.planet.id, rate })))
   }
   const setMode = (planets: readonly Row[], mode: BuildMode) => {
-    const orders: Command[] = planets.map((r) => ({ type: 'setBuildMode', empireId: me, planetId: r.planet.id, mode }))
-    issueAll(orders)
+    issueAll(planets.map((r): Command => ({ type: 'setBuildMode', empireId: me, planetId: r.planet.id, mode })))
   }
   const showOnMap = (row: Row) => {
     close()
@@ -119,7 +103,7 @@ export default function ColonyOverview() {
   }
 
   const header = (key: SortKey, label: string, align = 'text-right') => (
-    <th scope="col" className={cn('px-2 py-2 font-medium', align)} aria-sort={sort.key === key ? (sort.descending ? 'descending' : 'ascending') : 'none'}>
+    <th scope="col" className={cn('px-3 py-2 font-medium', align)} aria-sort={sort.key === key ? (sort.descending ? 'descending' : 'ascending') : 'none'}>
       <Button onClick={() => sortBy(key)} className="inline-flex min-h-8 items-center gap-1 hover:text-white">
         {label}
         <span aria-hidden="true" className={sort.key === key ? 'text-sky-300' : 'invisible'}>
@@ -128,13 +112,18 @@ export default function ColonyOverview() {
       </Button>
     </th>
   )
+  const plainHeader = (label: string) => (
+    <th scope="col" className="px-3 py-2 text-left font-medium">
+      {label}
+    </th>
+  )
 
   // A row's cells, shared by the table and (on phones) the cards.
   const cells = (row: Row) => {
     const colony = row.planet.colony!
-    const building = colony.construction[0]
     const ship = colony.shipQueue[0]
     const mode = colony.buildMode ?? 'manual'
+    const rate = taxRateOf(row.planet)
     return {
       tick: (
         <input
@@ -163,6 +152,7 @@ export default function ColonyOverview() {
           >
             ⌖
           </Button>
+          {row.besieged && <span className="shrink-0 rounded bg-red-500/20 px-1.5 text-xs font-semibold text-red-200">{t('overview.besieged')}</span>}
         </div>
       ),
       population: (
@@ -171,79 +161,14 @@ export default function ColonyOverview() {
           <span className="text-slate-500"> / {Math.floor(row.housing)}</span>
         </>
       ),
-      morale: (
-        <>
-          <span className={row.morale <= MORALE_LOW ? 'text-red-300' : row.morale < MORALE_OK ? 'text-amber-200' : 'text-emerald-300'}>{Math.round(row.morale)}</span>
-          {row.unrest > 0 && <span className="ml-1.5 rounded bg-red-500/20 px-1 text-xs text-red-200">{t('overview.unrest', { count: row.unrest })}</span>}
-        </>
-      ),
-      workers:
-        row.spare > 0 ? (
-          <span className="text-amber-200">{t('overview.idle', { count: row.spare })}</span>
-        ) : row.spare < 0 ? (
-          <span className="text-red-300">{t('overview.unstaffed', { count: -row.spare })}</span>
-        ) : (
-          <span className="text-slate-500">{t('overview.staffed')}</span>
-        ),
-      development: (
-        <>
-          {row.development}
-          <span className="text-slate-500"> / {DEVELOPMENT.maxLevel}</span>
-        </>
-      ),
-      output: (
-        <>
-          <span title={t('topBar.credits')}>
-            {CREDITS_ICON} {Math.round(row.credits * 10) / 10}
-          </span>{' '}
-          <span title={t('topBar.alloys')}>
-            {ALLOYS_ICON} {Math.round(row.alloys * 10) / 10}
-          </span>{' '}
-          <span title={t('topBar.research')}>
-            {RESEARCH_ICON} {Math.round(row.research * 10) / 10}
-          </span>
-        </>
-      ),
-      defense: row.besieged ? (
-        <span className="rounded bg-red-500/20 px-1.5 text-xs font-semibold text-red-200">{t('overview.besieged')}</span>
-      ) : (
-        <>
-          {Math.floor(row.defense)}
-          <span className="text-slate-500"> / {Math.floor(row.defenseMax)}</span>
-        </>
-      ),
-      construction: building ? (
-        <span className="whitespace-nowrap">
-          {BUILDING_ICON[building.building]} {t(`building.${building.building}`)}{' '}
-          <span className="text-slate-500 tabular-nums">{t('planet.daysShort', { count: building.daysLeft })}</span>
-          {colony.construction.length > 1 && <span className="text-slate-500"> +{colony.construction.length - 1}</span>}
-        </span>
-      ) : mode !== 'manual' ? (
-        <span className="text-slate-500">{t('overview.auto')}</span>
-      ) : (
-        <span className="text-amber-200">{t('overview.idleQueue')}</span>
-      ),
-      // An editable colony's shipyard is the quick order itself (it shows what is being built); otherwise, the text.
-      shipyard: row.shipyard && editable ? (
-        <QuickShipOrder planet={row.planet} empire={empire} className="max-w-60" />
-      ) : !row.shipyard ? (
-        <span className="text-slate-600">—</span>
-      ) : ship ? (
-        <span className="whitespace-nowrap">
-          {colony.repeatShip ? '♾ ' : ''}
-          {SHIP_ICON[ship.ship]} {t(`ship.${ship.ship}`)}{' '}
-          <span className="text-slate-500 tabular-nums">{t('planet.daysShort', { count: ship.daysLeft })}</span>
-          {colony.shipQueue.length > 1 && <span className="text-slate-500"> +{colony.shipQueue.length - 1}</span>}
-        </span>
-      ) : (
-        <span className="text-amber-200">{t('overview.idleQueue')}</span>
-      ),
       tax: (
         <Select
-          value={taxRateOf(row.planet)}
+          value={rate}
           disabled={!editable}
           aria-label={t('overview.taxOf', { planet: row.name })}
-          title={taxRateHint(t, taxRateOf(row.planet), colony.population)}
+          title={taxRateHint(t, rate, colony.population)}
+          className="min-w-28"
+          block
           onChange={(e) => setTax([row], e.target.value as TaxRate)}
         >
           {TAX_LEVELS.map((r) => (
@@ -253,11 +178,44 @@ export default function ColonyOverview() {
           ))}
         </Select>
       ),
+      morale: (
+        <span className="whitespace-nowrap">
+          <span className={row.morale <= MORALE_LOW ? 'text-red-300' : row.morale < MORALE_OK ? 'text-amber-200' : 'text-emerald-300'}>{Math.round(row.morale)}</span>
+          {row.unrest > 0 && <span className="ml-1.5 rounded bg-red-500/20 px-1 text-xs text-red-200">{t('overview.unrest', { count: row.unrest })}</span>}
+        </span>
+      ),
+      // Idle workers as a number; a shortfall (buildings without workers) in red, explained on hover.
+      workers:
+        row.spare > 0 ? (
+          <span className="text-amber-200">{row.spare}</span>
+        ) : row.spare < 0 ? (
+          <span className="text-red-300" title={t('overview.unstaffed', { count: -row.spare })}>
+            −{-row.spare}
+          </span>
+        ) : (
+          <span className="text-slate-600">—</span>
+        ),
+      // An editable colony's shipyard is the quick order itself (it shows what is being built); otherwise, the text.
+      shipyard:
+        row.shipyard && editable ? (
+          <QuickShipOrder planet={row.planet} empire={empire} className="max-w-60" />
+        ) : !row.shipyard ? (
+          <span className="text-slate-600">—</span>
+        ) : ship ? (
+          <span className="whitespace-nowrap">
+            {colony.repeatShip ? '♾ ' : ''}
+            {SHIP_ICON[ship.ship]} {t(`ship.${ship.ship}`)} <span className="text-slate-500 tabular-nums">{t('planet.daysShort', { count: ship.daysLeft })}</span>
+          </span>
+        ) : (
+          <span className="text-slate-500">{t('overview.idleQueue')}</span>
+        ),
       mode: (
         <Select
           value={mode}
           disabled={!editable}
           aria-label={t('overview.buildModeOf', { planet: row.name })}
+          className="min-w-28"
+          block
           onChange={(e) => setMode([row], e.target.value as BuildMode)}
         >
           {BUILD_MODES.map((m) => (
@@ -286,13 +244,11 @@ export default function ColonyOverview() {
     ['name', t('overview.colony')],
     ['population', t('overview.population')],
     ['morale', t('overview.morale')],
-    ['workers', t('overview.workers')],
-    ['development', t('overview.development')],
-    ['defense', t('overview.defense')],
+    ['workers', t('overview.idleWorkers')],
   ]
   // A card's line: the column's name, then its value.
   const line = (label: string, value: ReactNode, wide = false) => (
-    <div className={cn('flex justify-between gap-2', wide && 'col-span-2')}>
+    <div className={cn('flex items-center justify-between gap-2', wide && 'col-span-2')}>
       <dt className="text-slate-500">{label}</dt>
       <dd className="text-right tabular-nums">{value}</dd>
     </div>
@@ -305,7 +261,7 @@ export default function ColonyOverview() {
         aria-modal="true"
         aria-labelledby="overview-title"
         onClick={(e) => e.stopPropagation()}
-        className="flex h-full w-full flex-col overflow-hidden border-slate-700 bg-slate-900 text-slate-200 shadow-2xl sm:h-auto sm:max-h-[90dvh] sm:max-w-6xl sm:rounded-2xl sm:border"
+        className="flex h-full w-full flex-col overflow-hidden border-slate-700 bg-slate-900 text-slate-200 shadow-2xl sm:h-auto sm:max-h-[90dvh] sm:max-w-5xl sm:rounded-2xl sm:border"
       >
         <header className="flex items-start gap-3 border-b border-slate-700/70 px-5 py-4">
           <div className="flex-1">
@@ -347,24 +303,20 @@ export default function ColonyOverview() {
                   <div className="flex items-center gap-2">
                     {ticking && c.tick}
                     <div className="min-w-0 flex-1">{c.name}</div>
-                    {c.tax}
-                    {!modesLocked && c.mode}
                   </div>
-                  <dl className="mt-1 grid grid-cols-2 gap-x-4 gap-y-0.5 text-xs">
+                  <dl className="mt-1.5 grid grid-cols-2 gap-x-4 gap-y-1 text-xs">
                     {line(t('overview.population'), c.population)}
                     {line(t('overview.morale'), c.morale)}
-                    {line(t('overview.workers'), c.workers)}
-                    {line(t('overview.development'), c.development)}
-                    {line(t('overview.defense'), c.defense)}
-                    {line(t('overview.output'), c.output, true)}
-                    {line(t('overview.construction'), c.construction, true)}
+                    {line(t('overview.idleWorkers'), c.workers)}
+                    {line(t('tax.title'), c.tax)}
                     {line(t('overview.shipyard'), c.shipyard, true)}
+                    {!modesLocked && line(t('buildMode.title'), c.mode, true)}
                   </dl>
                 </li>
               )
             })}
           </ul>
-          <table className="w-full min-w-[56rem] text-sm max-lg:hidden">
+          <table className="w-full text-sm max-lg:hidden">
             <thead className="sticky top-0 z-10 bg-slate-900 text-xs text-slate-400">
               <tr className="border-b border-slate-700/70">
                 {ticking && (
@@ -374,27 +326,11 @@ export default function ColonyOverview() {
                 )}
                 {header('name', t('overview.colony'), 'text-left')}
                 {header('population', t('overview.population'))}
+                {plainHeader(t('tax.title'))}
                 {header('morale', t('overview.morale'))}
-                {header('workers', t('overview.workers'))}
-                {header('development', t('overview.development'))}
-                <th scope="col" className="px-2 py-2 text-right font-medium">
-                  {t('overview.output')}
-                </th>
-                {header('defense', t('overview.defense'))}
-                <th scope="col" className="px-2 py-2 text-left font-medium">
-                  {t('overview.construction')}
-                </th>
-                <th scope="col" className="px-2 py-2 text-left font-medium">
-                  {t('overview.shipyard')}
-                </th>
-                <th scope="col" className="px-2 py-2 text-left font-medium">
-                  {t('tax.title')}
-                </th>
-                {!modesLocked && (
-                  <th scope="col" className="px-2 py-2 pr-4 text-left font-medium">
-                    {t('buildMode.title')}
-                  </th>
-                )}
+                {header('workers', t('overview.idleWorkers'))}
+                {plainHeader(t('overview.shipyard'))}
+                {!modesLocked && plainHeader(t('buildMode.title'))}
               </tr>
             </thead>
             <tbody>
@@ -403,19 +339,13 @@ export default function ColonyOverview() {
                 return (
                   <tr key={row.planet.id} className="border-b border-slate-800 align-middle hover:bg-slate-800/40">
                     {ticking && <td className="pl-4">{c.tick}</td>}
-                    <td className="px-2 py-1.5">{c.name}</td>
-                    <td className="px-2 py-1.5 text-right tabular-nums">{c.population}</td>
-                    <td className="px-2 py-1.5 text-right tabular-nums">{c.morale}</td>
-                    <td className="px-2 py-1.5 text-right text-xs tabular-nums">{c.workers}</td>
-                    <td className="px-2 py-1.5 text-right tabular-nums">{c.development}</td>
-                    <td className="px-2 py-1.5 text-right text-xs whitespace-nowrap tabular-nums">{c.output}</td>
-                    <td className="px-2 py-1.5 text-right tabular-nums">{c.defense}</td>
-                    <td className="px-2 py-1.5 text-xs">{c.construction}</td>
-                    <td className="px-2 py-1.5 text-xs">
-                      {c.shipyard}
-                    </td>
-                    <td className="px-2 py-1.5">{c.tax}</td>
-                    {!modesLocked && <td className="px-2 py-1.5 pr-4">{c.mode}</td>}
+                    <td className="px-3 py-2">{c.name}</td>
+                    <td className="px-3 py-2 text-right tabular-nums">{c.population}</td>
+                    <td className="px-3 py-2">{c.tax}</td>
+                    <td className="px-3 py-2 text-right tabular-nums">{c.morale}</td>
+                    <td className="px-3 py-2 text-right tabular-nums">{c.workers}</td>
+                    <td className="px-3 py-2 text-xs">{c.shipyard}</td>
+                    {!modesLocked && <td className="px-3 py-2 pr-4">{c.mode}</td>}
                   </tr>
                 )
               })}
@@ -441,17 +371,24 @@ export default function ColonyOverview() {
                 ))}
               </Select>
             </label>
-            {!modesLocked &&
-              BUILD_MODES.map((m) => (
-                <Button
-                  key={m}
+            {!modesLocked && (
+              <label className="flex items-center gap-2 text-xs text-slate-400">
+                {t('buildMode.title')}
+                <Select
+                  value=""
                   disabled={chosen.length === 0}
-                  onClick={() => setMode(chosen, m)}
-                  variant="outline" size="sm" className="min-h-9 py-0"
+                  aria-label={t('overview.modeTicked')}
+                  onChange={(e) => e.target.value && setMode(chosen, e.target.value as BuildMode)}
                 >
-                  {t(`buildMode.${m}`)}
-                </Button>
-              ))}
+                  <option value="">{t('overview.setTax')}</option>
+                  {BUILD_MODES.map((m) => (
+                    <option key={m} value={m}>
+                      {t(`buildMode.${m}`)}
+                    </option>
+                  ))}
+                </Select>
+              </label>
+            )}
           </footer>
         )}
       </div>

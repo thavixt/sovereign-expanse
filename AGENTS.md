@@ -2178,13 +2178,13 @@ inline in logic.
   `dragPointer.ts`): centred on a mouse, just above a finger so it isn't hidden.
 - **Fleet panel:** ships in the selected fleet, orders, split/merge, invade, patrol.
 - **Colonies** (`ColonyOverview`; O, or Colonies 🪐 in the top bar; `overviewOpen` in the store): every
-  colony of the player's in a table, the homeworld first: population and cap, morale (red to 30, amber
-  below 50) with any unrest, its tax rate (a select), workers (idle, or buildings unstaffed), output, defense or Besieged, the
-  head of its construction and ship queues (Idle in amber when empty, unless a build mode picks its
-  buildings; ♾ for continuous production), under a Shipyard the quick ship order (`QuickShipOrder`, see System panel) and its build mode (a select). Columns sort; a name opens the
-  planet view over the table (Space closes that first, `closeTopPanel`), ⌖ centres the map on it.
-  Ticked colonies get a tax rate or a build mode at once (ordinary `setTaxRate` / `setBuildMode` orders). Below `lg` (phones,
-  upright tablets) each colony is a card instead, with a Sort by list and a direction button.
+  colony of the player's in a table kept to what is read at a glance, the homeworld first: population and cap, its tax
+  rate (a select), morale (red to 30, amber below 50) with any unrest, idle workers (a number; a shortfall of workers as a
+  red −N), under a Shipyard the quick ship order (`QuickShipOrder`, see System panel), and its strategy (the build mode,
+  a select). Besieged shows as a chip by the name. Columns sort; a name opens the planet view over the table (Space
+  closes that first, `closeTopPanel`), ⌖ centres the map on it. Ticked colonies get a tax rate or a strategy at once
+  from the footer's selects (ordinary `setTaxRate` / `setBuildMode` orders). Below `lg` (phones, upright tablets)
+  each colony is a card instead, with a Sort by list and a direction button.
 - **Fleet list** (`FleetList`; L, or Fleets in the top bar; `fleetListOpen` in the store; opening it closes Diplomacy,
   which on wide screens is a card in the same place):
   the player's fleets in creation order, top left above the event log: each one's name,

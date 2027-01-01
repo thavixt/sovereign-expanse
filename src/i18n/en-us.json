@@ -1593,9 +1593,11 @@
     "open": "All your colonies in one table (O)",
     "title_one": "{{count}} colony",
     "title_other": "{{count}} colonies",
-    "hint": "Sort the colonies, and open a planet by its name. Tick colonies to set their taxes or build mode at once.",
+    "hint": "Sort the colonies, and open a planet by its name. Tick colonies to set their taxes or strategy at once.",
     "taxOf": "Taxes at {{planet}}",
     "taxTicked": "Taxes for the ticked colonies",
+    "modeTicked": "Strategy for the ticked colonies",
+    "idleWorkers": "Idle workers",
     "setTax": "Set…",
     "close": "Close the colonies",
     "colony": "Colony",
@@ -1668,7 +1670,7 @@
     }
   },
   "buildMode": {
-    "title": "Buildings",
+    "title": "Strategy",
     "manual": "Manual",
     "economy": "Economy",
     "defense": "Defense",
