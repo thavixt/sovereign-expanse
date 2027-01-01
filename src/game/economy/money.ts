@@ -21,7 +21,7 @@ export const paysInAlloys = (empire: Payer): boolean => modifiersOf(empire).pays
 /** What something built (with a price in credits and alloys) costs the empire. */
 export function priceFor(empire: Payer, item: Price): Price {
   // Spawning Pools (a Thorn Brood tech) make Troop Transports cheap.
-  const scale = item === SHIPS.troopTransport ? modifiersOf(empire).transportPrice : 1
+  const scale = item === SHIPS.troopTransport || item === SHIPS.gravTransport ? modifiersOf(empire).transportPrice : 1
   const credits = Math.ceil(item.credits * scale - 1e-9)
   const alloys = Math.ceil(item.alloys * scale - 1e-9)
   return paysInAlloys(empire) ? { credits: 0, alloys } : { credits, alloys }

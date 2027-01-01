@@ -40,9 +40,9 @@ const withLabs = (s: GameState, count: number) =>
   })
 
 describe('tech tree', () => {
-  it('has economy and expansion at four tiers, military at seven, and shipbuilding after Hardened Hulls', () => {
+  it('has economy at four tiers, expansion at five, military at seven, and shipbuilding after Hardened Hulls', () => {
     expect(Object.keys(TECHS).sort()).toEqual([...TECH_IDS].sort())
-    for (const [branch, tiers] of [['economy', 4], ['military', 7], ['expansion', 4]] as const) {
+    for (const [branch, tiers] of [['economy', 4], ['military', 7], ['expansion', 5]] as const) {
       const ids = TECH_TREE[branch]
       expect(ids).toHaveLength(tiers)
       ids.forEach((id, i) => {

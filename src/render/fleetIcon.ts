@@ -1,6 +1,6 @@
 // A fleet's marker on the galaxy map: a small formation of the kinds of ship it holds. Each ship type in it is drawn
 // once, however many of it there are, with its own silhouette (the 2D battles' shapes, by species), in a triangle of
-// slots pointing where the fleet heads: rows of 1, 2, 3 and 4 (10 slots, one for each ship type). Types fill it from
+// slots pointing where the fleet heads: rows of 1, 2, 3, 4 and more (a slot for each ship type). Types fill it from
 // the tip, lightest first, so heavier ships ride towards the back and a fleet of any few types is still a triangle.
 // Plain canvas code with no game state, so the dev gallery's Fleets tab (scripts/dev-docs/fleets.ts) draws the
 // same icons.

@@ -16,7 +16,8 @@ export const BRANCH_COSTS: Record<TechBranch, readonly number[]> = {
   // Defense Turrets ends the fork after Composite Armor (600), so every other tech keeps its cost.
   military: [120, 300, 600, 1000, 600, 1600, 2400],
   shipbuilding: SHIPBUILDING_COSTS,
-  expansion: TIER_COSTS,
+  // Grav Tanks forks off Improved Drives (1,000), so every other tech keeps its cost.
+  expansion: [120, 1000, 300, 600, 1000],
   superweapons: SUPERWEAPON_COSTS,
 }
 /**
@@ -39,6 +40,7 @@ export const TECH_REQUIRES: Partial<Record<TechId, TechId>> = {
   planetaryShields: 'hardenedHulls',
   plasmaWeapons: 'targetingComputers',
   fleetLogistics: 'destroyerDesign',
+  longRangeSensors: 'improvedDrives',
 }
 /** Base techs that also need a tech from another branch (heavy hulls need the armour first). */
 export const TECH_ALSO_REQUIRES: Partial<Record<TechId, TechId>> = { battleshipDesign: 'compositeArmor' }
@@ -101,6 +103,7 @@ export const TECH_TREE: Record<TechBranch, readonly TechId[]> = {
   ],
   expansion: [
     'improvedDrives',
+    'gravTanks',
     'longRangeSensors',
     'frontierMedicine',
     'xenoterraforming'

@@ -18,6 +18,7 @@ export const SHIP_SIZE: Record<ShipType, number> = {
   suicideBomber: 8,
   frigate: 11,
   troopTransport: 13,
+  gravTransport: 13,
   destroyer: 14,
   colonyShip: 16,
   monitor: 18,

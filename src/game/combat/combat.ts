@@ -11,6 +11,7 @@ import {
   DAMAGE_SPREAD,
   BATTERY_REACH,
   BATTERY_TROOPS,
+  GRAV,
   DEFENDERS_PER_POP,
   DEFENSE_REGEN,
   MIN_POPULATION_AFTER_INVASION,
@@ -709,8 +710,13 @@ export function resolveShipBattle(state: GameState, systemId: SystemId, hulls: R
 }
 
 /** Troops a fleet would land: every Troop Transport, with as many troops as its empire's species puts in one. */
-export const invasionTroops = (fleet: Fleet, empire: Pick<Empire, 'techs' | 'species'>): number =>
-  fleet.ships.filter((s) => s.type === 'troopTransport').length * modifiersOf(empire).troopsPerTransport
+export const invasionTroops = (fleet: Fleet, empire: Pick<Empire, 'techs' | 'species'>): number => {
+  const per = modifiersOf(empire).troopsPerTransport
+  return fleet.ships.reduce((sum, s) => sum + (s.type === 'troopTransport' ? per : s.type === 'gravTransport' ? per * GRAV.troopsShare : 0), 0)
+}
+
+/** Whether a ship lands troops (a Troop or Grav Transport). */
+export const isTransport = (type: ShipType): boolean => type === 'troopTransport' || type === 'gravTransport'
 
 /** The colony's Defense Batteries that fight an invasion: the staffed ones, by tile (in tile order). */
 export function groundBatteries(state: GameState, planet: Planet): number[] {
@@ -841,10 +847,19 @@ function settleInvasion(
   const troops = invasionTroops(fleet, state.empires[attacker])
   const won = defendersLeft <= 0 && troopsLeft > 0
   const survivors = Math.floor(Math.max(0, Math.min(troops, troopsLeft)))
-  const crews = Math.floor(survivors / modifiersOf(state.empires[attacker]).troopsPerTransport)
-  const transports = fleet.ships.filter((sh) => sh.type === 'troopTransport').sort((a, b) => b.hull - a.hull)
-  const back = new Set(transports.slice(0, crews).map((sh) => sh.id))
-  const ships = fleet.ships.filter((sh) => sh.type !== 'troopTransport' || back.has(sh.id))
+  // Survivors crew transports again: Grav Transports first, then Troop Transports, the healthiest of each first.
+  const per = modifiersOf(state.empires[attacker]).troopsPerTransport
+  const back = new Set<string>()
+  let left = survivors + 1e-9
+  for (const [type, crew] of [['gravTransport', per * GRAV.troopsShare], ['troopTransport', per]] as const) {
+    for (const sh of fleet.ships.filter((x) => x.type === type).sort((a, b) => b.hull - a.hull)) {
+      if (left < crew) break
+      back.add(sh.id)
+      left -= crew
+    }
+  }
+  const crews = back.size
+  const ships = fleet.ships.filter((sh) => !isTransport(sh.type) || back.has(sh.id))
   let s = ships.length > 0 ? withFleet(state, { ...fleet, ships }) : withoutFleet(state, fleet.id)
   if (planet !== before) {
     s = withPlanet(s, planet)

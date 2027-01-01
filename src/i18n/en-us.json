@@ -367,6 +367,7 @@
     "monitor": "Siege Monitor",
     "battleship": "Battleship",
     "troopTransport": "Troop Transport",
+    "gravTransport": "Grav Transport",
     "suicideBomber": "Suicide Bomber",
     "planetCracker": "Planet Cracker",
     "spaceBase": "Space Base"
@@ -397,6 +398,7 @@
     "orbitalPlatforms": "Orbital Platforms",
     "siegeMonitors": "Siege Monitors",
     "defenseTurrets": "Defense Turrets",
+    "gravTanks": "Grav Tanks",
     "fleetLogistics": "Fleet Logistics",
     "battleshipDesign": "Battleship Design",
     "improvedDrives": "Improved Drives",
@@ -1074,6 +1076,7 @@
     "destroyerDesign": "Unlocks the Destroyer, a fast escort that deals double damage to light ships.",
     "cruiserDesign": "Unlocks the Cruiser, a heavy warship.",
     "orbitalPlatforms": "Unlocks the Space Base (up to {{max}} per planet): a fortress that never leaves the planet it is built at, with the longest guns of any ship.",
+    "gravTanks": "Unlocks the Grav Transport: it lands an anti-gravity tank with {{share}}% of a Troop Transport's troops, {{speed}}× as fast on the ground, flying over rough ground and buildings.",
     "defenseTurrets": "Defense turrets at the corners of your buildings, up to {{max}} on each (not on Fortresses): small guns that fight invaders on the ground.",
     "siegeMonitors": "Unlocks the Siege Monitor: triple damage to planetary defense and space bases, half damage to other ships.",
     "fleetLogistics": "Ships cost {{value}}% less upkeep.",

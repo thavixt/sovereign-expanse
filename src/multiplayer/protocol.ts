@@ -6,7 +6,7 @@ import { SPECIES_IDS, type SpeciesId } from '../game/data/species'
 import { DIFFICULTIES, GALAXY_SIZES, type Command, type Difficulty, type EmpireId, type GalaxySize, type GameMessage, type GameSpeed, type GameState } from '../game/types'
 
 /** Bump whenever a message's shape changes, like SAVE_VERSION for saves. */
-export const PROTOCOL_VERSION = 5 // 5: the buildTurret command; 4: the setTaxRate command; 3: LobbyOptions.dominance; 2: LobbyOptions.freeFlight
+export const PROTOCOL_VERSION = 6 // 6: the Grav Transport; 5: the buildTurret command; 4: the setTaxRate command; 3: LobbyOptions.dominance; 2: LobbyOptions.freeFlight
 
 /** Longest name a guest can choose. */
 export const MAX_NAME_LENGTH = 24

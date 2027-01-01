@@ -12,6 +12,12 @@ export const DAMAGE_SPREAD = 0.2
 export const REPAIR_RATE = 0.1
 /** Troops landed by each Troop Transport (the transports are used up). */
 export const TROOPS_PER_TRANSPORT = 5
+/**
+ * Anti-gravity tanks (the Grav Transport): each lands `troopsShare` of a Troop Transport's troops (its species' own
+ * number); in a 2D ground battle its tank is `speed` × a tank's, never slowed by rough ground nor steered round
+ * buildings, with `toughness` × a tank's hit points.
+ */
+export const GRAV = { troopsShare: 0.8, speed: 1.3, toughness: 0.7 } as const
 /** Defending troops per unit of population. */
 export const DEFENDERS_PER_POP = 1
 /** Share of population a captured colony keeps. */

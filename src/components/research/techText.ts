@@ -1,5 +1,6 @@
 // Parameters for each tech's effect text (`techEffect.<id>`), from the game's numbers.
 import { TURRET } from '../../game/data/buildings'
+import { GRAV } from '../../game/data/combat'
 import { ALLOYS_PER_CREDIT } from '../../game/data/economy'
 import { MEGAPROJECT_EFFECTS, type MegaprojectId } from '../../game/data/megaprojects'
 import { ATOMIC_BOMBS, BASES_PER_PLANET, SHIP_LIMITS } from '../../game/data/ships'
@@ -31,6 +32,7 @@ export const TECH_EFFECT_PARAMS: Record<TechId, Record<string, number>> = {
   fleetLogistics: { value: -percent(TECH_EFFECTS.shipUpkeepMultiplier) },
   battleshipDesign: {},
   improvedDrives: { value: percent(TECH_EFFECTS.speedMultiplier) },
+  gravTanks: { speed: GRAV.speed, share: Math.round(GRAV.troopsShare * 100) },
   longRangeSensors: { value: TECH_EFFECTS.sensorBonus },
   frontierMedicine: { value: TECH_EFFECTS.colonyStartPopulation, growth: Math.round(TECH_EFFECTS.growthBonus * 100) },
   xenoterraforming: { value: Math.round(TECH_EFFECTS.habitabilityBonus * 100) },

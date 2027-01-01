@@ -20,13 +20,14 @@ describe('fleet icons', () => {
     expect([1, 2, 3, 4, 6, 7, 10].map(triangleRows)).toEqual([[1], [2], [1, 2], [1, 2, 1], [1, 2, 3], [1, 2, 3, 1], [1, 2, 3, 4]])
     // Every type that flies (space bases never leave their planet, so they are never in an icon).
     const all = fleetIconLayout(fleetComposition(ships(...SHIP_TYPES.filter((type) => !isStationary(type)))))
-    expect(all.ships).toHaveLength(10)
-    // Four rows, one behind the other, each a slot wider than the one ahead: a triangle pointing where it heads (+x).
+    expect(all.ships).toHaveLength(11)
+    // Rows one behind the other, each a slot wider than the one ahead: a triangle pointing where it heads (+x). With
+    // every one of the 11 types aboard, the eleventh starts a fifth row.
     const rows = [...new Set(all.ships.map((s) => s.x))].sort((a, b) => b - a)
-    expect(rows).toHaveLength(4)
+    expect(rows).toHaveLength(5)
     const counts = rows.map((x) => all.ships.filter((s) => s.x === x).length)
-    expect(counts).toEqual([1, 2, 3, 4])
-    const spans = rows.map((x) => {
+    expect(counts).toEqual([1, 2, 3, 4, 1])
+    const spans = rows.slice(0, 4).map((x) => {
       const ys = all.ships.filter((s) => s.x === x).map((s) => s.y)
       return Math.max(...ys) - Math.min(...ys)
     })

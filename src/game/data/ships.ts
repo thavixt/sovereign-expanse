@@ -45,6 +45,8 @@ export const SHIPS: Record<ShipType, ShipDef> = {
   monitor: { credits: 80, alloys: 90, days: 18, hull: 100, attack: 14, speed: 0.2, upkeep: 1, sensorRange: 1, requires: 'siegeMonitors', size: 'heavy', damageVs: { light: 0.5, heavy: 0.5, planet: 3 } },
   battleship: { credits: 220, alloys: 260, days: 35, hull: 400, attack: 50, speed: 0.15, upkeep: 3, sensorRange: 1, requires: 'battleshipDesign', size: 'heavy', damageVs: PLAIN },
   troopTransport: { credits: 50, alloys: 40, days: 10, hull: 30, attack: 0, speed: 0.25, upkeep: 0.5, sensorRange: 1, requires: null, size: 'light', damageVs: PLAIN },
+  // Lands one anti-gravity tank (GRAV): fewer troops than a Troop Transport, but fast over anything on the ground.
+  gravTransport: { credits: 70, alloys: 60, days: 12, hull: 30, attack: 0, speed: 0.25, upkeep: 0.6, sensorRange: 1, requires: 'gravTanks', size: 'light', damageVs: PLAIN },
   suicideBomber: { credits: 60, alloys: 40, days: 8, hull: 10, attack: 0, speed: 0.5, upkeep: 0.3, sensorRange: 1, requires: 'suicideBomber', size: 'light', damageVs: PLAIN },
   planetCracker: { credits: 200, alloys: 200, days: 30, hull: 80, attack: 0, speed: 0.15, upkeep: 2, sensorRange: 1, requires: 'planetaryLaser', size: 'heavy', damageVs: PLAIN },
   // A fortress in orbit: tough, long-ranged guns, but it never leaves its planet. Siege Monitors break it (damageAgainst).

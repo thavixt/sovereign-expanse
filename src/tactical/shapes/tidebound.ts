@@ -29,6 +29,12 @@ export const TIDEBOUND: ShapeSet = {
     mounts: [[0.55, 0, 0.1]],
     engines: [[-0.98, 0.1, 0.1], [-0.98, -0.1, 0.1]],
   },
+  gravTransport: {
+    hull: mirrored(arc(0, 0, 1, 0.34, 0, Math.PI, 10)),
+    parts: [ellipse(-0.25, 0.54, 0.3, 0.16, 12), ellipse(-0.25, -0.54, 0.3, 0.16, 12), ellipse(0.15, 0, 0.32, 0.15, 12)],
+    lines: [[[-0.6, 0.36], [-0.6, -0.36]]],
+    engines: [[-0.98, 0.12, 0.1], [-0.98, -0.12, 0.1]],
+  },
   // A shark with pectoral fins.
   destroyer: {
     hull: mirrored([[1.2, 0], [0.9, 0.12], [0.4, 0.2], [-0.2, 0.2], [-0.7, 0.12], [-1, 0.3], [-0.9, 0]]),

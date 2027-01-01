@@ -1,6 +1,6 @@
 // Player and AI orders. validateCommand explains why an order can't be carried out;
 // applyCommand carries it out, or returns the state unchanged if it is invalid.
-import { batteryTroops, defendingTroops, groundBatteries, groundTurrets, invade, invasionTroops, resolveInvasion, resolveShipBattle, startGroundBattle } from './combat/combat'
+import { batteryTroops, isTransport, defendingTroops, groundBatteries, groundTurrets, invade, invasionTroops, resolveInvasion, resolveShipBattle, startGroundBattle } from './combat/combat'
 import { renameEmpire, renamePlanet, validateRename, validateRenamePlanet } from './rename'
 import { handToAi, validateHandToAi } from './players'
 import { develop, validateDevelop } from './economy/development'
@@ -235,7 +235,7 @@ export function validateCommand(state: GameState, cmd: Command): GameMessage | n
       const planet = state.planets[cmd.planetId]
       if (!planet) return err('notFound')
       if (!isDocked(fleet) || fleet.systemId !== planet.systemId) return err('notInSystem')
-      if (!fleet.ships.some((s) => s.type === 'troopTransport')) return err('noTroopTransports')
+      if (!fleet.ships.some((s) => isTransport(s.type))) return err('noTroopTransports')
       if (!planet.colony || planet.colony.owner === cmd.empireId) return err('notEnemyColony')
       if (!atWar(state, cmd.empireId, planet.colony.owner)) return err('notAtWar')
       if (!isBesieged(state, planet)) return err('notBesieged')
