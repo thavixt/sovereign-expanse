@@ -14,9 +14,13 @@ import { createBattle, updateBattle, type TacticalBattle } from '../../src/tacti
 import { drawBattle } from '../../src/tactical/draw'
 import { SHIP_SIZE } from '../../src/tactical/shipShapes'
 
-/** Each side's fleet: every kind of warship, with some support behind it. */
-const LEFT: ShipType[] = ['battleship', 'cruiser', 'cruiser', 'monitor', 'destroyer', 'destroyer', 'frigate', 'frigate', 'frigate', 'troopTransport', 'gravTransport', 'scout']
-const RIGHT: ShipType[] = ['battleship', 'cruiser', 'monitor', 'monitor', 'destroyer', 'destroyer', 'destroyer', 'frigate', 'frigate', 'frigate', 'frigate', 'colonyShip']
+/**
+ * Both sides' fleet, the same on each (a fair fight: only the species' designs differ): every kind of warship, and two
+ * unarmed support ships that keep away from the enemy's guns behind the line.
+ */
+const FLEET: ShipType[] = ['battleship', 'cruiser', 'cruiser', 'monitor', 'destroyer', 'destroyer', 'frigate', 'frigate', 'frigate', 'troopTransport', 'colonyShip']
+const LEFT = FLEET
+const RIGHT = FLEET
 const LEFT_COLOR = 0x3b82f6
 const RIGHT_COLOR = 0xef4444
 /** The places fought in: open space, and the two kinds of space terrain (see SPACE_TERRAIN). */
@@ -122,7 +126,7 @@ function render() {
   grid.className = 'grid'
   PLACES.forEach((place, i) => grid.append(card(place, i)))
   const legend = document.createElement('p')
-  legend.textContent = `Left (blue): ${LEFT.map((t) => en.ship[t]).join(', ')}. Right (red): ${RIGHT.map((t) => en.ship[t]).join(', ')}.`
+  legend.textContent = `Each side (the same fleet): ${FLEET.map((t) => en.ship[t]).join(', ')}. The unarmed support ships keep away from the enemy's guns, behind the line.`
   gallery.append(legend, grid)
 }
 
