@@ -254,37 +254,35 @@ export const SOUNDS = {
   // 2D battles (see battleSounds.ts). Beams are made with FM (a bright, electric zap whose brightness falls away)
   // into a saturated beam, with a sub-bass push under every shot so even a light one has weight, and ring out in the
   // reverb. Each hit has its own sound, at the target: a blast, a deep punch and a ring or groan of hull metal.
-  // A light beam (Frigates, Destroyers): a short dark transient, a zap falling into a saturated beam with a
-  // metallic edge, a sub-bass push under it, and a buzzing tail that rings out.
+  // A light beam (Frigates, Destroyers): a low "pewww". A soft click, then a warm tone sliding down over a third of a
+  // second (the tail) with an octave below it and a sub-bass push, ringing out in space (lots of reverb).
   laserLight: {
     voices: [
-      { wave: 'noise', attack: 0.001, decay: 0.04, gain: 0.35, filter: { type: 'bandpass', freq: 2400, q: 0.9 } },
-      { wave: 'sine', freq: 2400, to: 420, sweep: 0.09, attack: 0.001, decay: 0.2, gain: 0.5, fm: { ratio: 1.41, depth: 2.4, to: 0.25 }, drive: 2 },
-      { wave: 'sawtooth', freq: 520, to: 150, sweep: 0.18, attack: 0.003, decay: 0.26, gain: 0.35, fm: { ratio: 2.01, depth: 1.2, to: 0.15 }, drive: 2, filter: { type: 'lowpass', freq: 3200, to: 500, q: 3 } },
-      { wave: 'sine', freq: 120, to: 45, sweep: 0.16, attack: 0.002, decay: 0.24, gain: 0.7, drive: 1.5 },
-      { wave: 'noise', delay: 0.02, attack: 0.015, decay: 0.18, gain: 0.07, filter: { type: 'bandpass', freq: 4200, to: 1600, q: 3 } },
+      { wave: 'noise', attack: 0.0005, decay: 0.012, gain: 0.22, filter: { type: 'bandpass', freq: 2600, q: 0.8 } },
+      { wave: 'sine', freq: 1300, to: 180, sweep: 0.3, attack: 0.001, decay: 0.34, gain: 0.6, fm: { ratio: 1, depth: 0.35, to: 0.05 }, drive: 1.5 },
+      { wave: 'square', freq: 650, to: 90, sweep: 0.3, attack: 0.002, decay: 0.32, gain: 0.2, filter: { type: 'lowpass', freq: 1800, to: 300 } },
+      { wave: 'sine', freq: 110, to: 40, sweep: 0.2, attack: 0.001, decay: 0.24, gain: 0.85, drive: 1.5 },
     ],
     volume: 0.2,
     cooldown: 0.05,
     maxVoices: 4,
-    jitter: 0.07,
-    space: 0.4,
+    jitter: 0.08,
+    space: 0.75,
   },
-  // A big gun (Cruisers and heavier): a thick crack, a deep saturated beam with a metallic edge sweeping down, a
-  // detuned growl, a long sub-bass punch and a plasma sizzle trailing off into the reverb.
+  // A big gun (Cruisers and heavier): a deep, thick "pewww". A dull crack, a heavy tone sliding far down into the bass,
+  // a growl under it and a long sub-bass punch, echoing far out in space.
   laserHeavy: {
     voices: [
-      { wave: 'noise', attack: 0.001, decay: 0.07, gain: 0.55, drive: 2, filter: { type: 'bandpass', freq: 1800, q: 0.7 } },
-      { wave: 'sawtooth', freq: 220, to: 55, sweep: 0.5, attack: 0.002, decay: 0.7, gain: 0.55, fm: { ratio: 2.01, depth: 3.2, to: 0.35 }, drive: 3, filter: { type: 'lowpass', freq: 3800, to: 260, q: 4 } },
-      { wave: 'square', freq: 110, to: 34, sweep: 0.5, detune: 14, attack: 0.004, decay: 0.6, gain: 0.32, filter: { type: 'lowpass', freq: 800, to: 140 } },
-      { wave: 'sine', freq: 80, to: 24, sweep: 0.45, attack: 0.002, decay: 0.65, gain: 1, drive: 2 },
-      { wave: 'noise', delay: 0.04, attack: 0.03, decay: 0.5, gain: 0.13, filter: { type: 'bandpass', freq: 4600, to: 1200, q: 3 } },
+      { wave: 'noise', attack: 0.0005, decay: 0.025, gain: 0.4, drive: 2, filter: { type: 'bandpass', freq: 1800, q: 0.7 } },
+      { wave: 'sawtooth', freq: 700, to: 55, sweep: 0.45, attack: 0.001, decay: 0.55, gain: 0.45, fm: { ratio: 1, depth: 0.5, to: 0.05 }, drive: 2.2, filter: { type: 'lowpass', freq: 2400, to: 220, q: 3 } },
+      { wave: 'sine', freq: 350, to: 30, sweep: 0.45, attack: 0.001, decay: 0.55, gain: 0.45, drive: 1.5 },
+      { wave: 'sine', freq: 75, to: 22, sweep: 0.35, attack: 0.001, decay: 0.45, gain: 1, drive: 2 },
     ],
     volume: 0.26,
-    cooldown: 0.09,
+    cooldown: 0.08,
     maxVoices: 3,
     jitter: 0.05,
-    space: 0.55,
+    space: 0.8,
   },
   // A light beam striking a hull: a gritty burst, a solid bass punch and a short ring of metal.
   hitLight: {
@@ -315,30 +313,30 @@ export const SOUNDS = {
     jitter: 0.05,
     space: 0.6,
   },
-  // Ground battles: energy weapons, no gunpowder. A tank's (or turret's) laser cannon: a bright zap falling fast
-  // into a heavy saturated beam, a sub-bass thump under it, and a short plasma hiss, ringing out.
+  // Ground battles: energy weapons, no gunpowder. A tank's (or turret's) laser cannon: a low, heavy "pewww", a soft
+  // click and a tone sliding down into the bass with a thump under it; drier than in space (it is fired on a planet).
   groundLaser: {
     voices: [
-      { wave: 'sine', freq: 1600, to: 260, sweep: 0.12, attack: 0.002, decay: 0.2, gain: 0.55, fm: { ratio: 1.5, depth: 2.2, to: 0.2 }, drive: 1.5 },
-      { wave: 'sawtooth', freq: 340, to: 95, sweep: 0.22, attack: 0.003, decay: 0.3, gain: 0.4, fm: { ratio: 2.01, depth: 1.5, to: 0.2 }, drive: 2, filter: { type: 'lowpass', freq: 2600, to: 320, q: 3 } },
-      { wave: 'sine', freq: 90, to: 38, sweep: 0.2, attack: 0.002, decay: 0.28, gain: 0.8, drive: 1.5 },
-      { wave: 'noise', delay: 0.02, attack: 0.02, decay: 0.2, gain: 0.08, filter: { type: 'bandpass', freq: 3800, to: 1400, q: 3 } },
+      { wave: 'noise', attack: 0.0005, decay: 0.012, gain: 0.22, filter: { type: 'bandpass', freq: 2400, q: 0.8 } },
+      { wave: 'sine', freq: 1000, to: 120, sweep: 0.26, attack: 0.001, decay: 0.3, gain: 0.55, fm: { ratio: 1, depth: 0.4, to: 0.05 }, drive: 1.8 },
+      { wave: 'sawtooth', freq: 500, to: 60, sweep: 0.26, attack: 0.002, decay: 0.3, gain: 0.28, drive: 1.5, filter: { type: 'lowpass', freq: 1600, to: 250, q: 2 } },
+      { wave: 'sine', freq: 85, to: 30, sweep: 0.2, attack: 0.001, decay: 0.24, gain: 0.95, drive: 1.8 },
     ],
-    volume: 0.2,
-    cooldown: 0.07,
+    volume: 0.21,
+    cooldown: 0.06,
     maxVoices: 4,
     jitter: 0.07,
-    space: 0.45,
+    space: 0.4,
   },
-  // Militia blasters: a lighter, higher bolt, short and clean (no crack), kept sparse: dozens fire at once.
+  // Militia blasters: a short "pew", lower and rounder, clean (no crack), kept sparse: dozens fire at once.
   groundBlaster: {
     voices: [
-      { wave: 'sine', freq: 2400, to: 620, sweep: 0.08, attack: 0.001, decay: 0.11, gain: 0.5, fm: { ratio: 1.41, depth: 1.8, to: 0.1 } },
-      { wave: 'triangle', freq: 700, to: 300, sweep: 0.1, attack: 0.002, decay: 0.12, gain: 0.3, filter: { type: 'lowpass', freq: 2200, to: 600 } },
-      { wave: 'sine', freq: 140, to: 70, attack: 0.001, decay: 0.08, gain: 0.35 },
+      { wave: 'sine', freq: 1600, to: 350, sweep: 0.12, attack: 0.0005, decay: 0.13, gain: 0.5, fm: { ratio: 1, depth: 0.3, to: 0.05 } },
+      { wave: 'triangle', freq: 800, to: 175, sweep: 0.12, attack: 0.001, decay: 0.12, gain: 0.25, filter: { type: 'lowpass', freq: 1800, to: 500 } },
+      { wave: 'sine', freq: 120, to: 60, attack: 0.001, decay: 0.08, gain: 0.4 },
     ],
-    volume: 0.1,
-    cooldown: 0.09,
+    volume: 0.11,
+    cooldown: 0.08,
     maxVoices: 3,
     jitter: 0.12,
     space: 0.35,
