@@ -1,6 +1,7 @@
 // The superweapons (research branch "Superweapons"): Suicide Bombers that wipe out the
 // enemy ships in a battle, Planet Crackers that shatter a planet, and atomic bombs that
 // leave a colony irradiated. Each is limited per game.
+import { clearTile } from '../economy/turrets'
 import { SHIP_LIMITS } from '../data/ships'
 import { logEvent, withFleet, withoutFleet, withPlanet } from '../state'
 import type { Empire, EmpireId, Fleet, GameMessage, GameState, PlanetId, ShipType } from '../types'
@@ -51,7 +52,7 @@ export function dropAtomicBomb(state: GameState, empireId: EmpireId, planetId: P
   const victim = planet.colony!.owner
   const empire = state.empires[empireId]
   let s: GameState = { ...state, empires: { ...state.empires, [empireId]: { ...empire, atomicBombs: empire.atomicBombs - 1 } } }
-  s = withPlanet(s, { ...planet, colony: null, surface: planet.surface.map((t) => ({ ...t, building: null, builtAt: 0 })), ruin: 'irradiated' })
+  s = withPlanet(s, { ...planet, colony: null, surface: planet.surface.map(clearTile), ruin: 'irradiated' })
   s = logEvent(s, empireId, { key: 'log.atomicBombDropped', params: { planet: planetId } }, planet.systemId)
   return logEvent(s, victim, { key: 'log.colonyBombed', params: { planet: planetId } }, planet.systemId)
 }

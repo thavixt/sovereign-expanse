@@ -5,6 +5,8 @@ import { renameEmpire, renamePlanet, validateRename, validateRenamePlanet } from
 import { handToAi, validateHandToAi } from './players'
 import { develop, validateDevelop } from './economy/development'
 import { setTaxRate } from './economy/taxes'
+import { clearTile, orderDef, validateBuildTurret } from './economy/turrets'
+import { TURRET } from './data/buildings'
 import { bombardBlocker, orderBombard } from './combat/bombard'
 import { BUILDINGS } from './data/buildings'
 import { BASE_DEFENSE } from './data/combat'
@@ -99,6 +101,8 @@ export function validateCommand(state: GameState, cmd: Command): GameMessage | n
       if (atBuildingLimit(planet, cmd.building)) return err('maxPerColony', { building: cmd.building })
       return cantPay(empire, priceFor(empire, def))
     }
+    case 'buildTurret':
+      return validateBuildTurret(state, cmd)
     case 'cancelConstruction': {
       const planet = ownColony(state, cmd)
       if (isMessage(planet)) return planet
@@ -381,12 +385,19 @@ function apply(state: GameState, cmd: Command): GameState {
       const order = { tile: cmd.tile, building: cmd.building, daysLeft: def.days, ...paidFor(empire, price) }
       return withColony(charge(state, empire.id, price), planet, { ...colony, construction: [...colony.construction, order] })
     }
+    case 'buildTurret': {
+      const planet = state.planets[cmd.planetId]
+      const colony = planet.colony!
+      const price = priceFor(empire, TURRET)
+      const order = { tile: cmd.tile, building: 'turret' as const, corner: cmd.corner, daysLeft: TURRET.days, ...paidFor(empire, price) }
+      return withColony(charge(state, empire.id, price), planet, { ...colony, construction: [...colony.construction, order] })
+    }
     case 'cancelConstruction': {
       const planet = state.planets[cmd.planetId]
       const colony = planet.colony!
       const order = colony.construction[cmd.index]
       const construction = colony.construction.filter((_, i) => i !== cmd.index)
-      return withColony(refund(state, empire.id, order.paid ?? BUILDINGS[order.building]), planet, { ...colony, construction })
+      return withColony(refund(state, empire.id, order.paid ?? orderDef(order)), planet, { ...colony, construction })
     }
     case 'rush': {
       const planet = state.planets[cmd.planetId]
@@ -400,11 +411,16 @@ function apply(state: GameState, cmd: Command): GameState {
     }
     case 'demolish': {
       const planet = state.planets[cmd.planetId]
-      const surface = planet.surface.map((t, i) => (i === cmd.tile ? { ...t, building: null, builtAt: 0 } : t))
+      const surface = planet.surface.map((t, i) => (i === cmd.tile ? clearTile(t) : t))
+      // Turrets queued on it are cancelled (and refunded): there is nothing left to put them on.
+      const colony = planet.colony!
+      const orphans = colony.construction.filter((o) => o.building === 'turret' && o.tile === cmd.tile)
+      const construction = colony.construction.filter((o) => !orphans.includes(o))
+      const refunded = orphans.reduce((acc, o) => refund(acc, empire.id, o.paid ?? orderDef(o)), state)
       // Reclamation gives part of the price back (none otherwise).
       const share = modifiersOf(empire).reclaimShare
       const building = BUILDINGS[planet.surface[cmd.tile].building!]
-      const s = withPlanet(state, { ...planet, surface })
+      const s = withPlanet(refunded, { ...planet, surface, colony: { ...colony, construction } })
       if (share === 0) return s
       const price = priceFor(empire, building)
       return refund(s, empire.id, { credits: Math.floor(price.credits * share), alloys: Math.floor(price.alloys * share) })

@@ -1,6 +1,7 @@
 // Battles, sieges, repairs and invasion. Battles are fought once per game day (see step.ts)
 // in every system where one empire can hurt another it is at war with (relations.ts; with
 // diplomacy off, every empire is at war with every other). Fleets only fight while docked; fleets passing through are not intercepted.
+import { clearTile } from '../economy/turrets'
 import { PIRATE_BOUNTY } from '../data/pirates'
 import {
   BASE_DEFENSE,
@@ -794,7 +795,7 @@ function settleInvasion(state: GameState, fleetId: FleetId, planetId: PlanetId, 
   const defenders = defendingTroops(state, before)
   const standing = groundBatteries(state, before).filter((i) => !buildingsLost.includes(i)).length * batteryTroops(state, before)
   const lost = new Set(buildingsLost.filter((i) => before.surface[i]?.building))
-  const planet: Planet = lost.size === 0 ? before : { ...before, surface: before.surface.map((t, i) => (lost.has(i) ? { ...t, building: null } : t)) }
+  const planet: Planet = lost.size === 0 ? before : { ...before, surface: before.surface.map((t, i) => (lost.has(i) ? clearTile(t) : t)) }
   const colony = planet.colony!
   const attacker = fleet.owner
   const defender = colony.owner

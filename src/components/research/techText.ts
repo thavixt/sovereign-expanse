@@ -1,4 +1,5 @@
 // Parameters for each tech's effect text (`techEffect.<id>`), from the game's numbers.
+import { TURRET } from '../../game/data/buildings'
 import { ALLOYS_PER_CREDIT } from '../../game/data/economy'
 import { MEGAPROJECT_EFFECTS, type MegaprojectId } from '../../game/data/megaprojects'
 import { ATOMIC_BOMBS, BASES_PER_PLANET, SHIP_LIMITS } from '../../game/data/ships'
@@ -18,6 +19,7 @@ export const TECH_EFFECT_PARAMS: Record<TechId, Record<string, number>> = {
   automatedLabs: {},
   hardenedHulls: { value: percent(TECH_EFFECTS.hullMultiplier) },
   targetingComputers: { value: percent(TECH_EFFECTS.attackMultiplier) },
+  defenseTurrets: { max: TURRET.corners },
   planetaryShields: { value: percent(TECH_EFFECTS.defenseMultiplier) },
   compositeArmor: { value: percent(TECH_EFFECTS.armorMultiplier) },
   plasmaWeapons: { value: percent(TECH_EFFECTS.plasmaMultiplier) },

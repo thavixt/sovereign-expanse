@@ -26,8 +26,9 @@ is (a building whose corner guns fight on the ground), put on ordinary buildings
 
 ## Design
 
-- **Research:** "Defense Turrets", Military branch, after Targeting Computers, 600 research (priced like any Military
-  tech). Without it, no turret can be built.
+- **Research:** "Defense Turrets", Military branch, 600 research (priced like any Military tech). Built: after
+  Composite Armor, ending the branch's fork lane (after Targeting Computers would need a third lane in the tree and
+  cross its lines). Without it, no turret can be built.
 - **Data:** `Tile.turrets?` (optional, so older saves load): a 4-bit mask of the corners that have one (north-west,
   north-east, south-west, south-east). Numbers in `data/buildings.ts` (`TURRET`): 15 credits, 10 alloys, 4 days,
   0.1 credits a day upkeep, no worker, 1 troop.

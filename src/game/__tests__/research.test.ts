@@ -4,7 +4,7 @@ import { BASE_DEFENSE } from '../data/combat'
 import { GROWTH_RATE } from '../data/economy'
 import { HABITABILITY } from '../data/planets'
 import { SHIPS } from '../data/ships'
-import { SHIPBUILDING_COSTS, TECH_EFFECTS, TECH_TREE, TECHS, TIER_COSTS, TECH_REQUIRES } from '../data/techs'
+import { BRANCH_COSTS, SHIPBUILDING_COSTS, TECH_EFFECTS, TECH_TREE, TECHS, TIER_COSTS, TECH_REQUIRES } from '../data/techs'
 import { TICKS_PER_DAY } from '../data/time'
 import { maxDefense } from '../combat/combat'
 import { colonyReport, empireReport, habitabilityFor, housingOf, moraleOutput } from '../economy/economy'
@@ -40,13 +40,13 @@ const withLabs = (s: GameState, count: number) =>
   })
 
 describe('tech tree', () => {
-  it('has economy and expansion at four tiers, military at six, and shipbuilding after Hardened Hulls', () => {
+  it('has economy and expansion at four tiers, military at seven, and shipbuilding after Hardened Hulls', () => {
     expect(Object.keys(TECHS).sort()).toEqual([...TECH_IDS].sort())
-    for (const [branch, tiers] of [['economy', 4], ['military', 6], ['expansion', 4]] as const) {
+    for (const [branch, tiers] of [['economy', 4], ['military', 7], ['expansion', 4]] as const) {
       const ids = TECH_TREE[branch]
       expect(ids).toHaveLength(tiers)
       ids.forEach((id, i) => {
-        expect(TECHS[id]).toMatchObject({ tier: i + 1, cost: TIER_COSTS[i], requires: TECH_REQUIRES[id] ?? (i === 0 ? null : ids[i - 1]) })
+        expect(TECHS[id]).toMatchObject({ tier: i + 1, cost: BRANCH_COSTS[branch][i], requires: TECH_REQUIRES[id] ?? (i === 0 ? null : ids[i - 1]) })
       })
     }
     TECH_TREE.shipbuilding.forEach((id, i) => {

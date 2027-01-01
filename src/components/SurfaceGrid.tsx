@@ -116,7 +116,9 @@ export default function SurfaceGrid({ planet, working, onTileClick, canDrop, pla
         <canvas ref={canvasRef} className="pointer-events-none absolute inset-0 block size-full" aria-hidden="true" />
         <div className="relative grid" style={{ gridTemplateColumns: `repeat(${side}, minmax(0, 1fr))` }} onPointerLeave={() => setHovered(null)}>
         {planet.surface.map((tile, i) => {
-          const queuedAt = queue.findIndex((o) => o.tile === i)
+          // A queued building on the tile (a queued turret is drawn at its corner, not as a building).
+          const queuedAt = queue.findIndex((o) => o.tile === i && o.building !== 'turret')
+          const queuedBuilding = queuedAt >= 0 ? queue[queuedAt].building : null
           return (
             <SurfaceTile
               key={i}
@@ -124,7 +126,7 @@ export default function SurfaceGrid({ planet, working, onTileClick, canDrop, pla
               description={describe(i)}
               idle={Boolean(tile.building && working && !working[i])}
               bonus={hasAdjacencyBonus(planet, i)}
-              queued={queuedAt >= 0 ? { ...queue[queuedAt], first: queuedAt === 0 } : null}
+              queued={queuedBuilding && queuedBuilding !== 'turret' ? { ...queue[queuedAt], building: queuedBuilding, first: queuedAt === 0 } : null}
               cover={preview.has(i) ? 'preview' : covered.has(i) ? 'covered' : null}
               bonusSpot={bonusSpots.has(i)}
               onClick={

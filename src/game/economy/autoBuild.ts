@@ -33,7 +33,7 @@ export function chooseBuilding(view: BuildView, planet: Planet, focus: BuildFocu
   const colony = planet.colony!
   const count = (b: BuildingType) =>
     planet.surface.filter((t) => t.building === b).length + colony.construction.filter((o) => o.building === b).length
-  const queuedJobs = colony.construction.filter((o) => BUILDINGS[o.building].workers > 0).length
+  const queuedJobs = colony.construction.filter((o) => o.building !== 'turret' && BUILDINGS[o.building].workers > 0).length
   const freeWorkers = report.workers - report.jobs - queuedJobs
 
   // A megaproject draws attackers.

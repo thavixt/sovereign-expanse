@@ -2,7 +2,6 @@ import { usePanelGame } from '../store/panelGame'
 import { DndContext, DragOverlay, MouseSensor, pointerWithin, TouchSensor, useSensor, useSensors, type DragEndEvent, type DragStartEvent } from '@dnd-kit/core'
 import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { BUILDINGS } from '../game/data/buildings'
 import { PLANET_BONUS, PLANET_COLORS } from '../game/data/planets'
 import { maxDefense } from '../game/combat/combat'
 import { atBuildingLimit, validateCommand } from '../game/commands'
@@ -17,6 +16,7 @@ import type { BuildingType, Command, PlanetId } from '../game/types'
 import { cssColor, empireName, formatRate } from '../i18n/message'
 import { useGameStore, useMe } from '../store/gameStore'
 import BuildModeControl from './BuildModeControl'
+import { orderDef } from '../game/economy/turrets'
 import TaxRateControl from './TaxRateControl'
 import BuildPalette, { type SurfaceTool } from './BuildPalette'
 import CompactQueue from './CompactQueue'
@@ -174,7 +174,7 @@ export default function PlanetView({ planetId }: { planetId: PlanetId }) {
                           icon: BUILDING_ICON[o.building],
                           name: t(`building.${o.building}`),
                           daysLeft: o.daysLeft,
-                          progress: 1 - o.daysLeft / BUILDINGS[o.building].days,
+                          progress: 1 - o.daysLeft / orderDef(o).days,
                         }))}
                         onCancel={mine ? (index) => issue({ type: 'cancelConstruction', empireId: me, planetId, index }) : undefined}
                         rush={mine ? rushControl(game, me, planet, 'construction') : undefined}

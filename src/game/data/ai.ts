@@ -118,6 +118,7 @@ export const AI_RESEARCH_ORDER: readonly TechId[] = [
   'frontierMedicine',
   'planetaryShields',
   'compositeArmor',
+  'defenseTurrets',
   'grandEmbassy',
   'bioShips',
   'crystalHulls',

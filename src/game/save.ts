@@ -9,6 +9,7 @@ import { MEGAPROJECT_IDS } from './data/megaprojects'
 import { SPECIES_IDS } from './data/species'
 import { MISSIONS } from './campaign/missions'
 import { LARGE_SURFACE_SIDE, PLANET_SIZE_SIDE } from './data/planets'
+import { TURRET } from './data/buildings'
 import {
   BUILDING_TYPES,
   BUILD_MODES,
@@ -121,7 +122,9 @@ export function isGameState(s: unknown): s is GameState {
   const validPaid = (v: unknown) => v === undefined || (isObject(v) && isNumber(v.credits) && isNumber(v.alloys))
 
   const validTile = (t: unknown) =>
-    isObject(t) && isOneOf(TERRAINS)(t.terrain) && (t.building === null || isOneOf(BUILDING_TYPES)(t.building)) && isCount(t.builtAt)
+    isObject(t) && isOneOf(TERRAINS)(t.terrain) && (t.building === null || isOneOf(BUILDING_TYPES)(t.building)) && isCount(t.builtAt) &&
+    // Defense turrets: a mask of four corners, only on a building.
+    (t.turrets === undefined || (Number.isInteger(t.turrets) && (t.turrets as number) >= 0 && (t.turrets as number) < 1 << TURRET.corners && t.building !== null))
 
   const validPlanet = (p: Obj) => {
     if (!isSystemId(p.systemId) || !isCount(p.orbit) || !isOneOf(PLANET_TYPES)(p.type) || !isOneOf(PLANET_SIZES)(p.size)) return false
@@ -148,7 +151,14 @@ export function isGameState(s: unknown): s is GameState {
       c.population >= 0 &&
       isArrayOf(
         c.construction,
-        (o) => isObject(o) && isCount(o.tile) && o.tile < tiles && isOneOf(BUILDING_TYPES)(o.building) && isCount(o.daysLeft) && o.daysLeft > 0 && validPaid(o.paid),
+        (o) =>
+          isObject(o) &&
+          isCount(o.tile) &&
+          o.tile < tiles &&
+          (isOneOf(BUILDING_TYPES)(o.building) || (o.building === 'turret' && isCount(o.corner) && (o.corner as number) < TURRET.corners)) &&
+          isCount(o.daysLeft) &&
+          o.daysLeft > 0 &&
+          validPaid(o.paid),
       ) &&
       isArrayOf(c.shipQueue, (o) => isObject(o) && isOneOf(SHIP_TYPES)(o.ship) && isCount(o.daysLeft) && o.daysLeft > 0 && validPaid(o.paid)) &&
       (c.repeatShip === null || isOneOf(SHIP_TYPES)(c.repeatShip)) &&

@@ -1,6 +1,7 @@
 // Spy missions: a network strong enough steals research, sabotages or incites unrest. Each
 // uses up strength and credits whether or not it works, may be caught, and puts its victim on
 // alert, so that nobody strikes it again for a while.
+import { clearTile } from '../economy/turrets'
 import { AGITATION_DAYS, ALERT_DAYS, COUNTER_INTEL, MISSION_CAUGHT, MISSION_SUCCESS, MISSIONS, STEAL_SHARE, type SpyMission } from '../data/espionage'
 import { MEGAPROJECTS, SABOTAGE_SHARE } from '../data/megaprojects'
 import { SHIPS } from '../data/ships'
@@ -120,7 +121,7 @@ export function spyMission(state: GameState, empireId: EmpireId, target: EmpireI
       report('sabotageProject', { planet: planet.id, project: site.project })
     } else {
       const building = planet.surface[hit].building!
-      s = withPlanet(s, { ...planet, surface: planet.surface.map((t, i) => (i === hit ? { ...t, building: null, builtAt: 0 } : t)) })
+      s = withPlanet(s, { ...planet, surface: planet.surface.map((t, i) => (i === hit ? clearTile(t) : t)) })
       report('sabotageBuilding', { planet: planet.id, building })
     }
   } else {

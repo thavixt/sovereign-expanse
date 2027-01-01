@@ -93,6 +93,7 @@ export const TECH_IDS = [
   'targetingComputers',
   'planetaryShields',
   'compositeArmor',
+  'defenseTurrets',
   'plasmaWeapons',
   'fieldRepairs',
   'destroyerDesign',
@@ -159,12 +160,17 @@ export interface Tile {
   building: BuildingType | null
   /** Tick the building was completed (staffing order: the newest go unstaffed first). */
   builtAt: number
+  /** Defense turrets at the building's corners (turrets.ts): bit `1 << corner`, 0 north-west to 3 south-east; absent: none. */
+  turrets?: number
 }
 
 /** A building waiting for (or under) construction. Its cost was paid when it was queued. */
 export interface ConstructionOrder {
   tile: number
-  building: BuildingType
+  /** A building, or a defense turret at `corner` of the building on `tile`. */
+  building: BuildingType | 'turret'
+  /** For a turret: which corner (0 north-west, 1 north-east, 2 south-west, 3 south-east). */
+  corner?: number
   daysLeft: number
   /** What it cost, if not the usual price (given back if it is cancelled). */
   paid?: { credits: number; alloys: number }
@@ -749,6 +755,8 @@ export type Command =
   | { type: 'setBuildMode'; empireId: EmpireId; planetId: PlanetId; mode: BuildMode }
   /** The colony's next development level, for credits (see development.ts). */
   | { type: 'develop'; empireId: EmpireId; planetId: PlanetId }
+  /** A defense turret at a corner of one of the colony's buildings (see turrets.ts). */
+  | { type: 'buildTurret'; empireId: EmpireId; planetId: PlanetId; tile: number; corner: number }
   /** The colony's tax rate (see taxes.ts). */
   | { type: 'setTaxRate'; empireId: EmpireId; planetId: PlanetId; rate: TaxRate }
   /** A new name for the empire, for credits (see rename.ts). */

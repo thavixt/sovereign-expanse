@@ -2,6 +2,7 @@
 // events that can happen to it right now (weighted by EVENT_WEIGHTS). Every effect is
 // immediate, so events keep no state of their own. Off when the game was started without
 // them (GameOptions.randomEvents).
+import { clearTile } from '../economy/turrets'
 import {
   ALLOY_CACHE,
   BREAKTHROUGH_SHARE,
@@ -116,7 +117,7 @@ const RULES: Record<RandomEvent, EventRule> = {
     apply: (s, e, rng, planet) => {
       const hit = rng.pick(planet!.surface.flatMap((t, i) => (t.building && t.building !== 'shipyard' ? [i] : [])))
       const building = planet!.surface[hit].building!
-      const surface = planet!.surface.map((t, i) => (i === hit ? { ...t, building: null, builtAt: 0 } : t))
+      const surface = planet!.surface.map((t, i) => (i === hit ? clearTile(t) : t))
       return log(withPlanet(s, { ...planet!, surface }), e, 'meteorStrike', { planet: planet!.id, building }, planet)
     },
   },

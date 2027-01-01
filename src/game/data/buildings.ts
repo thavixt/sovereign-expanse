@@ -31,6 +31,11 @@ export const BUILDING_OUTPUT = {
 
 /** Credits per building per day. */
 export const BUILDING_UPKEEP = 0.5
+/**
+ * Defense turrets (turrets.ts): at a building's corners (not a Fortress's), up to 4, after the Defense Turrets
+ * research. Queued like a building; no worker. In an invasion each is an immobile tank of `troops` troops.
+ */
+export const TURRET = { credits: 15, alloys: 10, days: 4, upkeep: 0.1, troops: 1, corners: 4 } as const
 
 /**
  * Adjacency bonuses: a working building next to (sharing a side with) at least one finished

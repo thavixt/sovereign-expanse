@@ -2,12 +2,13 @@
 // and the construction and shipyard queues. Runs once per game day (see step.ts).
 import { difficultyOf } from '../players'
 import { TRADE_CREDITS, TRADE_PER_COLONY } from '../data/diplomacy'
-import { ADJACENCY, BUILDING_OUTPUT, BUILDING_UPKEEP, BUILDINGS } from '../data/buildings'
+import { ADJACENCY, BUILDING_OUTPUT, BUILDING_UPKEEP, BUILDINGS, TURRET } from '../data/buildings'
 import { SPACE_TERRAIN } from '../data/galaxy'
 import { PLANET_BONUS } from '../data/planets'
 import { ADMINISTRATION, AI_PRODUCTION, ALLOYS_PER_CREDIT, RUSH_COST_FACTOR, TAX_PER_POP, TAX_RATES } from '../data/economy'
 import { developmentOf } from './development'
 import { endFestivals, taxRateOf } from './taxes'
+import { orderDef, turretCount, withTurret } from './turrets'
 import { DEVELOPMENT } from '../data/economy'
 import { SPECIES, speciesOf } from '../data/species'
 import { BASE_MORALE, MORALE, MORALE_OUTPUT_PER_POINT } from '../data/morale'
@@ -21,7 +22,7 @@ import { routeTo } from '../fleets/movement'
 import { baseFleetAt } from '../fleets/bases'
 import { addFleet, coloniesOf, hostileArmedFleetAt, isBesieged, logEvent, newShips, withFleet, withPlanet } from '../state'
 import { inAWar } from '../diplomacy/relations'
-import { cantPay, charge, funds, fundsChange, paysInAlloys, priceFor } from './money'
+import { cantPay, charge, funds, fundsChange, paysInAlloys, priceFor, refund } from './money'
 import { modifiersOf, shipUpkeep, type Modifiers } from './modifiers'
 import { addResearch, payWaitingResearch } from './research'
 import type { BuildingType, Colony, Empire, EmpireId, FleetId, GameState, Planet, PlanetId, PlanetType, RushQueue, TaxRate } from '../types'
@@ -222,7 +223,7 @@ function computeColonyReport(state: GameState, planet: Planet, idled: ReadonlySe
   const asteroidMines = state.systems[planet.systemId]?.terrain === 'asteroids' ? SPACE_TERRAIN.asteroidMines : 0
   planet.surface.forEach((tile, i) => {
     if (!tile.building || idled.has(i)) return
-    report.upkeep += BUILDING_UPKEEP
+    report.upkeep += BUILDING_UPKEEP + turretCount(tile) * TURRET.upkeep
     if (!working[i]) return
     const adjacency = hasAdjacencyBonus(planet, i) ? ADJACENCY[tile.building]!.bonus : 0
     switch (tile.building) {
@@ -359,7 +360,15 @@ function advanceQueues(state: GameState, planet: Planet, report: ColonyReport): 
     if (head.daysLeft > 1) {
       colony = { ...colony, construction: [{ ...head, daysLeft: head.daysLeft - 1 }, ...colony.construction.slice(1)] }
     } else {
-      surface = surface.map((t, i) => (i === head.tile ? { ...t, building: head.building, builtAt: s.tick } : t))
+      if (head.building === 'turret') {
+        // A turret goes on its building's corner; if the building is gone (razed, struck), it is refunded.
+        const tile = surface[head.tile]
+        if (tile.building && tile.building !== 'defenseBattery') surface = surface.map((t, i) => (i === head.tile ? withTurret(t, head.corner ?? 0) : t))
+        else s = refund(s, owner, head.paid ?? orderDef(head))
+      } else {
+        const building = head.building
+        surface = surface.map((t, i) => (i === head.tile ? { ...t, building, builtAt: s.tick } : t))
+      }
       // Not logged: finished buildings and ships would crowd the event log.
       colony = { ...colony, construction: colony.construction.slice(1) }
       // A species that is built, not born (the Ashen Choir): a new dome brings its people.
@@ -454,6 +463,6 @@ export function dailyEconomy(state: GameState): GameState {
 export function rushCost(colony: Colony, queue: RushQueue): number | null {
   const head = queue === 'construction' ? colony.construction[0] : colony.shipQueue[0]
   if (!head || head.daysLeft <= 1) return null
-  const def = 'building' in head ? BUILDINGS[head.building] : SHIPS[head.ship]
+  const def = 'building' in head ? orderDef(head) : SHIPS[head.ship]
   return Math.ceil((RUSH_COST_FACTOR * (def.credits + def.alloys) * (head.daysLeft - 1)) / def.days)
 }

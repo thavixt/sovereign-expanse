@@ -13,7 +13,8 @@ export const SUPERWEAPON_COSTS = [600, 1000, 1600] as const
 /** Research cost by branch and tier. */
 export const BRANCH_COSTS: Record<TechBranch, readonly number[]> = {
   economy: TIER_COSTS,
-  military: TIER_COSTS,
+  // Defense Turrets ends the fork after Composite Armor (600), so every other tech keeps its cost.
+  military: [120, 300, 600, 1000, 600, 1600, 2400],
   shipbuilding: SHIPBUILDING_COSTS,
   expansion: TIER_COSTS,
   superweapons: SUPERWEAPON_COSTS,
@@ -86,6 +87,7 @@ export const TECH_TREE: Record<TechBranch, readonly TechId[]> = {
     'targetingComputers',
     'planetaryShields',
     'compositeArmor',
+    'defenseTurrets',
     'plasmaWeapons',
     'fieldRepairs'
   ],

@@ -248,7 +248,8 @@
     "tradeHub": "Trade Hub",
     "researchLab": "Research Lab",
     "shipyard": "Shipyard",
-    "defenseBattery": "Fortress"
+    "defenseBattery": "Fortress",
+    "turret": "Defense turret"
   },
   "planet": {
     "rename": "Name this colony",
@@ -391,6 +392,7 @@
     "cruiserDesign": "Cruiser Design",
     "orbitalPlatforms": "Orbital Platforms",
     "siegeMonitors": "Siege Monitors",
+    "defenseTurrets": "Defense Turrets",
     "fleetLogistics": "Fleet Logistics",
     "battleshipDesign": "Battleship Design",
     "improvedDrives": "Improved Drives",
@@ -623,6 +625,8 @@
     "notOnline": "That can't be done in an online game.",
     "notYourEmpire": "That empire isn't yours to command.",
     "badOrder": "That order couldn't be carried out.",
+    "noTurretHere": "Fortresses have turrets of their own.",
+    "turretThere": "That corner already has a turret.",
     "unknownTech": "There is no such technology.",
     "techResearched": "{{tech}} is already researched.",
     "techLocked": "Research {{tech}} first.",
@@ -1064,6 +1068,7 @@
     "destroyerDesign": "Unlocks the Destroyer, a fast escort that deals double damage to light ships.",
     "cruiserDesign": "Unlocks the Cruiser, a heavy warship.",
     "orbitalPlatforms": "Unlocks the Space Base (up to {{max}} per planet): a fortress that never leaves the planet it is built at, with the longest guns of any ship.",
+    "defenseTurrets": "Defense turrets at the corners of your buildings, up to {{max}} on each (not on Fortresses): small guns that fight invaders on the ground.",
     "siegeMonitors": "Unlocks the Siege Monitor: triple damage to planetary defense and space bases, half damage to other ships.",
     "fleetLogistics": "Ships cost {{value}}% less upkeep.",
     "battleshipDesign": "Unlocks the Battleship, the heaviest warship.",

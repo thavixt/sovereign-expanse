@@ -2,13 +2,15 @@
 import type { SpeciesId } from '../game/data/species'
 import type { BuildingType, ShipType, TechId, Terrain } from '../game/types'
 
-export const BUILDING_ICON: Record<BuildingType, string> = {
+/** Buildings, and the defense turret (queued like one). */
+export const BUILDING_ICON: Record<BuildingType | 'turret', string> = {
   habitatDome: '🏠',
   mine: '⛏️',
   tradeHub: '💱',
   researchLab: '🔬',
   shipyard: '🚀',
   defenseBattery: '🛡️',
+  turret: '🗼',
 }
 
 export const SHIP_ICON: Record<ShipType, string> = {
@@ -47,6 +49,7 @@ export const TECH_ICON: Record<TechId, string> = {
   arcologyDesign: '🏙️',
   automatedLabs: '🤖',
   hardenedHulls: '🧱',
+  defenseTurrets: '🗼',
   targetingComputers: '🎯',
   planetaryShields: '🛡️',
   compositeArmor: '🦾',

@@ -29,6 +29,7 @@ describe('techTreeLayout', () => {
     expect(row('hardenedHulls')).toBe(military.row)
     expect(row('planetaryShields')).toBe(military.row + 1)
     expect(row('compositeArmor')).toBe(military.row + 1)
+    expect(row('defenseTurrets')).toBe(military.row + 1)
     expect(row('plasmaWeapons')).toBe(military.row)
     const shipbuilding = layout.bands.find((b) => b.id === 'shipbuilding')!
     expect(row('destroyerDesign')).toBe(shipbuilding.row)
