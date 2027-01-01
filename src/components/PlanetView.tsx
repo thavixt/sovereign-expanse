@@ -17,6 +17,7 @@ import type { BuildingType, Command, PlanetId } from '../game/types'
 import { cssColor, empireName, formatRate } from '../i18n/message'
 import { useGameStore, useMe } from '../store/gameStore'
 import BuildModeControl from './BuildModeControl'
+import TaxRateControl from './TaxRateControl'
 import BuildPalette, { type SurfaceTool } from './BuildPalette'
 import CompactQueue from './CompactQueue'
 import MerchantOfferCard from './MerchantOfferCard'
@@ -259,6 +260,7 @@ export default function PlanetView({ planetId }: { planetId: PlanetId }) {
                   {mine ? (
                     <section>
                       <BuildModeControl planet={planet} />
+                      <TaxRateControl planet={planet} />
                       <h3 className="mb-2 text-xs font-semibold tracking-wider text-slate-500 uppercase">{t('planet.build')}</h3>
                       <BuildPalette empire={owner} planet={planet} tool={activeTool} onToolChange={setTool} />
                     </section>

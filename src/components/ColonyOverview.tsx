@@ -5,9 +5,11 @@ import { isLocked } from '../game/campaign/campaign'
 import { maxDefense } from '../game/combat/combat'
 import { colonyReport } from '../game/economy/economy'
 import { developmentOf } from '../game/economy/development'
+import { taxRateOf } from '../game/economy/taxes'
+import { taxRateHint } from './taxText'
 import { DEVELOPMENT } from '../game/data/economy'
 import { coloniesOf, isBesieged } from '../game/state'
-import { BUILD_MODES, type BuildMode, type Command, type Planet, type PlanetId } from '../game/types'
+import { BUILD_MODES, TAX_LEVELS, type BuildMode, type Command, type Planet, type PlanetId, type TaxRate } from '../game/types'
 import QuickShipOrder from './QuickShipOrder'
 import { planetName } from '../i18n/message'
 import { useGameStore, useMe } from '../store/gameStore'
@@ -102,6 +104,9 @@ export default function ColonyOverview() {
     const next = new Set(ticked)
     if (!next.delete(id)) next.add(id)
     setTicked(next)
+  }
+  const setTax = (planets: readonly Row[], rate: TaxRate) => {
+    issueAll(planets.map((r): Command => ({ type: 'setTaxRate', empireId: me, planetId: r.planet.id, rate })))
   }
   const setMode = (planets: readonly Row[], mode: BuildMode) => {
     const orders: Command[] = planets.map((r) => ({ type: 'setBuildMode', empireId: me, planetId: r.planet.id, mode }))
@@ -233,7 +238,21 @@ export default function ColonyOverview() {
       ) : (
         <span className="text-amber-200">{t('overview.idleQueue')}</span>
       ),
-      // A quick order: one more ship in its queue, without opening the planet.
+      tax: (
+        <Select
+          value={taxRateOf(row.planet)}
+          disabled={!editable}
+          aria-label={t('overview.taxOf', { planet: row.name })}
+          title={taxRateHint(t, taxRateOf(row.planet), colony.population)}
+          onChange={(e) => setTax([row], e.target.value as TaxRate)}
+        >
+          {TAX_LEVELS.map((r) => (
+            <option key={r} value={r}>
+              {t(`tax.${r}`)}
+            </option>
+          ))}
+        </Select>
+      ),
       mode: (
         <Select
           value={mode}
@@ -250,7 +269,7 @@ export default function ColonyOverview() {
       ),
     }
   }
-  const ticking = editable && !modesLocked
+  const ticking = editable
   const tickAll = (
     <input
       type="checkbox"
@@ -328,6 +347,7 @@ export default function ColonyOverview() {
                   <div className="flex items-center gap-2">
                     {ticking && c.tick}
                     <div className="min-w-0 flex-1">{c.name}</div>
+                    {c.tax}
                     {!modesLocked && c.mode}
                   </div>
                   <dl className="mt-1 grid grid-cols-2 gap-x-4 gap-y-0.5 text-xs">
@@ -367,6 +387,9 @@ export default function ColonyOverview() {
                 <th scope="col" className="px-2 py-2 text-left font-medium">
                   {t('overview.shipyard')}
                 </th>
+                <th scope="col" className="px-2 py-2 text-left font-medium">
+                  {t('tax.title')}
+                </th>
                 {!modesLocked && (
                   <th scope="col" className="px-2 py-2 pr-4 text-left font-medium">
                     {t('buildMode.title')}
@@ -391,6 +414,7 @@ export default function ColonyOverview() {
                     <td className="px-2 py-1.5 text-xs">
                       {c.shipyard}
                     </td>
+                    <td className="px-2 py-1.5">{c.tax}</td>
                     {!modesLocked && <td className="px-2 py-1.5 pr-4">{c.mode}</td>}
                   </tr>
                 )
@@ -400,17 +424,34 @@ export default function ColonyOverview() {
         </div>
         {ticking && (
           <footer className="flex flex-wrap items-center gap-2 border-t border-slate-700/70 px-5 py-3 text-sm">
-            <span className="flex-1 text-xs text-slate-400">{t('overview.ticked', { count: chosen.length })}</span>
-            {BUILD_MODES.map((m) => (
-              <Button
-                key={m}
+            <span className="flex-1 basis-full text-xs text-slate-400 sm:basis-auto">{t('overview.ticked', { count: chosen.length })}</span>
+            <label className="flex items-center gap-2 text-xs text-slate-400">
+              {t('tax.title')}
+              <Select
+                value=""
                 disabled={chosen.length === 0}
-                onClick={() => setMode(chosen, m)}
-                variant="outline" size="sm" className="min-h-9 py-0"
+                aria-label={t('overview.taxTicked')}
+                onChange={(e) => e.target.value && setTax(chosen, e.target.value as TaxRate)}
               >
-                {t(`buildMode.${m}`)}
-              </Button>
-            ))}
+                <option value="">{t('overview.setTax')}</option>
+                {TAX_LEVELS.map((r) => (
+                  <option key={r} value={r}>
+                    {t(`tax.${r}`)}
+                  </option>
+                ))}
+              </Select>
+            </label>
+            {!modesLocked &&
+              BUILD_MODES.map((m) => (
+                <Button
+                  key={m}
+                  disabled={chosen.length === 0}
+                  onClick={() => setMode(chosen, m)}
+                  variant="outline" size="sm" className="min-h-9 py-0"
+                >
+                  {t(`buildMode.${m}`)}
+                </Button>
+              ))}
           </footer>
         )}
       </div>

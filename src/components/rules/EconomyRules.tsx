@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import { BUILDING_OUTPUT, BUILDING_UPKEEP } from '../../game/data/buildings'
-import { ADMINISTRATION, DEVELOPMENT, RUSH_COST_FACTOR, TAX_PER_POP } from '../../game/data/economy'
+import { ADMINISTRATION, DEVELOPMENT, RUSH_COST_FACTOR, TAX_PER_POP, TAX_RATES } from '../../game/data/economy'
 import { developmentCost } from '../../game/economy/development'
 import { EVENT_AVERAGE_DAYS, EVENT_GAP_DAYS, EVENT_GRACE_DAYS } from '../../game/data/events'
 import { PIRATE_BOUNTY, PIRATE_START_DAY } from '../../game/data/pirates'
@@ -31,6 +31,20 @@ export default function EconomyRules() {
       </RulesSection>
       <RulesSection title={t('rules.economy.rushTitle')}>
         <p>{t('rules.economy.rush', { factor: RUSH_COST_FACTOR })}</p>
+      </RulesSection>
+      <RulesSection title={t('rules.economy.taxesTitle')}>
+        <p>
+          {t('rules.economy.taxes', {
+            tax: TAX_PER_POP,
+            low: TAX_RATES.low.morale,
+            high: TAX_RATES.high.tax,
+            highMorale: TAX_RATES.high.morale,
+            harsh: TAX_RATES.harsh.tax,
+            harshMorale: TAX_RATES.harsh.morale,
+            cost: TAX_RATES.festivals.cost,
+            festivals: TAX_RATES.festivals.morale,
+          })}
+        </p>
       </RulesSection>
       <RulesSection title={t('rules.economy.developmentTitle')}>
         <p>

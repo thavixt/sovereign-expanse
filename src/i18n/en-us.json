@@ -113,6 +113,7 @@
     "net": "Net",
     "administrationHint": "Every colony beyond the first {{free}} costs administration, more the bigger the empire.",
     "espionage": "Espionage",
+    "festivals": "Festivals",
     "titleAlloys": "Alloys per day",
     "mines": "Mines",
     "frozen": "Your credits are frozen: with Cryptocurrency, alloys pay for everything."
@@ -837,6 +838,8 @@
       "bankrupt": "If your credits drop below zero, buildings (except Trade Hubs) shut down at random until your daily balance is no longer negative, and all construction and shipbuilding stop until you are back in the black.",
       "administrationTitle": "Administration",
       "administration": "Running a big empire costs credits: your first {{free}} colonies are free, and every colony beyond them costs administration that grows with the size of the empire ({{example}} credits a day with 5 colonies too many). Tap your credits in the top bar to see where the day's credits come from and go.",
+      "taxesTitle": "Taxes",
+      "taxes": "Each colony has a tax rate (Taxes, in its planet view or the colonies table). Normal levies {{tax}} credits a person a day. Low taxes levy half and add {{low}} morale; high taxes levy {{high}}× and cost {{highMorale}} morale; harsh ones {{harsh}}× and {{harshMorale}}. Festivals levy nothing and cost {{cost}} credits a person a day, but add {{festivals}} morale: a way to spend a big treasury on content, productive colonies. Morale changes what buildings produce, and a colony whose morale stays low may break away. An empty treasury calls off every festival.",
       "developmentTitle": "Developing colonies",
       "development": "When there is nothing left to build, spend credits on a colony's development (Develop, in its planet view): up to {{max}} levels, each adding {{morale}} morale and {{defense}} maximum defense, which helps a big empire hold its colonies together. The first level costs {{first}} credits, and each one after costs twice as much, up to {{last}}.",
       "rushTitle": "Rush buying",
@@ -1568,7 +1571,10 @@
     "open": "All your colonies in one table (O)",
     "title_one": "{{count}} colony",
     "title_other": "{{count}} colonies",
-    "hint": "Sort the colonies, and open a planet by its name. Tick colonies to give them a build mode at once.",
+    "hint": "Sort the colonies, and open a planet by its name. Tick colonies to set their taxes or build mode at once.",
+    "taxOf": "Taxes at {{planet}}",
+    "taxTicked": "Taxes for the ticked colonies",
+    "setTax": "Set…",
     "close": "Close the colonies",
     "colony": "Colony",
     "population": "Population",
@@ -1597,8 +1603,8 @@
     "sortBy": "Sort by",
     "ascending": "Lowest first: tap for highest first",
     "descending": "Highest first: tap for lowest first",
-    "ticked_one": "{{count}} colony ticked: give it a build mode",
-    "ticked_other": "{{count}} colonies ticked: give them a build mode"
+    "ticked_one": "{{count}} colony ticked",
+    "ticked_other": "{{count}} colonies ticked"
   },
   "quickShip": {
     "idle": "Idle: queue a ship…",
@@ -1623,6 +1629,21 @@
     "hint": "{{credits}} credits per million people in all your colonies, at least {{min}}.",
     "confirm": "Rename",
     "close": "Close"
+  },
+  "tax": {
+    "title": "Taxes",
+    "festivals": "Festivals",
+    "low": "Low",
+    "normal": "Normal",
+    "high": "High",
+    "harsh": "Harsh",
+    "hint": {
+      "festivals": "No tax, and festivals for {{cost}} credits a day: morale {{morale}}.",
+      "low": "Half the tax ({{tax}} credits a day): morale {{morale}}.",
+      "normal": "The usual tax: {{tax}} credits a day.",
+      "high": "{{tax}} credits a day in tax: morale {{morale}}.",
+      "harsh": "{{tax}} credits a day in tax: morale {{morale}}. Low morale can end in unrest."
+    }
   },
   "buildMode": {
     "title": "Buildings",

@@ -50,7 +50,6 @@ movement model:
 
 ## Colonies
 
-- A tax rate per colony, trading morale for income: a lever for the player, and a use for big treasuries.
 - Several planets per system (the data model already allows it: `StarSystem.planetIds`).
 
 ## Campaign

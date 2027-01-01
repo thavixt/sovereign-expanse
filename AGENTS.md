@@ -60,7 +60,7 @@ text from any published game.
   screen.
 
 **Next:** see the [Roadmap](#roadmap). A known gap: rush buying, administration, colony
-development and the AI's larger fleets put a long game's credits to use, but the biggest empires
+development, festivals and the AI's larger fleets put a long game's credits to use, but the biggest empires
 still end a long game with tens of thousands in hand.
 
 ## Rules and decisions in detail
@@ -148,6 +148,19 @@ still end a long game with tens of thousands in hand.
   the end fell from 146k to 69k (the mean from 23k to 19k), secessions from 81 to 9, captures from 145
   to 114 and battles by about a quarter, since the AI builds an extra warship per 750 credits in hand
   (`AI_CREDITS_PER_EXTRA_WARSHIP`) and now holds fewer.
+- **Tax rates** (`taxes.ts`, `TAX_RATES` in `data/economy.ts`; `setTaxRate`): `Colony.taxRate` (optional; absent means
+  normal, so older saves load) is `festivals`, `low`, `normal`, `high` or `harsh`: the tax levied is ×0 / ×0.5 / ×1 /
+  ×1.5 / ×2 of `TAX_PER_POP`, and morale +15 / +5 / 0 / −10 / −20 (the `festivals`, `lowTaxes`, `highTaxes`,
+  `harshTaxes` factors). Festivals also cost 0.3 credits a person a day (`ColonyReport.festivals`, summed in
+  `EmpireReport.festivals` and taken off the day's net, so paid in alloys with Cryptocurrency; a line in the credits
+  breakdown). An empire out of credits at the daily update ends its festivals first (`endFestivals`, beside
+  `stopFunding`; `log.festivalsEnded`). A colony changing hands goes back to normal. The planet view has a Taxes
+  drop-down (`TaxRateControl`, its line from `taxRateHint` in `taxText.ts`), the colonies table a column and a setting
+  for ticked colonies. The AI (`planTaxes`, on its turns; `AI_TAXES`): festivals everywhere from 5,000 credits, kept
+  until below 2,500; a colony in unrest festivals while `AI_RUSH_RESERVE` is in hand, else low; high taxes below 100
+  credits while the day's credits are negative, kept until 400; never harsh. In 40 AI games of 1,500 days: the mean
+  treasury of surviving empires at the end fell from 12.9k to 8.7k (the median 5.5k to 5.2k, the richest still ~78k),
+  secessions from 0.06 to 0 per 100 days, captures alike. Online: `PROTOCOL_VERSION` 4.
 - **Renaming the empire** (`rename.ts`; `renameEmpire`): a new name (trimmed, 1–`EMPIRE_NAME_MAX`
   characters, not the current one) costs `RENAME_COST` (50 credits per unit of population in all
   its colonies, at least 500; `renameCost`, paid through `creditPrice`, so in alloys with
@@ -2114,11 +2127,11 @@ inline in logic.
 - **Fleet panel:** ships in the selected fleet, orders, split/merge, invade, patrol.
 - **Colonies** (`ColonyOverview`; O, or Colonies 🪐 in the top bar; `overviewOpen` in the store): every
   colony of the player's in a table, the homeworld first: population and cap, morale (red to 30, amber
-  below 50) with any unrest, workers (idle, or buildings unstaffed), output, defense or Besieged, the
+  below 50) with any unrest, its tax rate (a select), workers (idle, or buildings unstaffed), output, defense or Besieged, the
   head of its construction and ship queues (Idle in amber when empty, unless a build mode picks its
   buildings; ♾ for continuous production), under a Shipyard the quick ship order (`QuickShipOrder`, see System panel) and its build mode (a select). Columns sort; a name opens the
   planet view over the table (Space closes that first, `closeTopPanel`), ⌖ centres the map on it.
-  Ticked colonies get a build mode at once (ordinary `setBuildMode` orders). Below `lg` (phones,
+  Ticked colonies get a tax rate or a build mode at once (ordinary `setTaxRate` / `setBuildMode` orders). Below `lg` (phones,
   upright tablets) each colony is a card instead, with a Sort by list and a direction button.
 - **Fleet list** (`FleetList`; L, or Fleets in the top bar; `fleetListOpen` in the store; opening it closes Diplomacy,
   which on wide screens is a card in the same place):
@@ -2268,6 +2281,7 @@ src/
       modifiers.ts         // modifiersOf(empire): every tech effect; maxHull, shipAttack, shipSpeed, sensor ranges
       colonyOrders.ts      // restoreOrders: a retaken colony's old shipyard orders, given again
       development.ts       // developing a colony: developmentCost, develop (morale and defense levels for credits)
+      taxes.ts             // tax rates per colony: taxRateOf, setTaxRate, endFestivals
     fleets/
       movement.ts          // fleet movement, pathfinding (A*), interception, enemy arrival log entries
       guard.ts             // defending an area: dailyGuards, lostColonies

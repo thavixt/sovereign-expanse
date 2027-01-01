@@ -26,7 +26,7 @@ export default function CreditsBreakdown() {
   // Numbers only, so the bar re-renders when they change, not on every tick.
   const r = useGameStore(
     useShallow((s) => {
-      if (!s.game) return { net: 0, tax: 0, buildings: 0, trade: 0, buildingUpkeep: 0, shipUpkeep: 0, administration: 0, espionage: 0, inAlloys: false, mined: 0 }
+      if (!s.game) return { net: 0, tax: 0, festivals: 0, buildings: 0, trade: 0, buildingUpkeep: 0, shipUpkeep: 0, administration: 0, espionage: 0, inAlloys: false, mined: 0 }
       const report = empireReport(s.game, s.me!)
       const inAlloys = paysInAlloys(s.game.empires[s.me!])
       return {
@@ -34,6 +34,7 @@ export default function CreditsBreakdown() {
         mined: report.production.alloys,
         net: inAlloys ? report.alloys : report.credits,
         tax: report.tax,
+        festivals: report.festivals,
         buildings: report.production.credits,
         trade: report.trade,
         buildingUpkeep: report.buildingUpkeep,
@@ -53,6 +54,7 @@ export default function CreditsBreakdown() {
     [t('credits.shipUpkeep'), -r.shipUpkeep],
     [t('credits.administration'), -r.administration],
     ...(r.espionage > 0 ? [[t('credits.espionage'), -r.espionage] as [string, number]] : []),
+    ...(r.festivals > 0 ? [[t('credits.festivals'), -r.festivals] as [string, number]] : []),
   ]
   const rows: [string, number][] = [...(r.inAlloys ? [[t('credits.mines'), r.mined] as [string, number]] : []), ...inCredits.map(([name, value]) => [name, credit(value)] as [string, number])]
 
