@@ -8,13 +8,14 @@ import { cn } from './ui/cn'
 
 const DAYS = parseChangelog(changelog)
 
-const KIND_STYLE: Record<ChangeKind, string> = {
-  feature: 'border-emerald-500/40 bg-emerald-500/10 text-emerald-300',
-  improvement: 'border-sky-500/40 bg-sky-500/10 text-sky-300',
-  fix: 'border-amber-500/40 bg-amber-500/10 text-amber-300',
-}
+/** A day's groups, in the file's order, each heading in its colour. */
+const GROUPS: readonly ChangeKind[] = ['feature', 'improvement', 'fix']
+const GROUP_STYLE: Record<ChangeKind, string> = { feature: 'text-emerald-300', improvement: 'text-sky-300', fix: 'text-amber-300' }
 
-/** The changelog (CHANGELOG.md), opened from the start screen: every day's changes, newest first, in a scrolling list. */
+/**
+ * The changelog (CHANGELOG.md), opened from the start screen, laid out as the file is: every day, newest first, and under
+ * it its new features, improvements and fixes, each group (only those the day had) with its list, in a scrolling list.
+ */
 export default function ChangelogDialog({ onClose }: { onClose: () => void }) {
   const { t, i18n } = useTranslation()
 
@@ -60,19 +61,23 @@ export default function ChangelogDialog({ onClose }: { onClose: () => void }) {
         <div className="flex-1 space-y-5 overflow-y-auto px-5 py-4">
           {DAYS.map((day) => (
             <section key={day.date}>
-              <h3 className="sticky -top-4 z-10 -mx-5 bg-slate-900/95 px-5 py-1.5 text-sm font-semibold text-slate-300 tabular-nums">
+              <h3 className="sticky -top-4 z-10 -mx-5 bg-slate-900/95 px-5 py-1.5 text-sm font-semibold text-slate-300 tabular-nums border-b border-slate-600">
                 {new Date(`${day.date}T12:00:00`).toLocaleDateString(i18n.language, { year: 'numeric', month: 'long', day: 'numeric' })}
               </h3>
-              <ul className="mt-1 space-y-1.5">
-                {day.entries.map((entry, i) => (
-                  <li key={i} className="flex items-start gap-2 text-sm">
-                    <span className={cn('mt-0.5 shrink-0 rounded-full border px-2 text-[11px] leading-4.5 whitespace-nowrap', KIND_STYLE[entry.kind])}>
-                      {t(`changelog.kind.${entry.kind}`)}
-                    </span>
-                    <span className="text-slate-300">{entry.text}</span>
-                  </li>
+              <div className="mt-1 space-y-2.5">
+                {GROUPS.filter((kind) => day.entries.some((entry) => entry.kind === kind)).map((kind) => (
+                  <div key={kind}>
+                    <h4 className={cn('text-xs font-semibold tracking-wider uppercase', GROUP_STYLE[kind])}>{t(`changelog.group.${kind}`)}</h4>
+                    <ul className="mt-1 list-disc space-y-1 pl-5 text-sm text-slate-300 marker:text-slate-600">
+                      {day.entries
+                        .filter((entry) => entry.kind === kind)
+                        .map((entry, i) => (
+                          <li key={i}>{entry.text}</li>
+                        ))}
+                    </ul>
+                  </div>
                 ))}
-              </ul>
+              </div>
             </section>
           ))}
         </div>

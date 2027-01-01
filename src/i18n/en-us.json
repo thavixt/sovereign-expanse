@@ -53,10 +53,10 @@
     "title": "Changelog",
     "intro": "What changed, day by day, newest first.",
     "close": "Close the changelog",
-    "kind": {
-      "feature": "New feature",
-      "improvement": "Improvement",
-      "fix": "Fix"
+    "group": {
+      "feature": "New features",
+      "improvement": "Improvements",
+      "fix": "Fixes"
     }
   },
   "galaxySize": {
