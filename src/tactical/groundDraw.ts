@@ -64,8 +64,9 @@ export function drawGroundBattle(
   // Shots: tank shells are thick tracers, batteries' thicker and red, militia fire thin ones.
   for (const shot of battle.shots) {
     const fade = 1 - shot.age / 0.2
-    ctx.strokeStyle = shot.kind === 'tank' ? `rgba(253, 224, 71, ${fade})` : shot.kind === 'battery' ? `rgba(248, 113, 113, ${fade})` : css(colors.get(shot.owner) ?? 0xffffff, fade)
-    ctx.lineWidth = shot.kind === 'tank' ? 3 : shot.kind === 'battery' ? 4 : 1.2
+    const cannon = shot.kind === 'tank' || shot.kind === 'gravTank'
+    ctx.strokeStyle = cannon ? `rgba(253, 224, 71, ${fade})` : shot.kind === 'battery' ? `rgba(248, 113, 113, ${fade})` : css(colors.get(shot.owner) ?? 0xffffff, fade)
+    ctx.lineWidth = cannon ? 3 : shot.kind === 'battery' ? 4 : 1.2
     ctx.beginPath()
     ctx.moveTo(shot.x1, shot.y1)
     ctx.lineTo(shot.x2, shot.y2)
@@ -96,6 +97,22 @@ export function drawGroundBattle(
     const size = GROUND_UNITS[u.kind].size
     ctx.save()
     ctx.translate(u.x, u.y)
+    if (u.kind === 'gravTank') {
+      // Its lift field: a bright cyan halo wider than any ring, and a thin rim.
+      const glow = ctx.createRadialGradient(0, 0, size * 0.4, 0, 0, size * 2.3)
+      glow.addColorStop(0, 'rgba(103, 232, 249, 0.85)')
+      glow.addColorStop(0.55, 'rgba(103, 232, 249, 0.35)')
+      glow.addColorStop(1, 'rgba(103, 232, 249, 0)')
+      ctx.fillStyle = glow
+      ctx.beginPath()
+      ctx.arc(0, 0, size * 2.3, 0, Math.PI * 2)
+      ctx.fill()
+      ctx.strokeStyle = 'rgba(165, 243, 252, 0.8)'
+      ctx.lineWidth = 1
+      ctx.beginPath()
+      ctx.ellipse(0, 0, size * 1.25, size * 1.25, 0, 0, Math.PI * 2)
+      ctx.stroke()
+    }
     if (selected.has(u.id)) {
       ctx.strokeStyle = 'rgba(255, 255, 255, 0.9)'
       ctx.lineWidth = 1.5
@@ -105,6 +122,10 @@ export function drawGroundBattle(
     }
     if (u.kind === 'turret') {
       drawTurret(ctx, u.heading, size, color)
+    } else if (u.kind === 'gravTank') {
+      // A hover tank: the species' tank over its lift field (drawn under the selection ring, see above), no tracks.
+      ctx.rotate(u.heading)
+      drawGroundUnit(ctx, 'tank', size, color, species.get(u.owner))
     } else if (u.kind !== 'battery') {
       ctx.rotate(u.heading)
       drawGroundUnit(ctx, u.kind, size, color, species.get(u.owner))

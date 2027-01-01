@@ -3,8 +3,9 @@
 // from the population. Like the ship battle (engine.ts) it runs in the UI, outside the
 // game's deterministic simulation; what is left of both sides goes back to the game as a
 // 'resolveInvasion' command. For speed it updates its own objects in place.
-import { batteryTroops, groundBatteries, groundTurrets, invasionTroops, militiaTroops } from '../game/combat/combat'
+import { batteryTroops, groundBatteries, groundTurrets, militiaTroops } from '../game/combat/combat'
 import { TURRET } from '../game/data/buildings'
+import { GRAV } from '../game/data/combat'
 import { BATTERY_REACH } from '../game/data/combat'
 import { modifiersOf } from '../game/economy/modifiers'
 import { Rng } from '../game/rng'
@@ -65,18 +66,23 @@ export const RETREAT_LOSS = { min: 0.1, max: 0.35 } as const
 /** How near (battle units) a click must be to a turret to target it rather than the building. */
 const TURRET_HIT = 9
 
-export type GroundKind = 'tank' | 'militia' | 'battery' | 'turret'
+export type GroundKind = 'tank' | 'gravTank' | 'militia' | 'battery' | 'turret'
 export type GroundSide = 'invaders' | 'defenders'
 
 /** Per kind: weapon range, speed (units/s), seconds between shots, and size on screen. */
 export const GROUND_UNITS: Record<GroundKind, { range: number; speed: number; reload: number; size: number }> = {
   tank: { range: 180, speed: 55, reload: 1.2, size: 13 },
+  // An anti-gravity tank (the Grav Transport's): faster, over rough ground and buildings alike (see flies).
+  gravTank: { range: 180, speed: 55 * GRAV.speed, reload: 1.2, size: 12 },
   militia: { range: 160, speed: 40, reload: 0.8, size: 6 },
   // A Defense Battery stays on its tile; its reach is BATTERY_REACH tiles (see inReach), not a range in units.
   battery: { range: 0, speed: 0, reload: 1.5, size: 16 },
   // A defense turret at a building's corner: an immobile tank (turrets.ts).
   turret: { range: 180, speed: 0, reload: 1.2, size: 8 },
 }
+
+/** Units that pass over rough ground and buildings: anti-gravity tanks. */
+export const flies = (unit: { kind: GroundKind }): boolean => unit.kind === 'gravTank'
 
 /** Units that never move: Fortresses (batteries) and defense turrets. */
 export const isStationary = (unit: { kind: GroundKind }): boolean => unit.kind === 'battery' || unit.kind === 'turret'
@@ -271,15 +277,22 @@ export function createGroundBattle(state: GameState, fleetId: string, planetId: 
   // Invaders: on the edge (left or right) away from where the buildings are.
   const meanX = posts.reduce((sum, i) => sum + tileCentre({ side }, i).x, 0) / posts.length
   const landX = meanX > ARENA.width / 2 ? 60 : ARENA.width - 60
+  // One tank per Troop Transport, then one anti-gravity tank per Grav Transport (fewer troops, fewer hit points).
   const perTransport = modifiersOf(state.empires[fleet.owner]).troopsPerTransport
-  const tanks = invasionTroops(fleet, state.empires[fleet.owner]) / perTransport
+  const kinds: ('tank' | 'gravTank')[] = [
+    ...fleet.ships.filter((sh) => sh.type === 'troopTransport').map(() => 'tank' as const),
+    ...fleet.ships.filter((sh) => sh.type === 'gravTransport').map(() => 'gravTank' as const),
+  ]
+  const tanks = kinds.length
   for (let i = 0; i < tanks; i++) {
     const row = i % 8
     const column = Math.floor(i / 8)
     const inColumn = Math.min(8, tanks - column * 8)
     const y = (ARENA.height / inColumn) * (row + 0.5)
     const x = landX + (landX < ARENA.width / 2 ? -1 : 1) * column * 40
-    const tank = unit(`a${i}`, 'invaders', fleet.owner, 'tank', perTransport, Math.max(20, Math.min(ARENA.width - 20, x)), y)
+    const grav = kinds[i] === 'gravTank'
+    const tank = unit(`a${i}`, 'invaders', fleet.owner, kinds[i], perTransport * (grav ? GRAV.troopsShare : 1), Math.max(20, Math.min(ARENA.width - 20, x)), y)
+    if (grav) tank.hp = tank.maxHp = tank.maxHp * GRAV.toughness
     tank.heading = landX < ARENA.width / 2 ? 0 : Math.PI
     units.push(tank)
   }
@@ -424,12 +437,12 @@ function nearestInSight(battle: GroundBattle, unit: GroundUnit): GroundUnit | nu
 function drive(battle: GroundBattle, unit: GroundUnit, x: number, y: number, dt: number): void {
   const d = Math.hypot(x - unit.x, y - unit.y)
   if (d < 1e-6) return
-  const rough = tileAt(battle, unit.x, unit.y)?.terrain === 'rough'
+  const rough = !flies(unit) && tileAt(battle, unit.x, unit.y)?.terrain === 'rough'
   const step = Math.min(GROUND_UNITS[unit.kind].speed * dt * (rough ? ROUGH_SLOWDOWN : 1), d)
   let dirX = (x - unit.x) / d
   let dirY = (y - unit.y) / d
   // Invaders steer round the nearest building in their way: along its edge, on the side they were heading for.
-  if (unit.side === 'invaders') {
+  if (unit.side === 'invaders' && !flies(unit)) {
     const body = bodyOf(unit)
     let blocker: GroundObstacle | null = null
     let blockerAt = Infinity
@@ -457,7 +470,7 @@ function drive(battle: GroundBattle, unit: GroundUnit, x: number, y: number, dt:
 
 /** Keeps an invader out of the buildings: pushed back to the edge of any it overlaps. */
 function keepOut(battle: GroundBattle, unit: GroundUnit): void {
-  if (unit.side !== 'invaders') return
+  if (unit.side !== 'invaders' || flies(unit)) return
   const body = bodyOf(unit)
   for (const o of battle.obstacles) {
     const d = dist(unit, o)
@@ -475,7 +488,7 @@ function keepOut(battle: GroundBattle, unit: GroundUnit): void {
 /** Whether a unit has got as far as it can towards a point: there, or at the edge of the building it lies in. */
 function arrived(battle: GroundBattle, unit: GroundUnit, x: number, y: number): boolean {
   if (Math.hypot(unit.x - x, unit.y - y) < 4) return true
-  if (unit.side !== 'invaders') return false
+  if (unit.side !== 'invaders' || flies(unit)) return false
   return battle.obstacles.some((o) => Math.hypot(x - o.x, y - o.y) <= o.r && dist(unit, o) <= o.r + bodyOf(unit) + 4)
 }
 
@@ -653,7 +666,8 @@ export function autoResolveGround(battle: GroundBattle, maxSeconds = 900): void 
  */
 export function groundResult(battle: GroundBattle): { troopsLeft: number; defendersLeft: number; buildingsLost: number[]; turretsLost: number[] } {
   const left = (side: GroundSide) =>
-    battle.units.filter((u) => u.side === side && u.kind !== 'battery').reduce((sum, u) => sum + Math.max(0, u.hp), 0) / HP_PER_TROOP
+    // Troops from hit points (an anti-gravity tank has GRAV.toughness of a tank's for its troops).
+    battle.units.filter((u) => u.side === side && u.kind !== 'battery').reduce((sum, u) => sum + Math.max(0, u.hp) / (flies(u) ? GRAV.toughness : 1), 0) / HP_PER_TROOP
   const standing = battle.units.filter((u) => u.kind === 'battery').length
   const batteriesLost = battle.destroyed.flatMap((u) => (u.kind === 'battery' && u.tile !== undefined ? [u.tile] : []))
   // Defense turrets destroyed (tile × TURRET.corners + corner); a standing one counts in the defenders left by its hit points.

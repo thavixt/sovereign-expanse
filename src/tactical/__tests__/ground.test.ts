@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { BATTERY_TROOPS } from '../../game/data/combat'
 import { TURRET } from '../../game/data/buildings'
+import { GRAV } from '../../game/data/combat'
 import { batteryCover, defendingTroops, groundBatteries } from '../../game/combat/combat'
 import { validateCommand } from '../../game/commands'
 import { SHIPS } from '../../game/data/ships'
@@ -9,7 +10,7 @@ import { deserializeGame, serializeGame } from '../../game/save'
 import { edit, homeworld, newGame, run, stepMany } from '../../game/__tests__/helpers'
 import { stepMany as realStepMany } from '../../game/step'
 import type { FleetId, GameState, PlanetId, ShipId, ShipType } from '../../game/types'
-import { autoResolveGround, createGroundBattle, dealDamage, groundResult, groundTargetAt, orderGroundMove, orderGroundRaze, RETREAT_LOSS, retreatResult, TURRETS, turretPoint, updateGroundBattle } from '../ground'
+import { autoResolveGround, createGroundBattle, GROUND_UNITS, dealDamage, groundResult, groundTargetAt, orderGroundMove, orderGroundRaze, RETREAT_LOSS, retreatResult, TURRETS, turretPoint, updateGroundBattle } from '../ground'
 
 /**
  * The player's fleet above the rival's homeworld, its defense down and its population set
@@ -454,5 +455,53 @@ describe('defense turrets in invasions', () => {
     expect(validateCommand(pending, result([turrets[0]], 0.5))?.key).toBe('error.invalidBattleResult')
     const after = run(pending, result([turrets[0]]))
     expect(after.planets[planetId].surface[mine].turrets).toBe(1 << 3)
+  })
+})
+
+describe('anti-gravity tanks', () => {
+  /** Two Troop Transports and two Grav Transports over the rival's homeworld. */
+  function mixed(population = 4) {
+    const l = landing(2, population, ['gravTransport', 'gravTransport', 'frigate'])
+    return { ...l, battle: createGroundBattle(invadeIn2D(l.s, l.fleetId, l.planetId), l.fleetId, l.planetId, l.s.playerId) }
+  }
+
+  it('land one per Grav Transport beside the tanks, weaker but full of troops', () => {
+    const { battle } = mixed()
+    const grav = battle.units.filter((u) => u.kind === 'gravTank')
+    const tanks = battle.units.filter((u) => u.kind === 'tank')
+    expect(grav).toHaveLength(2)
+    expect(tanks).toHaveLength(2)
+    // Troops 0.8 of a tank's, hit points 0.7 of a tank's of those troops.
+    expect(grav[0].maxHp).toBeCloseTo(tanks[0].maxHp * GRAV.troopsShare * GRAV.toughness)
+    // Untouched, they count every troop they landed.
+    expect(groundResult(battle).troopsLeft).toBeCloseTo(2 * 5 + 2 * 5 * GRAV.troopsShare)
+  })
+
+  it('cross rough ground at full speed and fly over buildings', () => {
+    const { battle } = mixed()
+    const grav = battle.units.find((u) => u.kind === 'gravTank')!
+    const tank = battle.units.find((u) => u.kind === 'tank')!
+    const building = battle.obstacles[0]
+    // Sent straight at the middle of a building: the grav tank ends on it, the tank at its edge.
+    // Apart, so they don't push each other while the speed is measured.
+    grav.x = building.x - 120
+    grav.y = building.y
+    tank.x = building.x - 120
+    tank.y = building.y + 150
+    // One defender far off in a corner, holding its post, so the battle goes on.
+    const guard = battle.units.find((u) => u.side === 'defenders')!
+    guard.x = building.x > 600 ? 20 : 1180
+    guard.y = building.y > 360 ? 20 : 700
+    battle.units = [grav, tank, guard]
+    battle.tiles = battle.tiles.map((t) => ({ ...t, terrain: 'rough' as const }))
+    orderGroundMove(battle, [grav.id], building.x, building.y)
+    orderGroundMove(battle, [tank.id], building.x, building.y)
+    const start = grav.x
+    updateGroundBattle(battle, 0.5)
+    // Full speed on rough ground: 0.5 s at 1.3 × a tank's speed.
+    expect(grav.x - start).toBeCloseTo(0.5 * GROUND_UNITS.tank.speed * GRAV.speed, 0)
+    for (let i = 0; i < 60; i++) updateGroundBattle(battle, 0.1)
+    expect(Math.hypot(grav.x - building.x, grav.y - building.y)).toBeLessThan(building.r)
+    expect(Math.hypot(tank.x - building.x, tank.y - building.y)).toBeGreaterThanOrEqual(building.r)
   })
 })
