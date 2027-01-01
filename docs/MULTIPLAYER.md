@@ -386,6 +386,10 @@ As built (the code is the reference; `AGENTS.md` → Online play has the details
      (large), a snapshot after a minute ~35 KB to ~100 KB: far below the 1 MB feared, no splitting needed.
    - Both devices ended on the same game every run, with no desync. A few of Trystero's public relays
      refuse connections; the others carry the handshake.
+   - Rerun on 2027-01-01, 60 s at 4× in a small galaxy, twice: seated in 0.4–0.5 s, the guest at most 21 ticks
+     (0.5 s) behind, a snapshot ~46 KB, the same game both times. One run failed at the end: the guest never
+     showed the host's pause. A frame from before the pause that arrived after it ended the guest's pause (any
+     frame did). Fixed: only a frame past the pause tick ends it (`guest.ts`, tested with a held-back frame).
    - Still to measure: two devices on different networks (and mobile data), in step 6.
 4. ✅ **Lobby and joining:** Play online, the lobby (seats, options, speed, colours), the join screen.
    Built: see `AGENTS.md` → Online play. Settled on the way: Play online is a dialog like Start new game

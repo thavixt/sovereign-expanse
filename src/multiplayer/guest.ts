@@ -157,8 +157,9 @@ export function createGuestSession(options: GuestSessionOptions): GuestSession {
       case 'frame':
         if (state.status !== 'playing') return
         frames.push(msg)
-        // Frames flow again: whatever paused is over.
-        if (state.pause.paused) update({ pause: NOT_PAUSED })
+        // Frames past the pause tick flow again: whatever paused is over. One from before it can arrive after the
+        // pause (a message sent after a big one can overtake it), and ends nothing.
+        if (state.pause.paused && msg.tick > state.pause.tick) update({ pause: NOT_PAUSED })
         return
       case 'snapshot':
         replaceGame(msg.state)

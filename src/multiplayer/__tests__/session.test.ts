@@ -24,8 +24,21 @@ function room({ guests = 2, speed = 1 as OnlineSpeed, dropFrame = -1 } = {}) {
   const hostRejected: GameMessage[] = []
   const seats: HostSeat[] = [{ kind: 'host', name: 'Host' }, ...names.map(() => ({ kind: 'open', name: '' }) as HostSeat), { kind: 'ai', name: 'AI' }]
   const joined = net.join('host-user')
-  // `dropFrame`: that frame is lost on the way (to test a guest noticing the gap).
-  const hostTransport = { ...joined, send: (data: object, to?: string) => ((data as { t: string; tick?: number }).t === 'frame' && (data as { tick: number }).tick === dropFrame ? undefined : joined.send(data, to)) }
+  // `dropFrame`: that frame is lost on the way (to test a guest noticing the gap). `setHoldFrames(true)`: frames are
+  // held back until `releaseHeld()` (to test messages arriving out of order).
+  let holdFrames = false
+  const held: [object, string | undefined][] = []
+  const hostTransport = {
+    ...joined,
+    send: (data: object, to?: string) => {
+      const frame = (data as { t: string }).t === 'frame'
+      if (frame && (data as { tick: number }).tick === dropFrame) return
+      if (frame && holdFrames) return void held.push([data, to])
+      joined.send(data, to)
+    },
+  }
+  const setHoldFrames = (on: boolean) => void (holdFrames = on)
+  const releaseHeld = () => held.splice(0).forEach(([data, to]) => joined.send(data, to))
   const host = createHostSession({
     transport: hostTransport,
     seats,
@@ -58,7 +71,7 @@ function room({ guests = 2, speed = 1 as OnlineSpeed, dropFrame = -1 } = {}) {
     }
   }
   const tick = (by: number) => (clock += by)
-  return { net, host, hostPeerId: hostTransport.peerId, devices, hostState, setHostGame, run, tick, join, hostRejected, game }
+  return { net, host, hostPeerId: hostTransport.peerId, devices, setHoldFrames, releaseHeld, hostState, setHostGame, run, tick, join, hostRejected, game }
 }
 
 const scoutOf = (s: GameState, empire: string) => Object.values(s.fleets).find((f) => f.owner === empire)!
@@ -227,6 +240,32 @@ describe('host session: pausing', () => {
       expect(d.session.state().pause.paused).toBe(false)
       same(d.game(), r.hostState())
     }
+  })
+
+  it('stays paused when a frame from before the pause arrives after it', () => {
+    const r = room()
+    r.run(7)
+    // The last frame before the pause is held back and overtaken by the pause message.
+    r.setHoldFrames(true)
+    r.host.advance(1)
+    r.setHoldFrames(false)
+    const at = r.hostState().tick
+    r.host.pause()
+    r.net.flush()
+    r.releaseHeld()
+    r.net.flush()
+    for (const d of r.devices) {
+      d.session.pump()
+      expect(d.game().tick).toBe(at)
+      expect(d.session.state().pause).toMatchObject({ paused: true, tick: at })
+    }
+    // Frames after the pause tick do end it.
+    r.host.ready(true)
+    r.devices.forEach((d) => d.session.ready(true))
+    r.net.flush()
+    r.tick(RESUME_COUNTDOWN_MS)
+    r.run(1)
+    for (const d of r.devices) expect(d.session.state().pause.paused).toBe(false)
   })
 
   it('lets the host resume without the missing votes after two minutes', () => {
