@@ -22,7 +22,7 @@ import type { Command, EmpireId, GameOptions, GameState, PlanetId } from '../typ
 import { edit, homeworld, newGame, run, stepMany } from './helpers'
 
 const DAY = TICKS_PER_DAY
-const ALL_TECHS = ['planetaryShields', 'longRangeSensors', 'xenoterraforming'] as const
+const ALL_TECHS = ['planetaryShields', 'longRangeSensors', 'xenoterraforming', 'improvedDrives'] as const
 
 /** Everyone is rich, has the techs, and a Research Lab at home; no fleets. */
 function game(options: Partial<GameOptions> = {}): GameState {
