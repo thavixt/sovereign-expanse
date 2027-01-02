@@ -5,8 +5,13 @@ the commit history after each push to master (`scripts/changelog.mjs`, run by `.
 
 - **2027-01-02**
   - New features
+    - The minimap turns with the map, in place of the camera's view cone
+    - Dominance victory takes 180 days, with dialogs when it starts and nears
     - The changelog lists each day's new features, improvements and fixes
     - A ship firing from a nebula's clouds is seen for a moment
+  - Improvements
+    - Lightspeed Travel needs Improved Drives II
+    - Lightspeed Travel needs Improved Drives, not Xenoterraforming
 - **2027-01-01**
   - New features
     - Drifting asteroids block ships and lasers; nebulae hide ships lying in wait
