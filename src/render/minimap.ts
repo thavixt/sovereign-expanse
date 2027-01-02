@@ -1,9 +1,9 @@
 // The minimap: the whole galaxy small, drawn on a 2D canvas. What it shows follows the map's own
-// fog of war (charted systems, owners and fleets only where the player sees them).
+// fog of war (charted systems, owners and fleets only where the player sees them), turned with the map so its up is the screen's.
 
 import { mapColor, type MapMode } from './relationColors'
 import { knowledgeOf, type SystemKnowledge } from '../game/galaxy/visibility'
-import { unprojectFromScreen, type ViewAngle } from './view'
+import type { ViewAngle } from './view'
 import type { EmpireId, GameState, SystemId } from '../game/types'
 import type { Camera } from './camera'
 import { medianLaneLength } from '../game/fleets/movement'
@@ -28,22 +28,46 @@ export interface MinimapTransform {
   offsetY: number
 }
 
-/** The transform that fits every star of `game` into a `width` × `height` minimap, centred. */
+/**
+ * The transform that fits every star of `game` into a `width` × `height` minimap, centred: within a circle round the
+ * galaxy's middle, so it still fits when the minimap turns with the map (see MinimapTurn).
+ */
 export function minimapTransform(game: GameState, width: number, height: number): MinimapTransform {
   const systems = Object.values(game.systems)
   const xs = systems.map((s) => s.x)
   const ys = systems.map((s) => s.y)
-  const minX = Math.min(...xs) - PADDING
-  const minY = Math.min(...ys) - PADDING
-  const spanX = Math.max(1, Math.max(...xs) + PADDING - minX)
-  const spanY = Math.max(1, Math.max(...ys) + PADDING - minY)
-  const scale = Math.min(width / spanX, height / spanY)
-  return { scale, originX: minX, originY: minY, offsetX: (width - spanX * scale) / 2, offsetY: (height - spanY * scale) / 2 }
+  const cx = (Math.min(...xs) + Math.max(...xs)) / 2
+  const cy = (Math.min(...ys) + Math.max(...ys)) / 2
+  const radius = Math.max(1, ...systems.map((s) => Math.hypot(s.x - cx, s.y - cy))) + PADDING
+  const scale = Math.min(width, height) / (2 * radius)
+  return { scale, originX: cx, originY: cy, offsetX: width / 2, offsetY: height / 2 }
 }
 
-/** The map point under a minimap point. */
-export function minimapToWorld(t: MinimapTransform, mx: number, my: number): { x: number; y: number } {
-  return { x: (mx - t.offsetX) / t.scale + t.originX, y: (my - t.offsetY) / t.scale + t.originY }
+/** How the minimap is turned: with the map (its view's rotation, in degrees, clockwise), about its middle. */
+export interface MinimapTurn {
+  width: number
+  height: number
+  rotation: number
+}
+
+/** A point turned about the minimap's middle by `degrees` (clockwise on screen, as the map's CSS turn). */
+function turn(x: number, y: number, width: number, height: number, degrees: number): { x: number; y: number } {
+  if (!degrees) return { x, y }
+  const r = (degrees * Math.PI) / 180
+  const [dx, dy] = [x - width / 2, y - height / 2]
+  return { x: width / 2 + dx * Math.cos(r) - dy * Math.sin(r), y: height / 2 + dx * Math.sin(r) + dy * Math.cos(r) }
+}
+
+/** Where a map point is on the minimap (turned with the map, if `turned`). */
+export function minimapPoint(t: MinimapTransform, x: number, y: number, turned?: MinimapTurn): { x: number; y: number } {
+  const p = { x: (x - t.originX) * t.scale + t.offsetX, y: (y - t.originY) * t.scale + t.offsetY }
+  return turned ? turn(p.x, p.y, turned.width, turned.height, turned.rotation) : p
+}
+
+/** The map point under a minimap point (turned with the map, if `turned`). */
+export function minimapToWorld(t: MinimapTransform, mx: number, my: number, turned?: MinimapTurn): { x: number; y: number } {
+  const p = turned ? turn(mx, my, turned.width, turned.height, -turned.rotation) : { x: mx, y: my }
+  return { x: (p.x - t.offsetX) / t.scale + t.originX, y: (p.y - t.offsetY) / t.scale + t.originY }
 }
 
 /** The territory layer last made, and what it was made for (it changes only with colonies, knowledge and size). */
@@ -133,7 +157,7 @@ export interface MinimapScene {
   camera: Camera
   /** How empires are coloured: by owner, or by relation to the player (default: by owner). */
   mode?: MapMode
-  /** The map's view and the screen it is shown on (render/view.ts): the outline then follows what the tilted, turned camera sees. */
+  /** The map's view (render/view.ts): the minimap turns with it, so its up is the screen's up. */
   view?: { angle: ViewAngle; host: { width: number; height: number } } | null
 }
 
@@ -147,6 +171,14 @@ export function drawMinimap(ctx: CanvasRenderingContext2D, width: number, height
   const at = (x: number, y: number) => ({ x: (x - t.originX) * t.scale + t.offsetX, y: (y - t.originY) * t.scale + t.offsetY })
 
   ctx.clearRect(0, 0, width, height)
+  // Turned with the map, about the middle (the galaxy is fitted into a circle, so nothing is cut off).
+  const rotation = scene.view?.angle.rotation ?? 0
+  ctx.save()
+  if (rotation) {
+    ctx.translate(width / 2, height / 2)
+    ctx.rotate((rotation * Math.PI) / 180)
+    ctx.translate(-width / 2, -height / 2)
+  }
 
   // Territory first, under everything (smoothed as it is scaled up).
   const territory = territoryLayer(game, me, revealMap, width, height, mode)
@@ -232,40 +264,14 @@ export function drawMinimap(ctx: CanvasRenderingContext2D, width: number, height
     ctx.strokeRect(x - 0.5, y - 0.5, FLEET_MARK + 1, FLEET_MARK + 1)
   }
 
-  // What the main view shows, exactly: the screen's corners found on the tilted, turned plane, then on the galaxy (a turned
-  // trapezoid, wider on the far side). Lit like a beam from the camera's side: brightest at its near edge, fading
-  // towards the far one.
-  const [farLeft, farRight, nearRight, nearLeft] = viewOutline(scene).map((p) => at(p.x, p.y))
-  ctx.save()
+  // Where the map is looking: a small ring at the middle of the screen.
+  const camera = scene.camera
+  const middle = camera.screenToWorld(camera.width / 2, camera.height / 2)
+  const centre = at(middle.x, middle.y)
   ctx.beginPath()
-  ctx.rect(0.5, 0.5, width - 1, height - 1)
-  ctx.clip()
-  ctx.beginPath()
-    ;[farLeft, farRight, nearRight, nearLeft].forEach((p, i) => (i === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y)))
-  ctx.closePath()
-  const near = { x: (nearLeft.x + nearRight.x) / 2, y: (nearLeft.y + nearRight.y) / 2 }
-  const far = { x: (farLeft.x + farRight.x) / 2, y: (farLeft.y + farRight.y) / 2 }
-  const light = ctx.createLinearGradient(near.x, near.y, far.x, far.y)
-  light.addColorStop(0, 'rgba(255, 255, 255, 0.15)')
-  light.addColorStop(1, 'rgba(255, 255, 255, 0.03)')
-  ctx.fillStyle = light
-  ctx.fill()
+  ctx.arc(centre.x, centre.y, 4, 0, Math.PI * 2)
+  ctx.strokeStyle = 'rgba(255, 255, 255, 0.75)'
+  ctx.lineWidth = 1.25
+  ctx.stroke()
   ctx.restore()
-}
-
-/** The galaxy points (map units) at the screen's four corners: a trapezoid, turned, when the map is tilted and turned. */
-export function viewOutline(scene: Pick<MinimapScene, 'camera' | 'view'>): { x: number; y: number }[] {
-  const { camera, view } = scene
-  if (!view) return [camera.screenToWorld(0, 0), camera.screenToWorld(camera.width, 0), camera.screenToWorld(camera.width, camera.height), camera.screenToWorld(0, camera.height)]
-  const plane = { width: camera.width, height: camera.height }
-  const { width, height } = view.host
-  return [
-    [0, 0],
-    [width, 0],
-    [width, height],
-    [0, height],
-  ].map(([sx, sy]) => {
-    const p = unprojectFromScreen(sx, sy, view.angle, plane, view.host) ?? { x: plane.width / 2, y: 0 }
-    return camera.screenToWorld(p.x, p.y)
-  })
 }

@@ -1,8 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { createGame } from '../game/galaxy/setup'
 import { Camera } from '../render/camera'
-import { minimapToWorld, minimapTransform, territoryGrid, viewOutline } from '../render/minimap'
-import { planeSize, projectToScreen } from '../render/view'
+import { minimapPoint, minimapToWorld, minimapTransform, territoryGrid } from '../render/minimap'
 import { DEFAULT_SETTINGS, parseSettings } from '../settings'
 
 const game = createGame({ seed: 'minimap', galaxySize: 'medium', rivals: 2, difficulty: 'normal', empireName: 'Mappers', empireColor: 0x3b82f6 })
@@ -58,30 +57,25 @@ describe('minimap', () => {
     expect(new Set(all.seeds.map((seed) => seed.owner)).size).toBe(game.empireOrder.length)
   })
 
-  it('outlines exactly what the screen shows, at any tilt and turn', () => {
-    const host = { width: 1280, height: 704 }
-    // Inside a convex polygon: on the same side of every edge.
-    const inside = (p: { x: number; y: number }, poly: { x: number; y: number }[]) => {
-      const sides = poly.map((a, i) => {
-        const b = poly[(i + 1) % poly.length]
-        return Math.sign((b.x - a.x) * (p.y - a.y) - (b.y - a.y) * (p.x - a.x))
-      })
-      return sides.every((side) => side >= 0) || sides.every((side) => side <= 0)
-    }
-    for (const angle of [{ tilt: 0, rotation: 0 }, { tilt: 35, rotation: 0 }, { tilt: 50, rotation: 70 }, { tilt: 20, rotation: 250 }]) {
-      const plane = planeSize(host.width, host.height, angle)
-      const camera = new Camera()
-      Object.assign(camera, { x: 0, y: 0, zoom: 1.5, width: plane.width, height: plane.height })
-      const outline = viewOutline({ camera, view: { angle, host } })
-      for (let i = 0; i < 200; i++) {
-        const world = { x: ((i * 37) % 200) * 8 - 800, y: ((i * 53) % 200) * 6 - 600 }
-        const canvas = camera.worldToScreen(world.x, world.y)
-        const seen = projectToScreen(canvas.x, canvas.y, angle, plane, host)
-        const onScreen = seen.x > 1 && seen.y > 1 && seen.x < host.width - 1 && seen.y < host.height - 1
-        const offScreen = seen.x < -1 || seen.y < -1 || seen.x > host.width + 1 || seen.y > host.height + 1
-        if (onScreen) expect(inside(world, outline)).toBe(true)
-        if (offScreen) expect(inside(world, outline)).toBe(false)
+  it('turns with the map: every star stays inside at any rotation, and a click maps back', () => {
+    const [w, h] = [224, 160]
+    const t = minimapTransform(game, w, h)
+    for (const rotation of [0, 35, 90, 180, 250, 330]) {
+      for (const s of Object.values(game.systems)) {
+        const p = minimapPoint(t, s.x, s.y, { width: w, height: h, rotation })
+        expect(p.x).toBeGreaterThan(0)
+        expect(p.x).toBeLessThan(w)
+        expect(p.y).toBeGreaterThan(0)
+        expect(p.y).toBeLessThan(h)
+        const back = minimapToWorld(t, p.x, p.y, { width: w, height: h, rotation })
+        expect(back.x).toBeCloseTo(s.x)
+        expect(back.y).toBeCloseTo(s.y)
       }
     }
+    // A quarter turn: what was to the right of the middle is now below it (as the map turns, clockwise).
+    const middle = minimapToWorld(t, w / 2, h / 2)
+    const right = minimapPoint(t, middle.x + 100, middle.y, { width: w, height: h, rotation: 90 })
+    expect(right.x).toBeCloseTo(w / 2)
+    expect(right.y).toBeGreaterThan(h / 2)
   })
 })

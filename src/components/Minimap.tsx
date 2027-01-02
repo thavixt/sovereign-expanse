@@ -97,7 +97,9 @@ export default function Minimap() {
     const camera = mapView.camera
     if (!game || !camera) return
     const rect = e.currentTarget.getBoundingClientRect()
-    const world = minimapToWorld(minimapTransform(game, rect.width, rect.height), e.clientX - rect.left, e.clientY - rect.top)
+    // The minimap is turned with the map: the point under the pointer, turned back.
+    const turned = { width: rect.width, height: rect.height, rotation: mapView.view?.rotation ?? 0 }
+    const world = minimapToWorld(minimapTransform(game, rect.width, rect.height), e.clientX - rect.left, e.clientY - rect.top, turned)
     camera.centerOn(world.x, world.y)
   }
 

@@ -1660,8 +1660,10 @@ audio files). The one exception is the story's narration, recorded ahead of time
   does, over the empires' **territory** as the player knows it (`territoryGrid`: every point within 0.9 median lanes of a
   colonised system in sight takes the nearest one's colour, so empires meet at a clean border, drawn stronger; on a
   2 px grid, smoothed, recomputed only when colonies, knowledge or size change): charted systems and lanes, unexplored systems next to them, owners and fleets in sight, the selected system,
-  and the part the map shows as a rectangle. A click or drag centres the map there (`Camera.centerOn`, through
-  `render/mapView.ts`, which holds the map's camera). Redrawn on its own animation frames, only when something it
+  and a small ring where the map is looking (the screen's middle). It turns with the map's rotation, about its middle, so its
+  up is the screen's up; the galaxy is fitted into a circle so nothing is cut off at any angle (`minimapTransform`,
+  `minimapPoint`). A click or drag centres the map there, the point turned back (`minimapToWorld`, `Camera.centerOn`, through
+  `render/mapView.ts`, which holds the map's camera and view). Redrawn on its own animation frames, only when something it
   shows changed. G, its ✕ (top right) or Options shows or hides it (`settings.minimap`); hidden, it leaves a small 🗺️ button with its
   keycap in its place, which opens it again. Beside it, in small letters, the map's tilt and rotation ("tilt 35°" over "turned −24°", live as the
   arrow keys change them; `mapView.view`). **Diplomacy view:** its 🤝 button (top left) switches the map between colouring
@@ -2116,9 +2118,8 @@ inline in logic.
   600 ms; new and loaded games start at it, `GalaxyRenderer.startZoom`). Names and fleet icons stand upright on flat layers above the plane
   (`render/billboards.ts`, placed by `projectToScreen`, which repeats the CSS maths; a little smaller farther away; the
   renderer hands over `names()` and `fleetBillboards`; a name can be clicked like its star, `nameAt`). A faint hologram grid lies on the plane (`drawGrid`), the far side
-  is shaded a little darker (`depthShade`), and the minimap shows exactly what the tilted camera sees (`viewOutline`: the screen's
-  corners found on the plane with `unprojectFromScreen`, then on the galaxy), lit like a beam: faint white, brightest at
-  its near edge, fading towards the far one. Docked fleets sit above their star (`viewRotation`), WASD pans along the screen, and pointers are read in the canvas's own
+  is shaded a little darker (`depthShade`), and the minimap turns with the map, so its up is the screen's up (see
+  Minimap). Docked fleets sit above their star (`viewRotation`), WASD pans along the screen, and pointers are read in the canvas's own
   coordinates (`offsetX` / `offsetY`). Systems show their owner by the colour of their name (no ring around them). Lanes, fleets
   (each drawn as a formation of the kinds of ship it holds: `render/fleetIcon.ts`, every ship type once, however many,
   with its 2D battle silhouette, in a triangle of rows of 1, 2, 3 and 4 (`triangleRows`; 10 slots, one per type) filled
