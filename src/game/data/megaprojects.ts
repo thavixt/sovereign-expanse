@@ -17,7 +17,7 @@ export interface MegaprojectDef {
 export const MEGAPROJECTS: Record<MegaprojectId, MegaprojectDef> = {
   aegis: { requires: 'planetaryShields', cost: 1500, credits: 5000, alloys: 5000 },
   deepSpaceArray: { requires: 'longRangeSensors', cost: 2000, credits: 10_000, alloys: 10_000 },
-  lightspeed: { requires: 'improvedDrives', cost: 3000, credits: 20_000, alloys: 20_000 },
+  lightspeed: { requires: 'improvedDrives2', cost: 3000, credits: 20_000, alloys: 20_000 },
   orbitalLances: { requires: 'plasmaWeapons', cost: 3000, credits: 20_000, alloys: 20_000 },
   cryptocurrency: { requires: 'automatedLabs', cost: 3000, credits: 20_000, alloys: 20_000 },
 }
